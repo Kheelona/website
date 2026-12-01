@@ -579,7 +579,13 @@
     const rx = () => (flat ? -reel.scrollLeft : gsap.getProperty(reel, "x"));
     const measure = () => { const r = reel.getBoundingClientRect(); left0 = r.left - (flat ? 0 : rx()); centres = items.map((it) => { const b = it.getBoundingClientRect(); return b.left + b.width / 2 - r.left + (flat ? reel.scrollLeft : 0); }); };
     // A preview shows (site.css: .is-on) once its first frame is decoded; until then the poster underneath stays in view.
-    $$("video", reel).forEach((v) => v.addEventListener("playing", () => { if (v.classList.contains("is-on")) return; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => v.classList.add("is-on")); else v.classList.add("is-on"); }));
+    // Safari insurance: a hidden video may never get a frame callback, so the clock moving past 0 (a frame was decoded) and,
+    // last of all, 0.6 s after "playing" also show it. A video that never plays (iPhone Low Power Mode) leaves the poster.
+    $$("video", reel).forEach((v) => {
+      const on = () => v.classList.add("is-on");
+      v.addEventListener("playing", () => { if (v.classList.contains("is-on")) return; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(on); setTimeout(() => { if (!v.paused) on(); }, 600); });
+      v.addEventListener("timeupdate", () => { if (v.currentTime > 0) on(); });
+    });
     // The loops are small: the card in the middle and its neighbours load ahead, so a film is ready when it arrives.
     const load = (it) => { const v = it && it.matches(".film") ? $("video", it) : null; if (v && !v.src) { v.preload = "auto"; v.src = v.dataset.loop; } return v; };
     const play = (v) => { if (v !== playing && playing) playing.pause(); playing = v; if (v) v.play().catch(() => {}); };
@@ -606,7 +612,8 @@
         scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true, onToggle } }).scrollTrigger;
       // Sideways swipes. `ratio`: page scroll per pixel of reel travel; the page is held inside the films while the swipe moves the reel.
       const ratio = () => { const d = dist(); return d > 0 ? (st.end - st.start) / d : 0; };
-      const clamp = (y) => Math.min(st.end, Math.max(st.start, y));
+      // 1px inside the pin: at exactly st.start or st.end ScrollTrigger counts the films as not active, which stopped the preview and the swipes.
+      const clamp = (y) => Math.min(st.end - 1, Math.max(st.start + 1, y));
       const go = (y) => (lenis ? lenis.scrollTo(clamp(y), { programmatic: false }) : scrollTo(0, clamp(y)));
       // Trackpad two-finger swipe (and shift+wheel): a mostly-sideways wheel over the films moves the reel. It is kept from the page
       // (and from the browser's swipe-back gesture) only while the films are pinned on screen.
@@ -619,7 +626,8 @@
       // natively): the reel follows the finger and glides on after it lifts.
       let id = null, sx = 0, sy = 0, s0 = 0, lock = 0, vx = 0, lx = 0, lt = 0, glide = 0, dragged = false;
       const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
-      reel.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; stopGlide(); id = e.pointerId; sx = lx = e.clientX; sy = e.clientY; s0 = scrollY; lock = 0; vx = 0; lt = e.timeStamp; dragged = false; });
+      // Only while the films are pinned: a sideways drag above or below the pin would otherwise snap the page to the pin's edge.
+      reel.addEventListener("pointerdown", (e) => { dragged = false; if (e.pointerType === "mouse" || !st.isActive) return; stopGlide(); id = e.pointerId; sx = lx = e.clientX; sy = e.clientY; s0 = scrollY; lock = 0; vx = 0; lt = e.timeStamp; });
       reel.addEventListener("pointermove", (e) => {
         if (e.pointerId !== id) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
@@ -635,7 +643,8 @@
         if (Math.abs(v) > 0.1) glide = requestAnimationFrame(step);
       };
       reel.addEventListener("pointerup", lift); reel.addEventListener("pointercancel", lift);
-      addEventListener("touchstart", stopGlide, { passive: true });
+      // Any other input stops the glide: a finger, a wheel or trackpad scroll, a click, a key.
+      addEventListener("touchstart", stopGlide, { passive: true }); addEventListener("wheel", stopGlide, { passive: true, capture: true }); addEventListener("pointerdown", stopGlide, true); addEventListener("keydown", stopGlide);
       reel.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); // a drag never opens a film
     }
     // The first film starts loading a screen before the reel arrives.

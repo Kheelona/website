@@ -1672,7 +1672,7 @@ length query (URL 63 characters; the secret's length matched `BACKUP_CRON_SECRET
 been tried, so the restore runbook is unproven.** The README's "As deployed" section and `setup-cron.sql` block 2 now carry
 the CLI v3 command and the length check. The first scheduled run is 27 Nov 02:00 IST.
 
-## [2026-11-27 17:00] build | Films reel and big-screen sizing on wide, short and ultra-wide windows (PR open)
+## [2026-11-27 16:27] build | Films reel and big-screen sizing on wide, short and ultra-wide windows (PR open)
 The founder asked for a check of the home page across screen sizes, starting with the films ("Real children. Real
 questions."). Measured with Playwright at 15 viewports (1024x768 to 5120x1440, 820x1180, 390x844). Cause: the root size
 grows with the width only (`100vw / 90` from 1600px), and the reel sized its cards from `100svh - 20rem`, so on a wide but
@@ -1682,7 +1682,7 @@ the root size is also capped at `100vh / 45` (unchanged on 16:9 screens; 21:9 an
 same height), and from 700px the reel's track is a size container whose cards take the height left under the heading
 (`100cqh`), with spacers so the first film starts and the expert's video ends centred. Phones (<700px) unchanged.
 
-## [2026-11-27 18:30] build | Films reel: sideways swipe on laptops and tablets; less video churn (flicker) on every screen (local, not pushed)
+## [2026-11-27 17:02] build | Films reel: sideways swipe on laptops and tablets; less video churn (flicker) on every screen (pushed to PR #66)
 The founder asked that a sideways swipe also slides the films (not only scrolling down), and reported flicker in the films
 on iPhone, Android and a laptop browser. `redesign/assets/js/main.js` + `site.css` (and both min files):
 - From 700px a sideways swipe moves the reel: a trackpad's two-finger swipe or shift+wheel over the pinned films, and a finger
@@ -1697,3 +1697,20 @@ on iPhone, Android and a laptop browser. `redesign/assets/js/main.js` + `site.cs
 - Small phones (iPhone SE): film cards never below 9.5rem (were about 108px wide).
 Not reproduced on a real device: no iPhone/iPad or WebKit build here (download declined); the Android emulator was too
 unstable to give a usable recording. Checked in Chrome emulation on 12 phone/tablet presets and 2 laptop sizes.
+
+## [2026-12-01 13:07] build | Films reel: PR #66 review fixes (Safari fade-in fallback, no page jump, pinch-zoom, product page previews)
+Review on PR #66 (changes requested, 27 Nov) plus the founder's three risks. `redesign/assets/js/main.js` + `site.css` (and both min files):
+- Safari/iPhone: a reel preview no longer depends on `requestVideoFrameCallback` alone. It also shows once `currentTime > 0`
+  (`timeupdate`), and 0.6 s after `playing` as a last resort. A video that never plays (Low Power Mode) leaves the poster.
+- No page jump: the finger/pen drag only starts while the films are pinned (`st.isActive`), and the swipe clamp is 1 px
+  inside the pin so the first and last film never drop out of it (the preview kept stopping and the trackpad swipe dead-ended,
+  with a Mac's swipe-back no longer held off).
+- Pinch-zoom: the reel is `touch-action: pan-y pinch-zoom`.
+- /products/khelu: the fade-in rules are scoped to `#films [data-reel]`; that page's own #films previews were at opacity 0.
+- The glide after a flick stops on any wheel, pointerdown or key; a mouse click after a finger drag is no longer swallowed.
+- The two 27 Nov entries above now carry the real commit times (16:27, 17:02).
+Checked in Chrome emulation, old code vs new: tablet 820x1180 sideways swipe before the pin moved the page 801 px before,
+0 px after (also 0 px on iPad landscape and a 1280x800 touch laptop, before and after the pin); pinch on the films 1.00 before,
+2.00 after; with the frame callback disabled the middle film still shows (laptop and iPhone 13); trackpad at the first/last film
+stays active and keeps playing; /products/khelu 7 videos at opacity 1. Still untested on a real iPhone (Safari) and Android
+phone: test the Vercel preview before merging.

@@ -765,11 +765,11 @@ button { font: inherit; color: inherit; }
   .reel__quote p { font-size: clamp(0.9375rem, var(--fw) * 0.075, 1.375rem); }
   .reel__quote p::before { font-size: clamp(2.25rem, var(--fw) * 0.18, 3.5rem); }
   .reel__expert { width: calc(var(--fw) * 1.85); }
-  .reel__track { touch-action: pan-y; } /* up/down stays the page's own scroll; a sideways drag moves the reel (main.js) */
+  .reel__track { touch-action: pan-y pinch-zoom; } /* up/down stays the page's own scroll and pinch still zooms; a sideways drag moves the reel (main.js) */
 }
 /* A reel preview shows only once its first frame is decoded (main.js adds .is-on), so the poster never flashes to black or blank */
-.motion #films .film__play video { opacity: 0; transition: opacity 0.3s; }
-.motion #films .film__play video.is-on { opacity: 1; }
+.motion #films [data-reel] .film__play video { opacity: 0; transition: opacity 0.3s; } /* the home reel only: /products/khelu has its own #films, which never gets .is-on */
+.motion #films [data-reel] .film__play video.is-on { opacity: 1; }
 .reduced [data-bluesky], .no-js [data-bluesky] { opacity: 1; }
 .reduced [data-zig], .no-js [data-zig] { opacity: 0; }
 
