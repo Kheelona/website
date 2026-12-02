@@ -305,13 +305,13 @@ async function submit(container: HTMLElement) {
 }
 
 describe("PreorderForm reports a refused submit by field name only (B11)", () => {
-  it("an empty submit names every field, in the form's order, to GA4 and PostHog, and calls no server", async () => {
+  it("an empty submit names the form's one field (D077: the number), to GA4 and PostHog, and calls no server", async () => {
     const fetchMock = stubCreateOrder();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await submit(container);
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
     ]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -320,22 +320,21 @@ describe("PreorderForm reports a refused submit by field name only (B11)", () =>
     stubCreateOrder();
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="blr-aug" signature="sig" amountLabel="₹99" />);
-    await type(container, user, { parentName: "Priya Menon", phone: "12345", email: "priya@example.com", childAge: "4" });
+    await type(container, user, { phone: "12345" });
     emitted = [];
     await submit(container);
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "blr-aug", fields: "phone,accepted" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "blr-aug", fields: "phone,accepted" }],
+      ["ga4", "preorder_form_rejected", { tier: "blr-aug", fields: "phone" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "blr-aug", fields: "phone" }],
     ]);
-    expect(everything()).not.toMatch(/Priya|Menon|12345|priya@example\.com|sig/);
+    expect(everything()).not.toMatch(/12345|sig/);
   });
 
   it("reports nothing as rejected when the submit is valid", async () => {
     stubCreateOrder();
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    await type(container, user, { parentName: "Priya Menon", phone: "9187546483", email: "priya@example.com", childAge: "4" });
-    await user.click(container.querySelector('[name="accepted"]')!);
+    await type(container, user, { phone: "9187546483" });
     await submit(container);
     await waitFor(() => expect(lastRazorpay()?.opened).toBe(1));
     expect(emitted.map((e) => e.name)).not.toContain("preorder_form_rejected");
@@ -382,10 +381,9 @@ describe("tracking parity across a whole pre-order journey (B11; brief §9.4)", 
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    await type(container, user, { parentName: "Priya Menon" }); // preorder_form_started, once
-    await submit(container); // refused: four fields still to fill
-    await type(container, user, { phone: "9187546483", email: "priya@example.com", childAge: "4" });
-    await user.click(container.querySelector('[name="accepted"]')!);
+    await type(container, user, { phone: "91875" }); // preorder_form_started, once
+    await submit(container); // refused: the number is not complete (D077: the only field)
+    await type(container, user, { phone: "46483" });
     await submit(container); // valid: create-order, then the window
     await waitFor(() => expect(lastRazorpay()?.opened).toBe(1));
     act(() => lastRazorpay().fail(RAZORPAY_FAILURE)); // an attempt fails inside the window

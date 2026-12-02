@@ -10,6 +10,7 @@ import { CLAIM_FIXES } from "../../../../../test/e2e/support/deviations";
 import { withSellerFacts } from "../../../../../test/e2e/support/seller-facts";
 import { mockupDiff, mockupFold, mockupRoute } from "../../../../../test/support/mockup-compare";
 import { withFacts } from "../../../../../test/support/mockup-facts";
+import { phoneFirstMockup } from "../../../../../test/support/phone-first-mockup";
 import { PayBeside } from "./StoreDetails";
 
 /* The restyled checkout presentation (task 5.15; ADR-013 class 3; store.md folds 3 and 4): PreorderForm and
@@ -49,9 +50,8 @@ function withoutControlIds(source: Element): Element {
  *  help line beside the pay button without the call (D063 item 2; task Q2.3). */
 function approvedForm(): Element {
   const form = withoutControlIds(withSellerFacts(mockupFold("store", "form.mk-form")));
-  form.querySelector('input[name="accepted"]')!.removeAttribute("required");
   form.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
-  return form;
+  return phoneFirstMockup(form);
 }
 
 const beside = <PayBeside content={storePage.beside} offer={token} newTabNote={NOTE} />;
@@ -70,9 +70,10 @@ describe("PreorderForm, restyled", () => {
     const phone = screen.getByLabelText("Indian WhatsApp number");
     expect(phone).toHaveAttribute("name", "phone");
     expect(phone).toHaveAccessibleDescription("For messages about your order, including the link to pay the balance before dispatch.");
-    expect(screen.getByLabelText("Your child’s age")).toHaveAccessibleDescription("Khelu is made for children aged 3 to 7. Just the number is fine, like 4.");
-    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription("We email your confirmation here.");
-    expect(screen.getByRole("checkbox", { name: /I accept the pre-order terms/ })).not.toBeChecked();
+    // Phone first (D077): the number is the only field, and there is no tick.
+    expect(screen.queryByLabelText("Your child’s age")).toBeNull();
+    expect(screen.queryByLabelText("Email")).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("shows +91 inside the phone field as decoration only (hidden, never part of the value)", () => {
@@ -89,8 +90,8 @@ describe("PreorderForm, restyled", () => {
     expect(screen.getByRole("link", { name: /^pre-order terms\s?\(opens in a new tab\)$/ })).toHaveAttribute("href", `${MARKETING_ORIGIN}/terms`);
     const refund = screen.getByRole("link", { name: /^refund policy\s?\(opens in a new tab\)$/ });
     expect(refund.querySelector(".kh-sr")).toHaveTextContent(NOTE.trim());
-    expect(refund.closest(".kh-check__text")!.textContent).toBe(
-      `I accept the pre-order terms${NOTE} and the refund policy${NOTE}, and I am happy to hear about my own order on WhatsApp.`,
+    expect(refund.closest("p")!.textContent).toBe(
+      `By paying, you accept the pre-order terms${NOTE} and the refund policy${NOTE}, and we will message you about your order on WhatsApp.`,
     );
     expect(refund).toHaveAttribute("href", `${MARKETING_ORIGIN}/refund`);
     expect(refund).toHaveAttribute("target", "_blank");
@@ -124,11 +125,7 @@ describe("PreorderForm, restyled", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => (refuse = resolve))));
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    await user.type(screen.getByLabelText("Your name"), "QA Parent");
     await user.type(screen.getByLabelText("Indian WhatsApp number"), "9187546483");
-    await user.type(screen.getByLabelText("Email"), "qa@example.com");
-    await user.type(screen.getByLabelText("Your child’s age"), "4");
-    await user.click(screen.getByRole("checkbox"));
     await act(async () => screen.getByRole("button").closest("form")!.requestSubmit());
     const busy = screen.getByRole("button", { name: "Setting up your payment…" });
     expect(busy).toBeDisabled();

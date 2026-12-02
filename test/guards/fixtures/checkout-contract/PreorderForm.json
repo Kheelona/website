@@ -4,50 +4,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -76,50 +32,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -150,50 +62,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -222,50 +90,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -296,50 +120,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -368,50 +148,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -442,50 +178,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -514,50 +206,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -588,50 +236,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -660,50 +264,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -734,50 +294,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -806,50 +322,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
-        "name": "childAge",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": 20,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "email",
-        "tag": "input",
-        "type": "email",
-        "inputMode": "email",
-        "autocomplete": "email",
-        "maxLength": null,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
-      {
-        "name": "parentName",
-        "tag": "input",
-        "type": "text",
-        "inputMode": null,
-        "autocomplete": "name",
-        "maxLength": 80,
-        "required": true,
-        "checked": null,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",

@@ -36,6 +36,8 @@ export interface ConfirmationContent {
   readonly titles: { readonly paid: string; readonly other: string };
   readonly head: {
     readonly paid: ConfirmationHeadCopy;
+    /** Paid, with no email on the order yet (D077, phone first: Razorpay's copy of it has not landed). */
+    readonly paidNoEmail: ConfirmationHeadCopy;
     readonly created: ConfirmationHeadCopy;
     readonly linkNeeded: ConfirmationHeadCopy;
   };
@@ -84,6 +86,16 @@ export const confirmation = {
         ", and your place in the queue is held from the moment you paid. Your confirmation is on its way to ",
         { slot: "email" },
         ".",
+      ],
+    },
+    paidNoEmail: {
+      icon: "check-circle",
+      eyebrow: "Pre-order confirmed",
+      heading: "Your Khelu is reserved.",
+      lede: [
+        "We have your ",
+        { slot: "amount" },
+        ", and your place in the queue is held from the moment you paid. Add your details below, and we will email your confirmation.",
       ],
     },
     created: {

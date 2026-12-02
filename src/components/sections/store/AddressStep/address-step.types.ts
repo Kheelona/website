@@ -11,12 +11,17 @@ export interface AddressStepCopy {
  *  and the saved state. Plain text: the form is a client island and prints them as they are. */
 export interface AddressFormCopy {
   readonly labels: {
+    /** Phone first (D077): the details asked after paying, above the address. */
+    readonly parentName: string;
+    readonly childAge: string;
+    readonly email: string;
     readonly line1: string;
     readonly line2: string;
     readonly pincode: string;
     readonly city: string;
     readonly state: string;
   };
+  readonly hints: { readonly childAge: string; readonly email: string };
   readonly statePlaceholder: string;
   readonly save: string;
   readonly saving: string;

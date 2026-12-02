@@ -142,7 +142,11 @@ describe("fold 3, the address step", () => {
 
   it("labels the form, its state list, its button and its reassurance as the mockup", () => {
     const labels = Array.from(step.querySelectorAll("label")).map((l) => [l.getAttribute("for"), norm(l.textContent)]);
-    expect(Object.entries(addressForm.labels)).toEqual(labels);
+    /* Phone first (D077, founder, 2026-12-02): the name, the child's age and (when missing) the email are asked above
+       the address; they are not in the mockup, which predates the decision. The address labels stay the mockup's. */
+    const { parentName, childAge, email, ...address } = addressForm.labels;
+    expect([parentName, childAge, email]).toEqual(["Your name", "Your child’s age", "Email"]);
+    expect(Object.entries(address)).toEqual(labels);
     expect(addressForm.statePlaceholder).toBe(norm(step.querySelector('option[value=""]')?.textContent));
     expect(addressForm.save).toBe(text(step, 'button[type="submit"]'));
     expect(addressForm.reassurance).toBe(text(step, "form > p"));
@@ -275,6 +279,8 @@ function order(over: Record<string, unknown> = {}) {
       amount_paise: 49_900,
       status: "paid",
       email: "parent@example.com",
+      parent_name: "Priya Menon",
+      child_age: "4",
       address: null,
       created_at: AFTER_CUTOFF,
       ...over,
@@ -310,9 +316,14 @@ describe("/thanks, the page", () => {
     const column = container.querySelector(".ph-no-capture.ph-mask")!;
     expect(column.className).toBe("ph-no-capture ph-mask kh-section ks-thanks");
     const built = column.cloneNode(true) as Element;
+    /* D077: the details fields above the address are not in the mockup (see "labels the form" above); the rest of the
+       column is compared as it always was. */
+    built
+      .querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"]')
+      .forEach((field) => field.closest(".kh-field")!.remove());
     built.querySelectorAll("input[id], select[id]").forEach((field) => field.removeAttribute("id"));
     expect(skeleton(built, SKELETON)).toBe(skeleton(mockupMain(), SKELETON));
-    expect(words(column, { skip: "option" })).toBe(withDeliveryDate(words(mockupMain(), { skip: "option" })));
+    expect(words(built, { skip: "option" })).toBe(withDeliveryDate(words(mockupMain(), { skip: "option" })));
   });
 
   it("renders the /thanks WhatsApp bubble outside the column, carrying ph-no-capture (D050)", async () => {

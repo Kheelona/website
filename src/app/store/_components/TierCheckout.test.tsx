@@ -83,11 +83,8 @@ describe("TierCheckout: the store page's folds for an event tier", () => {
     try {
       const user = userEvent.setup();
       renderCheckout();
-      await user.type(screen.getByLabelText("Your name", { exact: false }), "QA Test Parent");
+      // Phone first (D077): the number is the whole form.
       await user.type(screen.getByLabelText("Indian WhatsApp number", { exact: false }), "9187546483");
-      await user.type(screen.getByLabelText("Email", { exact: false }), "qa@example.com");
-      await user.type(screen.getByLabelText("Your child’s age", { exact: false }), "4");
-      await user.click(screen.getByRole("checkbox"));
       await user.click(screen.getByRole("button", { name: "Pay ₹99 and reserve" }));
       await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
       const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];

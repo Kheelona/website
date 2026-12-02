@@ -53,7 +53,12 @@ export const ThanksPaid: Story = {
             createdAt={order.created_at}
           />
           <AddressStep copy={confirmation.address.empty}>
-            <AddressForm orderRef={order.order_ref} token={token} existing={order.address} />
+            <AddressForm
+              orderRef={order.order_ref}
+              token={token}
+              existing={order.address}
+              details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+            />
           </AddressStep>
           <StepsSection variant="thanks" heading={confirmation.next.heading} steps={fillSteps(confirmation.next.token, { balance })} />
           <HelpBlock copy={confirmation.help} />

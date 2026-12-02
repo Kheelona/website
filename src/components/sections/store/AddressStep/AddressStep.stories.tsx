@@ -26,9 +26,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** No address yet: the approved fold. */
-export const Empty: Story = { args: { children: <AddressForm orderRef="KH-A2B3-C4D5" token="signed-token" /> } };
+export const Empty: Story = { args: { children: <AddressForm orderRef="KH-A2B3-C4D5" token="signed-token" details={{ parentName: "", childAge: "", email: "priya@example.com" }} /> } };
 
 /** An address already on the order: the saved card, with a way back to the form. */
 export const Saved: Story = {
-  args: { copy: confirmation.address.saved, children: <AddressForm orderRef="KH-A2B3-C4D5" token="signed-token" existing={SAVED} /> },
+  args: { copy: confirmation.address.saved, children: <AddressForm orderRef="KH-A2B3-C4D5" token="signed-token" existing={SAVED} details={{ parentName: "Priya Menon", childAge: "4", email: "priya@example.com" }} /> },
 };

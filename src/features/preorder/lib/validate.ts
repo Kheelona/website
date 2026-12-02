@@ -92,6 +92,35 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
   return errors;
 }
 
+/** PHONE FIRST (D077, founder, 2026-12-02): the store asks for the WhatsApp number and nothing else before the payment.
+ *  Razorpay's own window asks the email; the name and the child's age come after paying, with the address. */
+export type PhoneStartInput = Pick<ContactInput, "phone">;
+
+export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
+  return normalisePhone(input.phone)
+    ? {}
+    : { phone: "We need a 10 digit Indian mobile number, the one you use on WhatsApp." };
+}
+
+/** The details asked after payment, beside the address (D077). The email only when the order has none yet: Razorpay
+ *  normally hands it over with the payment. */
+export type DetailsInput = { parentName: string; childAge: string; email: string };
+
+export function validateDetails(input: DetailsInput, needEmail: boolean): FieldErrors<DetailsInput> {
+  const errors: FieldErrors<DetailsInput> = {};
+  const name = input.parentName.trim();
+  if (name.length < 2) errors.parentName = "We need a name to put on the order.";
+  else if (name.length > 80) errors.parentName = "That is longer than we can fit on a label.";
+  const age = input.childAge.trim();
+  if (age.length < 1) errors.childAge = "Tell us your child's age, so we send you the right thing.";
+  else if (age.length > CHILD_AGE_MAX) errors.childAge = "Just the age is enough, like 3, or 2 and 5 for two children.";
+  const email = input.email.trim();
+  if ((needEmail || email) && !looksLikeEmail(email)) {
+    errors.email = "We need an email address, so we can send your confirmation.";
+  }
+  return errors;
+}
+
 export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
   const errors: FieldErrors<AddressInput> = {};
 

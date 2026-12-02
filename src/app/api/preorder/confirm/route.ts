@@ -1,6 +1,6 @@
 import { storeEnv } from "@/lib/store/env";
-import { verifyCheckoutSignature } from "@/lib/store/razorpay";
-import { markPaid, notifyPaid } from "@/lib/store/fulfil";
+import { verifyCheckoutSignature, fetchPaymentEmail } from "@/lib/store/razorpay";
+import { markPaid, notifyPaid, sendLateAck } from "@/lib/store/fulfil";
 import { rateLimit, clientKey } from "@/lib/store/rate-limit";
 import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
 
@@ -42,8 +42,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await markPaid(env, { rzpOrderId: orderId, paymentId });
+    /* Phone first (D077): the store asked only the phone, so the email is read back from the payment Razorpay just
+       took. Null after four seconds at worst, and then the webhook's copy fills it in. */
+    const email = await fetchPaymentEmail(env, paymentId);
+    const result = await markPaid(env, { rzpOrderId: orderId, paymentId, email });
     if (result.outcome === "paid") await notifyPaid(env, result.order);
+    if (result.outcome === "already" && result.late) await sendLateAck(env, result.late);
     /* A browser callback arriving for an order that was refunded or cancelled.
        The webhook path raises the alert; here it is enough not to act on it,
        and above all not to send a receipt. The browser discards this response. */

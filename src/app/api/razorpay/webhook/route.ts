@@ -1,7 +1,7 @@
 import { storeEnv } from "@/lib/store/env";
 import { db } from "@/lib/store/db";
 import { verifyWebhookSignature } from "@/lib/store/razorpay";
-import { markPaid, notifyPaid, markRefunded, markFailed, alertNotPayable } from "@/lib/store/fulfil";
+import { markPaid, notifyPaid, markRefunded, markFailed, alertNotPayable, sendLateAck } from "@/lib/store/fulfil";
 import { json } from "@/lib/store/http";
 
 /** The Razorpay webhook: the guaranteed path to a paid order (§8.25-m).
@@ -128,10 +128,18 @@ export async function POST(request: Request) {
         event.payload?.order?.entity?.receipt ??
         event.payload?.payment?.entity?.notes?.order_ref ??
         null,
+      /* Phone first (D077): the email the buyer typed in Razorpay's window, for an order that has none yet. */
+      email: event.payload?.payment?.entity?.email ?? null,
     });
 
     if (result.outcome === "paid") {
       await notifyPaid(env, result.order);
+      return json(200, { ok: true });
+    }
+
+    if (result.outcome === "already" && result.late) {
+      /* Paid by the browser path before any email was known: this event brought it, so the confirmation goes now. */
+      await sendLateAck(env, result.late);
       return json(200, { ok: true });
     }
 
@@ -174,7 +182,7 @@ type RazorpayWebhook = {
   event: string;
   payload?: {
     payment?: {
-      entity?: { id?: string; order_id?: string; amount?: number; notes?: { order_ref?: string } };
+      entity?: { id?: string; order_id?: string; amount?: number; email?: string; notes?: { order_ref?: string } };
     };
     order?: {
       entity?: {
