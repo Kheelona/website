@@ -60,8 +60,10 @@ D079 (K-242; proposed, pending the founder's one-by-one sign-off before merge; t
   never the typed value or any part of it; Meta receives nothing), a new file because the frozen validate.test.ts takes literal-only
   patches and is untouched.
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): adds `validatePhoneStart` (the number only) and `validateDetails` (name and age, the email when needed) beside the existing functions, which are unchanged.
+
 diff --git a/src/features/preorder/lib/validate.ts b/src/features/preorder/lib/validate.ts
-index a032bbc..9f7b877 100644
+index a032bbc..4f7b74c 100644
 --- a/src/features/preorder/lib/validate.ts
 +++ b/src/features/preorder/lib/validate.ts
 @@ -1,3 +1,4 @@
@@ -129,7 +131,39 @@ index a032bbc..9f7b877 100644
  
    /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
       and a dropdown was the wrong control for it: a parent whose child is two and
-@@ -94,14 +135,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+@@ -91,17 +132,51 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+   return errors;
+ }
+ 
++/** PHONE FIRST (D077, founder, 2026-12-02): the store asks for the WhatsApp number and nothing else before the payment.
++ *  Razorpay's own window asks the email; the name and the child's age come after paying, with the address. */
++export type PhoneStartInput = Pick<ContactInput, "phone">;
++
++export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
++  return normalisePhone(input.phone)
++    ? {}
++    : { phone: "We need a 10 digit Indian mobile number, the one you use on WhatsApp." };
++}
++
++/** The details asked after payment, beside the address (D077). The email only when the order has none yet: Razorpay
++ *  normally hands it over with the payment. */
++export type DetailsInput = { parentName: string; childAge: string; email: string };
++
++export function validateDetails(input: DetailsInput, needEmail: boolean): FieldErrors<DetailsInput> {
++  const errors: FieldErrors<DetailsInput> = {};
++  const name = input.parentName.trim();
++  if (name.length < 2) errors.parentName = "We need a name to put on the order.";
++  else if (name.length > 80) errors.parentName = "That is longer than we can fit on a label.";
++  const age = input.childAge.trim();
++  if (age.length < 1) errors.childAge = "Tell us your child's age, so we send you the right thing.";
++  else if (age.length > CHILD_AGE_MAX) errors.childAge = "Just the age is enough, like 3, or 2 and 5 for two children.";
++  const email = input.email.trim();
++  if ((needEmail || email) && !looksLikeEmail(email)) {
++    errors.email = "We need an email address, so we can send your confirmation.";
++  }
++  return errors;
++}
++
  export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
    const errors: FieldErrors<AddressInput> = {};
  
@@ -151,7 +185,7 @@ index a032bbc..9f7b877 100644
    else if (city.length > 60) errors.city = "Please shorten this a little.";
  
    if (!(INDIAN_STATES as readonly string[]).includes(input.state)) {
-@@ -112,6 +158,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
+@@ -112,6 +187,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
       here saves a parcel from going to a sorting office that does not exist. */
    if (!/^[1-9]\d{5}$/.test(input.pincode.trim())) {
      errors.pincode = "A PIN code is six digits, and never starts with a zero.";

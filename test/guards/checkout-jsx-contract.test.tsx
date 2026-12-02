@@ -24,6 +24,12 @@ import { ROOT, readRepoFile } from "../e2e/support/repo";
  *   /thanks (paid, created, link needed, cannot open): order data only inside the
  *     ph-no-capture ph-mask container, which exists exactly where the order is shown.
  *   Store layout: robots noindex, the policy links.
+ *
+ * D077 (phone first, founder, 2026-12-02, approved in chat: "OK, update the checkout guards for D077"): the store form's
+ * fields became the WhatsApp number alone (no tick), and AddressForm gained the name, the child's age and, when the order
+ * has none, the email. PreorderForm.json and AddressForm.json were re-seeded from the D077 tree with KH_SEED_CONTRACT=1
+ * after deleting them, and the diff against the previous fixtures was reviewed: only those fields changed. The drive code
+ * below fills the D077 forms; every assertion is as it was. OrderSummary, /thanks and the store layout are untouched.
  */
 
 const FIXTURES = "test/guards/fixtures/checkout-contract";
@@ -126,16 +132,8 @@ const TIERS = {
 const gtag = vi.fn();
 
 async function fillValid(container: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
-  const values: Record<string, string> = {
-    parentName: "QA Test Parent",
-    phone: "9187546483",
-    email: "qa@example.com",
-    childAge: "4",
-  };
-  for (const [name, value] of Object.entries(values)) {
-    await user.type(container.querySelector(`[name="${name}"]`)!, value);
-  }
-  await user.click(container.querySelector('[name="accepted"]')!);
+  // D077: the number is the whole form; there is no tick.
+  await user.type(container.querySelector('[name="phone"]')!, "9187546483");
 }
 
 /** The submit button's block (architecture §16.2: "a refund sentence in the same block as the
@@ -181,8 +179,9 @@ async function preorderState(props: (typeof TIERS)[keyof typeof TIERS], state: "
   const user = userEvent.setup();
   const { container } = render(<PreorderForm {...props} />);
   const typedOnce = async () => {
-    await user.type(container.querySelector('[name="parentName"]')!, "Q");
-    await user.type(container.querySelector('[name="email"]')!, "q");
+    // D077: one field, so the "typed twice, counted once" check types into it twice.
+    await user.type(container.querySelector('[name="phone"]')!, "9");
+    await user.type(container.querySelector('[name="phone"]')!, "1");
     return gtag.mock.calls.filter((c) => c[1] === "preorder_form_started").length;
   };
   let formStartedAfterTwoFields: number | null = null;
@@ -273,7 +272,8 @@ describe("checkout-jsx-contract", () => {
 
   it("AddressForm keeps its fields, submit and saved state", () => {
     const out: Record<string, unknown> = {};
-    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" existing={null} />);
+    // D077: a just-paid phone-first order (no name, no age, no email yet), so every field the form can ask is listed.
+    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" existing={null} details={{ parentName: "", childAge: "", email: "" }} />);
     const form = empty.container.querySelector("form");
     out.empty = { forms: empty.container.querySelectorAll("form").length, noValidate: form?.noValidate ?? null, fields: form ? fields(form) : [], submit: submitOf(empty.container) };
     cleanup();
@@ -282,6 +282,7 @@ describe("checkout-jsx-contract", () => {
         orderRef="KH-TEST-0001"
         token="t"
         existing={{ line1: "12 Test Road", line2: "", city: "Bengaluru", state: "Karnataka", pincode: "560076" }}
+        details={{ parentName: "QA Test Parent", childAge: "4", email: "qa@example.com" }}
       />,
     );
     out.saved = {

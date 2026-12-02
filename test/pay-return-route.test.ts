@@ -38,7 +38,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/store/env", () => ({ storeEnv: mocks.storeEnv }));
-vi.mock("@/lib/store/fulfil", () => ({ markPaid: mocks.markPaid, notifyPaid: mocks.notifyPaid }));
+vi.mock("@/lib/store/fulfil", () => ({ markPaid: mocks.markPaid, notifyPaid: mocks.notifyPaid, sendLateAck: vi.fn() }));
+/* Phone first (D077): the route reads the payment's email back from Razorpay; never over the network in a test. */
+vi.mock("@/lib/store/razorpay", async (real) => ({
+  ...(await real<typeof import("@/lib/store/razorpay")>()),
+  fetchPaymentEmail: vi.fn(async () => "parent@example.com"),
+}));
 vi.mock("@/lib/store/db", () => ({
   db: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.lookup }) }) }) }),
 }));
@@ -87,7 +92,7 @@ describe("POST /pay/return: a verified payment", () => {
     mocks.markPaid.mockResolvedValue({ outcome: "paid", order: { order_ref: ORDER_REF } });
     const response = await POST(post(success()));
 
-    expect(mocks.markPaid).toHaveBeenCalledWith(fakeEnv, { rzpOrderId: ORDER_ID, paymentId: PAYMENT_ID });
+    expect(mocks.markPaid).toHaveBeenCalledWith(fakeEnv, { rzpOrderId: ORDER_ID, paymentId: PAYMENT_ID, email: "parent@example.com" });
     expect(mocks.notifyPaid).toHaveBeenCalledTimes(1);
     expect(mocks.notifyPaid).toHaveBeenCalledWith(fakeEnv, { order_ref: ORDER_REF });
 

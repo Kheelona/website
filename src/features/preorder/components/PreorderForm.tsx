@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Alert } from "@/components/ui/Alert/Alert";
-import { Checkbox } from "@/components/ui/Checkbox/Checkbox";
 import { Field } from "@/components/ui/Field/Field";
 import { checkoutPrices, checkoutWords } from "@/components/sections/store/StoreDetails/checkout-words";
 import type { PreorderFormCopy } from "@/components/sections/store/StoreDetails/store-details.types";
@@ -12,13 +11,10 @@ import { BALANCE_PRICE } from "@/config/site";
 import { MARKETING_ORIGIN } from "@/config/env";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import {
-  validateContact,
-  emailRefusal,
-  normaliseEmail,
+  validatePhoneStart,
   normalisePhone,
   hasErrors,
-  CHILD_AGE_MAX,
-  type ContactInput,
+  type PhoneStartInput,
   type FieldErrors,
 } from "../lib/validate";
 import { startCheckout } from "../lib/checkout";
@@ -38,6 +34,10 @@ import { PayRecoveryNotice } from "./PayRecoveryNotice";
 import { payReturnUrl, prefersRedirectCheckout } from "./redirect-checkout";
 
 /** The pre-order form (§8.25-s).
+ *
+ *  PHONE FIRST SINCE D077 (founder, 2026-12-02): one field, the WhatsApp number, and the pay button. Razorpay's own
+ *  window asks the email; the name and the child's age are asked after paying, with the address (AddressForm). The
+ *  tick became a sentence beside the button: paying is the acceptance. The rest of this note is the history.
  *
  *  Four fields and one tick, which is the whole of it. The founder's call, and
  *  the right one: every extra field costs completions, and the two things we
@@ -97,7 +97,7 @@ export function PreorderForm({
    *  the store's trust row, payment window line and help line (PayBeside). */
   beside?: ReactNode;
 }) {
-  const [errors, setErrors] = useState<FieldErrors<ContactInput>>({});
+  const [errors, setErrors] = useState<FieldErrors<PhoneStartInput>>({});
   const [state, setState] = useState<"idle" | "working" | "paying">("idle");
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -135,15 +135,9 @@ export function PreorderForm({
     setFailure(null);
 
     const form = new FormData(event.currentTarget);
-    const contact: ContactInput = {
-      parentName: String(form.get("parentName") ?? ""),
-      phone: String(form.get("phone") ?? ""),
-      email: normaliseEmail(String(form.get("email") ?? "")),
-      childAge: String(form.get("childAge") ?? ""),
-      accepted: form.get("accepted") === "on",
-    };
+    const contact: PhoneStartInput = { phone: String(form.get("phone") ?? "") };
 
-    const found = validateContact(contact);
+    const found = validatePhoneStart(contact);
     setErrors(found);
     if (hasErrors(found)) {
       /* Move the reader to the first problem. Without this, an error above the
@@ -157,7 +151,7 @@ export function PreorderForm({
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
          task 6.2; architecture §8.2). When the email is among them, one of four
          fixed codes says why (D079), never the address; undefined is dropped. */
-      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: emailRefusal(contact.email) ?? undefined });
+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
       return;
     }
 
@@ -213,7 +207,7 @@ export function PreorderForm({
           preorderAnalytics.dismissed(tier);
           setState("idle");
           setFailure(
-            "You closed the payment window, and nothing was charged. Your details are still here when you want to finish.",
+            "You closed the payment window, and nothing was charged. Your number is still here when you want to finish.",
           );
         },
         onPaid: (paid) => {
@@ -283,11 +277,8 @@ export function PreorderForm({
         razorpayOrderId: resume.rzpOrderId,
         amountPaise: resume.amountPaise,
         orderRef: resume.orderRef,
-        prefill: {
-          name: String(typed.get("parentName") ?? "").trim() || undefined,
-          email: normaliseEmail(String(typed.get("email") ?? "")) || undefined,
-          contact: normalisePhone(String(typed.get("phone") ?? "")),
-        },
+        /* Phone first (D077): only the number; Razorpay's window asks the email. */
+        prefill: { contact: normalisePhone(String(typed.get("phone") ?? "")) },
         tier,
         callbackUrl: prefersRedirectCheckout(navigator.userAgent) ? payReturnUrl(window.location.origin) : undefined,
         onDismiss: () => {
@@ -320,15 +311,6 @@ export function PreorderForm({
 
   return (
     <form ref={draftRef} onSubmit={onSubmit} onChange={onFirstChange} noValidate className="ks-form">
-      <Field
-        label={copy.labels.parentName}
-        name="parentName"
-        type="text"
-        required
-        autoComplete="name"
-        maxLength={80}
-        error={errors.parentName}
-      />
       {/* The +91 is decoration (the tel-in variant): the value is what the parent
           types, and the shared validator still accepts +91, 0 and spaces. */}
       <Field
@@ -342,45 +324,18 @@ export function PreorderForm({
         hint={copy.hints.phone[mode]}
         error={errors.phone}
       />
-      <Field
-        label={copy.labels.email}
-        name="email"
-        type="email"
-        inputMode="email"
-        required
-        autoComplete="email"
-        hint={copy.hints.email}
-        error={errors.email}
-      />
-      {/* A blank, not a picker, since 2026-08-23 (founder call). */}
-      <Field
-        label={copy.labels.childAge}
-        name="childAge"
-        type="text"
-        required
-        maxLength={CHILD_AGE_MAX}
-        hint={copy.hints.childAge}
-        error={errors.childAge}
-      />
-
-      <Checkbox
-        consent
-        name="accepted"
-        error={errors.accepted}
-        label={
-          <>
-            {copy.consent.lead}{" "}
-            <PolicyLink href="/terms" note={copy.newTabNote}>
-              {copy.consent.terms}
-            </PolicyLink>{" "}
-            {copy.consent.join}{" "}
-            <PolicyLink href="/refund" note={copy.newTabNote}>
-              {copy.consent.refund}
-            </PolicyLink>
-            {copy.consent.tail}
-          </>
-        }
-      />
+      {/* Phone first (D077): the tick box is now this sentence; paying is the acceptance. */}
+      <p className="kh-body-s ks-muted ks-consent">
+        {copy.consent.lead}{" "}
+        <PolicyLink href="/terms" note={copy.newTabNote}>
+          {copy.consent.terms}
+        </PolicyLink>{" "}
+        {copy.consent.join}{" "}
+        <PolicyLink href="/refund" note={copy.newTabNote}>
+          {copy.consent.refund}
+        </PolicyLink>
+        {copy.consent.tail}
+      </p>
 
       {failure ? (
         /* A DS danger Alert (role=alert) so it is announced, and not only for a
@@ -443,7 +398,7 @@ type CreateOrderResponse = {
   addressToken?: string;
   prefill?: { name?: string; email?: string; contact?: string | null };
   message?: string;
-  errors?: FieldErrors<ContactInput>;
+  errors?: FieldErrors<PhoneStartInput>;
 };
 
 /** The campaign carried by the store URL, which on most real journeys is

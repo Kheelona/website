@@ -1,0 +1,32 @@
+Reviewed diff of src/app/api/preorder/confirm/route.ts against archive/pre-reset-2026-10-10 (checkout-freeze, ADR-013 class 1).
+Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/app/api/preorder/confirm/route.ts (keep this header above it).
+
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): before `markPaid`, the browser path reads the buyer's email back from the payment (`fetchPaymentEmail`, 4 s timeout, never throws) and passes it in; an `already` outcome carrying `late` sends the confirmation that was skipped (`sendLateAck`). The signature check, the rate limit and every response are unchanged.
+
+diff --git a/src/app/api/preorder/confirm/route.ts b/src/app/api/preorder/confirm/route.ts
+index ab8be3b9..69703ee4 100644
+--- a/src/app/api/preorder/confirm/route.ts
++++ b/src/app/api/preorder/confirm/route.ts
+@@ -1,6 +1,6 @@
+ import { storeEnv } from "@/lib/store/env";
+-import { verifyCheckoutSignature } from "@/lib/store/razorpay";
+-import { markPaid, notifyPaid } from "@/lib/store/fulfil";
++import { verifyCheckoutSignature, fetchPaymentEmail } from "@/lib/store/razorpay";
++import { markPaid, notifyPaid, sendLateAck } from "@/lib/store/fulfil";
+ import { rateLimit, clientKey } from "@/lib/store/rate-limit";
+ import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
+ 
+@@ -42,8 +42,12 @@ export async function POST(request: Request) {
+   }
+ 
+   try {
+-    const result = await markPaid(env, { rzpOrderId: orderId, paymentId });
++    /* Phone first (D077): the store asked only the phone, so the email is read back from the payment Razorpay just
++       took. Null after four seconds at worst, and then the webhook's copy fills it in. */
++    const email = await fetchPaymentEmail(env, paymentId);
++    const result = await markPaid(env, { rzpOrderId: orderId, paymentId, email });
+     if (result.outcome === "paid") await notifyPaid(env, result.order);
++    if (result.outcome === "already" && result.late) await sendLateAck(env, result.late);
+     /* A browser callback arriving for an order that was refunded or cancelled.
+        The webhook path raises the alert; here it is enough not to act on it,
+        and above all not to send a receipt. The browser discards this response. */

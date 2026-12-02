@@ -114,7 +114,7 @@ describe("/thanks, in every state", () => {
   const liveSession = () => formatThanksSession(REF, signAddressToken(fakeEnv.signingSecret, REF, Date.now() + 3_600_000))!;
   const order = (over: Record<string, unknown> = {}) => {
     results["preorders.select"] = {
-      data: { order_ref: REF, tier: "launch", amount_paise: 49_900, status: "paid", email: "parent@example.com", address: null, created_at: "2026-11-20T10:00:00Z", ...over },
+      data: { order_ref: REF, tier: "launch", amount_paise: 49_900, status: "paid", email: "parent@example.com", parent_name: "Priya Menon", child_age: "4", address: null, created_at: "2026-11-20T10:00:00Z", ...over },
     };
   };
   const states: [string, () => void][] = [

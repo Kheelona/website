@@ -8,7 +8,9 @@ import { DRAFT_KEY, DRAFT_TTL_MS } from "@/features/preorder/components/form-dra
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /**
- * The pre-order form keeps the name, phone and email in this tab (D070 / B3; K-171).
+ * The pre-order form keeps the name, phone and email in this tab (D070 / B3; K-171). Since D077 (phone first,
+ * 2026-12-02) the form has one field, the WhatsApp number, so that is the one the draft fills and saves; the stored shape
+ * (`form-draft.ts`) is unchanged, its name and email simply empty.
  *
  * Drives the real `PreorderForm` with real typing, in jsdom, against jsdom's own `sessionStorage`. The helper's own
  * rules (shape, expiry, storage that throws) are proved in `preorder-form-draft.test.ts`; this file proves the form
@@ -25,11 +27,7 @@ const MINUTE = 60 * 1000;
 const DRAFT = { v: 1, savedAt: NOW.getTime(), parentName: "Asha Probe", phone: "9000000001", email: "asha@example.com" };
 
 const label = (text: string) => screen.getByLabelText(text, { exact: false }) as HTMLInputElement;
-const nameField = () => label("Your name");
 const phoneField = () => label("WhatsApp number");
-const emailField = () => label("Email");
-const ageField = () => label("Your child’s age");
-const tick = () => screen.getByRole("checkbox") as HTMLInputElement;
 
 const seed = (draft: Record<string, unknown> = DRAFT) => sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 const stored = () => JSON.parse(sessionStorage.getItem(DRAFT_KEY)!) as Record<string, unknown>;
@@ -61,28 +59,25 @@ const trackerTraffic = () => JSON.stringify([gtag.mock.calls, fbq.mock.calls, ca
 const trackedNames = () => [...gtag.mock.calls.map((c) => c[1]), ...capture.mock.calls.map((c) => c[0])];
 
 describe("a stored draft comes back when the form appears", () => {
-  it("fills the name, phone and email, and leaves the child's age empty and the tick unticked", async () => {
+  it("fills the WhatsApp number, the form's only field (D077)", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     seed();
-    render(<PreorderForm tier="launch" amountLabel="₹499" />);
+    const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    expect(nameField().value).toBe("Asha Probe");
     expect(phoneField().value).toBe("9000000001");
-    expect(emailField().value).toBe("asha@example.com");
-    expect(ageField().value).toBe("");
-    expect(tick().checked).toBe(false);
+    expect(container.querySelectorAll("input:not([type=hidden])")).toHaveLength(1);
   });
 
-  it("does not put back a child's age even if one is somehow in the stored value", () => {
+  it("puts nothing anywhere else even if the stored value carries a name, email, age or tick", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     seed({ ...DRAFT, childAge: "4", accepted: true });
-    render(<PreorderForm tier="launch" amountLabel="₹499" />);
+    const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    expect(nameField().value).toBe("Asha Probe");
-    expect(ageField().value).toBe("");
-    expect(tick().checked).toBe(false);
+    expect(phoneField().value).toBe("9000000001");
+    expect(container.textContent).not.toContain("Asha");
+    expect(container.querySelector('[type="checkbox"]')).toBeNull();
   });
 
   it("is not a change by the person: nothing is sent to any tracker, and the first real keystroke still starts the form", async () => {
@@ -97,7 +92,7 @@ describe("a stored draft comes back when the form appears", () => {
     expect(fbq).not.toHaveBeenCalled();
 
     // The person's first keystroke: preorder_form_started, once, with the tier and nothing they typed.
-    await user.type(ageField(), "3");
+    await user.type(phoneField(), "3");
     expect(gtag.mock.calls.filter((c) => c[1] === "preorder_form_started")).toHaveLength(1);
     expect(gtag.mock.calls.find((c) => c[1] === "preorder_form_started")![2]).toEqual({ tier: "launch" });
     expect(capture.mock.calls.filter((c) => c[0] === "preorder_form_started")).toHaveLength(1);
@@ -119,13 +114,11 @@ describe("a stored draft comes back when the form appears", () => {
     seed();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    expect(nameField().value).toBe("");
     expect(phoneField().value).toBe("");
-    expect(emailField().value).toBe("");
     expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 
-  it("keeps a value the browser already put in a field before the page woke up (autofill on a server-rendered form)", async () => {
+  it("keeps a number the browser's autofill already put in the field before the page woke up", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     seed();
@@ -133,7 +126,7 @@ describe("a stored draft comes back when the form appears", () => {
     const host = document.createElement("div");
     host.innerHTML = renderToString(<PreorderForm tier="launch" amountLabel="₹499" />);
     document.body.appendChild(host);
-    (host.querySelector('[name="email"]') as HTMLInputElement).value = "autofill@example.com";
+    (host.querySelector('[name="phone"]') as HTMLInputElement).value = "+91 98765 43210";
 
     const problems = vi.spyOn(console, "error").mockImplementation(() => {});
     let root!: Root;
@@ -141,11 +134,7 @@ describe("a stored draft comes back when the form appears", () => {
       root = hydrateRoot(host, <PreorderForm tier="launch" amountLabel="₹499" />);
     });
 
-    const value = (name: string) => (host.querySelector(`[name="${name}"]`) as HTMLInputElement).value;
-    expect(value("email")).toBe("autofill@example.com");
-    expect(value("parentName")).toBe("Asha Probe");
-    expect(value("phone")).toBe("9000000001");
-    expect(value("childAge")).toBe("");
+    expect((host.querySelector('[name="phone"]') as HTMLInputElement).value).toBe("+91 98765 43210");
     expect(problems).not.toHaveBeenCalled(); // no hydration mismatch from the restore
     expect(trackedNames()).toEqual([]);
 
@@ -154,91 +143,56 @@ describe("a stored draft comes back when the form appears", () => {
   });
 });
 
-describe("the form saves the three fields as they are typed, and never the child's age", () => {
-  it("writes one key with the name, phone and email, and no age and no tick", async () => {
+describe("the form saves the number as it is typed", () => {
+  it("writes one key, in the draft's own shape, with the number and nothing typed elsewhere", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    await user.type(nameField(), "Asha Probe");
     await user.type(phoneField(), "9000000001");
-    await user.type(emailField(), "asha@example.com");
-    await user.type(ageField(), "2.5 years");
-    await user.click(tick());
 
     expect(sessionStorage.length).toBe(1);
     expect(sessionStorage.key(0)).toBe("kh_preorder_draft");
     const draft = stored();
     expect(Object.keys(draft).sort()).toEqual(["email", "parentName", "phone", "savedAt", "v"]);
-    expect(draft).toMatchObject({ v: 1, parentName: "Asha Probe", phone: "9000000001", email: "asha@example.com" });
-    expect(sessionStorage.getItem(DRAFT_KEY)).not.toContain("2.5");
+    expect(draft).toMatchObject({ v: 1, parentName: "", phone: "9000000001", email: "" });
     expect(localStorage.length).toBe(0);
     expect(document.cookie).toBe("");
   });
 
-  it("stores nothing when only the child's age is typed", async () => {
-    const user = userEvent.setup();
+  it("stores nothing before a number is typed", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-
-    await user.type(ageField(), "3");
-    await user.click(tick());
-
     expect(sessionStorage.length).toBe(0);
   });
 
-  it("does not even look at the child's age: typing it neither rewrites the draft nor extends its 30 minutes", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const tenMinutesAgo = NOW.getTime() - 10 * MINUTE;
-    vi.setSystemTime(NOW);
-    seed({ ...DRAFT, savedAt: tenMinutesAgo });
+  it("drops the key again when the parent empties the number", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    await user.type(ageField(), "3");
-    expect(stored().savedAt).toBe(tenMinutesAgo);
-
-    await user.type(nameField(), "!");
-    expect(stored().savedAt).toBe(NOW.getTime()); // a change to the name does
-    expect(stored().parentName).toBe("Asha Probe!");
-  });
-
-  it("drops the key again when the parent empties the three fields", async () => {
-    const user = userEvent.setup();
-    render(<PreorderForm tier="launch" amountLabel="₹499" />);
-
-    await user.type(nameField(), "Asha");
+    await user.type(phoneField(), "9000");
     expect(sessionStorage.getItem(DRAFT_KEY)).not.toBeNull();
-    await user.clear(nameField());
+    await user.clear(phoneField());
     expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 
-  it("gives back the three fields after a reload of the tab, with the age empty", async () => {
+  it("gives back the number after a reload of the tab", async () => {
     const user = userEvent.setup();
     const first = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    await user.type(nameField(), "Asha Probe");
     await user.type(phoneField(), "9000000001");
-    await user.type(emailField(), "asha@example.com");
-    await user.type(ageField(), "2.5");
     first.unmount(); // the tab reloads: the DOM is gone, sessionStorage stays
 
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    expect(nameField().value).toBe("Asha Probe");
     expect(phoneField().value).toBe("9000000001");
-    expect(emailField().value).toBe("asha@example.com");
-    expect(ageField().value).toBe("");
   });
 
-  it("sends the typed values to no tracker (only the tier-only form_started goes out)", async () => {
+  it("sends the typed number to no tracker (only the tier-only form_started goes out)", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
-    await user.type(nameField(), "Asha Probe");
     await user.type(phoneField(), "9000000001");
-    await user.type(emailField(), "asha@example.com");
-    await user.type(ageField(), "2.5");
 
     expect(trackedNames()).toEqual(["preorder_form_started", "preorder_form_started"]);
     const traffic = trackerTraffic();
-    for (const secret of ["Asha", "9000000001", "asha@example.com", "2.5", DRAFT_KEY]) expect(traffic).not.toContain(secret);
+    for (const secret of ["9000000001", DRAFT_KEY]) expect(traffic).not.toContain(secret);
   });
 });
 
@@ -290,11 +244,7 @@ function fakePaymentWindow(outcome: "pays" | "is closed") {
 }
 
 async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(nameField(), "Asha Probe");
   await user.type(phoneField(), "9187546483");
-  await user.type(emailField(), "asha@example.com");
-  await user.type(ageField(), "2.5");
-  await user.click(tick());
   expect(sessionStorage.getItem(DRAFT_KEY)).not.toBeNull(); // there while the parent is paying
   await user.click(screen.getByRole("button", { name: /Pay ₹499/ }));
 }
@@ -322,17 +272,17 @@ describe("the payment window", () => {
     expect(assign).toHaveBeenCalledWith("/thanks?ref=KH-A2B3-C4D5&t=1.probe-token");
   });
 
-  it("keeps the draft when the parent closes the payment window: their details are still here", async () => {
+  it("keeps the draft when the parent closes the payment window: their number is still here", async () => {
     const assign = fakePaymentWindow("is closed");
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
     await fillAndSubmit(user);
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your details are still here when you want to finish."));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your number is still here when you want to finish."));
 
     expect(assign).not.toHaveBeenCalled();
-    expect(stored()).toMatchObject({ parentName: "Asha Probe", phone: "9187546483", email: "asha@example.com" });
-    expect(nameField().value).toBe("Asha Probe");
+    expect(stored()).toMatchObject({ phone: "9187546483" });
+    expect(phoneField().value).toBe("9187546483");
   });
 });
 
@@ -344,11 +294,9 @@ describe("storage that the browser refuses", () => {
     const user = userEvent.setup();
     expect(() => render(<PreorderForm tier="launch" amountLabel="₹499" />)).not.toThrow();
 
-    await user.type(nameField(), "Asha Probe");
-    await user.type(emailField(), "asha@example.com");
+    await user.type(phoneField(), "9187546483");
 
-    expect(nameField().value).toBe("Asha Probe");
-    expect(emailField().value).toBe("asha@example.com");
+    expect(phoneField().value).toBe("9187546483");
     expect(gtag.mock.calls.filter((c) => c[1] === "preorder_form_started")).toHaveLength(1);
   });
 });

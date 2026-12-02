@@ -10,8 +10,11 @@ import { addressForm as copy } from "@/content/en-IN/store/address-form";
 import { INDIAN_STATES } from "../lib/india";
 import {
   validateAddress,
+  validateDetails,
   hasErrors,
+  CHILD_AGE_MAX,
   type AddressInput,
+  type DetailsInput,
   type FieldErrors,
 } from "../lib/validate";
 import { preorderAnalytics } from "../lib/analytics";
@@ -37,18 +40,29 @@ import { preorderAnalytics } from "../lib/analytics";
  *  the saved state a DS card. The words come from content
  *  (src/content/en-IN/store/address-form.ts, words only); the handler's own
  *  failure lines stay where the frozen logic has them. Layout classes are
- *  styled by the AddressStep section around the form. */
+ *  styled by the AddressStep section around the form.
+ *
+ *  PHONE FIRST (D077, founder, 2026-12-02): the store asks only the phone before paying, so this form also asks the
+ *  parent's name and the child's age, above the address, and the email when Razorpay handed none over. All of it is
+ *  saved together by /api/preorder/address with the same signed token. An order that already has its details and its
+ *  address opens on the saved card, as before. */
 export function AddressForm({
   orderRef,
   token,
   existing,
+  details,
 }: {
   orderRef: string;
   token: string;
   existing?: AddressInput | null;
+  /** The order's details as they are now: empty strings until the parent gives them here (D077). */
+  details?: DetailsInput;
 }) {
-  const [errors, setErrors] = useState<FieldErrors<AddressInput>>({});
-  const [state, setState] = useState<"idle" | "saving" | "saved">(existing ? "saved" : "idle");
+  const known = details ?? { parentName: "", childAge: "", email: "" };
+  const needEmail = !known.email;
+  const complete = Boolean(existing && known.parentName && known.childAge);
+  const [errors, setErrors] = useState<FieldErrors<AddressInput & DetailsInput>>({});
+  const [state, setState] = useState<"idle" | "saving" | "saved">(complete ? "saved" : "idle");
   const [failure, setFailure] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -64,7 +78,12 @@ export function AddressForm({
       pincode: String(form.get("pincode") ?? ""),
     };
 
-    const found = validateAddress(address);
+    const typed: DetailsInput = {
+      parentName: String(form.get("parentName") ?? ""),
+      childAge: String(form.get("childAge") ?? ""),
+      email: needEmail ? String(form.get("email") ?? "") : "",
+    };
+    const found = { ...validateDetails(typed, needEmail), ...validateAddress(address) };
     setErrors(found);
     if (hasErrors(found)) {
       document.querySelector("[aria-invalid='true']")?.scrollIntoView({
@@ -79,9 +98,9 @@ export function AddressForm({
       const response = await fetch("/api/preorder/address", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ orderRef, token, ...address }),
+        body: JSON.stringify({ orderRef, token, ...typed, ...address }),
       });
-      const data = (await response.json()) as { message?: string; errors?: FieldErrors<AddressInput> };
+      const data = (await response.json()) as { message?: string; errors?: FieldErrors<AddressInput & DetailsInput> };
 
       if (!response.ok) {
         if (data.errors) setErrors(data.errors);
@@ -124,6 +143,36 @@ export function AddressForm({
   return (
     <form onSubmit={onSubmit} noValidate className="ks-form ks-addr">
       <Field
+        label={copy.labels.parentName}
+        name="parentName"
+        required
+        autoComplete="name"
+        defaultValue={known.parentName}
+        maxLength={80}
+        error={errors.parentName}
+      />
+      <Field
+        label={copy.labels.childAge}
+        name="childAge"
+        required
+        maxLength={CHILD_AGE_MAX}
+        defaultValue={known.childAge}
+        hint={copy.hints.childAge}
+        error={errors.childAge}
+      />
+      {needEmail ? (
+        <Field
+          label={copy.labels.email}
+          name="email"
+          type="email"
+          inputMode="email"
+          required
+          autoComplete="email"
+          hint={copy.hints.email}
+          error={errors.email}
+        />
+      ) : null}
+      <Field
         label={copy.labels.line1}
         name="line1"
         required
@@ -161,10 +210,13 @@ export function AddressForm({
           error={errors.city}
         />
       </div>
+      {/* address-level1 lets iPhone and Android autofill pick the state from a saved address (D077: autofill on every
+          field the store asks; the options are the plain state names autofill matches against). */}
       <Select
         label={copy.labels.state}
         name="state"
         required
+        autoComplete="address-level1"
         options={INDIAN_STATES}
         defaultValue={existing?.state}
         error={errors.state}
