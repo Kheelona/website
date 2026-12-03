@@ -129,7 +129,13 @@ const COPY = {
         ["/talking-toys-that-talk-back", "Talking toys: a toy that repeats, or a toy that talks back?"],
         ["/talking-soft-toys-and-bunnies", "Talking soft toys and bunnies: recorded voice or real conversation?"],
         ["/ai-robot-or-ai-plush", "AI robot or AI plush for a 3 to 7 year old?"],
+        ["/learning-toys-for-4-and-5-year-olds", "Learning toys for 4 and 5 year olds, skill by skill"],
       ],
+    },
+    /* K-207: the bedtime-stories page in its own one-line list after "Buying guides" (sprint-2 link plan, pick (a)). */
+    readAloud: {
+      heading: "Read aloud",
+      links: [["/short-bedtime-stories-for-kids", "Short bedtime stories for kids aged 3 to 7"]],
     },
   },
   published: "First published",
@@ -691,6 +697,14 @@ ${sections.join("\n")}
     <h2 class="h3" id="buying-guides-title">${esc(H.buying.heading)}</h2>
     <ul class="faq splitrows">
 ${H.buying.links.map(([href, text]) => `      <li><a class="link" href="${href}" data-ph-capture-attribute-guides="stories"><span>${esc(text)}&nbsp;<span aria-hidden="true">→</span></span></a></li>`).join("\n")}
+    </ul>
+  </div>
+</section>
+<section class="section faqs" id="read-aloud" aria-labelledby="read-aloud-title">
+  <div class="wrap faqs__grid">
+    <h2 class="h3" id="read-aloud-title">${esc(H.readAloud.heading)}</h2>
+    <ul class="faq splitrows">
+${H.readAloud.links.map(([href, text]) => `      <li><a class="link" href="${href}" data-ph-capture-attribute-guides="stories"><span>${esc(text)}&nbsp;<span aria-hidden="true">→</span></span></a></li>`).join("\n")}
     </ul>
   </div>
 </section>

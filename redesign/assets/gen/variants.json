@@ -4,6 +4,16 @@
   "sha": "ad82a67cf2fa4a57",
   "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
  },
+ "assets/img/guide/learning-toys-for-4-and-5-year-olds-1200-960w.webp": {
+  "from": "assets/img/guide/learning-toys-for-4-and-5-year-olds-1200.webp",
+  "sha": "f122b88951382ce5",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/guide/short-bedtime-stories-for-kids-1200-960w.webp": {
+  "from": "assets/img/guide/short-bedtime-stories-for-kids-1200.webp",
+  "sha": "366a39c03ed2bba7",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
  "assets/img/guide/talking-soft-toys-and-bunnies-1200-960w.webp": {
   "from": "assets/img/guide/talking-soft-toys-and-bunnies-1200.webp",
   "sha": "ee993e7889c2b6e3",
