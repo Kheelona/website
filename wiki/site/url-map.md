@@ -290,6 +290,14 @@ is also matched by the `/category/:slug` rule below it; harmless.
 | `/products` | 404 | no |
 | `/pricing` | 404 | no (`/pricing.md` exists) |
 | `/how`, `/story` | 404 | no (mid-version routes, section 7) |
+| `/refund-policy`, `/english-refund-policy` | 404 until K-231 (4 Dec 2026), now 308 → `/refund` | no. Old Wix policy paths, in Ahrefs' 404 list (crawl to 2 Dec); founder approved the redirects 4 Dec 2026 (`src/config/redirects.ts`, `test/guards/redirect-hops.test.ts`) |
+| `/shipping-policy`, `/english-shipping-policy` | 404 until K-231 (4 Dec 2026), now 308 → `/shipping` | no. Old Wix policy paths (Ahrefs, K-231) |
+| `/english-terms-conditions` | 404 until K-231 (4 Dec 2026), now 308 → `/terms` | no. Old Wix path (Ahrefs, K-231); `/terms-conditions` already went to `/terms` |
+| `/terms-and-conditions` | 404 until K-231 (4 Dec 2026), now 308 → `/terms` | 1 visitor in 7 days (Ahrefs Web Analytics, to 3 Dec). A guess at the terms page |
+| `/english-privacy-policy` | 404 until K-231 (4 Dec 2026), now 308 → `/privacy` | no. Old Wix path (Ahrefs, K-231); `/privacy-policy` already went to `/privacy` |
+| `/how-it-works` | 404 until K-231 (4 Dec 2026), now 308 → `/products/khelu` | no. Old Wix page (Ahrefs, K-231); the product page is where the site's "See how Khelu works" buttons point |
+| `/shop/<slug>` (`lumi-coral-pink`, `lumi-sky-blue`, `lumi-mint-green`) | 404 until K-231 (4 Dec 2026), now 308 → `/products/khelu` (rule `/shop/:slug([^.]+)`) | no. Old Wix product pages of the Lumi colours (Ahrefs, K-231); `/shop` itself already went to `/products/khelu` |
+| `/blog-feed.xml` | 404 until K-231 (4 Dec 2026), now 308 → `/stories` | no. The Wix blog's RSS file (Ahrefs, K-231); the site has no feed |
 
 The 404 page is the marketing one, title "Page not found · Kheelona", server-rendered. Whether to
 redirect the guessable ones (`/kheelu`, `/careers`) is [open questions](../open-questions.md) G8.

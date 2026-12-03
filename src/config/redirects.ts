@@ -178,6 +178,24 @@ const RULES: readonly RedirectRule[] = [
   { source: "/careers", destination: "/team", permanent: true },
   { source: "/jobs", destination: "/team", permanent: true },
   { source: "/pricing", destination: "/products/khelu#offer", permanent: true },
+
+  /* More old Wix paths that answered 404 (K-231, approved by the founder 4 Dec 2026): Ahrefs' crawler still fetches
+     them (its 404 list on 3 Dec was exactly these, all on the apex), plus `/terms-and-conditions`, typed by a visitor.
+     One hop each to the live page that answers the same question. The `english-` copies are the Wix language prefix.
+     `/how-it-works` goes to the product page, where every "See how Khelu works" button on the site already points.
+     `/shop/<slug>` were the Wix product pages of the old Lumi colours (`lumi-coral-pink`, `lumi-sky-blue`,
+     `lumi-mint-green`), with the same `[^.]+` guard as `/product/` above. `/blog-feed.xml` was the Wix blog's RSS
+     file; this site has no feed, so it lands on the stories hub. */
+  { source: "/refund-policy", destination: "/refund", permanent: true },
+  { source: "/english-refund-policy", destination: "/refund", permanent: true },
+  { source: "/shipping-policy", destination: "/shipping", permanent: true },
+  { source: "/english-shipping-policy", destination: "/shipping", permanent: true },
+  { source: "/english-terms-conditions", destination: "/terms", permanent: true },
+  { source: "/terms-and-conditions", destination: "/terms", permanent: true },
+  { source: "/english-privacy-policy", destination: "/privacy", permanent: true },
+  { source: "/how-it-works", destination: "/products/khelu", permanent: true },
+  { source: "/shop/:slug([^.]+)", destination: "/products/khelu", permanent: true },
+  { source: "/blog-feed.xml", destination: "/stories", permanent: true },
 ];
 
 /** The Wix site lived on `www`, so its old links do too. Today Vercel's domain

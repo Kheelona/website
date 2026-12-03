@@ -158,6 +158,19 @@ const LEGACY: [string, string][] = [
   /* D070 / C4 (human, 24 Nov: "Don't drop kheelu. Redirect it."): the product page moved to /products/khelu; the address it
      had keeps working through one hop. The page itself, /products/khelu, is no rule and is not a row here. */
   ["/products/kheelu", "/products/khelu"],
+  /* K-231 (founder, 4 Dec 2026): more old Wix paths that answered 404, one row per source (each Lumi colour too). */
+  ["/refund-policy", "/refund"],
+  ["/english-refund-policy", "/refund"],
+  ["/shipping-policy", "/shipping"],
+  ["/english-shipping-policy", "/shipping"],
+  ["/english-terms-conditions", "/terms"],
+  ["/terms-and-conditions", "/terms"],
+  ["/english-privacy-policy", "/privacy"],
+  ["/how-it-works", "/products/khelu"],
+  ["/shop/lumi-coral-pink", "/products/khelu"],
+  ["/shop/lumi-sky-blue", "/products/khelu"],
+  ["/shop/lumi-mint-green", "/products/khelu"],
+  ["/blog-feed.xml", "/stories"],
 ];
 
 /* Each sample plain, with a trailing slash, and with a campaign query that must
