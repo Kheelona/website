@@ -53,6 +53,15 @@
    "ogImage": "/og/kheelu.jpg"
   },
   {
+   "path": "/learning-toys-for-4-and-5-year-olds",
+   "file": "learning-toys-for-4-and-5-year-olds/index.html",
+   "type": "page",
+   "indexable": true,
+   "title": "Learning toys for 4 and 5 year olds, skill by skill",
+   "lastmod": "2026-12-04",
+   "ogImage": "/og/learning-toys-for-4-and-5-year-olds.jpg"
+  },
+  {
    "path": "/privacy",
    "file": "privacy/index.html",
    "type": "page",
@@ -107,12 +116,21 @@
    "ogImage": "/og/kheelu.jpg"
   },
   {
+   "path": "/short-bedtime-stories-for-kids",
+   "file": "short-bedtime-stories-for-kids/index.html",
+   "type": "page",
+   "indexable": true,
+   "title": "7 short bedtime stories for kids aged 3 to 7",
+   "lastmod": "2026-12-04",
+   "ogImage": "/og/short-bedtime-stories-for-kids.jpg"
+  },
+  {
    "path": "/stories",
    "file": "stories/index.html",
    "type": "page",
    "indexable": true,
    "title": "Parenting guides for ages 3 to 7 · Kheelona",
-   "lastmod": "2026-11-27",
+   "lastmod": "2026-12-04",
    "ogImage": "/og/kheelu.jpg"
   },
   {
@@ -175,7 +193,7 @@
    "type": "article",
    "indexable": true,
    "title": "Screen-free activities for kids at home · Kheelona",
-   "lastmod": "2026-10-13",
+   "lastmod": "2026-12-04",
    "ogImage": "/og/ira-02-drawing-the-dragon.jpg"
   },
   {
@@ -229,7 +247,7 @@
    "type": "article",
    "indexable": true,
    "title": "Learning toys for a 3-year-old, skill by skill · Kheelona",
-   "lastmod": "2026-10-12",
+   "lastmod": "2026-12-04",
    "ogImage": "/og/myra-04-drawing-at-home.jpg"
   },
   {

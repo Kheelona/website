@@ -138,4 +138,18 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
       },
     ],
   },
+
+  /* K-207 (sprint-2 day-one links, 00-index.md "Day-one link plan"): one link paragraph each to the two new guide pages. */
+  "learning-toys-for-a-three-year-old": {
+    fields: { updated: "2026-12-04" },
+    insert: [{ after: "A better question: what is my 3-year-old working on right now, and does this toy help or get in the way? Here is that list, skill by skill.", nodes: [p(t("Is your child 4 or 5? Read "), a("Learning toys for 4 and 5 year olds, skill by skill", "/learning-toys-for-4-and-5-year-olds"), t("."))] }],
+  },
+  "screen-time-child-sleep": {
+    fields: { updated: "2026-12-04" },
+    insert: [{ after: "We can fill that hour with things that ground them in the real world. A warm bath works wonders. Reading a physical book together in dim light helps their eyes relax. Talking about what happened at school that day gives them a chance to process their emotions. These quiet moments signal to the nervous system that the day is completely done.", nodes: [p(t("Need a story for tonight? Here are "), a("seven short bedtime stories for children aged 3 to 7", "/short-bedtime-stories-for-kids"), t(", each with a read-aloud time."))] }],
+  },
+  "busy-hands-no-screens": {
+    fields: { updated: "2026-12-04" },
+    insert: [{ after: "Try this: read a picture book once, then hand it over and let your child tell it back to you from the pictures.", nodes: [p(t("For bedtime, here are "), a("seven short stories to read aloud", "/short-bedtime-stories-for-kids"), t("."))] }],
+  },
 };
