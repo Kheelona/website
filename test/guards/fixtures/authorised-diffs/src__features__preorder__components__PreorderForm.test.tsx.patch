@@ -13,33 +13,117 @@ follow the approved copy; no assertion is added, removed or weakened (the guard 
     of an event token, and the public balance when none is passed, still asserted in the same place.
 "WhatsApp number" still matches the new label "Indian WhatsApp number" (exact: false); unchanged.
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): REWORKED (checkout-freeze REWORKED): the form asks only the WhatsApp number, so the helpers fill the number alone and the field, refusal, start-signal and server-error tests assert that one field and the sentence that replaced the tick. Added: the request carries only the number, and the field carries its autofill tokens. Every money assertion (no amount sent, the server's amount opens the sheet, the event signature passes through, nothing-was-charged on every failure, the balance captions) is unchanged.
+
 diff --git a/src/features/preorder/components/PreorderForm.test.tsx b/src/features/preorder/components/PreorderForm.test.tsx
-index a7928d3..584ef66 100644
+index a7928d38..4202aeaf 100644
 --- a/src/features/preorder/components/PreorderForm.test.tsx
 +++ b/src/features/preorder/components/PreorderForm.test.tsx
-@@ -17,7 +17,7 @@ function fill(overrides: Partial<Record<string, string>> = {}) {
+@@ -11,13 +11,11 @@ vi.mock("../lib/checkout", () => ({ startCheckout }));
+  * The form that takes money. Each test below is one way this could quietly cost
+  * a real parent something.
+  */
++/* Phone first (D077, founder, 2026-12-02): the WhatsApp number is the whole form. Razorpay's window asks the email,
++   and the name and the child's age are asked after paying (AddressForm). */
+ function fill(overrides: Partial<Record<string, string>> = {}) {
+   return {
+-    "Your name": "Priya Menon",
      "WhatsApp number": "9187546483",
-     Email: "priya@example.com",
-     // free text since 2026-08-23: the dropdown could not take this answer
+-    Email: "priya@example.com",
+-    // free text since 2026-08-23: the dropdown could not take this answer
 -    "Your child's age": "2.5",
-+    "Your child’s age": "2.5",
      ...overrides,
    };
  }
-@@ -53,7 +53,7 @@ describe("PreorderForm", () => {
+@@ -26,7 +24,6 @@ async function completeForm(user: ReturnType<typeof userEvent.setup>) {
+   for (const [label, value] of Object.entries(fill())) {
+     await user.type(screen.getByLabelText(label, { exact: false }), value as string);
+   }
+-  await user.click(screen.getByRole("checkbox"));
+ }
  
-   it("asks for exactly the four things the founder chose, and one tick", () => {
+ describe("PreorderForm", () => {
+@@ -51,17 +48,27 @@ describe("PreorderForm", () => {
+     );
+   });
+ 
+-  it("asks for exactly the four things the founder chose, and one tick", () => {
++  it("asks for the WhatsApp number and nothing else, with no tick (D077)", () => {
      render(<PreorderForm tier="launch" amountLabel="₹499" />);
 -    for (const label of ["Your name", "WhatsApp number", "Email", "Your child's age"]) {
-+    for (const label of ["Your name", "WhatsApp number", "Email", "Your child’s age"]) {
-       expect(screen.getByLabelText(label, { exact: false })).toBeInTheDocument();
+-      expect(screen.getByLabelText(label, { exact: false })).toBeInTheDocument();
++    expect(screen.getByLabelText("WhatsApp number", { exact: false })).toBeInTheDocument();
++    for (const label of ["Your name", "Email", "Your child’s age"]) {
++      expect(screen.queryByLabelText(label, { exact: false })).toBeNull();
      }
-     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-@@ -175,11 +175,11 @@ describe("PreorderForm", () => {
+-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
++    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
++    expect(screen.getAllByRole("textbox").length + screen.queryAllByRole("combobox").length).toBe(1);
+     // and nothing else: an address field here would be the flow-order mistake
+     expect(screen.queryByLabelText(/PIN code/i)).toBeNull();
+     expect(screen.queryByLabelText(/street/i)).toBeNull();
+   });
  
-   it("links the terms and the refund policy where the tick is", () => {
++  it("lets iPhone and Android autofill the number from the parent's own contact card", () => {
++    render(<PreorderForm tier="launch" amountLabel="₹499" />);
++    const phone = screen.getByLabelText("WhatsApp number", { exact: false });
++    expect(phone).toHaveAttribute("autocomplete", "tel");
++    expect(phone).toHaveAttribute("type", "tel");
++    expect(phone).toHaveAttribute("name", "phone");
++  });
++
+   it("puts the amount on the button, so nobody taps a number they have not seen", () => {
+     render(<PreorderForm tier="launch" amountLabel="₹499" />);
+     expect(screen.getByRole("button", { name: /Pay ₹499 and reserve/ })).toBeInTheDocument();
+@@ -73,12 +80,24 @@ describe("PreorderForm", () => {
+     await user.click(screen.getByRole("button", { name: /Pay/ }));
+ 
+     expect(fetch).not.toHaveBeenCalled();
+-    expect(screen.getByText("We need a name to put on the order.")).toBeInTheDocument();
+     expect(
+-      screen.getByText("Please tick the box to accept the pre-order terms."),
++      screen.getByText("We need a 10 digit Indian mobile number, the one you use on WhatsApp."),
+     ).toBeInTheDocument();
+   });
+ 
++  it("sends the number alone, never a name, email or age it did not ask for (D077)", async () => {
++    const user = userEvent.setup();
++    render(<PreorderForm tier="launch" amountLabel="₹499" />);
++    await completeForm(user);
++    await user.click(screen.getByRole("button", { name: /Pay/ }));
++
++    await waitFor(() => expect(fetch).toHaveBeenCalled());
++    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
++    const body = JSON.parse((init as RequestInit).body as string) as Record<string, unknown>;
++    expect(body.phone).toBe("9187546483");
++    for (const key of ["parentName", "email", "childAge", "accepted"]) expect(body).not.toHaveProperty(key);
++  });
++
+   /* THE test in this file. A form that posts its own price is a form that can be
+      edited in a console to pay ₹1. The client sends the tier; the server decides
+      what that costs. */
+@@ -160,7 +179,7 @@ describe("PreorderForm", () => {
+       "fetch",
+       vi.fn(async () =>
+         new Response(
+-          JSON.stringify({ error: "invalid", errors: { email: "That inbox bounced." } }),
++          JSON.stringify({ error: "invalid", errors: { phone: "That number is not on WhatsApp." } }),
+           { status: 422 },
+         ),
+       ),
+@@ -170,16 +189,17 @@ describe("PreorderForm", () => {
+     await completeForm(user);
+     await user.click(screen.getByRole("button", { name: /Pay/ }));
+ 
+-    expect(await screen.findByText("That inbox bounced.")).toBeInTheDocument();
++    expect(await screen.findByText("That number is not on WhatsApp.")).toBeInTheDocument();
+   });
+ 
+-  it("links the terms and the refund policy where the tick is", () => {
++  it("links the terms and the refund policy in the sentence that replaced the tick", () => {
      render(<PreorderForm tier="launch" amountLabel="₹499" />);
 -    expect(screen.getByRole("link", { name: "pre-order terms" })).toHaveAttribute(
++    expect(screen.getByText(/By paying, you accept the/)).toBeInTheDocument();
 +    expect(screen.getByRole("link", { name: "pre-order terms(opens in a new tab)" })).toHaveAttribute(
        "href",
        "https://kheelona.com/terms",
@@ -49,7 +133,7 @@ index a7928d3..584ef66 100644
        "href",
        "https://kheelona.com/refund",
      );
-@@ -192,13 +192,13 @@ describe("PreorderForm", () => {
+@@ -192,13 +212,13 @@ describe("PreorderForm", () => {
      const { container } = render(
        <PreorderForm tier="ideabaaz" signature="sig" amountLabel="₹99" balanceLabel="₹4,900" />,
      );
@@ -65,12 +149,44 @@ index a7928d3..584ef66 100644
    });
  });
  
-@@ -252,7 +252,7 @@ describe("the form reports that somebody started filling it in", () => {
+@@ -222,7 +242,7 @@ describe("the form reports that somebody started filling it in", () => {
+     render(<PreorderForm tier="launch" />);
+ 
+     expect(gtag.mock.calls.map((c) => c[1])).not.toContain("preorder_form_started");
+-    await user.type(screen.getByLabelText("Your name", { exact: false }), "P");
++    await user.type(screen.getByLabelText("WhatsApp number", { exact: false }), "9");
+     expect(gtag.mock.calls.map((c) => c[1])).toContain("preorder_form_started");
+   });
+ 
+@@ -235,9 +255,9 @@ describe("the form reports that somebody started filling it in", () => {
+     const user = userEvent.setup();
+     render(<PreorderForm tier="launch" />);
+ 
+-    await user.type(screen.getByLabelText("Your name", { exact: false }), "Priya Menon");
+-    await user.type(screen.getByLabelText("Email", { exact: false }), "priya@example.com");
+-    await user.click(screen.getByRole("checkbox"));
++    await user.type(screen.getByLabelText("WhatsApp number", { exact: false }), "91875");
++    await user.clear(screen.getByLabelText("WhatsApp number", { exact: false }));
++    await user.type(screen.getByLabelText("WhatsApp number", { exact: false }), "9187546483");
+ 
+     const started = gtag.mock.calls.filter((c) => c[1] === "preorder_form_started");
+     expect(started).toHaveLength(1);
+@@ -245,14 +265,15 @@ describe("the form reports that somebody started filling it in", () => {
+   });
+ 
+   /* The listener sits on the <form>, so it covers every field that exists now
+-     and every field anyone adds later. Starting in the last field must count. */
+-  it("counts a start that begins in a field other than the first", async () => {
++     and every field anyone adds later. Since D077 the number is the only field: a paste counts as a start too. */
++  it("counts a start that begins with a paste", async () => {
+     const gtag = vi.fn();
+     vi.stubGlobal("gtag", gtag);
      const user = userEvent.setup();
      render(<PreorderForm tier="launch" />);
  
 -    await user.type(screen.getByLabelText("Your child's age", { exact: false }), "3");
-+    await user.type(screen.getByLabelText("Your child’s age", { exact: false }), "3");
++    await user.click(screen.getByLabelText("WhatsApp number", { exact: false }));
++    await user.paste("9187546483");
      expect(gtag.mock.calls.map((c) => c[1])).toContain("preorder_form_started");
    });
  

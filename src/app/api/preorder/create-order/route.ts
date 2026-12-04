@@ -12,6 +12,7 @@ import { withOpenAiAttrib } from "@/lib/ads/openai-capi";
 import { readPhSessionId } from "@/lib/tracking/ph-session-id";
 import {
   validateContact,
+  validatePhoneStart,
   normalisePhone,
   hasErrors,
   CHILD_AGE_MAX,
@@ -26,7 +27,7 @@ import {
  *
  *  Order of operations, which matters more than it looks:
  *    1. resolve the tier (server-side price, cap and expiry checked)
- *    2. validate the parent's details
+ *    2. validate the parent's details (since D077 only the phone: the store asks nothing else before paying)
  *    3. insert OUR row first, status 'created'
  *    4. then create the gateway order and attach its id
  *
@@ -71,7 +72,14 @@ export async function POST(request: Request) {
     childAge: str(body.childAge, CHILD_AGE_MAX),
     accepted: body.accepted === true,
   };
-  const errors = validateContact(contact);
+  /* PHONE FIRST (D077, founder, 2026-12-02). The store asks only the WhatsApp number before the payment; the pay button
+     says that paying accepts the pre-order terms and the refund policy, so paying is the acceptance and is recorded
+     below with its time, as the tick was. Razorpay's window asks the email (it reaches the row from the payment, in
+     markPaid), and the name and the child's age are asked after paying, with the address. The three columns are
+     `not null`, so they start empty, not null: no migration. A page from before the switch still sends the full form;
+     that is checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
+  const full = Boolean(contact.parentName || contact.email || contact.childAge);
+  const errors = full ? validateContact(contact) : validatePhoneStart(contact);
   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
 
   const client = db(env);
@@ -88,12 +96,12 @@ export async function POST(request: Request) {
          to filter (§8.26). Token and event orders keep the due→link_sent→paid
          lifecycle. */
       balance_status: tierResult.tier.id === FULL_TIER ? "none" : "due",
-      parent_name: contact.parentName,
+      parent_name: full ? contact.parentName : "",
       // stored normalised: one shape in the table means one shape in a WhatsApp
       // export, and a support search that actually finds people
       phone: normalisePhone(contact.phone)!,
-      email: contact.email,
-      child_age: contact.childAge,
+      email: full ? contact.email : "",
+      child_age: full ? contact.childAge : "",
       /* The single tick covers the terms, the refund policy and order updates on
          WhatsApp. Recording it as a fact WITH A TIME is the difference between
          "they agreed" and "they agreed, on this date, to this version". */
@@ -165,11 +173,10 @@ export async function POST(request: Request) {
         orderRef,
         Date.now() + ADDRESS_TOKEN_TTL_MS,
       ),
-      prefill: {
-        name: contact.parentName,
-        email: contact.email,
-        contact: normalisePhone(contact.phone),
-      },
+      /* Phone first (D077): only the number, so Razorpay's window asks the email itself. */
+      prefill: full
+        ? { name: contact.parentName, email: contact.email, contact: normalisePhone(contact.phone) }
+        : { contact: normalisePhone(contact.phone) },
     });
   } catch (error) {
     /* The row stays 'created'. That is not a wasted write: it is a parent who

@@ -11,7 +11,13 @@ const existing = {
   pincode: "560041",
 };
 
+/* Phone first (D077, founder, 2026-12-02): the name and the child's age are asked here, after paying, above the
+   address. An order that has them (and its address) opens on the saved card. */
+const details = { parentName: "Priya Menon", childAge: "4", email: "priya@example.com" };
+
 async function completeAddress(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText(/Your name/i), details.parentName);
+  await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
   await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
   await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
   await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -25,7 +31,7 @@ describe("AddressForm", () => {
   });
 
   it("treats the landmark as optional and everything else as required", () => {
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     expect(screen.getByLabelText(/Landmark or area/i)).not.toBeRequired();
     for (const label of [/Flat or house/i, /PIN code/i, /City or town/i]) {
       expect(screen.getByLabelText(label)).toBeRequired();
@@ -33,14 +39,16 @@ describe("AddressForm", () => {
   });
 
   it("offers states as a list, so a courier can read the answer", () => {
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     expect(screen.getByRole("option", { name: "Karnataka" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Tamil Nadu" })).toBeInTheDocument();
   });
 
   it("catches a bad PIN code before it reaches the server", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
+    await user.type(screen.getByLabelText(/Your name/i), details.parentName);
+    await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
     await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
     await user.type(screen.getByLabelText(/PIN code/i), "56004");
     await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -53,7 +61,7 @@ describe("AddressForm", () => {
 
   it("sends the order reference and the token with the address", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 
@@ -63,14 +71,45 @@ describe("AddressForm", () => {
     expect(body).toMatchObject({
       orderRef: "KH-A2B3-C4D5",
       token: "tok",
+      parentName: "Priya Menon",
+      childAge: "4",
       pincode: "560041",
       state: "Karnataka",
     });
   });
 
+  it("asks the name and the child's age, and the email only when the order has none (D077)", async () => {
+    const { unmount } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "priya@example.com" }} />);
+    expect(screen.getByLabelText(/Your name/i)).toBeRequired();
+    expect(screen.getByLabelText(/child’s age/i)).toBeRequired();
+    expect(screen.queryByLabelText(/^Email/i)).toBeNull();
+    unmount();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "" }} />);
+    expect(screen.getByLabelText(/^Email/i)).toBeRequired();
+  });
+
+  it("does not open on the saved card while the name or age is missing, even with an address (D077)", () => {
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} details={{ ...details, parentName: "" }} />);
+    expect(screen.queryByText("We have your address.")).toBeNull();
+    expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
+  });
+
+  it("refuses to save without the name and the child's age (D077)", async () => {
+    const user = userEvent.setup();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "x@y.in" }} />);
+    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
+    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
+    await user.type(screen.getByLabelText(/City or town/i), existing.city);
+    await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
+    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByText("We need a name to put on the order.")).toBeInTheDocument();
+    expect(screen.getByText("Tell us your child's age, so we send you the right thing.")).toBeInTheDocument();
+  });
+
   it("confirms, then still lets them change it", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 
@@ -81,7 +120,7 @@ describe("AddressForm", () => {
 
   it("opens in the saved state when an address already exists, prefilled", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} details={details} />);
     expect(screen.getByText("We have your address.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
     expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
@@ -100,7 +139,7 @@ describe("AddressForm", () => {
       ),
     );
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 
@@ -109,8 +148,25 @@ describe("AddressForm", () => {
     );
   });
 
+  /* Autofill on iPhone and Android (founder, 2026-12-02, with D077): every field a saved contact card can answer
+     carries its standard autocomplete token, so Safari/iCloud Keychain and Chrome/Google fill it in one tap. */
+  it("lets iPhone and Android autofill every field it can", () => {
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "" }} />);
+    const tokens: [RegExp, string][] = [
+      [/Your name/i, "name"],
+      [/^Email/i, "email"],
+      [/Flat or house/i, "address-line1"],
+      [/Landmark or area/i, "address-line2"],
+      [/PIN code/i, "postal-code"],
+      [/City or town/i, "address-level2"],
+    ];
+    for (const [label, token] of tokens) expect(screen.getByLabelText(label)).toHaveAttribute("autocomplete", token);
+    expect(screen.getByLabelText("State", { exact: false })).toHaveAttribute("autocomplete", "address-level1");
+    expect(screen.getByLabelText(/PIN code/i)).toHaveAttribute("inputmode", "numeric");
+  });
+
   it("tells them it can wait, because it can", () => {
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
     expect(screen.getByText(/Your order is already safe/i)).toBeInTheDocument();
   });
 });

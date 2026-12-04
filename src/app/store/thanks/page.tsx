@@ -175,8 +175,9 @@ export default async function ThanksPage() {
       <title>{paid ? confirmation.titles.paid : confirmation.titles.other}</title>
       <div className="ph-no-capture ph-mask kh-section ks-thanks">
         <div className="ks-thanks__col">
+          {/* Phone first (D077): a paid order whose email Razorpay has not handed over yet reads the lede without one. */}
           <ConfirmationHead
-            copy={paid ? confirmation.head.paid : confirmation.head.created}
+            copy={paid ? (order.email ? confirmation.head.paid : confirmation.head.paidNoEmail) : confirmation.head.created}
             amount={formatInr(order.amount_paise)}
             email={order.email}
           />
@@ -195,8 +196,16 @@ export default async function ThanksPage() {
             createdAt={order.created_at}
           />
 
-          <AddressStep copy={order.address ? confirmation.address.saved : confirmation.address.empty}>
-            <AddressForm orderRef={order.order_ref} token={session.token} existing={order.address} />
+          {/* Phone first (D077): the name and the child's age are asked here too, so the step is "saved" only with both. */}
+          <AddressStep
+            copy={order.address && order.parent_name && order.child_age ? confirmation.address.saved : confirmation.address.empty}
+          >
+            <AddressForm
+              orderRef={order.order_ref}
+              token={session.token}
+              existing={order.address}
+              details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+            />
           </AddressStep>
 
           {/* Step 2 names the same balance as the order card, from the same row. */}

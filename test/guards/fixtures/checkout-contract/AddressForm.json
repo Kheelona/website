@@ -4,12 +4,34 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "childAge",
+        "tag": "input",
+        "type": "text",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": 20,
+        "required": true,
+        "checked": null,
+        "options": null
+      },
+      {
         "name": "city",
         "tag": "input",
         "type": "text",
         "inputMode": null,
         "autocomplete": "address-level2",
         "maxLength": 60,
+        "required": true,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "email",
+        "tag": "input",
+        "type": "email",
+        "inputMode": "email",
+        "autocomplete": "email",
+        "maxLength": null,
         "required": true,
         "checked": null,
         "options": null
@@ -37,6 +59,17 @@
         "options": null
       },
       {
+        "name": "parentName",
+        "tag": "input",
+        "type": "text",
+        "inputMode": null,
+        "autocomplete": "name",
+        "maxLength": 80,
+        "required": true,
+        "checked": null,
+        "options": null
+      },
+      {
         "name": "pincode",
         "tag": "input",
         "type": "text",
@@ -52,7 +85,7 @@
         "tag": "select",
         "type": null,
         "inputMode": null,
-        "autocomplete": null,
+        "autocomplete": "address-level1",
         "maxLength": null,
         "required": true,
         "checked": null,

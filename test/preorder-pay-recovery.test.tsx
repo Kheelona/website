@@ -190,9 +190,7 @@ describe("Continue paying", () => {
     await screen.findByText(NOTICE);
     // B3 would have put these back from the draft; the form's own fields are what the prefill reads.
     const user = userEvent.setup();
-    await user.type(view.container.querySelector('[name="parentName"]')!, "QA Test Parent");
     await user.type(view.container.querySelector('[name="phone"]')!, "9187546483");
-    await user.type(view.container.querySelector('[name="email"]')!, "QA@Example.com");
     await user.click(screen.getByRole("button", { name: "Continue paying" }));
     await waitFor(() => expect(FakeRazorpay.instances).toHaveLength(1));
     return { user, view };
@@ -204,7 +202,8 @@ describe("Continue paying", () => {
     expect(options.order_id).toBe("order_PROBE000000001");
     expect(options.key).toBe("rzp_test_probe");
     expect(options.amount).toBe(49_900);
-    expect(options.prefill).toEqual({ name: "QA Test Parent", email: "qa@example.com", contact: "9187546483" });
+    // Phone first (D077): only the number; Razorpay's window asks the email.
+    expect(options.prefill).toEqual({ contact: "9187546483" });
     expect(calls("/api/preorder/create-order")).toHaveLength(0);
     expect("callback_url" in options).toBe(false);
     // the notice is gone while the window is up
@@ -244,9 +243,8 @@ describe("Continue paying", () => {
 
 describe("a new payment from the form", () => {
   async function fillAndPay(user: ReturnType<typeof userEvent.setup>, container: HTMLElement) {
-    const values: Record<string, string> = { parentName: "QA Test Parent", phone: "9187546483", email: "qa@example.com", childAge: "2.5" };
+    const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
-    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await waitFor(() => expect(FakeRazorpay.instances).toHaveLength(1));
   }
@@ -294,9 +292,8 @@ describe("a new payment from the form", () => {
     });
     const user = userEvent.setup();
     const { container } = mount();
-    const values: Record<string, string> = { parentName: "QA Test Parent", phone: "9187546483", email: "qa@example.com", childAge: "2.5" };
+    const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
-    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await screen.findByText(/payment window would not open/i);
     expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();

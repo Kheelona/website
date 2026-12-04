@@ -88,6 +88,12 @@ function greetingName(fullName: string): string {
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
+/** Phone first (D077): a paid order may not have a name yet (it is asked after paying), so the greeting has a nameless
+ *  form rather than "Thank you, ." */
+function thanks(firstName: string): string {
+  return firstName ? `Thank you, ${firstName}.` : "Thank you.";
+}
+
 export type AckInput = {
   order: Pick<PreorderRow, "order_ref" | "parent_name" | "amount_paise" | "address" | "tier" | "created_at">;
   /** Present when the order still has no delivery address. */
@@ -135,7 +141,7 @@ export function preorderAckEmail(input: AckInput): Email {
   const html = layout(
     `<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b54a0d;font-weight:700">Pre-order confirmed</p>
      <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">Your Khelu is reserved.</h1>
-     ${p(`Thank you, ${esc(firstName)}. We have your ${paid}, and your place in the queue is held from the moment you paid.`)}
+     ${p(`${thanks(esc(firstName))} We have your ${paid}, and your place in the queue is held from the moment you paid.`)}
      <div style="border:1px solid ${RULE};border-radius:12px;padding:16px;margin:0 0 18px">
        <p style="margin:0 0 8px;font-size:15px"><strong>Order number</strong> ${order.order_ref}</p>
        <p style="margin:0 0 8px;font-size:15px"><strong>Paid today</strong> ${paid}</p>
@@ -159,7 +165,7 @@ export function preorderAckEmail(input: AckInput): Email {
   const text = [
     "Your Khelu is reserved.",
     "",
-    `Thank you, ${firstName}. We have your ${paid}, and your place in the queue is held from the moment you paid.`,
+    `${thanks(firstName)} We have your ${paid}, and your place in the queue is held from the moment you paid.`,
     "",
     `Order number: ${order.order_ref}`,
     `Paid today: ${paid}`,
@@ -194,14 +200,19 @@ export function preorderAckEmail(input: AckInput): Email {
 /** The internal alert. Written for a phone lock screen: everything needed to
  *  know whether to act is in the subject line. */
 export function internalAlertEmail(order: PreorderRow): Email {
+  /* Phone first (D077): at the moment of payment the name, the child's age and sometimes the email are not asked yet
+     (they come after paying, on /thanks), so the alert says so instead of printing blanks, and names the order by its
+     WhatsApp number. */
+  const later = "not given yet";
+  const who = order.parent_name || order.phone;
   const rows: [string, string][] = [
     ["Order", order.order_ref],
     ["Tier", order.tier],
     ["Paid", formatInr(order.amount_paise)],
-    ["Parent", order.parent_name],
+    ["Parent", order.parent_name || later],
     ["WhatsApp", order.phone],
-    ["Email", order.email],
-    ["Child's age", order.child_age],
+    ["Email", order.email || later],
+    ["Child's age", order.child_age || later],
     [
       "Address",
       order.address
@@ -212,7 +223,7 @@ export function internalAlertEmail(order: PreorderRow): Email {
   ];
 
   const html = layout(
-    `<h1 style="margin:0 0 18px;font-size:22px">New pre-order: ${esc(order.parent_name)}</h1>
+    `<h1 style="margin:0 0 18px;font-size:22px">New pre-order: ${esc(who)}</h1>
      ${rows
        .map(
          ([k, v]) =>
@@ -224,7 +235,7 @@ export function internalAlertEmail(order: PreorderRow): Email {
 
   return {
     to: "",
-    subject: `New pre-order ${order.order_ref}: ${order.parent_name}, ${formatInr(order.amount_paise)}`,
+    subject: `New pre-order ${order.order_ref}: ${who}, ${formatInr(order.amount_paise)}`,
     html,
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
   };

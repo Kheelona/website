@@ -17,6 +17,7 @@ import { readRepoFile } from "../../../../../test/e2e/support/repo";
 import { withSellerFacts } from "../../../../../test/e2e/support/seller-facts";
 import { mockupDiff, mockupFold, mockupRoute } from "../../../../../test/support/mockup-compare";
 import { withFacts } from "../../../../../test/support/mockup-facts";
+import { phoneFirstMockup } from "../../../../../test/support/phone-first-mockup";
 import { PayBeside, StoreDetails } from "./StoreDetails";
 
 /* StoreDetails (task 5.15; components §2; store.md folds 1-5 and 7): the store's two columns, compared element by
@@ -73,10 +74,9 @@ function approved(): Element {
   const eyebrow = SELLING_CLOSES.store.edits.filter((edit) => edit.at === ".kh-eyebrow");
   const el = comparable(withSellerFacts(withFacts(withFacts(mockupFold("store", "div.mk-store"), CLAIM_FIXES.store.edits), eyebrow)), "section.mk-faq");
   el.querySelector(".mk-inapp")!.remove();
-  el.querySelector('input[name="accepted"]')!.removeAttribute("required");
   el.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
   el.querySelectorAll(".mk-agree .mk-nowrap").forEach((n) => n.replaceWith(...Array.from(n.childNodes)));
-  return el;
+  return phoneFirstMockup(el); // D077: the form asks only the number
 }
 
 describe("StoreDetails", () => {

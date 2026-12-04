@@ -8,11 +8,18 @@ import type { AddressFormCopy } from "@/components/sections/store/AddressStep/ad
  */
 export const addressForm = {
   labels: {
+    parentName: "Your name",
+    childAge: "Your child’s age",
+    email: "Email",
     line1: "Flat or house, and street",
     line2: "Landmark or area (optional)",
     pincode: "PIN code",
     city: "City or town",
     state: "State",
+  },
+  hints: {
+    childAge: "Khelu is made for children aged 3 to 7. Just the number is fine, like 4.",
+    email: "We send your confirmation here.",
   },
   statePlaceholder: "Choose your state",
   save: "Save my address",

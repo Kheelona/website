@@ -18,6 +18,14 @@ function withoutFieldIds(el: Element): Element {
 }
 
 const EXISTING = { line1: "12 Test Road", line2: "", city: "Bengaluru", state: "Karnataka", pincode: "560076" };
+/* Phone first (D077): the form also asks the name and the child's age, above the address. These tests give it an order
+   that has them, so they stay about fold 3 as the mockup drew it; the details fields are stripped before comparing. */
+const DETAILS = { parentName: "Priya Menon", childAge: "4", email: "priya@example.com" };
+const withoutDetails = (root: Element) => {
+  const copy = root.cloneNode(true) as Element;
+  copy.querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"]').forEach((f) => f.closest(".kh-field")!.remove());
+  return copy;
+};
 
 describe("AddressStep", () => {
   beforeEach(() => {
@@ -27,14 +35,14 @@ describe("AddressStep", () => {
   it("markup and words equal store-confirmation.html fold 3 with no address yet", () => {
     const { container } = render(
       <AddressStep copy={confirmation.address.empty}>
-        <AddressForm orderRef="KH-A2B3-C4D5" token="tok" />
+        <AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />
       </AddressStep>,
     );
     const mockup = mockupFold("store-confirmation", "section#address");
-    expect(skeleton(withoutFieldIds(container.firstElementChild!))).toBe(skeleton(withoutFieldIds(mockup)));
+    expect(skeleton(withoutFieldIds(withoutDetails(container.firstElementChild!)))).toBe(skeleton(withoutFieldIds(mockup)));
     /* The list's choices one by one: the mockup's source puts a line break between its <option>s, React none, and an
        option is inline text to words(). */
-    expect(words(container.firstElementChild!, { skip: "option" })).toBe(words(mockup, { skip: "option" }));
+    expect(words(withoutDetails(container.firstElementChild!), { skip: "option" })).toBe(words(mockup, { skip: "option" }));
     const options = (root: Element) => Array.from(root.querySelectorAll("option")).map((o) => o.textContent);
     expect(options(container)).toEqual(options(mockup));
   });
@@ -52,7 +60,7 @@ describe("AddressStep", () => {
   });
 
   it("the form: DS fields with their labels, the state list after its instruction, a primary button that is not Chilli", () => {
-    const { container } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    const { container } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
     const form = container.querySelector("form")!;
     expect(form.className).toBe("ks-form ks-addr");
     expect(form.noValidate).toBe(true);
@@ -72,7 +80,7 @@ describe("AddressStep", () => {
   it("the form's failure is a DS danger alert, announced", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ message: "This link cannot be used any more." }), { status: 403 })));
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
     await user.type(screen.getByLabelText(/Flat or house/), "12 Test Road");
     await user.type(screen.getByLabelText("PIN code"), "560076");
     await user.type(screen.getByLabelText("City or town"), "Bengaluru");
@@ -85,7 +93,7 @@ describe("AddressStep", () => {
 
   it("a field error is the DS error line on its field", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
     await user.click(screen.getByRole("button", { name: "Save my address" }));
     const line1 = screen.getByLabelText(/Flat or house/);
     expect(line1).toHaveAttribute("aria-invalid", "true");
@@ -95,7 +103,7 @@ describe("AddressStep", () => {
 
   it("the saved state: a card with the address confirmed, the WhatsApp link and a way back to the form", async () => {
     const user = userEvent.setup();
-    const { container } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={EXISTING} />);
+    const { container } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={EXISTING} details={DETAILS} />);
     const card = container.firstElementChild!;
     expect(card.className).toBe("kh-card ks-addr__saved");
     expect(screen.getByRole("heading", { level: 3, name: "We have your address." })).toBeInTheDocument();
@@ -112,7 +120,7 @@ describe("AddressStep", () => {
   it("the busy label while it saves", async () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
     await user.type(screen.getByLabelText(/Flat or house/), "12 Test Road");
     await user.type(screen.getByLabelText("PIN code"), "560076");
     await user.type(screen.getByLabelText("City or town"), "Bengaluru");
