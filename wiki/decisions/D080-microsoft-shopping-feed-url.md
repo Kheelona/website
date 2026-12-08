@@ -34,8 +34,8 @@ download file from URL" fetches it on its own daily schedule:
   store host (harmless: noindex); Microsoft is given the apex address only.
 - The feed's `link` cell is the approved address with its UTM tag (`bing` / `free_listing`). `test/utm.test.ts` ("the site's own
   links stay clean") lists the content module as its second `NOT_INTERNAL` exception, beside the WhatsApp share message: a cell
-  in a TSV served to Microsoft, never a link between our pages. The exception is proposed by the developer and needs the main
-  session's ruling, as the first one had.
+  in a TSV served to Microsoft, never a link between our pages. Accepted at review (growth team cto-architect, K-248,
+  2026-12-08).
 
 **Why.** One small route reads only the two offer fields it needs, so nothing else (the page prose swaps in `applyOffer`) can alter
 the approved words, and the feed never expires or shows a stale price.
