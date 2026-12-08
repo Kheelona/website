@@ -145,6 +145,7 @@ Every page of betawebsite.kheelona.com, rebuilt in the home page's design langua
   and the Kheelona mark (`brand/logo-mark.png`, favicon, icons). Each guide's card is also copied to `stories/<slug>.jpg`.
 - **Check:** `python3 tools/check-seo.py` (add `--table` for the per-page table): titles, descriptions, H1s, canonicals,
   markers, JSON-LD parse and @id consistency, every internal link and anchor, sitemap, machine files, redirect targets.
+  A bare link to a post that exists only on the live blog API (`LIVE_ONLY_POSTS` in the script) is counted and noted, not failed; remove an entry once the committed snapshot includes that post.
 
 ## Deploy build and performance (2026-10-22)
 - **One command:** `bash tools/build-site.sh` (stories with `BLOG_SYNC` off unless set → `build-pages.py` →

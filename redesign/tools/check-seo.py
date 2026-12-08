@@ -9,14 +9,19 @@ Per page (index.html, every <route>/index.html, 404.html):
   on every page but home, "Kheelona" in every title or H1 or first screen of the key pages.
 Links: every internal href/src/srcset/poster resolves to a file or route, every #fragment to an id on its target page;
 every https://kheelona.com/… URL in meta, JSON-LD, sitemap.xml, llms.txt and pricing.md resolves here; every redirect
-destination in pages/_shell/redirects.json resolves.
+destination in pages/_shell/redirects.json resolves. A bare link to a LIVE_ONLY_POSTS post is counted and noted, not failed.
 """
 import glob, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGIN = "https://kheelona.com"
 SKIP = ("/pages/", "/tools/", "/dist/", "/node_modules/", "/seo/")
+# Posts that exist only on the live blog API (production builds render them). The committed snapshot
+# src/content/en-IN/stories/posts.generated.json (20 posts, 14 Oct) does not have them, so a local build has no page for
+# them and a bare link to one would read as broken. Remove an entry once the snapshot is refreshed to include it (K-211a).
+LIVE_ONLY_POSTS = {"/stories/screen-time-child-sleep", "/stories/screen-time-during-diwali-holidays"}
 problems, rows = [], []
+live_only_links = []
 read = lambda p: open(p, encoding="utf-8").read()
 
 
@@ -76,6 +81,9 @@ def check_link(src_route, url, where):
         target = file_for(url)
         frag = url.split("#", 1)[1] if "#" in url else ""
         if target is None:
+            if "#" not in url and url.split("?", 1)[0] in LIVE_ONLY_POSTS:
+                live_only_links.append(url)
+                return
             problems.append(f"{src_route}: broken link {url} ({where})")
             return
     if frag and target.endswith(".html") and frag not in ids_in(target):
@@ -226,6 +234,8 @@ if "--table" in sys.argv:
     print("|---|---|---|---|---|---|---|")
     for r in rows:
         print(f"| {r[0]} | {r[2]} ({r[1]}) | {r[3]} | {r[5]} | {', '.join(r[6])} | {r[7]}/{r[8]}/{r[9]} | {r[10]} |")
+if live_only_links:
+    print(f"check-seo: note: {len(live_only_links)} link(s) to live-only posts accepted (LIVE_ONLY_POSTS; not in the local snapshot)")
 if problems:
     print(f"check-seo: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
     sys.exit(1)
