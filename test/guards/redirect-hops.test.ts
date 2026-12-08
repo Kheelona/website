@@ -298,7 +298,7 @@ describe("the rest of the URL plan", () => {
     expect(files.length).toBeGreaterThan(10);
     for (const [host, siteEnv] of [["kheelona.com", "production"], ["betawebsite.kheelona.com", "beta"]] as const) {
       const { chain } = await loadBuild(siteEnv);
-      for (const path of ["/product/lumi.png", "/category/x.png", ...files, "/llms.txt", "/pricing.md", "/sitemap.xml"]) {
+      for (const path of ["/product/lumi.png", "/category/x.png", ...files, "/llms.txt", "/pricing.md", "/feeds/microsoft-shopping.tsv", "/sitemap.xml"]) {
         expect(chain(`https://${host}${path}`).hops, `${host}${path}`).toEqual([]);
       }
     }

@@ -1708,3 +1708,16 @@ Registry (`events.ts`) and [tracking inventory](site/tracking-inventory.md) §17
 OpenAI, dispatcher, checkout or payment change. `/privacy`: no new words ("your device and browser" already covers it, the founder
 agreed); "Last updated" stays 8 December 2026, the merge day; if merged later, it moves to that day. Events before the merge stay
 flagged (classification reads stored properties).
+
+## [2026-12-08 18:10] build | K-248: the Microsoft Shopping feed is served at /feeds/microsoft-shopping.tsv, with the live price
+The founder approved on 2026-12-08 (growth team card K-248, "send a PR"). The approved Merchant Center feed "Khelu India" is now a
+route, `src/app/feeds/microsoft-shopping.tsv/route.ts` (`force-static`, `revalidate = 300`, `content-type:
+text/tab-separated-values; charset=utf-8`, `x-robots-tag: noindex`), so Microsoft's "Automatically download file from URL" fetches it
+daily and it never expires (a hand upload lasts 30 days: 7 January 2027). The words are one content module
+(`src/content/en-IN/feeds/microsoft-shopping.ts`), copied byte for byte from the approved file; `price` is the live
+`offer.headlinePaise` (LAUNCH, then FULL after the first 500 units) with two decimals and ` INR`, `availability_date` is
+`DELIVERY_SCHEMA_DATE` + `T00:00+0530`, `availability` stays `preorder`. In token mode the body equals the approved file byte for
+byte (`test/fixtures/feeds/microsoft-shopping-approved.tsv`, `test/microsoft-shopping-feed-k248.test.ts`); the builder throws on a
+tab, line break or double quote. Not linked, not in the sitemap, `robots.txt`, `llms.txt` and `pricing.md` unchanged, no redirect
+(redirect-hops guard lists the path). No page, bundle, tracking, checkout or store change. [url-map](site/url-map.md) §2 and §3
+updated. Record: [D080](decisions/D080-microsoft-shopping-feed-url.md).
