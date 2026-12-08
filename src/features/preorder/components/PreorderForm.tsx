@@ -13,6 +13,7 @@ import { MARKETING_ORIGIN } from "@/config/env";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import {
   validateContact,
+  normaliseEmail,
   normalisePhone,
   hasErrors,
   CHILD_AGE_MAX,
@@ -136,7 +137,7 @@ export function PreorderForm({
     const contact: ContactInput = {
       parentName: String(form.get("parentName") ?? ""),
       phone: String(form.get("phone") ?? ""),
-      email: String(form.get("email") ?? ""),
+      email: normaliseEmail(String(form.get("email") ?? "")),
       childAge: String(form.get("childAge") ?? ""),
       accepted: form.get("accepted") === "on",
     };
@@ -282,7 +283,7 @@ export function PreorderForm({
         orderRef: resume.orderRef,
         prefill: {
           name: String(typed.get("parentName") ?? "").trim() || undefined,
-          email: String(typed.get("email") ?? "").trim().toLowerCase() || undefined,
+          email: normaliseEmail(String(typed.get("email") ?? "")) || undefined,
           contact: normalisePhone(String(typed.get("phone") ?? "")),
         },
         tier,
