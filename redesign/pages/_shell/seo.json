@@ -184,8 +184,11 @@
   "description": "Khelu is a screen-free plush toy for ages 3 to 7 that holds a back-and-forth conversation. It answers your child, then asks a question back, so they do the thinking.",
   "category": "Screen-free AI toy",
   "url": "https://kheelona.com/products/khelu",
+  "sku": "KHELU-01",
   "image": [
-   "https://kheelona.com/media/kheelu-front.jpg"
+   "https://kheelona.com/media/kheelu-front.jpg",
+   "https://kheelona.com/media/khelu-studio-1200.webp",
+   "https://kheelona.com/media/khelu-tummy-800.webp"
   ],
   "countryOfOrigin": {
    "@type": "Country",
