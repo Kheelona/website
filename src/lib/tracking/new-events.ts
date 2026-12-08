@@ -23,5 +23,5 @@ export interface NewEventRoute {
 export const NEW_EVENTS = {
   preorder_payment_window_opened: { destinations: ["ga4", "posthog-browser"], params: ["tier"] },
   preorder_payment_failed: { destinations: ["ga4", "posthog-browser"], params: ["tier", "reason_code", "reason"] },
-  preorder_form_rejected: { destinations: ["ga4", "posthog-browser"], params: ["tier", "fields"] },
+  preorder_form_rejected: { destinations: ["ga4", "posthog-browser"], params: ["tier", "fields", "email_reason"] },
 } as const satisfies Record<NewEventName, NewEventRoute>;

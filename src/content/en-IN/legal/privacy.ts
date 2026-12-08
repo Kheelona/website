@@ -55,8 +55,10 @@ export const privacyPage = {
   },
   status: "approved",
   /* "Last updated", the founder's date (D055 item 8). Approved as final on 2026-10-22 (D067); moved from 14 October to
-   * 13 November 2026 when the founder approved the OpenAI wording (D069). */
-  approvedOn: "2026-11-13",
+   * 13 November 2026 when the founder approved the OpenAI wording (D069), and to 8 December 2026 for the Google Analytics
+   * sentence that names the email refusal code (D079, K-242): PROPOSED words, pending the founder's word-for-word sign-off,
+   * and the date is his to confirm. */
+  approvedOn: "2026-12-08",
   hero: {
     eyebrow: "Privacy policy",
     title: "Privacy, in {hand:plain words.}",
@@ -290,7 +292,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "Counts visits and the steps of a pre-order: starting the form, being asked to correct an answer (which answers, never what you typed), opening and closing the payment window, a payment that fails (with Razorpay’s code for why), paying, and saving your address. It is told your order number and the amount paid. It sets cookies in your browser to tell a returning visit from a new one. Google keeps this data for 14 months. We’ve also turned on Google signals: if you’re signed in to Google with ad personalisation on, Google links your visits to your Google account through its cookies and gives us totals such as age range, gender and interests, never who you are, and you can turn this off in your Google ad settings.",
+                  text: "Counts visits and the steps of a pre-order: starting the form, being asked to correct an answer (which answers, and our code for why when it is the email address, never what you typed), opening and closing the payment window, a payment that fails (with Razorpay’s code for why), paying, and saving your address. It is told your order number and the amount paid. It sets cookies in your browser to tell a returning visit from a new one. Google keeps this data for 14 months. We’ve also turned on Google signals: if you’re signed in to Google with ad personalisation on, Google links your visits to your Google account through its cookies and gives us totals such as age range, gender and interests, never who you are, and you can turn this off in your Google ad settings.",
                 },
               ],
             },

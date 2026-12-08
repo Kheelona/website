@@ -70,15 +70,31 @@ export function normaliseEmail(raw: string): string {
     .toLowerCase();
 }
 
+/** Why an email address is refused, as one of four fixed codes (D079). A closed
+ *  union on purpose: the form reports the code to its analytics and a typed
+ *  string can never be one, so the address itself cannot leave through it. */
+export type EmailRefusal = "email_empty" | "email_space" | "email_at" | "email_format";
+
 /** One line per reason, because a parent who is told only that we need an email
- *  address reads it as "the box is empty" and taps again (D078). The first
- *  matching reason wins; the empty line is the one it always was. */
-function emailMessage(value: string): string {
+ *  address reads it as "the box is empty" and taps again (D078). The empty line
+ *  is the one it always was. */
+const EMAIL_MESSAGES: Record<EmailRefusal, string> = {
+  email_empty: "We need an email address, so we can send your confirmation.",
+  email_space: "Please remove the space from your email address.",
+  email_at: "An email address has one @ in it, like name@gmail.com.",
+  email_format: "Please check your email address. It should look like name@gmail.com.",
+};
+
+/** Why the check refuses an address, as a fixed code (D079); null when it accepts
+ *  it. The first matching reason wins, and the message above and the code the form
+ *  reports come from this one place, so they cannot drift apart. */
+export function emailRefusal(value: string): EmailRefusal | null {
+  if (looksLikeEmail(value)) return null;
   const email = value.trim();
-  if (email === "") return "We need an email address, so we can send your confirmation.";
-  if (/\s/.test(email)) return "Please remove the space from your email address.";
-  if (email.split("@").length !== 2) return "An email address has one @ in it, like name@gmail.com.";
-  return "Please check your email address. It should look like name@gmail.com.";
+  if (email === "") return "email_empty";
+  if (/\s/.test(email)) return "email_space";
+  if (email.split("@").length !== 2) return "email_at";
+  return "email_format";
 }
 
 export function validateContact(input: ContactInput): FieldErrors<ContactInput> {
@@ -92,9 +108,8 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
     errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
   }
 
-  if (!looksLikeEmail(input.email)) {
-    errors.email = emailMessage(input.email);
-  }
+  const emailReason = emailRefusal(input.email);
+  if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];
 
   /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
      and a dropdown was the wrong control for it: a parent whose child is two and

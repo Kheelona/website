@@ -1,7 +1,7 @@
 ---
 title: "Privacy (/privacy): page copy, Gate A draft"
 type: page-copy
-updated: 2026-11-13
+updated: 2026-12-08
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md (items 7, 8 and 12-24: the page facts that fill or rule off every placeholder, task 6.7)
@@ -98,7 +98,7 @@ Quiet, small type, above the H1. Not an `Alert` with an icon: a plain `kh-body-s
 > What we collect on kheelona.com, in our store, through Kheelu and in its parent app; why; who else
 > handles it; and what you can do about it.
 >
-> Last updated: 13 November 2026
+> Last updated: 8 December 2026
 
 ## Fold 2 · The short version
 
@@ -395,8 +395,8 @@ keeps all of them on the new site.
 >
 > ### Google Analytics
 > Counts visits and the steps of a pre-order: starting the form, being asked to correct an answer (which answers,
-> never what you typed), opening and closing the payment window, a payment that fails (with Razorpay’s code for
-> why), paying, and saving your address. It is told your order number and the amount paid. It sets cookies in your
+> and our code for why when it is the email address, never what you typed), opening and closing the payment window,
+> a payment that fails (with Razorpay’s code for why), paying, and saving your address. It is told your order number and the amount paid. It sets cookies in your
 > browser to tell a returning visit from a new one. Google keeps this data for 14 months. We've also turned on
 > Google signals: if you're signed in to Google with ad personalisation on, Google links your visits to your Google
 > account through its cookies and gives us totals such as age range, gender and interests, never who you are, and
@@ -1258,3 +1258,13 @@ founder also had three spots brought in line, and the quoted blocks above carry 
 measures visits." (Fold 2, item 6: the Meta Pixel sentence, then OpenAI's and Google's signed-in sentences), the retention
 list's "Our cookies" item (`kh_oppref` joins `kh_utm` and `kh_fbclid`, all session cookies) and a new retention item
 "OpenAI keeps what it receives as described in OpenAI's privacy policy" (a link; that page gives no fixed period).
+
+## Changes after approval (K-242, D079, 2026-12-08): PROPOSED words, pending the founder's word-for-word sign-off
+
+The store form's refusal event now says why an email address was refused, as one of four fixed codes
+([D079](../../decisions/D079-form-rejected-email-reason.md); the tracking change was approved by the human on 2026-12-08).
+The Google Analytics block (Section 5) therefore reads "being asked to correct an answer (which answers, and our code for why
+when it is the email address, never what you typed)"; the PostHog block is unchanged ("It is told the same steps of a pre-order
+as Google Analytics."). "Last updated" moves from 13 November to **8 December 2026**, proposed as the day of the change (the
+founder's date, [D055](../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md) item 8); if the words are approved on
+another day, that day is used. Not final until the founder signs the sentence and the date.

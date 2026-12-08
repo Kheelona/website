@@ -108,8 +108,26 @@ D078 (K-240, the store form's email check; proposed, pending the founder's one-b
     the specific line and sends nothing, "Continue paying" prefills the cleaned address), test/email-check-k240.test.ts and
     test/email-check-route-k240.test.ts (new files, because the frozen checkout tests take literal-only patches).
 
+D079 (K-242, the reason on `preorder_form_rejected`; proposed, pending the founder's one-by-one sign-off before merge; the tracking
+  change was approved by the human on 8 December 2026, growth-team decision 2026-12-08-k240-email-fix-signoff;
+  wiki/decisions/D079-form-rejected-email-reason.md). Measurement only; two lines here, the rest is in validate.ts (its own reviewed
+  patch) and src/lib/tracking (not frozen):
+  - `emailRefusal,` added to the `../lib/validate` import (the import statement is one line in the signature).
+  - The one `track("preorder_form_rejected", ...)` call gains a third property: `email_reason: emailRefusal(contact.email) ?? undefined`.
+    `contact.email` is the cleaned address the form validated, so the value classified is the value checked. `emailRefusal` returns one
+    of four fixed codes or null; `track()` drops an undefined parameter, so a refusal that does not involve the email sends exactly
+    `{ tier, fields }` as before. Never the address or any part of it, and still GA4 and PostHog only, never Meta. The comment above
+    the call says so.
+  - Nothing else moves: no JSX, attribute, label, hint, handler, request, state or other event changes, and the words the parent sees
+    under the email field are the D078 lines, unchanged.
+  - The logic signature (checkout-signatures/...PreorderForm.tsx.json) changes exactly those two code lines (the import line, the
+    track line); nothing in `jsx`, and the JSX contract (test/guards/checkout-jsx-contract.test.tsx and its fixtures) is unchanged and green.
+  - Proof: test/form-rejected-reason-k242.test.tsx (the real form: each of the four codes reaches GA4 and PostHog with exactly
+    `{ tier, fields, email_reason }`; no `email_reason` when the email is fine; never the typed value; Meta receives nothing), a new
+    file because the frozen checkout tests take literal-only patches.
+
 diff --git a/src/features/preorder/components/PreorderForm.tsx b/src/features/preorder/components/PreorderForm.tsx
-index 987fcc3..9a4191d 100644
+index 987fcc37..356b598b 100644
 --- a/src/features/preorder/components/PreorderForm.tsx
 +++ b/src/features/preorder/components/PreorderForm.tsx
 @@ -1,6 +1,6 @@
@@ -120,16 +138,17 @@ index 987fcc3..9a4191d 100644
  import Link from "next/link";
  import { clsx } from "clsx";
  import { Alert } from "@/components/ui/Alert/Alert";
-@@ -13,6 +13,8 @@ import { MARKETING_ORIGIN } from "@/config/env";
+@@ -13,6 +13,9 @@ import { MARKETING_ORIGIN } from "@/config/env";
  import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
  import {
    validateContact,
++  emailRefusal,
 +  normaliseEmail,
 +  normalisePhone,
    hasErrors,
    CHILD_AGE_MAX,
    type ContactInput,
-@@ -22,6 +24,17 @@ import { startCheckout } from "../lib/checkout";
+@@ -22,6 +25,17 @@ import { startCheckout } from "../lib/checkout";
  import { preorderAnalytics } from "../lib/analytics";
  import { phDistinctId } from "@/lib/posthog";
  import { CAMPAIGN_KEYS } from "@/lib/campaign";
@@ -147,7 +166,7 @@ index 987fcc3..9a4191d 100644
  
  /** The pre-order form (§8.25-s).
   *
-@@ -49,7 +62,9 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
+@@ -49,7 +63,9 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
   *  the store page hands in the rest (`beside`: the trust row, the payment window
   *  line, a person to reach), which a client island cannot draw itself. Every
   *  handler, field attribute and request below is the tag's
@@ -158,7 +177,7 @@ index 987fcc3..9a4191d 100644
  export function PreorderForm({
    tier,
    signature,
-@@ -85,6 +100,20 @@ export function PreorderForm({
+@@ -85,6 +101,20 @@ export function PreorderForm({
    const [state, setState] = useState<"idle" | "working" | "paying">("idle");
    const [failure, setFailure] = useState<string | null>(null);
  
@@ -179,7 +198,7 @@ index 987fcc3..9a4191d 100644
    /* Fired once per mount, on the first change to any field (§8.40). A ref
       rather than state on purpose: this must not re-render the form a parent is
       typing into, and it must survive StrictMode's double-invoke in development
-@@ -108,7 +137,7 @@ export function PreorderForm({
+@@ -108,7 +138,7 @@ export function PreorderForm({
      const contact: ContactInput = {
        parentName: String(form.get("parentName") ?? ""),
        phone: String(form.get("phone") ?? ""),
@@ -188,18 +207,19 @@ index 987fcc3..9a4191d 100644
        childAge: String(form.get("childAge") ?? ""),
        accepted: form.get("accepted") === "on",
      };
-@@ -123,6 +152,10 @@ export function PreorderForm({
+@@ -123,6 +153,11 @@ export function PreorderForm({
          behavior: "smooth",
          block: "center",
        });
 +      /* Which fields sent the parent back, by name only and never what was
 +         typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
-+         task 6.2; architecture §8.2). */
-+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
++         task 6.2; architecture §8.2). When the email is among them, one of four
++         fixed codes says why (D079), never the address; undefined is dropped. */
++      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: emailRefusal(contact.email) ?? undefined });
        return;
      }
  
-@@ -156,14 +189,25 @@ export function PreorderForm({
+@@ -156,14 +191,25 @@ export function PreorderForm({
  
        setState("paying");
        preorderAnalytics.beginCheckout(data.amountPaise!, tier);
@@ -225,7 +245,7 @@ index 987fcc3..9a4191d 100644
            preorderAnalytics.dismissed(tier);
            setState("idle");
            setFailure(
-@@ -171,12 +215,20 @@ export function PreorderForm({
+@@ -171,12 +217,20 @@ export function PreorderForm({
            );
          },
          onPaid: (paid) => {
@@ -247,7 +267,7 @@ index 987fcc3..9a4191d 100644
              headers: { "content-type": "application/json" },
              body: JSON.stringify({
                razorpayOrderId: paid.razorpay_order_id,
-@@ -192,13 +244,16 @@ export function PreorderForm({
+@@ -192,13 +246,16 @@ export function PreorderForm({
          },
        });
  
@@ -264,7 +284,7 @@ index 987fcc3..9a4191d 100644
        setState("idle");
        setFailure(
          "We could not reach our payment provider. Nothing was charged. Please try again in a moment.",
-@@ -206,10 +261,63 @@ export function PreorderForm({
+@@ -206,10 +263,63 @@ export function PreorderForm({
      }
    }
  
@@ -329,7 +349,7 @@ index 987fcc3..9a4191d 100644
        <Field
          label={copy.labels.parentName}
          name="parentName"
-@@ -281,6 +389,8 @@ export function PreorderForm({
+@@ -281,6 +391,8 @@ export function PreorderForm({
          </Alert>
        ) : null}
  

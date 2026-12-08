@@ -168,21 +168,21 @@ describe("PreorderForm says what to fix, and sends nothing, when the email is st
     expect(createOrderCalls()).toHaveLength(0);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(FakeRazorpay.instances).toHaveLength(0);
-    // Reported by field name only, to GA4 and PostHog, with the payload it always had (preorder_form_started is the typing).
+    // Reported by field name only, to GA4 and PostHog, with the payload it had plus the fixed reason code (D079, K-242).
     expect(rejections().map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "email" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "email" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "email", email_reason: "email_format" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "email", email_reason: "email_format" }],
     ]);
     expect(JSON.stringify(emitted)).not.toMatch(/priya|example/i);
   });
 
   it.each([
-    ["priya.example.com", ONE_AT],
-    ["priya@@example.com", ONE_AT],
-    ["priya menon@example.com", SPACE],
-    ["priya@example..com", CHECK],
-    ["@example.com", CHECK],
-  ])("%s: %j", async (typed, line) => {
+    ["priya.example.com", ONE_AT, "email_at"],
+    ["priya@@example.com", ONE_AT, "email_at"],
+    ["priya menon@example.com", SPACE, "email_space"],
+    ["priya@example..com", CHECK, "email_format"],
+    ["@example.com", CHECK, "email_format"],
+  ])("%s: %j", async (typed, line, reason) => {
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await fillAround(container, user, typed);
@@ -190,7 +190,7 @@ describe("PreorderForm says what to fix, and sends nothing, when the email is st
 
     expect(emailMessage(container)).toBe(line);
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(rejections().filter((e) => e.to === "ga4").map((e) => e.params)).toEqual([{ tier: "launch", fields: "email" }]);
+    expect(rejections().filter((e) => e.to === "ga4").map((e) => e.params)).toEqual([{ tier: "launch", fields: "email", email_reason: reason }]);
   });
 
   it("an empty email keeps its own, unchanged line", async () => {

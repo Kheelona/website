@@ -286,7 +286,7 @@ describe("tracking-parity: ViewContentTracker emits the registry's ViewContent",
 const NEW_SAMPLES: { [N in NewEventName]: NewEventParams[N] } = {
   preorder_payment_window_opened: { tier: TIER },
   preorder_payment_failed: { tier: TIER, reason_code: "BAD_REQUEST_ERROR", reason: "payment_failed" },
-  preorder_form_rejected: { tier: TIER, fields: "phone,pincode" },
+  preorder_form_rejected: { tier: TIER, fields: "phone,email", email_reason: "email_at" },
 };
 
 describe("tracking-parity: track() sends each new event only where the registry says, never to Meta", () => {
@@ -327,6 +327,8 @@ export function trackTypeContract(): void {
   track("preorder_form_rejected", { tier: TIER });
   // @ts-expect-error a parameter the registry does not list
   track("preorder_payment_window_opened", { tier: TIER, email: "parent@example.com" });
+  // @ts-expect-error email_reason is one of four fixed codes (D079), so a typed address can never be passed as the reason
+  track("preorder_form_rejected", { tier: TIER, fields: "email", email_reason: "parent@example.com" });
 }
 
 /* ── The gates on beta (D048) ─────────────────────────────────────────────────────────────── */

@@ -13,6 +13,7 @@ import { MARKETING_ORIGIN } from "@/config/env";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import {
   validateContact,
+  emailRefusal,
   normaliseEmail,
   normalisePhone,
   hasErrors,
@@ -154,8 +155,9 @@ export function PreorderForm({
       });
       /* Which fields sent the parent back, by name only and never what was
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
-         task 6.2; architecture §8.2). */
-      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
+         task 6.2; architecture §8.2). When the email is among them, one of four
+         fixed codes says why (D079), never the address; undefined is dropped. */
+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: emailRefusal(contact.email) ?? undefined });
       return;
     }
 

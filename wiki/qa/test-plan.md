@@ -391,7 +391,7 @@ either fails, the method is not trusted (the TLS proxy above is now always on, n
 | 25 | CSP | header string equals the tag's | no new `csp-report` entries for tracking origins | same |
 | 26 | DNS verification | | | `dig TXT kheelona.com` before and after |
 | 27 | `/privacy` disclosure | `analytics-tags` re-pinned (review B2c) green; each tool named | | |
-| New | CTA values; B11 `preorder_payment_window_opened`, `preorder_payment_failed` (`reason_code`, `reason`), `preorder_form_rejected` (`fields`, no values); `?internal=1` and `?internal=0` | GA4 and PostHog only; Meta never receives them | PostHog with `env=beta`; `internal` registered and cleared | after launch |
+| New | CTA values; B11 `preorder_payment_window_opened`, `preorder_payment_failed` (`reason_code`, `reason`), `preorder_form_rejected` (`fields`, no values; plus `email_reason`, one of four fixed codes, only when the email is refused, D079); `?internal=1` and `?internal=0` | GA4 and PostHog only; Meta never receives them | PostHog with `env=beta`; `internal` registered and cleared | after launch |
 
 ### 5.3 Beta capture (one session per host)
 
@@ -447,7 +447,7 @@ names such as "QA Test Parent".
 | B card success | Visa `4100 2800 0000 1007`, any future expiry, any CVV, an OTP of 4-10 digits on Razorpay's mock bank page | same as A from step 6 |
 | C payment failure | UPI `failure@razorpay`, or a card OTP of fewer than 4 digits, or the mock bank page's Failure button | no `purchase`; the order stays unpaid; the parent sees Razorpay's failure and can retry; `preorder_payment_failed` with Razorpay's `error.code` and `error.reason`, no free text (when 6.2 has landed) |
 | D dismiss | Close the sheet without paying (not a UPI cancel: in test mode a UPI cancellation counts as a success) | `preorder_dismissed` once; the copy says nothing was charged |
-| E validation | Submit empty, then an invalid phone and PIN | errors tied to fields and announced, focus on the first error, no create-order request; `preorder_form_rejected` with field names only (when 6.2 has landed) |
+| E validation | Submit empty, then an invalid phone and PIN | errors tied to fields and announced, focus on the first error, no create-order request; `preorder_form_rejected` with field names only, plus `email_reason` (one of `email_empty`, `email_space`, `email_at`, `email_format`) when the email is among them, never the typed value (when 6.2 has landed; D079) |
 | F second click and refresh | Tap Pay twice quickly; refresh `/thanks` | one order; `/thanks` stable; one receipt |
 | G event tier (optional) | A signed `/e/<tier>` link created by the founder for the beta project | token shape kept; a bad signature shows "This link is not one of ours…" |
 | H webhook (optional) | If the founder adds the test webhook (architecture §15.4 step 7): Razorpay's test delivery log shows 200; a redelivery sends no second receipt | idempotent |

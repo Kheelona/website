@@ -40,8 +40,28 @@ D078 (K-240; proposed, pending the founder's one-by-one sign-off before merge; w
   Proof: test/email-check-k240.test.ts, test/email-check-form-k240.test.tsx, test/email-check-route-k240.test.ts (new files,
   because the frozen validate.test.ts takes literal-only patches and is untouched).
 
+D079 (K-242; proposed, pending the founder's one-by-one sign-off before merge; the tracking change itself was approved by the human
+  on 8 December 2026, growth-team decision 2026-12-08-k240-email-fix-signoff; wiki/decisions/D079-form-rejected-email-reason.md):
+  when the store form refuses the email address, `preorder_form_rejected` also says WHY, as one of four fixed codes, so a typo can
+  be told from a phone quirk. The reason, never the typed value. validate.ts holds the one source of both the code and the line the
+  parent reads. It replaces D078's private emailMessage(value) and changes nothing the parent sees:
+    EmailRefusal        NEW exported type, a closed union: "email_empty" | "email_space" | "email_at" | "email_format".
+    EMAIL_MESSAGES      NEW, not exported: Record<EmailRefusal, string>, the four D078 lines word for word (the D078 block above
+            lists them in order: empty, a space, no @ or two, anything else). The strings are not edited.
+    emailRefusal(value) NEW export, a pure function (replaces the private emailMessage): null when looksLikeEmail accepts the value;
+            otherwise the first match of, after a trim: empty, whitespace inside, not exactly one "@", anything else.
+    validateContact     the email check is now `const emailReason = emailRefusal(input.email); if (emailReason) errors.email =
+            EMAIL_MESSAGES[emailReason];`. It refuses exactly what it refused (emailRefusal is null exactly when looksLikeEmail
+            is true) and says exactly what it said.
+  looksLikeEmail, normaliseEmail and everything else in the file are byte-identical to D078's version. The route is not changed.
+  PreorderForm reports the code (its own review record and signature); the registry, the client map and the dispatcher's type
+  carry it (src/lib/tracking, not frozen).
+  Proof: test/form-rejected-reason-k242.test.tsx (the pure codes and their unchanged lines; the real form's GA4 and PostHog payloads;
+  never the typed value or any part of it; Meta receives nothing), a new file because the frozen validate.test.ts takes literal-only
+  patches and is untouched.
+
 diff --git a/src/features/preorder/lib/validate.ts b/src/features/preorder/lib/validate.ts
-index a032bbc..dec1cf8 100644
+index a032bbc..9f7b877 100644
 --- a/src/features/preorder/lib/validate.ts
 +++ b/src/features/preorder/lib/validate.ts
 @@ -1,3 +1,4 @@
@@ -49,7 +69,7 @@ index a032bbc..dec1cf8 100644
  import { INDIAN_STATES } from "./india";
  
  /** Validation for the pre-order form (§8.25-h).
-@@ -55,6 +56,31 @@ function looksLikeEmail(value: string): boolean {
+@@ -55,6 +56,47 @@ function looksLikeEmail(value: string): boolean {
    return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim());
  }
  
@@ -67,30 +87,49 @@ index a032bbc..dec1cf8 100644
 +    .toLowerCase();
 +}
 +
++/** Why an email address is refused, as one of four fixed codes (D079). A closed
++ *  union on purpose: the form reports the code to its analytics and a typed
++ *  string can never be one, so the address itself cannot leave through it. */
++export type EmailRefusal = "email_empty" | "email_space" | "email_at" | "email_format";
++
 +/** One line per reason, because a parent who is told only that we need an email
-+ *  address reads it as "the box is empty" and taps again (D078). The first
-+ *  matching reason wins; the empty line is the one it always was. */
-+function emailMessage(value: string): string {
++ *  address reads it as "the box is empty" and taps again (D078). The empty line
++ *  is the one it always was. */
++const EMAIL_MESSAGES: Record<EmailRefusal, string> = {
++  email_empty: "We need an email address, so we can send your confirmation.",
++  email_space: "Please remove the space from your email address.",
++  email_at: "An email address has one @ in it, like name@gmail.com.",
++  email_format: "Please check your email address. It should look like name@gmail.com.",
++};
++
++/** Why the check refuses an address, as a fixed code (D079); null when it accepts
++ *  it. The first matching reason wins, and the message above and the code the form
++ *  reports come from this one place, so they cannot drift apart. */
++export function emailRefusal(value: string): EmailRefusal | null {
++  if (looksLikeEmail(value)) return null;
 +  const email = value.trim();
-+  if (email === "") return "We need an email address, so we can send your confirmation.";
-+  if (/\s/.test(email)) return "Please remove the space from your email address.";
-+  if (email.split("@").length !== 2) return "An email address has one @ in it, like name@gmail.com.";
-+  return "Please check your email address. It should look like name@gmail.com.";
++  if (email === "") return "email_empty";
++  if (/\s/.test(email)) return "email_space";
++  if (email.split("@").length !== 2) return "email_at";
++  return "email_format";
 +}
 +
  export function validateContact(input: ContactInput): FieldErrors<ContactInput> {
    const errors: FieldErrors<ContactInput> = {};
  
-@@ -67,7 +93,7 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+@@ -66,9 +108,8 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+     errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
    }
  
-   if (!looksLikeEmail(input.email)) {
+-  if (!looksLikeEmail(input.email)) {
 -    errors.email = "We need an email address, so we can send your confirmation.";
-+    errors.email = emailMessage(input.email);
-   }
+-  }
++  const emailReason = emailRefusal(input.email);
++  if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];
  
    /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
-@@ -94,14 +120,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+      and a dropdown was the wrong control for it: a parent whose child is two and
+@@ -94,14 +135,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
  export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
    const errors: FieldErrors<AddressInput> = {};
  
@@ -112,7 +151,7 @@ index a032bbc..dec1cf8 100644
    else if (city.length > 60) errors.city = "Please shorten this a little.";
  
    if (!(INDIAN_STATES as readonly string[]).includes(input.state)) {
-@@ -112,6 +143,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
+@@ -112,6 +158,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
       here saves a parcel from going to a sorting office that does not exist. */
    if (!/^[1-9]\d{5}$/.test(input.pincode.trim())) {
      errors.pincode = "A PIN code is six digits, and never starts with a zero.";
