@@ -1684,3 +1684,16 @@ block added to D072's); `PreorderForm.tsx`'s signature changes by the import and
 gains a D078 block. New assertions in three new test files. D077 is the open phone-first pull request #67 (same files: whichever merges
 second is rebased). `site/pages/store.md` (Email row) and `site/checkout.md` (form field table) updated. Record:
 [D078](decisions/D078-email-check-says-what-to-fix.md).
+
+## [2026-12-08 14:30] decision | D079: the store form says why it refused an email address (K-242; proposed)
+The human approved the tracking change on 2026-12-08 (growth team decision 2026-12-08-k240-email-fix-signoff): `preorder_form_rejected`
+also says why the email was refused, never the value. `emailRefusal` (new, in the frozen `validate.ts`) returns one of four fixed codes
+(`email_empty`, `email_space`, `email_at`, `email_format`), one per D078 line, and `validateContact` shows the line for the same code,
+so the lines are unchanged. `PreorderForm` sends `email_reason` beside `tier` and `fields` only when the email is among the refused
+fields; GA4 and PostHog only, never Meta; the registry, the client map, the dispatcher's type and architecture §8.2 move together.
+Frozen `validate.ts` changed only with its regenerated reviewed patch (a D079 block added to D072's and D078's); `PreorderForm.tsx`'s
+signature changes by the import and the `track` line, nothing in `jsx`, and its review record gains a D079 block. `/privacy` (Google
+Analytics block) gains "and our code for why when it is the email address" and "Last updated" moves to 8 December 2026: **proposed
+words, pending the founder's word-for-word sign-off.** `qa/deviations.md` V10, V70, `site/pages/privacy.md` and `qa/test-plan.md`
+updated. D077 is the open phone-first pull request #67 (same files: whichever merges second is rebased). Record:
+[D079](decisions/D079-form-rejected-email-reason.md).
