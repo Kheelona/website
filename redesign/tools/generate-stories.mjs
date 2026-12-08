@@ -131,6 +131,7 @@ const COPY = {
         ["/ai-robot-or-ai-plush", "AI robot or AI plush for a 3 to 7 year old?"],
         ["/learning-toys-for-4-and-5-year-olds", "Learning toys for 4 and 5 year olds, skill by skill"],
         ["/talking-toy-that-speaks-hindi", "A talking toy that speaks Hindi: what to check before you buy"],
+        ["/bedtime-story-toy-for-kids", "A bedtime story toy for kids in India: six things to check before you buy"],
         ["/screen-free-gifts-for-4-and-5-year-olds", "Screen-free gift ideas for 4 and 5 year olds in India"],
       ],
     },
