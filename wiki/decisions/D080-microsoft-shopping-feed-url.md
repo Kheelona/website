@@ -32,6 +32,10 @@ download file from URL" fetches it on its own daily schedule:
 - It is a merchant-only file: not linked from any page, not in `sitemap.xml`, `robots.txt` and `llms.txt` unchanged, no
   redirect on `kheelona.com` (the redirect-hops guard lists the path). Dotted paths skip the proxy, so it also answers on the
   store host (harmless: noindex); Microsoft is given the apex address only.
+- The feed's `link` cell is the approved address with its UTM tag (`bing` / `free_listing`). `test/utm.test.ts` ("the site's own
+  links stay clean") lists the content module as its second `NOT_INTERNAL` exception, beside the WhatsApp share message: a cell
+  in a TSV served to Microsoft, never a link between our pages. The exception is proposed by the developer and needs the main
+  session's ruling, as the first one had.
 
 **Why.** One small route reads only the two offer fields it needs, so nothing else (the page prose swaps in `applyOffer`) can alter
 the approved words, and the feed never expires or shows a stale price.

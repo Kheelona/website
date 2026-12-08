@@ -116,13 +116,18 @@ describe("the site's own links stay clean", () => {
    *  a literal or through URLSearchParams. */
   const WRITES_A_TAG = /[?&]utm_(source|medium|campaign|content|term)=|(?:set|append)\(\s*["'`]utm_/;
 
-  /** Files that tag a link which is not a link between our pages, each with why. One today: the share message (task
+  /** Files that tag a link which is not a link between our pages, each with why. Two today: the share message (task
    *  8c.2, D061), whose kheelona.com address is words a parent sends someone else in WhatsApp; that visit starts in
    *  WhatsApp, so the tag attributes it instead of cutting a visit short. src/content/en-IN/share.test.ts proves the
    *  address is never a link on a page, only words inside the message (it reaches the page URL-encoded inside wa.me's
-   *  text). Main session ruling at the wave 8c merge, 2026-10-15. */
+   *  text). Main session ruling at the wave 8c merge, 2026-10-15. A second, K-248 (D080): the Microsoft Shopping feed's
+   *  `link` cell, the address Microsoft's free listing sends a shopper to, tagged `bing` / `free_listing` as the founder
+   *  approved it (growth decision 2026-12-08-weekly-round-followups). It is a cell in a TSV served to Microsoft, never a link
+   *  on a page (test/microsoft-shopping-feed-k248.test.ts proves no page, sitemap or llms.txt names the feed), and the visit
+   *  starts on Bing, so the tag attributes it. Proposed by the developer: needs the main session's ruling like the first. */
   const NOT_INTERNAL: ReadonlyMap<string, string> = new Map([
     ["src/content/en-IN/share.ts", "the WhatsApp share message's address (task 8c.2, D061): words sent to someone else, never an internal link"],
+    ["src/content/en-IN/feeds/microsoft-shopping.ts", "the Microsoft Shopping feed's link cell (K-248, D080): where Microsoft's free listing sends a shopper, never a link between our pages"],
   ]);
 
   it("no source file writes a utm_ parameter into a link", () => {
