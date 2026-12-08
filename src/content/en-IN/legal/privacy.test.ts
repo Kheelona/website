@@ -96,10 +96,11 @@ describe("the privacy page: approved as final by the founder (D067, after D029)"
     expect(privacyPage.status).toBe("approved");
   });
 
-  /* Moved from 14 October 2026 when the founder approved the OpenAI wording on 13 November 2026 (D069); the other three
-     legal pages keep 14 October (D055 item 8), each in its own test. */
-  it("is last updated on the founder's date, 13 November 2026, the day he approved the OpenAI wording (D069; D055 item 8, D067)", () => {
-    expect(privacyPage.approvedOn).toBe("2026-11-13");
+  /* Moved from 14 October 2026 when the founder approved the OpenAI wording on 13 November 2026 (D069), and to 8 December
+     2026 for the sentence that names the email refusal code (D079, K-242: PROPOSED, pending the founder's word-for-word
+     sign-off, and the date is his to confirm); the other three legal pages keep 14 October (D055 item 8), each in its own test. */
+  it("is last updated on 8 December 2026, the day of the email refusal code sentence (D079, proposed; D055 item 8, D067)", () => {
+    expect(privacyPage.approvedOn).toBe("2026-12-08");
   });
 });
 

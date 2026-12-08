@@ -359,7 +359,7 @@ describe("/privacy names the new steps in the blocks of the two tools that recei
 
   it("Google Analytics: a refused answer (which, never what was typed) and a failed payment with Razorpay's code", () => {
     const ga4 = toolText("Google Analytics");
-    expect(ga4).toContain("being asked to correct an answer (which answers, never what you typed)");
+    expect(ga4).toContain("being asked to correct an answer (which answers, and our code for why when it is the email address, never what you typed)");
     expect(ga4).toContain("opening and closing the payment window");
     expect(ga4).toContain("a payment that fails (with Razorpay's code for why)");
   });

@@ -85,7 +85,7 @@ export const SETUP_STEP_BUILD = ["Hold it for 3 seconds, until its light starts 
    approved after Gate A (D054 item 10). Literals for the same reason; src/content/en-IN/legal/parity-deviations.test.ts
    holds them to privacy.ts. */
 export const PRIVACY_B11_BUILD = [
-  "Counts visits and the steps of a pre-order: starting the form, being asked to correct an answer (which answers, never what you typed), opening and closing the payment window, a payment that fails (with Razorpay’s code for why), paying, and saving your address.",
+  "Counts visits and the steps of a pre-order: starting the form, being asked to correct an answer (which answers, and our code for why when it is the email address, never what you typed), opening and closing the payment window, a payment that fails (with Razorpay’s code for why), paying, and saving your address.",
   "It is told the same steps of a pre-order as Google Analytics.",
 ] as const;
 const PRIVACY_V10 = "deviations.md V10 (founder, D054 item 10, 2026-10-14; task 6.2)";
