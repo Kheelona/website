@@ -1,7 +1,7 @@
 ---
 title: Checkout journey (store.kheelona.com)
 type: inventory
-updated: 2026-11-25
+updated: 2026-12-08
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - src/app/store/page.tsx
@@ -119,7 +119,7 @@ message is manual. Whether any is sent: [open questions](../open-questions.md) F
 |---|---|---|---|---|---|---|---|
 | Your name | `parentName` | text, maxLength 80 | – | `name` | yes | 2-80 chars | `parent_name` |
 | WhatsApp number | `phone` | `tel` | `tel` | `tel` | yes | Indian mobile, 10 digits starting 6-9; accepts +91, 0, spaces | `phone` (normalised to 10 digits) |
-| Email | `email` | `email` | `email` | `email` | yes | permissive `x@y.z` | `email` (lower-cased) |
+| Email | `email` | `email` | `email` | `email` | yes | permissive `x@y.z`, normalised first (D078) | `email` (lower-cased) |
 | Your child's age | `childAge` | text, maxLength 20 | – | none | yes | 1-20 chars, free text | `child_age` |
 | "I accept the pre-order terms and the refund policy, and I am happy to hear about my own order on WhatsApp." | `accepted` | checkbox, **not pre-ticked** (live HTML) | – | – | yes | must be ticked | `wa_consent=true`, `terms_accepted_at` |
 

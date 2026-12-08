@@ -1,7 +1,7 @@
 ---
 title: "Store (store.kheelona.com): page copy for the Gate A mockup"
 type: page-copy
-updated: 2026-11-26
+updated: 2026-12-08
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../qa/cmo-review-built-c-2026-10-14.md (m1; "Needs the founder" 2), task 7.1c (see "Changes after approval (task 7.1c)")
@@ -244,7 +244,7 @@ linked with `aria-describedby`, and the page scrolls to the first one, `wt:Preor
 |---|---|
 | Name | We need a name to put on the order. · That is longer than we can fit on a label. |
 | Phone | We need a 10 digit Indian mobile number, the one you use on WhatsApp. |
-| Email | We need an email address, so we can send your confirmation. |
+| Email | One of four, the first that fits, after the form has cleaned the address (invisible characters, spaces beside `@` and dots, trailing dots; [D078](../../decisions/D078-email-check-says-what-to-fix.md), K-240, proposed): empty: We need an email address, so we can send your confirmation. · a space left inside: Please remove the space from your email address. · no `@` or more than one: An email address has one @ in it, like name@gmail.com. · anything else refused: Please check your email address. It should look like name@gmail.com. |
 | Child's age, empty | Tell us your child's age, so we send you the right thing. |
 | Child's age, too long | Just the age is enough, like 3, or 2 and 5 for two children. **Proposed:** Just the age is enough, like 4, or 3 and 6 for two children. (question 3) |
 | Consent | Please tick the box to accept the pre-order terms. |

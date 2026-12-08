@@ -1671,3 +1671,16 @@ length query (URL 63 characters; the secret's length matched `BACKUP_CRON_SECRET
 (19:24). **The founder skipped the test-project round and the restore drill (accepted risk): no restore from the sheet has
 been tried, so the restore runbook is unproven.** The README's "As deployed" section and `setup-cron.sql` block 2 now carry
 the CLI v3 command and the length check. The first scheduled run is 27 Nov 02:00 IST.
+
+## [2026-12-08 13:45] decision | D078: the store form's email check cleans what a phone adds and says what to fix (K-240; proposed)
+Proposed, pending the founder's one-by-one sign-off before merge (checkout code). On 6 December one buyer on a phone was refused six
+times on the email field alone and paid the next day; what was typed is unknown and was not looked up. `normaliseEmail` (new, in the
+frozen `src/features/preorder/lib/validate.ts`) removes invisible characters from a paste, spaces beside the `@` and dots and trailing
+dots, and lower-cases; `PreorderForm` runs it on submit and for the "Continue paying" prefill, so the address checked is the one sent,
+stored and handed to Razorpay. A refused address now gets one of four lines (empty, a space, not exactly one `@`, anything else)
+instead of the one line that read as "the box is empty". `looksLikeEmail` and its regex are byte-identical and the route is not
+changed, so the server accepts exactly what it accepted. Frozen `validate.ts` changed only with its regenerated reviewed patch (a D078
+block added to D072's); `PreorderForm.tsx`'s signature changes by the import and two email lines, nothing in `jsx`, and its review record
+gains a D078 block. New assertions in three new test files. D077 is the open phone-first pull request #67 (same files: whichever merges
+second is rebased). `site/pages/store.md` (Email row) and `site/checkout.md` (form field table) updated. Record:
+[D078](decisions/D078-email-check-says-what-to-fix.md).
