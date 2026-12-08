@@ -74,6 +74,8 @@ function redesignSwaps(full: Offer): (Swap | readonly [RegExp, string])[] {
     [/\s*<ul class="splitrows">[\s\S]*?<\/ul>/g, ""],
     [/\s*<p class="later">[\s\S]*?<\/p>/g, ""],
     [/\s*<div class="sticker"[^>]*>[\s\S]*?<\/div>/g, ""],
+    /* K-244b (founder, 8 Dec): the Declarations "Price" row after the MRP is token mode's; in full mode the MRP row is the selling price. */
+    [new RegExp(`\\s*<div><dt>Price</dt><dd>${escape(L)} for the first ${PREORDER_CAP_UNITS} units</dd></div>`, "g"), ""],
     /* llms.txt and pricing.md: the price answer, in the redesign's words; full mode's is faqs.ts's `how-much`. */
     [
       `Khelu is ${L} in total (incl. GST) for the first ${PREORDER_CAP_UNITS} units, with delivery anywhere in India included. ` +
@@ -102,9 +104,16 @@ function swapShareLinks(html: string, full: Offer): string {
   });
 }
 
-/** The Product offer's price in JSON-LD (rupees): the headline of the live mode. */
+/**
+ * The Product offer's price in JSON-LD (rupees): the headline of the live mode, written into the Offer's `price` and
+ * into its tax-inclusive UnitPriceSpecification (K-244b), so the two never disagree. Each match stops at a brace, so
+ * the Offer's own price (its `@type` to its `price`) and the nested specification's are separate matches.
+ */
 function swapSchemaPrice(html: string, offer: Offer): string {
-  return html.replace(/("@type"\s*:\s*"Offer"[^{}]*?"price"\s*:\s*)"?[0-9.]+"?/g, `$1${offer.headlinePaise / 100}`);
+  return html.replace(
+    /("@type"\s*:\s*"(?:Offer|UnitPriceSpecification)"[^{}]*?"price"\s*:\s*)"?[0-9.]+"?/g,
+    `$1${offer.headlinePaise / 100}`,
+  );
 }
 
 /** The page (or machine file) in the live mode. Token mode is the redesign as built, apart from the schema price. */

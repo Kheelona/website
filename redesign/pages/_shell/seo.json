@@ -253,6 +253,12 @@
    "url": "https://kheelona.com/products/khelu",
    "price": 4999,
    "priceCurrency": "INR",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 4999,
+    "priceCurrency": "INR",
+    "valueAddedTaxIncluded": true
+   },
    "availability": "https://schema.org/PreOrder",
    "availabilityStarts": "2026-12-15",
    "eligibleRegion": {
@@ -313,7 +319,7 @@
  },
  "updated": {
   "_about": "The day each hand-written page's words last changed (sitemap lastmod, WebPage dateModified). Bump a page's date when its copy changes; never the build date. Guides take theirs from the dashboard post.",
-  "/products/khelu": "2026-11-24",
+  "/products/khelu": "2026-12-08",
   "/safety": "2026-10-22",
   "/setup": "2026-10-22",
   "/ai-toys-for-kids-in-india": "2026-12-08",
