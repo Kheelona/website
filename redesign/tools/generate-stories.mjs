@@ -130,6 +130,8 @@ const COPY = {
         ["/talking-soft-toys-and-bunnies", "Talking soft toys and bunnies: recorded voice or real conversation?"],
         ["/ai-robot-or-ai-plush", "AI robot or AI plush for a 3 to 7 year old?"],
         ["/learning-toys-for-4-and-5-year-olds", "Learning toys for 4 and 5 year olds, skill by skill"],
+        ["/talking-toy-that-speaks-hindi", "A talking toy that speaks Hindi: what to check before you buy"],
+        ["/screen-free-gifts-for-4-and-5-year-olds", "Screen-free gift ideas for 4 and 5 year olds in India"],
       ],
     },
     /* K-207: the bedtime-stories page in its own one-line list after "Buying guides" (sprint-2 link plan, pick (a)). */
