@@ -153,6 +153,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
           p(t("Save it for the days that need it: a long flight, a sick day, a deadline. The same guideline asks families to share screen time with their child, to make sure there is interaction.[^1] Then go back to your swaps the next day.")),
         ],
       },
+      { after: "Some days will slip: a long journey, a sick day, a deadline. It happens. Go back to your list and pick up where you stopped.", nodes: [p(t("Festival weeks can slip too. For those, read "), a("how to handle screens over the Diwali holidays", "/stories/screen-time-during-diwali-holidays"), t("."))] },
     ],
     head: {
       image: "/assets/img/stories/covers/the-gentle-way-off-the-phone.webp",
@@ -195,8 +196,9 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
     fields: { updated: "2026-12-04" },
     insert: [{ after: "A better question: what is my 3-year-old working on right now, and does this toy help or get in the way? Here is that list, skill by skill.", nodes: [p(t("Is your child 4 or 5? Read "), a("Learning toys for 4 and 5 year olds, skill by skill", "/learning-toys-for-4-and-5-year-olds"), t("."))] }],
   },
+  /* K-254 S8 (decision 2026-12-08-k254-fact-fixes): the dashboard's Website tab cannot save lead (K-214), so the approved lead is set here. */
   "screen-time-child-sleep": {
-    fields: { updated: "2026-12-04" },
+    fields: { updated: "2026-12-04", lead: "Understand how screens impact rest and how the IAP's screen-time guidelines can help your family build calmer nights." },
     insert: [{ after: "We can fill that hour with things that ground them in the real world. A warm bath works wonders. Reading a physical book together in dim light helps their eyes relax. Talking about what happened at school that day gives them a chance to process their emotions. These quiet moments signal to the nervous system that the day is completely done.", nodes: [p(t("Need a story for tonight? Here are "), a("seven short bedtime stories for children aged 3 to 7", "/short-bedtime-stories-for-kids"), t(", each with a read-aloud time."))] }],
   },
   "busy-hands-no-screens": {
@@ -208,5 +210,26 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   "raising-a-bilingual-child-in-india": {
     fields: { updated: "2026-12-08" },
     insert: [{ after: "Try this: this week, ask a grandparent to tell your child one story in the home language, on a call or in person.", nodes: [p(t("Choosing a toy that talks? Read "), a("A talking toy that speaks Hindi: what to check before you buy", "/talking-toy-that-speaks-hindi"), t("."))] }],
+  },
+
+  /* K-211 (internal-linking pass, K211-spec.md §5; decision 2026-12-08-k211-links-scope): one link paragraph each. */
+  "how-much-screen-time-for-a-3-to-6-year-old": {
+    fields: { updated: "2026-12-08" },
+    insert: [
+      { after: "If your evening wind-down leans on a screen, move the screen earlier and put a bath, a story or a song in its place.", nodes: [p(t("For more on screens and bedtime, read "), a("how screen time affects your child’s sleep", "/stories/screen-time-child-sleep"), t("."))] },
+      { after: "Cut back a little at a time, and have something ready to fill the gap. Our seven-day plan, The gentle way off the phone, shows one way to do it.", nodes: [p(t("Holidays and festivals are harder. For those weeks, read "), a("a calm plan for screen time during the Diwali holidays", "/stories/screen-time-during-diwali-holidays"), t("."))] },
+    ],
+  },
+  "why-three-to-six-are-the-years-that-matter-most": {
+    fields: { updated: "2026-12-08" },
+    insert: [{ after: "Harvard’s Center on the Developing Child says back-and-forth “serve and return” exchanges between a young child and a caring adult help build and strengthen neural connections in the child’s brain. They also support the early language and social skills that later, more complex thinking builds on.[^2]", nodes: [p(t("For everyday examples, from breakfast to bedtime, read "), a("what serve and return looks like at home", "/stories/how-children-learn-by-talking"), t("."))] }],
+  },
+  "how-children-learn-by-talking": {
+    fields: { updated: "2026-12-08" },
+    insert: [{ after: "The study shows a link, not cause and effect.[^3] In the study, a turn was an adult speaking and the child replying, or the other way round.[^3] A turn needs both of you.", nodes: [p(t("Why these years in particular? Read "), a("why the early years count for so much", "/stories/why-three-to-six-are-the-years-that-matter-most"), t("."))] }],
+  },
+  "how-children-collect-words": {
+    fields: { updated: "2026-12-08" },
+    insert: [{ after: "Our guide Late talker? What helps a child find their words has the signs to look for, and what helps at home.", nodes: [p(t("If your 3-year-old has words but few sentences, read "), a("what to do when a 3-year-old is not talking in sentences", "/stories/talking-late-or-talking-little"), t("."))] }],
   },
 };
