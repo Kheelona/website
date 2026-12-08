@@ -1697,3 +1697,14 @@ Analytics block) gains "and our code for why when it is the email address" and "
 words, pending the founder's word-for-word sign-off.** `qa/deviations.md` V10, V70, `site/pages/privacy.md` and `qa/test-plan.md`
 updated. D077 is the open phone-first pull request #67 (same files: whichever merges second is rebased). Record:
 [D079](decisions/D079-form-rejected-email-reason.md).
+
+## [2026-12-08 16:27] build | K-244a: the early PostHog signals carry the browser's user agent, so PostHog stops counting them as bots
+The founder approved on 2026-12-08 (growth team card K-244, part a). `store_arrived` (`kh-early`), `preorder_payment_window_hidden`
+and `store_cta_tapped_early` (`kh-beacon`) now carry `$raw_user_agent` = `navigator.userAgent`, the key posthog-js sends on every
+event. Without it PostHog classed every one of them `Automation / no_user_agent` (`$virt_is_bot = true`), so the default test-user
+filter hid them since 24 November. The inline script also base64-encodes UTF-8 (as `beaconCapture` does), so a user agent beyond
+ASCII cannot lose the event; for ASCII the body is unchanged. Its size guard moves from 1,500 to 1,600 bytes (1,474 → 1,532).
+Registry (`events.ts`) and [tracking inventory](site/tracking-inventory.md) §17 updated together. PostHog only: no GA4, Meta,
+OpenAI, dispatcher, checkout or payment change. `/privacy`: no new words ("your device and browser" already covers it, the founder
+agreed); "Last updated" stays 8 December 2026, the merge day; if merged later, it moves to that day. Events before the merge stay
+flagged (classification reads stored properties).

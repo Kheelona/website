@@ -653,14 +653,14 @@ Meta or OpenAI**.
 
 | Event | Parameters | Fired at | When |
 |---|---|---|---|
-| `store_arrived` | `$current_url`, `$host`, `$pathname`, `$referring_domain`, `$session_id`, `internal`, `env`, `$lib: "kh-early"`, `$process_person_profile: false` | `storeArrivalScript` (`src/lib/tracking/beacon.ts`), the inline script at the top of `StoreShell` | once per full load of a store page, while the HTML is parsed, before hydration |
-| `preorder_payment_window_hidden` | `tier`, `$current_url`, `$host`, `$pathname`, `$session_id`, `internal`, `env`, `$lib: "kh-beacon"`, `$process_person_profile: false` | `watchPaymentWindow` (`src/lib/tracking/payment-window.ts`), from `PreorderForm`, sent by `beaconCapture` | the first time the page is hidden while the Razorpay sheet is open, once per opened sheet |
-| `store_cta_tapped_early` | `cta`, `$current_url`, `$host`, `$pathname`, `$session_id`, `internal`, `env`, `$lib: "kh-beacon"`, `$process_person_profile: false` | `reportEarlyStoreTaps` (`src/lib/site-pages/tracking-shell.ts`), the marketing pages' tracking shell, sent by `beaconCapture` | a primary click on a link to the store that comes before PostHog has loaded on the page (D070 / B5); never held |
+| `store_arrived` | `$current_url`, `$host`, `$pathname`, `$referring_domain`, `$raw_user_agent`, `$session_id`, `internal`, `env`, `$lib: "kh-early"`, `$process_person_profile: false` | `storeArrivalScript` (`src/lib/tracking/beacon.ts`), the inline script at the top of `StoreShell` | once per full load of a store page, while the HTML is parsed, before hydration |
+| `preorder_payment_window_hidden` | `tier`, `$current_url`, `$host`, `$pathname`, `$raw_user_agent`, `$session_id`, `internal`, `env`, `$lib: "kh-beacon"`, `$process_person_profile: false` | `watchPaymentWindow` (`src/lib/tracking/payment-window.ts`), from `PreorderForm`, sent by `beaconCapture` | the first time the page is hidden while the Razorpay sheet is open, once per opened sheet |
+| `store_cta_tapped_early` | `cta`, `$current_url`, `$host`, `$pathname`, `$raw_user_agent`, `$session_id`, `internal`, `env`, `$lib: "kh-beacon"`, `$process_person_profile: false` | `reportEarlyStoreTaps` (`src/lib/site-pages/tracking-shell.ts`), the marketing pages' tracking shell, sent by `beaconCapture` | a primary click on a link to the store that comes before PostHog has loaded on the page (D070 / B5); never held |
 
 - **Transport:** the body posthog-js 1.434.2 itself uses with `sendBeacon`: `POST /ingest/e/?compression=base64` (our
   same-origin proxy, §8), a form body `data=<base64 of {api_key, batch: [{event, properties: {token, distinct_id, …}}], sent_at}>`.
   `beaconCapture` (`src/lib/tracking/beacon.ts`, also used by B5) falls back to `fetch(…, { keepalive: true })`; the inline
-  script, which has a 1.5 KB budget, does not.
+  script, which has a 1.6 KB budget (1.5 KB until K-244a), does not. Both base64-encode the JSON as UTF-8.
 - **`store_arrived` runs only** on `STORE_ARRIVAL_HOSTS` (`store.kheelona.com`, and `betastore.kheelona.com` stamped
   `env: "beta"`, the stamp `before_send` gives the SDK's events); never on localhost, a preview, `kheelona.com` or any other
   host; never on `POSTHOG_REPLAY_DENY_PATHS` (`/thanks` and under it, the page that prints an order); not for a bot or an
@@ -676,6 +676,18 @@ Meta or OpenAI**.
   `?internal=1` counts from its second load. `$process_person_profile: false`: no person profile is created.
 - **What they never carry:** a name, phone, email, child's age, order reference, address, payment detail, or any free text.
   `preorder_payment_window_hidden` carries `tier` only.
+- **User agent (K-244a, 2026-12-08; the growth team's card K-244, approved by the founder on 2026-12-08):** each event carries
+  `$raw_user_agent` = `navigator.userAgent`, the same key and value posthog-js sends on every event of the same visit.
+  PostHog derives `$virt_is_bot` from it at query time, and an event with **no** user agent is classed
+  `Automation / no_user_agent` (a bot) unless its `$lib` is a known server or mobile SDK; `kh-early` and `kh-beacon` are
+  neither, so from 24 November every one of these events was flagged and the default "filter out internal and test users"
+  hid them, although each one with a session id sat in a human `$pageview` session. PostHog's capture endpoint does not fill
+  the property from the request header. Classification reads the stored properties, so events before the merge stay
+  flagged: read them without the bot condition (`$lib IN ('kh-early','kh-beacon') OR $virt_is_bot != true`). The inline
+  script turns the JSON into UTF-8 before `btoa` (`unescape(encodeURIComponent(…))`), so a user agent beyond ASCII cannot
+  make `btoa` throw and lose the event; for ASCII the body is unchanged. `/privacy` needs no new words: it already says the
+  browser tells us "your device and browser", and posthog-js already sends the user agent to PostHog; its "Last updated"
+  is the merge day (8 December 2026, already the date since K-242).
 - **`store_cta_tapped_early` (B5, K-173):** the marketing pages used to *hold* a first tap on a Pre-order link for up to 2
   seconds while PostHog loaded, so autocapture could record the click's `cta` before the store opened; a parent on a slow
   phone saw nothing happen. The hold is gone: no code of ours calls `preventDefault` on a store link, and the browser opens the
