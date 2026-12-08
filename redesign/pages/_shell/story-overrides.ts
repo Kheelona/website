@@ -23,19 +23,27 @@ interface Mark {
   readonly type: "link";
   readonly attrs: { readonly href: string };
 }
+interface Bold {
+  readonly type: "bold";
+}
 interface Text {
   readonly type: "text";
   readonly text: string;
-  readonly marks?: readonly Mark[];
+  readonly marks?: readonly (Mark | Bold)[];
 }
 interface Block {
   readonly type: "paragraph" | "heading";
   readonly attrs?: { readonly level: 2 | 3 };
   readonly content: readonly Text[];
 }
+/** A plain bulleted list as the dashboard saves one: no attrs, exactly one paragraph per item. */
+interface List {
+  readonly type: "bulletList";
+  readonly content: readonly { readonly type: "listItem"; readonly content: readonly [Block] }[];
+}
 export interface StoryOverride {
   readonly fields?: Readonly<Record<string, unknown>>;
-  readonly insert?: readonly (({ readonly after: string; readonly before?: never } | { readonly before: string; readonly after?: never }) & { readonly nodes: readonly Block[] })[];
+  readonly insert?: readonly (({ readonly after: string; readonly before?: never } | { readonly before: string; readonly after?: never }) & { readonly nodes: readonly (Block | List)[] })[];
   readonly head?: { readonly image: string; readonly alt: string; readonly card: string; readonly cardSize: readonly [number, number] };
 }
 
@@ -43,6 +51,9 @@ const p = (...content: readonly Text[]): Block => ({ type: "paragraph", content 
 const h2 = (text: string): Block => ({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text }] });
 const t = (text: string): Text => ({ type: "text", text });
 const a = (text: string, href: string): Text => ({ type: "text", text, marks: [{ type: "link", attrs: { href } }] });
+/** Bold words, as the dashboard saves a list item's lead-in: its punctuation inside the bold, the next text starting with a space. */
+const b = (text: string): Text => ({ type: "text", text, marks: [{ type: "bold" }] });
+const ul = (...items: readonly Block[]): List => ({ type: "bulletList", content: items.map((item) => ({ type: "listItem" as const, content: [item] as const })) });
 
 export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   "screen-free-does-not-mean-silent": {
@@ -72,8 +83,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
       title: "How to reduce screen time for kids: a 7-day plan",
       metaTitle: "How to reduce screen time for kids: a 7-day plan · Kheelona",
       accent: null,
-      description:
-        "How to reduce screen time for kids aged 3 to 7: a gentle seven-day plan, a family \"digital fasting\" time, and the 3-6-9-12 rule explained.",
+      description: "How to reduce screen time for kids aged 3 to 7: a gentle 7-day plan, what to give instead of a phone, and the 3-6-9-12 rule explained.",
       author: "Apoorva Sahu",
       sources: [
         {
@@ -86,7 +96,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
         },
         { label: "Serge Tisseron, “Les balises 3-6-9-12+” (in French).", url: "https://www.3-6-9-12.org/les-balises-3-6-9-12/" },
       ],
-      updated: "2026-11-27",
+      updated: "2026-12-08",
     },
     insert: [
       {
@@ -105,6 +115,42 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
           p(t("Gradually, and as a family. A sudden ban leaves a gap, and the gap turns into a fight, which is why the plan above replaces one slot at a time. For a reset, the Indian Academy of Pediatrics suggests \"digital fasting\": a time when nobody at home uses a device, as short daily breaks or longer weekend ones.[^1]")),
           p(t("It also suggests marking places where no one uses a gadget, such as the bedroom, the dining table and the car.[^1]")),
           p(t("Pick one fasting time and one such place this week, and keep to them yourself. A detox that applies only to the child feels like a punishment. One the whole family keeps feels like a house rule.")),
+        ],
+      },
+      /* K-246 fold (S4-B "what to give a child instead of a phone"; decision 2026-12-08-k244-k246-signoffs items 5 and 7):
+         the writer's Changes 1-4, word for word (output/2026-W49/content/sprint4/S4-B-fold-into-7-day-guide.md). The second
+         insert is anchored on the detox section's last paragraph (the insert above), so it must stay AFTER it: inserts apply in
+         this order, each anchor matched on the post as it stands. */
+      {
+        after: "Need more ideas for the slot? Try Busy hands, no screens.",
+        nodes: [p(t("Out of the house? There is "), a("a swap for every moment", "#what-can-i-give-my-child-instead-of-a-phone"), t(" further down."))],
+      },
+      {
+        after: "Pick one fasting time and one such place this week, and keep to them yourself. A detox that applies only to the child feels like a punishment. One the whole family keeps feels like a house rule.",
+        nodes: [
+          h2("What can I give my child instead of a phone?"),
+          p(t("Something for the hands, something to listen to, or a small job, matched to the moment: crayons and stickers at a restaurant, a spotting game in the car, a story at bedtime. Have it ready before the moment comes. The phone wins when nothing else is within reach. Here is one swap for each of eight moments.")),
+          ul(
+            p(b("Meals at home:"), t(" a job at the table, such as pouring the water or counting the rotis.")),
+            p(b("Waiting at a restaurant:"), t(" crayons, a small pad and a sheet of stickers.")),
+            p(b("Car, auto or bus:"), t(" a spotting game, songs, or an audio story.")),
+            p(b("Train or flight:"), t(" a sticker book, a thin picture book or a tub of dough, kept back for the journey.")),
+            p(b("A queue or a waiting room:"), t(" a game that needs nothing, such as “I spy” or “What’s missing?”")),
+            p(b("While you cook:"), t(" a job beside you, such as shelling peas or tearing coriander.")),
+            p(b("During your work call:"), t(" blocks, dough or a puzzle on a tray, set out before the call starts.")),
+            p(b("The hour before bed:"), t(" a story, read, told or played aloud, with nothing to watch. To begin, try "), a("Short bedtime stories for kids aged 3 to 7", "/short-bedtime-stories-for-kids"), t(".")),
+          ),
+          h2("What can a child do at a restaurant or in the car without a phone?"),
+          p(t("Draw, stick, spot and listen. Keep a small pouch of things that start in seconds and stop anywhere, and save it for outings, so it stays new. At a restaurant, plan for the long wait between ordering and eating. In the car, give your child things to look for and to listen to.")),
+          ul(
+            p(b("What goes in the pouch:"), t(" crayons and a small pad, a sheet of stickers, a tub of dough, two small cars or animals, and a thin picture book. Check the age printed on each pack.")),
+            p(b("Order your child’s food first."), t(" A shorter wait needs less filling.")),
+            p(b("Spot and sing on the road:"), t(" three autos, a cow, a yellow number plate; then antakshari, or one song per flyover.")),
+            p(b("Play stories aloud on long stretches,"), t(" from a phone left in your bag, a story speaker or a toy that plays stories. Choosing one? Read "), a("A bedtime story toy for kids in India: six things to check before you buy", "/bedtime-story-toy-for-kids"), t(".")),
+          ),
+          h2("Is it ever fine to hand over the phone?"),
+          p(t("Yes. The guidance for this age is a limit, not a ban: up to an hour a day from two to five, in sittings of 20 to 30 minutes at most, always supervised, says the Indian Academy of Pediatrics.[^1] When the phone comes out, sit with your child, choose what plays, and say when it will end.")),
+          p(t("Save it for the days that need it: a long flight, a sick day, a deadline. The same guideline asks families to share screen time with their child, to make sure there is interaction.[^1] Then go back to your swaps the next day.")),
         ],
       },
     ],
