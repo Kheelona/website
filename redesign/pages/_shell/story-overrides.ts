@@ -52,8 +52,10 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
         question: "What are screen-free toys for 3 to 7 year olds?",
         text: "Screen-free toys are toys with no display. For a 3 to 7 year old, that means blocks, puzzles, crayons and dough, pretend-play sets, picture books, puppets, board games, and audio or talking toys. The best ones give your child something to do or say. A simple test: will this toy wait for my child, or perform at them?",
       },
-      updated: "2026-11-27",
+      updated: "2026-12-08",
     },
+    /* K-241 (sprint-3 day-one link, 00-index.md "Day-one link plan"; the plan's new sentence, as its own paragraph). */
+    insert: [{ after: "Choose something your child can do, build or say, rather than watch: a box of blocks, a puppet, a book you’ll read together, crayons with a roll of paper. Then play with it together, the first time at least.", nodes: [p(t("For a longer list, read "), a("Screen-free gift ideas for 4 and 5 year olds in India", "/screen-free-gifts-for-4-and-5-year-olds"), t("."))] }],
     head: {
       image: "/assets/img/stories/covers/screen-free-does-not-mean-silent.webp",
       alt: "Khelu by Kheelona, a plush rabbit, beside toy blocks, a crayon and two speech bubbles, with the words \"Screen-free does not mean silent\".",
@@ -151,5 +153,11 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   "busy-hands-no-screens": {
     fields: { updated: "2026-12-04" },
     insert: [{ after: "Try this: read a picture book once, then hand it over and let your child tell it back to you from the pictures.", nodes: [p(t("For bedtime, here are "), a("seven short stories to read aloud", "/short-bedtime-stories-for-kids"), t("."))] }],
+  },
+
+  /* K-241 (sprint-3 day-one link, 00-index.md "Day-one link plan"): a link paragraph to the Hindi talking-toy guide. */
+  "raising-a-bilingual-child-in-india": {
+    fields: { updated: "2026-12-08" },
+    insert: [{ after: "Try this: this week, ask a grandparent to tell your child one story in the home language, on a call or in person.", nodes: [p(t("Choosing a toy that talks? Read "), a("A talking toy that speaks Hindi: what to check before you buy", "/talking-toy-that-speaks-hindi"), t("."))] }],
   },
 };
