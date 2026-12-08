@@ -196,8 +196,9 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
     fields: { updated: "2026-12-04" },
     insert: [{ after: "A better question: what is my 3-year-old working on right now, and does this toy help or get in the way? Here is that list, skill by skill.", nodes: [p(t("Is your child 4 or 5? Read "), a("Learning toys for 4 and 5 year olds, skill by skill", "/learning-toys-for-4-and-5-year-olds"), t("."))] }],
   },
+  /* K-254 S8 (decision 2026-12-08-k254-fact-fixes): the dashboard's Website tab cannot save lead (K-214), so the approved lead is set here. */
   "screen-time-child-sleep": {
-    fields: { updated: "2026-12-04" },
+    fields: { updated: "2026-12-04", lead: "Understand how screens impact rest and how the IAP's screen-time guidelines can help your family build calmer nights." },
     insert: [{ after: "We can fill that hour with things that ground them in the real world. A warm bath works wonders. Reading a physical book together in dim light helps their eyes relax. Talking about what happened at school that day gives them a chance to process their emotions. These quiet moments signal to the nervous system that the day is completely done.", nodes: [p(t("Need a story for tonight? Here are "), a("seven short bedtime stories for children aged 3 to 7", "/short-bedtime-stories-for-kids"), t(", each with a read-aloud time."))] }],
   },
   "busy-hands-no-screens": {
