@@ -612,10 +612,10 @@ const EVENT_LIST = [
   {
     name: "preorder_form_rejected",
     destinations: ["ga4", "posthog-browser"],
-    params: ["tier", "fields"],
+    params: ["tier", "fields", "email_reason"],
     status: "new",
     firedBy: "PreorderForm, on a submit that fails validation (task 6.2)",
-    when: "the form refuses a submit; fields are the comma-joined field names, never their values",
+    when: "the form refuses a submit; fields are the comma-joined field names, never their values; email_reason (D079) is one of four fixed codes and is sent only when the email is among the refused fields",
   },
 ] as const satisfies readonly TrackedEvent[];
 

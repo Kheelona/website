@@ -18,8 +18,9 @@ import { tagText } from "./e2e/support/repo";
  *   - preorder_payment_window_opened { tier }, right after Razorpay's checkout.open() in checkout.ts;
  *   - preorder_payment_failed { tier, reason_code, reason }, from checkout.on("payment.failed"), registered before open():
  *     Razorpay's error.code and error.reason only, never its description (free text) or its payment and order ids;
- *   - preorder_form_rejected { tier, fields }, from PreorderForm on a submit its validation refuses: the comma-joined
- *     names of the refused fields, never what was typed.
+ *   - preorder_form_rejected { tier, fields, email_reason? }, from PreorderForm on a submit its validation refuses: the
+ *     comma-joined names of the refused fields, never what was typed; email_reason (D079, K-242) is one of four fixed
+ *     codes and appears only when the email is among them (test/form-rejected-reason-k242.test.tsx proves each code).
  *
  * What each tool receives is recorded through spies on window.gtag, window.fbq and the PostHog instance, the same
  * instruments as test/guards/tracking-parity.test.ts, and Razorpay is a fake constructor on window.Razorpay that logs
@@ -310,8 +311,8 @@ describe("PreorderForm reports a refused submit by field name only (B11)", () =>
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await submit(container);
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted", email_reason: "email_empty" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted", email_reason: "email_empty" }],
     ]);
     expect(fetchMock).not.toHaveBeenCalled();
   });

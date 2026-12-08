@@ -26,7 +26,13 @@ import { NEW_EVENTS, type NewEventRoute } from "./new-events";
 export type NewEventParams = {
   preorder_payment_window_opened: { tier: string };
   preorder_payment_failed: { tier: string; reason_code: string; reason: string };
-  preorder_form_rejected: { tier: string; fields: string };
+  /** email_reason (D079): one of four fixed codes, present only when the email is among the refused fields. A literal
+   *  union, so a typed string can never compile here; validate.ts's EmailRefusal is assignable to it. */
+  preorder_form_rejected: {
+    tier: string;
+    fields: string;
+    email_reason?: "email_empty" | "email_space" | "email_at" | "email_format";
+  };
 };
 
 /* Compile-time: the map covers exactly the registry's new events, no more and no fewer. */
