@@ -1,7 +1,7 @@
 ---
 title: URL map (live site inventory)
 type: inventory
-updated: 2026-10-14
+updated: 2026-12-08
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - git tag archive/pre-reset-2026-10-10 (= 77552ff, production main)
@@ -16,6 +16,7 @@ sources:
   - src/app/robots.ts
   - src/app/llms.txt/route.ts
   - src/app/pricing.md/route.ts
+  - src/app/feeds/microsoft-shopping.tsv/route.ts
   - src/app/(site)/**/page.tsx
   - src/app/store/**/page.tsx
   - src/app/api/**/route.ts
@@ -168,7 +169,7 @@ sitemap. What each step does is on [checkout](checkout.md); this table is the UR
 | `/ideabaaz` | Retired partner page: the store's not-found panel since task 6.6 ([D054](../decisions/D054-founder-answers-open-questions-2026-10-14.md) item 7: not needed; no redirect, the founder's choice over a redirect to the store, knowing printed QR codes point here) | Live: 200 "The Ideabaaz exclusive has ended." (the tag's `src/app/store/ideabaaz/page.tsx:23-24`). New site: no route, so the `[...rest]` catch-all answers, as every store dead end: 200 in the store chrome, noindex, "That page is not here." (the status is the store dead end's, `src/lib/store/host.ts:69-74`) | Printed QR codes point here: they keep reaching the store's own page, with its button to the pre-order page and the WhatsApp line |
 | any other path, e.g. `/no-such-page`, `/store`, `/products/kheelu` | Store's own not-found panel | **200**, noindex ("That page is not here.") | 200 rather than 404 is a known Vercel constraint (`src/lib/store/host.ts:69-74`) |
 | `/thanks/` | trailing slash | 308 → `/thanks` (1 hop) | |
-| `/robots.txt`, `/sitemap.xml`, `/llms.txt` | Served identically to the apex (dotted paths skip the proxy, `src/proxy.ts:203`) | 200 | Harmless: the store's robots.txt allows crawling so crawlers can see the noindex |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/feeds/microsoft-shopping.tsv` | Served identically to the apex (dotted paths skip the proxy, `src/proxy.ts:203`) | 200 | Harmless: the store's robots.txt allows crawling so crawlers can see the noindex; the feed also carries its own `x-robots-tag: noindex` (D080) |
 
 On the apex, `/store` and `/store/*` 308 to the store host (`src/lib/store/host.ts:79-82`; live:
 `/store` → `https://store.kheelona.com/`, `/store/thanks` → `…/thanks`, 1 hop each).
@@ -181,6 +182,7 @@ On the apex, `/store` and `/store/*` 308 to the store host (`src/lib/store/host.
 | `/robots.txt` | GET | 200 | `src/app/robots.ts`: `*` allowed, plus explicit allow for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, ClaudeBot, Claude-User, Claude-SearchBot, Google-Extended, Applebot-Extended, CCBot (`:10-22`) | Brief 9.3: keep what it allows until the founder decides ([G7](../open-questions.md)) |
 | `/llms.txt` | GET | 200, "Last updated: 2026-09-11" | `src/app/llms.txt/route.ts` (static) | Answer engines; it links 24 site URLs incl. `/pricing.md` and 10 articles |
 | `/pricing.md` | GET | 200, "Last updated: 2026-08-23" | `src/app/pricing.md/route.ts` (static) | AI agents comparing prices; linked from llms.txt |
+| `/feeds/microsoft-shopping.tsv` | GET | new (K-248, [D080](../decisions/D080-microsoft-shopping-feed-url.md)): 200, `content-type: text/tab-separated-values; charset=utf-8`, `x-robots-tag: noindex` | `src/app/feeds/microsoft-shopping.tsv/route.ts` (`force-static`, `revalidate = 300`): the approved product feed, one header row and one data row; the price follows the live offer, the availability date is the delivery schema date | **Microsoft Merchant Center, feed "Khelu India"**: its scheduled daily fetch (a hand upload expires after 30 days). Not linked, not in the sitemap; no redirect (`test/guards/redirect-hops.test.ts`) |
 | `/api/health` | GET | 200 JSON (`store: ready`, `preorder: token`, `razorpay: live`) | Readiness and offer mode | **Vercel cron daily 04:00 UTC** (`vercel.json:3-7`); ops checks |
 | `/api/preorder/create-order` | POST | not called (POST) | Creates the Razorpay order | Store form ([checkout](checkout.md)) |
 | `/api/preorder/confirm` | POST | not called | Verifies payment signature, marks paid | Store form after payment |
