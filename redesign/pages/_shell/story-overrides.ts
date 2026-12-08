@@ -54,8 +54,11 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
       },
       updated: "2026-12-08",
     },
-    /* K-241 (sprint-3 day-one link, 00-index.md "Day-one link plan"; the plan's new sentence, as its own paragraph). */
-    insert: [{ after: "Choose something your child can do, build or say, rather than watch: a box of blocks, a puppet, a book you’ll read together, crayons with a roll of paper. Then play with it together, the first time at least.", nodes: [p(t("For a longer list, read "), a("Screen-free gift ideas for 4 and 5 year olds in India", "/screen-free-gifts-for-4-and-5-year-olds"), t("."))] }],
+    /* K-241 (sprint-3 day-one link, 00-index.md "Day-one link plan"; the plan's new sentence, as its own paragraph); K-246 (sprint-4 day-one link, same plan, S4-A row 7). */
+    insert: [
+      { after: "Choose something your child can do, build or say, rather than watch: a box of blocks, a puppet, a book you’ll read together, crayons with a roll of paper. Then play with it together, the first time at least.", nodes: [p(t("For a longer list, read "), a("Screen-free gift ideas for 4 and 5 year olds in India", "/screen-free-gifts-for-4-and-5-year-olds"), t("."))] },
+      { after: "Both are screen-free. Choose by what you want more of at home: listening, or talking.", nodes: [p(t("Buying a story box or a story toy? Read "), a("A bedtime story toy for kids in India: six things to check before you buy", "/bedtime-story-toy-for-kids"), t("."))] },
+    ],
     head: {
       image: "/assets/img/stories/covers/screen-free-does-not-mean-silent.webp",
       alt: "Khelu by Kheelona, a plush rabbit, beside toy blocks, a crayon and two speech bubbles, with the words \"Screen-free does not mean silent\".",
