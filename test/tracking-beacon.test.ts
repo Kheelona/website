@@ -36,14 +36,14 @@ class FakeBlob {
   ) {}
 }
 
-type Sent = { url: string; type: string; payload: { api_key: string; batch: { event: string; properties: Record<string, unknown>; timestamp?: string }[]; sent_at?: string } };
+type Sent = { url: string; type: string; body: string; payload: { api_key: string; batch: { event: string; properties: Record<string, unknown>; timestamp?: string }[]; sent_at?: string } };
 
 /** What a beacon body carries: `data=<url-encoded base64 of JSON>` (posthog-js's own sendBeacon format). */
 function decode(url: string, blob: FakeBlob): Sent {
   const body = blob.parts.join("");
   expect(body.startsWith("data=")).toBe(true);
   const json = Buffer.from(decodeURIComponent(body.slice("data=".length)), "base64").toString("utf8");
-  return { url, type: blob.options.type, payload: JSON.parse(json) };
+  return { url, type: blob.options.type, body, payload: JSON.parse(json) };
 }
 
 const cookieFor = (value: unknown) => `${POSTHOG_PERSISTENCE_NAME}=${encodeURIComponent(JSON.stringify(value))}`;
@@ -110,7 +110,7 @@ describe("storeArrivalScript: what the inline script sends (D070 / B7c)", () => 
     expect(one.payload).not.toHaveProperty("sent_at");
     // No cookie, no team flag, not beta: exactly these keys, nothing else.
     expect(Object.keys(event.properties).sort()).toEqual(
-      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "$referring_domain", "distinct_id", "token"].sort(),
+      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "$raw_user_agent", "$referring_domain", "distinct_id", "token"].sort(),
     );
     expect(event.properties).toMatchObject({
       token: "phc_ute69SyrVALLjx3bW8xUNVqiALe7RRNbJp9KuZDd9726",
@@ -118,6 +118,7 @@ describe("storeArrivalScript: what the inline script sends (D070 / B7c)", () => 
       $host: "store.kheelona.com",
       $pathname: "/",
       $referring_domain: "www.instagram.com",
+      $raw_user_agent: CHROME_UA,
       $lib: "kh-early",
       $process_person_profile: false,
     });
@@ -237,6 +238,30 @@ describe("storeArrivalScript: what the inline script sends (D070 / B7c)", () => 
     expect(runScript({ webdriver: true }).sent).toEqual([]);
   });
 
+  /* K-244a: PostHog classes an event with no user agent as a bot (`$virt_is_bot`, "no_user_agent") unless it comes from a
+     server or mobile SDK, so every store_arrived was hidden by the default filter. It now carries the browser's own user
+     agent under posthog-js's own key, and PostHog classifies it as it classifies the visit's $pageview. */
+  it("carries the browser's user agent as $raw_user_agent, the key posthog-js sends on every event (K-244a)", () => {
+    const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+    expect(runScript({ userAgent: IPHONE }).sent[0].payload.batch[0].properties.$raw_user_agent).toBe(IPHONE);
+    expect(runScript().sent[0].payload.batch[0].properties.$raw_user_agent).toBe(CHROME_UA);
+  });
+
+  it("a user agent beyond ASCII still sends, intact: the body is UTF-8 before base64, as beaconCapture's is (K-244a)", () => {
+    for (const ua of [`${CHROME_UA} Caf\u00e9/1.0`, `${CHROME_UA} \u0916\u0947\u0932/2.0`, `${CHROME_UA} \u{1F430}`]) {
+      const { sent } = runScript({ userAgent: ua });
+      expect(sent, ua).toHaveLength(1);
+      expect(sent[0].payload.batch[0].properties.$raw_user_agent).toBe(ua);
+    }
+  });
+
+  it("for an ASCII user agent the body is byte for byte what plain btoa gave before the UTF-8 step (K-244a)", () => {
+    const { sent } = runScript({ cookie: cookieFor({ distinct_id: "d" }) });
+    const json = JSON.stringify(sent[0].payload);
+    expect(/^[\x20-\x7e]*$/.test(json)).toBe(true);
+    expect(sent[0].body).toBe(`data=${encodeURIComponent(Buffer.from(json, "latin1").toString("base64"))}`);
+  });
+
   it("has no fetch fallback (size): a browser without a beacon, or one that refuses it, sends nothing and stays silent", () => {
     for (const beacon of ["missing", "refuses"] as const) {
       const { sent, fetched } = runScript({ beacon });
@@ -268,9 +293,11 @@ describe("storeArrivalScript: what the inline script sends (D070 / B7c)", () => 
 describe("storeArrivalScript: the text itself", () => {
   const text = storeArrivalScript();
 
-  it("is small (under 1.5 KB), ASCII, and cannot close its own <script> tag or open an HTML comment", () => {
+  /* The budget was 1.5 KB until K-244a added the user agent (+28 bytes) and the UTF-8 step before base64 (+30): 1,474 bytes
+     then, so it is 1.6 KB, and no more. */
+  it("is small (under 1.6 KB), ASCII, and cannot close its own <script> tag or open an HTML comment", () => {
     console.info(`storeArrivalScript: ${Buffer.byteLength(text)} bytes`);
-    expect(Buffer.byteLength(text)).toBeLessThan(1500);
+    expect(Buffer.byteLength(text)).toBeLessThan(1600);
     expect(/^[\x20-\x7e]*$/.test(text), "printable ASCII only").toBe(true);
     expect(text).not.toMatch(/<\/script/i);
     expect(text).not.toContain("<!--");
@@ -436,11 +463,12 @@ describe("beaconCapture (D070 / B7c): one documented way to send a PostHog event
       $current_url: "https://store.kheelona.com/",
       $host: STORE,
       $pathname: "/",
+      $raw_user_agent: navigator.userAgent,
       $lib: "kh-beacon",
       $process_person_profile: false,
     });
     expect(Object.keys(event.properties).sort()).toEqual(
-      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "distinct_id", "tier", "token"].sort(),
+      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "$raw_user_agent", "distinct_id", "tier", "token"].sort(),
     );
   });
 
@@ -550,6 +578,19 @@ describe("beaconCapture (D070 / B7c): one documented way to send a PostHog event
     }
   });
 
+  it("carries the browser's user agent as $raw_user_agent, intact even beyond ASCII (K-244a)", () => {
+    const original = navigator.userAgent;
+    try {
+      for (const ua of [CHROME_UA, `${CHROME_UA} \u0916\u0947\u0932/2.0`]) {
+        Object.defineProperty(navigator, "userAgent", { value: ua, configurable: true });
+        expect(beaconCapture("e1")).toBe(true);
+        expect(beacons.at(-1)!.payload.batch[0].properties.$raw_user_agent).toBe(ua);
+      }
+    } finally {
+      Object.defineProperty(navigator, "userAgent", { value: original, configurable: true });
+    }
+  });
+
   it("sends the same keys as the inline script on the same page, apart from what is theirs alone", () => {
     const now = Date.now();
     const cookie = cookieFor({ distinct_id: "d", $sesid: [now - 1000, "019-session", now - 9000] });
@@ -560,7 +601,8 @@ describe("beaconCapture (D070 / B7c): one documented way to send a PostHog event
     beaconCapture("store_arrived");
     const fromCode = beacons[0].payload.batch[0].properties;
 
-    const fromScript = runScript({ host: BETA_STORE, search: "?utm_source=x&foo=y", cookie, persistence }).sent[0].payload.batch[0].properties;
+    const fromScript = runScript({ host: BETA_STORE, search: "?utm_source=x&foo=y", cookie, persistence, userAgent: navigator.userAgent }).sent[0].payload
+      .batch[0].properties;
     const strip = (p: Record<string, unknown>) => Object.keys(p).filter((k) => !["$lib", "$referring_domain"].includes(k)).sort();
     expect(strip(fromCode)).toEqual(strip(fromScript));
     for (const key of strip(fromScript)) expect(fromCode[key], key).toEqual(fromScript[key]);

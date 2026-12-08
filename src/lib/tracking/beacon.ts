@@ -22,8 +22,9 @@
  *
  * WHAT THEY NEVER CARRY. Only the properties named in the registry (events.ts, D070 rows): a URL with just the campaign
  * keys of `CAMPAIGN_KEYS` (never another query parameter: no email, phone or order reference can leak through a URL), the
- * host and path, the referrer's host, the PostHog device and session ids that posthog-js itself put in its cookie, the
- * team-device flag, and `tier`. `$process_person_profile: false`, so no person profile is created. Nothing from the
+ * host and path, the referrer's host, the browser's user agent (`$raw_user_agent`, K-244a: the key and value posthog-js
+ * sends on every event; without it PostHog classes the event as a bot, "no_user_agent"), the PostHog device and session
+ * ids that posthog-js itself put in its cookie, the team-device flag, and `tier`. `$process_person_profile: false`, so no person profile is created. Nothing from the
  * pre-order form, ever.
  *
  * ONE SOURCE OF TRUTH. The inline script cannot import anything, so `storeArrivalScript()` is a template that takes its
@@ -164,7 +165,7 @@ function base64(text: string): string {
  *   is swallowed).
  * - Adds, before `props`: `token`, `distinct_id` (the live SDK's through `phDistinctId()`, else the cookie's, else a
  *   random UUID that makes the event a plain count), `$current_url` (campaign keys only), `$host`, `$pathname`,
- *   `$session_id` (cookie, only while fresh), `internal: true` on a team device, `env: "beta"` on the beta hosts (the
+ *   `$raw_user_agent` (`navigator.userAgent`, K-244a), `$session_id` (cookie, only while fresh), `internal: true` on a team device, `env: "beta"` on the beta hosts (the
  *   stamp `before_send` gives the SDK's events, which a beacon bypasses), `$lib: "kh-beacon"` and
  *   `$process_person_profile: false`. `token` and `distinct_id` cannot be overridden; every other key can.
  * - `props` is for small, named values (a tier), never anything a parent typed.
@@ -183,6 +184,7 @@ export function beaconCapture(event: string, props: Record<string, unknown> = {}
       $current_url: campaignUrl(location),
       $host: location.host,
       $pathname: location.pathname,
+      $raw_user_agent: navigator.userAgent,
       ...(sessionId ? { $session_id: sessionId } : {}),
       ...(isInternalDevice(storedPersistence()) ? { [INTERNAL_PROPERTY]: true } : {}),
       ...(isBetaHost(location.hostname) ? { env: "beta" } : {}),
@@ -218,16 +220,19 @@ const literal = (value: unknown): string => JSON.stringify(value).replace(/</g, 
  * order), and not for a bot or an automated browser (`BOT_UA_SOURCE`, `navigator.webdriver`).
  *
  * Properties: `$current_url` (origin + path + campaign keys only), `$host`, `$pathname`, `$referring_domain` (the
- * referrer's host, else `$direct`), `$session_id` (cookie, while fresh), `internal: true` on a team device (from its second
+ * referrer's host, else `$direct`), `$raw_user_agent` (`navigator.userAgent`, K-244a), `$session_id` (cookie, while fresh), `internal: true` on a team device (from its second
  * page load: see `isInternalDevice`), `env: "beta"` on the beta store, `$lib: "kh-early"`, `$process_person_profile: false`. `distinct_id` is the PostHog cookie's when
  * there is one (so the event joins the visitor's funnel), else a random UUID (then it is only a count).
  *
  * No dependency, no network wait (a beacon), every step inside a try: it can never throw, and it does nothing the
- * parent can see. The guard in test/tracking-beacon.test.ts holds it under 1.5 KB, which is why it is terse and does
+ * parent can see. The guard in test/tracking-beacon.test.ts holds it under 1.6 KB (1.5 KB until K-244a added the user
+ * agent and the UTF-8 step), which is why it is terse and does
  * less than `beaconCapture`: no `fetch` fallback (a ~400-byte beacon is not refused for quota), no `timestamp` or
  * `sent_at` (the event is sent at once, so PostHog's receipt time is the event time, and a phone with a wrong clock cannot
- * skew it), no 24-hour session check, no trim of a campaign value. Everything in it is ASCII (a pathname and a hostname always are), so `btoa` is safe. The
- * persistence name is `"ph_" + key + "_posthog"` (the test holds the key free of the characters posthog-js escapes).
+ * skew it), no 24-hour session check, no trim of a campaign value. The JSON is turned into UTF-8 before `btoa`
+ * (`unescape(encodeURIComponent(…))`, the same bytes `beaconCapture`'s `TextEncoder` gives): a user agent is the one value
+ * that may hold a character beyond ASCII, and plain `btoa` would throw on it (losing the event) or send bytes PostHog cannot
+ * read; for ASCII the body is byte for byte what plain `btoa` gives. The persistence name is `"ph_" + key + "_posthog"` (the test holds the key free of the characters posthog-js escapes).
  * The arguments, in order: store hosts, beta store hosts, project key, proxy path, deny paths, campaign keys, internal
  * property. The random id is `Math.random`, not `crypto` (it is an id for counting, not a secret, and `crypto.randomUUID`
  * is missing on old browsers and on http pages).
@@ -243,12 +248,12 @@ m=d.cookie.match(new RegExp("(?:^|; )"+N+"=([^;]*)"));
 try{c=JSON.parse(decodeURIComponent(m[1]))||{}}catch(e){}
 try{r=new URL(d.referrer).hostname||r}catch(e){}
 x=c.distinct_id||"10000000-1000-4000-8000-100000000000".replace(/[018]/g,e=>(e^Math.random()*16>>e/4).toString(16));
-o={token:K,distinct_id:x,$current_url:l.origin+p+(u>""?"?"+u:""),$host:l.host,$pathname:p,$referring_domain:r,$lib:"${EARLY_LIB}",$process_person_profile:!1};
+o={token:K,distinct_id:x,$current_url:l.origin+p+(u>""?"?"+u:""),$host:l.host,$pathname:p,$referring_domain:r,$raw_user_agent:n.userAgent,$lib:"${EARLY_LIB}",$process_person_profile:!1};
 s=c.$sesid;
 if(s&&s[1]&&Date.now()-s[0]<${SESSION_IDLE_MS})o.$session_id=s[1];
 try{if(JSON.parse(localStorage.getItem(N))[V]===!0)o[V]=!0}catch(e){}
 if(~B.indexOf(h))o.env="beta";
-n.sendBeacon(P+"/e/?compression=base64",new Blob(["data="+encodeURIComponent(btoa(JSON.stringify({api_key:K,batch:[{event:"${STORE_ARRIVED}",properties:o}]})))],{type:"${BEACON_CONTENT_TYPE}"}))
+n.sendBeacon(P+"/e/?compression=base64",new Blob(["data="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({api_key:K,batch:[{event:"${STORE_ARRIVED}",properties:o}]})))))],{type:"${BEACON_CONTENT_TYPE}"}))
 }catch(e){}
 }`.replace(/\n/g, "");
   const args = [

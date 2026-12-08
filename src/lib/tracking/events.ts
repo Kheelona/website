@@ -419,7 +419,8 @@ const EVENT_LIST = [
   },
 
   /* ── Early store signals (D070, B7c and B5): added after the tag, PostHog only, sent by beacon (src/lib/tracking/beacon.ts) with
-        their own code, never by the dispatcher and never to GA4, Meta or OpenAI. None carries anything a parent typed. ── */
+        their own code, never by the dispatcher and never to GA4, Meta or OpenAI. None carries anything a parent typed. Each carries
+        the browser's user agent (K-244a): without it PostHog classes the event as a bot ("no_user_agent"). ── */
   {
     name: "store_arrived",
     destinations: ["posthog-browser"],
@@ -428,6 +429,7 @@ const EVENT_LIST = [
       "$host",
       "$pathname",
       "$referring_domain",
+      "$raw_user_agent",
       "$session_id",
       "internal",
       "env",
@@ -452,6 +454,7 @@ const EVENT_LIST = [
       "$current_url",
       "$host",
       "$pathname",
+      "$raw_user_agent",
       "$session_id",
       "internal",
       "env",
@@ -475,6 +478,7 @@ const EVENT_LIST = [
       "$current_url",
       "$host",
       "$pathname",
+      "$raw_user_agent",
       "$session_id",
       "internal",
       "env",

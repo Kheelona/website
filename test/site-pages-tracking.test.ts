@@ -335,7 +335,7 @@ describe("a store link tap, sent by the real beaconCapture (D070 / B5)", () => {
       $process_person_profile: false,
     });
     expect(Object.keys(batch[0].properties).sort()).toEqual(
-      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "cta", "distinct_id", "token"].sort(),
+      ["$current_url", "$host", "$lib", "$pathname", "$process_person_profile", "$raw_user_agent", "cta", "distinct_id", "token"].sort(),
     );
   });
 
