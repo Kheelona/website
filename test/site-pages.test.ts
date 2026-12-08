@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { STORE_ORIGIN } from "@/config/env";
 import { REDIRECTS } from "@/config/redirects";
-import { AHREFS_ANALYTICS_KEY, FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE } from "@/config/site";
+import { AHREFS_ANALYTICS_KEY, FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE, MRP_PRICE, PREORDER_CAP_UNITS } from "@/config/site";
 import { buildOffer } from "@/lib/offer/offer";
 import { IMMUTABLE_SOURCES, SITE_IMAGE_ORIGINS, withSiteImageOrigins } from "@/lib/site-pages/headers";
 import { applyOffer } from "@/lib/site-pages/offer-swap";
@@ -234,6 +234,67 @@ describe("the live offer", () => {
 
   it("both Product blocks (Home and the product page) carry the schema date 2026-12-15", () => {
     for (const path of ["/", "/products/khelu"]) expect(page(path), path).toContain('"availabilityStarts":"2026-12-15"');
+  });
+
+  /* K-244b (founder, 8 Dec): the Offer states in machine form that its price is tax-inclusive, and the page prints the
+     selling price beside the statutory MRP. The nested price rides the same serve-time swap as the Offer's own. */
+  const offersIn = (html: string): Record<string, unknown>[] => {
+    const found: Record<string, unknown>[] = [];
+    const visit = (node: unknown): void => {
+      if (Array.isArray(node)) node.forEach(visit);
+      else if (node && typeof node === "object") {
+        const obj = node as Record<string, unknown>;
+        if (obj["@type"] === "Offer") found.push(obj);
+        Object.values(obj).forEach(visit);
+      }
+    };
+    for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) visit(JSON.parse(json));
+    return found;
+  };
+  const priceSpecification = (price: number) => ({
+    "@type": "UnitPriceSpecification",
+    price,
+    priceCurrency: "INR",
+    valueAddedTaxIncluded: true,
+  });
+  const MRP_ROW = `<div><dt>MRP</dt><dd>${MRP_PRICE} (incl. of all taxes)</dd></div>`;
+  const PRICE_ROW = `<div><dt>Price</dt><dd>${TOKEN.prices.launch} for the first ${PREORDER_CAP_UNITS} units</dd></div>`;
+
+  it("token mode: the Product Offer on Home and the product page carries a tax-inclusive UnitPriceSpecification at the launch price", () => {
+    for (const path of ["/", "/products/khelu"]) {
+      const offers = offersIn(applyOffer(page(path), TOKEN));
+      expect(offers, path).toHaveLength(1);
+      expect(offers[0].price, path).toBe(LAUNCH_AMOUNT_PAISE / 100);
+      expect(offers[0].priceSpecification, path).toEqual(priceSpecification(LAUNCH_AMOUNT_PAISE / 100));
+    }
+  });
+
+  it("full mode: the Offer price and its UnitPriceSpecification both say the full price, and no launch price is left in the schema", () => {
+    for (const path of ["/", "/products/khelu"]) {
+      const out = applyOffer(page(path), FULL);
+      const offers = offersIn(out);
+      expect(offers, path).toHaveLength(1);
+      expect(offers[0].price, path).toBe(FULL_AMOUNT_PAISE / 100);
+      expect(offers[0].priceSpecification, path).toEqual(priceSpecification(FULL_AMOUNT_PAISE / 100));
+      expect(out, path).not.toContain(`"price":${LAUNCH_AMOUNT_PAISE / 100}`);
+    }
+  });
+
+  it("the product page prints the Price row right after the MRP row in token mode; in full mode the MRP row stays and the Price row goes", () => {
+    const token = applyOffer(page("/products/khelu"), TOKEN);
+    const at = token.indexOf(MRP_ROW);
+    expect(at, "MRP row").toBeGreaterThan(-1);
+    expect(token.slice(at + MRP_ROW.length).trimStart().startsWith(PRICE_ROW), "Price row directly after the MRP row").toBe(true);
+    expect(token.split(PRICE_ROW)).toHaveLength(2);
+
+    const full = applyOffer(page("/products/khelu"), FULL);
+    expect(full).toContain(MRP_ROW);
+    expect(full).not.toContain("<dt>Price</dt>");
+    expect(full).not.toContain(`for the first ${PREORDER_CAP_UNITS} units`);
+  });
+
+  it("no built page names a list, strikethrough or other reference price in its schema", () => {
+    for (const { path, html } of PAGES) expect(html, path).not.toMatch(/priceType|ListPrice|StrikethroughPrice/);
   });
 });
 
