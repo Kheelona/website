@@ -16,8 +16,32 @@ D072 (K-184 B8; the human's one-by-one sign-off on 25 Nov 2026, memory decision
   One new import (pinMatchesState). Nothing else in the file changes: line2, state, the phone, name, email, age and terms
   checks, the types and the exports are the tag's. The frozen validate.test.ts follows by one literal (its own patch).
 
+D078 (K-240; proposed, pending the founder's one-by-one sign-off before merge; wiki/decisions/D078-email-check-says-what-to-fix.md):
+  the store form's email check cleans what a phone adds and says what to fix instead of one line that reads as "the box is
+  empty". One buyer was refused six times on the email field alone on 6 December 2026 (preorder_form_rejected, field names
+  only) and paid the next day; what was typed is not known and was not looked up. Everything is in one self-contained block
+  next to looksLikeEmail, plus one line inside validateContact. The D072 sentence above ("the email ... checks and the
+  exports are the tag's") holds for D072 alone; D078 changes them as follows:
+    normaliseEmail(raw)   NEW export, a pure function: removes invisible format characters anywhere (U+00AD, U+180E,
+            U+200B-U+200F, U+202A-U+202E, U+2060-U+2064, U+2066-U+2069, U+FEFF), trims, removes whitespace on either side of
+            "@" and ".", strips trailing dots, lower-cases (what the route already does). Running it twice changes nothing.
+            PreorderForm runs it on submit before validateContact, so the value checked is the value sent, stored and
+            handed to Razorpay, and in "Continue paying" for the prefill (its own patch and signature).
+    emailMessage(value)   NEW, not exported. validateContact's email line is now errors.email = emailMessage(input.email),
+            still only when looksLikeEmail refuses. The reasons, checked in this order after a trim, word for word:
+              empty         "We need an email address, so we can send your confirmation."   (the tag's line, unchanged)
+              a space       "Please remove the space from your email address."
+              no @ or two   "An email address has one @ in it, like name@gmail.com."
+              anything else "Please check your email address. It should look like name@gmail.com."
+  looksLikeEmail and its regex are byte-identical to the tag's, and the route (POST /api/preorder/create-order) is not
+  changed: it still does trim().toLowerCase() and then validateContact, so the server accepts exactly what it accepted
+  before and refuses a raw trailing dot or a space inside as before (now with the matching line). Nothing else in the file
+  changes: the name, phone, age and terms checks, validateAddress, the types and the other exports are unchanged.
+  Proof: test/email-check-k240.test.ts, test/email-check-form-k240.test.tsx, test/email-check-route-k240.test.ts (new files,
+  because the frozen validate.test.ts takes literal-only patches and is untouched).
+
 diff --git a/src/features/preorder/lib/validate.ts b/src/features/preorder/lib/validate.ts
-index a032bbc..ecc52bb 100644
+index a032bbc..dec1cf8 100644
 --- a/src/features/preorder/lib/validate.ts
 +++ b/src/features/preorder/lib/validate.ts
 @@ -1,3 +1,4 @@
@@ -25,7 +49,48 @@ index a032bbc..ecc52bb 100644
  import { INDIAN_STATES } from "./india";
  
  /** Validation for the pre-order form (§8.25-h).
-@@ -94,14 +95,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+@@ -55,6 +56,31 @@ function looksLikeEmail(value: string): boolean {
+   return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim());
+ }
+ 
++/** What a phone leaves in an email address: an invisible character from a paste,
++ *  a space the keyboard put beside the @ or a dot, a full stop at the end. None
++ *  of it is something the parent meant, so it goes before the check, the request
++ *  and the payment window, and they all see the same address (D078). Lower case,
++ *  as the route has always stored it. Running it twice changes nothing. */
++export function normaliseEmail(raw: string): string {
++  return raw
++    .replace(/[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, "")
++    .trim()
++    .replace(/\s*([@.])\s*/g, "$1")
++    .replace(/\.+$/, "")
++    .toLowerCase();
++}
++
++/** One line per reason, because a parent who is told only that we need an email
++ *  address reads it as "the box is empty" and taps again (D078). The first
++ *  matching reason wins; the empty line is the one it always was. */
++function emailMessage(value: string): string {
++  const email = value.trim();
++  if (email === "") return "We need an email address, so we can send your confirmation.";
++  if (/\s/.test(email)) return "Please remove the space from your email address.";
++  if (email.split("@").length !== 2) return "An email address has one @ in it, like name@gmail.com.";
++  return "Please check your email address. It should look like name@gmail.com.";
++}
++
+ export function validateContact(input: ContactInput): FieldErrors<ContactInput> {
+   const errors: FieldErrors<ContactInput> = {};
+ 
+@@ -67,7 +93,7 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+   }
+ 
+   if (!looksLikeEmail(input.email)) {
+-    errors.email = "We need an email address, so we can send your confirmation.";
++    errors.email = emailMessage(input.email);
+   }
+ 
+   /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
+@@ -94,14 +120,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
  export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
    const errors: FieldErrors<AddressInput> = {};
  
@@ -47,7 +112,7 @@ index a032bbc..ecc52bb 100644
    else if (city.length > 60) errors.city = "Please shorten this a little.";
  
    if (!(INDIAN_STATES as readonly string[]).includes(input.state)) {
-@@ -112,6 +118,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
+@@ -112,6 +143,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
       here saves a parcel from going to a sorting office that does not exist. */
    if (!/^[1-9]\d{5}$/.test(input.pincode.trim())) {
      errors.pincode = "A PIN code is six digits, and never starts with a zero.";

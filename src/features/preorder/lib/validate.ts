@@ -56,6 +56,31 @@ function looksLikeEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim());
 }
 
+/** What a phone leaves in an email address: an invisible character from a paste,
+ *  a space the keyboard put beside the @ or a dot, a full stop at the end. None
+ *  of it is something the parent meant, so it goes before the check, the request
+ *  and the payment window, and they all see the same address (D078). Lower case,
+ *  as the route has always stored it. Running it twice changes nothing. */
+export function normaliseEmail(raw: string): string {
+  return raw
+    .replace(/[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, "")
+    .trim()
+    .replace(/\s*([@.])\s*/g, "$1")
+    .replace(/\.+$/, "")
+    .toLowerCase();
+}
+
+/** One line per reason, because a parent who is told only that we need an email
+ *  address reads it as "the box is empty" and taps again (D078). The first
+ *  matching reason wins; the empty line is the one it always was. */
+function emailMessage(value: string): string {
+  const email = value.trim();
+  if (email === "") return "We need an email address, so we can send your confirmation.";
+  if (/\s/.test(email)) return "Please remove the space from your email address.";
+  if (email.split("@").length !== 2) return "An email address has one @ in it, like name@gmail.com.";
+  return "Please check your email address. It should look like name@gmail.com.";
+}
+
 export function validateContact(input: ContactInput): FieldErrors<ContactInput> {
   const errors: FieldErrors<ContactInput> = {};
 
@@ -68,7 +93,7 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
   }
 
   if (!looksLikeEmail(input.email)) {
-    errors.email = "We need an email address, so we can send your confirmation.";
+    errors.email = emailMessage(input.email);
   }
 
   /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
