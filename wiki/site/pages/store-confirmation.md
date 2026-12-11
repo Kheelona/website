@@ -1,7 +1,7 @@
 ---
 title: "Store confirmation (store.kheelona.com/thanks): page copy for the Gate A mockup"
 type: page-copy
-updated: 2026-10-14
+updated: 2026-12-12
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../qa/cmo-review-built-c-2026-10-14.md (m4, m5), task 7.1c (see "Changes after approval (task 7.1c)")
@@ -347,3 +347,17 @@ placeholder or keyword placement changed.
 | Other states, "We cannot open that order right now." | After the unchanged body: a secondary button "Message us on WhatsApp", then "Or [call +91 91875 46483] with your order number and a person will find it." It replaces the muted line "Message us on WhatsApp with your order number and a person will find it." | m4: a parent who has paid and cannot see their order got only a small muted WhatsApp link and no call option, while the link-needed state offers "WhatsApp or call" ([D032](../../decisions/D032-grievance-block-and-call-line.md)). Words from approved lines only: the store's not-switched-on button, the D032 help line's "call +91 91875 46483", and this state's live tail |
 | At a glance (title rows, orange buttons); Other states (tab title note); Keyword placements | The title is per state: "Your Kheelu is reserved · Kheelona" (34) for the paid state only; "Your Kheelu pre-order · Kheelona" (32) for the confirming, link-needed and cannot-open states | m5: the tab said "reserved" on "We need your link again." and "We cannot open that order right now." too, so a parent whose payment failed could read "reserved". The confirming state is included because its payment is not yet confirmed (question 2) |
 | Front matter, Sources, Questions, Notes for the builder | The review, D046 and the code read added; source rows for both changes; question 2; a builder note | So every new line has its source |
+
+## Changes after approval (K-272, D081, 2026-12-12): the details step and the done state, pending the founder's word-for-word sign-off
+
+[D081](../../decisions/D081-store-redesign-details-after-paying.md), deviations V74. One white card under the step bar (Phone, Pay, Delivery at
+3; at 2 while the payment is being confirmed). A paid order that lacks details: the green banner (the live head words, then "Order number
+{ref} · +91 98765 43210"), the heading "Where should it go?" with ONE lead under it (while the order has no email: "Your order is already
+safe. If you can’t finish this now, we’ll call you on {phone} to take these details."; with one: the live reassurance), then Email (shown
+read-only, "To change this email, message us on WhatsApp.", once the order has one), Your name, Your child’s age ("Khelu is for children
+aged 3+. Just the number is fine, like 4."), the address, and the button "Save and finish". The order card sits under the card. A paid order
+with all four details and its address: "All set, {first name}.", "Your Khelu is reserved. Your confirmation is on its way to {email}.",
+the order card with "Your delivery address" as its last row, and the live saved card ("That is everything we need…", "Change it here
+instead"). With no email yet the banner's lede stops after its first sentence. No kheelona.com footer here. New strings (the founder's
+list): the no-email reassurance, the read-only email line, the age hint, "Save and finish", "All set, {first name}.".
+

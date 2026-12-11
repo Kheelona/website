@@ -1427,11 +1427,22 @@ export type ParityElsewhere = {
 };
 
 export const PARITY_ELSEWHERE: Readonly<Record<string, ParityElsewhere>> = {
+  /* The redesigned store (K-272, D081, deviations V74): the page was redesigned on purpose, so its pixel comparison with the
+     Gate A mockup is retired for the build run (the mockup's own calibration run still passes). What it proved is proved in
+     vitest, on the page the route renders: the structure, every word, and every money string against the mockup's. */
+  store: {
+    reason:
+      "K-272 redesigned the store page on purpose (the PR #81 demo's look and the 11 December flow), so its pixels no longer follow mockup/store.html; its structure, words and money strings are held by the vitest suites named here",
+    provedBy:
+      "src/app/store/page.test.tsx, src/components/sections/store/StoreProduct/StoreProduct.test.tsx, src/content/en-IN/store/store-page.test.ts and test/k272-phone-step.test.tsx (the store page and its words, amounts and refund promise, the form against the mockup's)",
+    approvedBy: "deviations.md V74 (founder, 2026-12-11; D081, K-272)",
+  },
   "store-confirmation": {
     reason:
-      "the route opens /thanks with no order, which shows the link-needed state; the mockup is the paid state, which needs a real order (never placed; checkout logic frozen, ADR-013)",
-    provedBy: "test/e2e/thanks-paid.spec.ts (the paid-state story in the store chrome against store-confirmation.html at 360, 390 and 1440; task 4.8 item 3)",
-    approvedBy: "deviations.md V5 (main session, 2026-10-14; the route's parity runs ruled skipped at the wave 5 part C merge)",
+      "the route opens /thanks with no order, which shows the link-needed state, and the paid state is now the redesigned one (K-272, D081): the story and the page no longer follow the mockup's pixels; the words and the order card are still compared with the mockup's in vitest, with only V74's items set aside",
+    provedBy:
+      "src/content/en-IN/store/confirmation.test.tsx (the redesigned column put back into the mockup's layout and compared with it, word for word) and test/k272-details-step.test.tsx (the details and done states); test/e2e/thanks-paid.spec.ts is retired for the redesign",
+    approvedBy: "deviations.md V5 (main session, 2026-10-14) and V74 (founder, 2026-12-11; D081, K-272)",
   },
 };
 

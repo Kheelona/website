@@ -1755,3 +1755,19 @@ with a scratch Supabase stand-in, Chrome emulation iPhone 13, Pixel 7, 1440x900:
 gateway refusal wording, /thanks with and without the payment's email, saving, autofill tokens, no page errors, no
 sideways scroll). Still to do before the PR: one Razorpay Test Mode payment locally (needs the founder's rzp_test_ keys
 in .env.local). No database change, no Razorpay change, nothing deleted; not committed, not pushed, nothing live.
+
+## [2026-12-12 18:00] build | K-272 store redesign: the PR #81 demo's look and the 11 December flow on the store (D081; branch, not pushed)
+The founder decided on 11 December to build the demo store's look and order of steps into store.kheelona.com
+([D081](decisions/D081-store-redesign-details-after-paying.md)). One branch: Aman's #67 commit (author kept; six conflicts
+resolved) plus K-272's commits. Stage A: the live tick box back before paying (`validatePhoneStart` checks the phone and the tick;
+`create-order` requires `accepted === true`), the email, name, child's age and address asked on /thanks with the live validators
+(K-240 email clean-up and four lines, K-184 PIN and state, K-165/K-182 house number), the email read-only once the order has one,
+`email_reason` sent only where an email field exists (the details step, Q6), the founder's age line "Khelu is for children aged 3+.".
+Stage B: the look (product card, step bar, films rail and full-screen viewer, the kheelona.com footer without the brain line, the
+/thanks banner and done state, "Save and finish"), one stylesheet scoped under `.ks-rd`. Stage C: `/privacy` (the store sentence and
+the Meta and OpenAI accuracy edits; the tick paragraph unchanged; "Last updated" 12 December 2026, proposed), this record, the
+deviations row V74, new tests (no child data to any tracker or ad platform, the footer, the films, the confirmation email exactly once).
+Guards regenerated and reviewed: validate.ts, create-order, address, the two frozen form tests (patches cite D077 and D081), the
+signatures, the contract fixtures (proofs in the dev log), banned-phrases (two exact strings), `EXEMPT_FILES` (one exact path).
+**The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
+

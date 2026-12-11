@@ -68,9 +68,9 @@ const F4 = (note: string) => `[PLACEHOLDER F4: ${note}]`;
 /** "Last updated" on terms, refund and shipping (D055 item 8). */
 const UPDATED = "14 October 2026";
 /** "Last updated" on /privacy: 13 November 2026, the day the founder approved the OpenAI wording (D069), moved to
- *  8 December 2026 for the email refusal code sentence (D079, K-242; the words and the date are PROPOSED, pending the
- *  founder's sign-off). */
-const UPDATED_PRIVACY = "8 December 2026";
+ *  8 December 2026 for the email refusal code sentence (D079, K-242) and 12 December 2026 for the store redesign's
+ *  sentences (D081, K-272); the words and the date are PROPOSED, pending the founder's sign-off. */
+const UPDATED_PRIVACY = "12 December 2026";
 /** The complaint-reference line under every legal page's grievance card comes off until a system issues one (D055
  *  item 7), its paragraph with it: the card is its D032 line alone. It is the template's one shared value (legal/shared.ts
  *  holds no note), not the page's document, so a legal fixture rendered through the template already lacks it (its
@@ -303,7 +303,7 @@ export const PAGE_FACTS = {
       "[PLACEHOLDER: how you get a complaint reference to track your complaint; not set up yet]",
     ],
     build: [
-      "Last updated: 8 December 2026",
+      "Last updated: 12 December 2026",
       "You can turn it off with a switch in the parent app.",
       "Besides Kheelu’s reply and that training, we use them for nothing else.",
       "Your child’s first name: the parent app asks for it.",

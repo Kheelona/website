@@ -347,7 +347,7 @@ describe("analytics tags and their privacy disclosure stay in step", () => {
        server's fixed set named field by field, from "Our own server separately
        sends a small, fixed set"). */
     expect(tool("Meta Pixel")).toMatch(/Meta's script also reads what it recognises/);
-    expect(tool("Meta Conversions API")).toMatch(/our own server reports it to Meta: one-way codes of your email, phone number and first name/);
+    expect(tool("Meta Conversions API")).toMatch(/our own server reports it to Meta: one-way codes of your phone number, and of your email and first name if you have given them by then/);
   });
 
   /* The IP and the user agent are the only things that leave in READABLE form,
@@ -363,11 +363,11 @@ describe("analytics tags and their privacy disclosure stay in step", () => {
     expect(PRIVACY).toMatch(/your network address/);
     /* Re-pinned 2026-10-12 (5.11) from "identifiers already stored in Meta's
        own cookie" and "Those last ones are not coded": the approved block names
-       the coded fields ("one-way codes of your email, phone number and first
-       name") and then the ones sent "together with" them, by category. */
+       the coded fields ("one-way codes of your phone number, and of your email and first
+       name if you have given them by then"; K-272, D081) and then the ones sent "together with" them, by category. */
     expect(tool("Meta Conversions API")).toMatch(/the identifiers in Meta's cookie on your device/);
     expect(tool("Meta Conversions API")).toMatch(
-      /one-way codes of your email, phone number and first name, together with your network address, your browser, the identifiers in Meta's cookie on your device/,
+      /one-way codes of your phone number, and of your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta's cookie on your device/,
     );
     expect(PRIVACY).not.toContain("which are the two it needs in readable form");
   });
@@ -596,7 +596,7 @@ describe("OpenAI Ads measurement stays on the narrow path it was approved for (D
 
   it("says what our server reports to OpenAI, and when", () => {
     expect(tool("OpenAI Conversions API")).toContain(
-      "When a pre-order is paid and you reached us through a ChatGPT advertisement or OpenAI's pixel, our own server reports it to OpenAI: one-way codes of your email and phone number, together with your network address, your browser, the codes in OpenAI's cookies on your device, the amount and the order number.",
+      "When a pre-order is paid and you reached us through a ChatGPT advertisement or OpenAI's pixel, our own server reports it to OpenAI: one-way codes of your phone number, and of your email if you have given it by then, together with your network address, your browser, the codes in OpenAI's cookies on your device, the amount and the order number.",
     );
   });
 
@@ -617,10 +617,10 @@ describe("OpenAI Ads measurement stays on the narrow path it was approved for (D
   /* "Last updated" is the founder's date (D055 item 8, D067). It moved to the day he approved this wording (13 November
      2026, D069) and to 8 December 2026 for the email refusal code sentence (D079, K-242: proposed, pending his sign-off);
      the other three legal pages keep the date they were approved on. */
-  it("is last updated on 8 December 2026, and the other three legal pages still say 14 October 2026", () => {
+  it("is last updated on 12 December 2026 (K-272, D081, proposed), and the other three legal pages still say 14 October 2026", () => {
     const updated = (page: string) =>
       /<p class="updated reveal">([^<]*)<\/p>/.exec(readFileSync(join(ROOT, `redesign/${page}/index.html`), "utf8"))?.[1];
-    expect(updated("privacy")).toBe("Last updated: 8 December 2026");
+    expect(updated("privacy")).toBe("Last updated: 12 December 2026");
     for (const page of ["terms", "refund", "shipping"]) expect(updated(page), page).toBe("Last updated: 14 October 2026");
   });
 
