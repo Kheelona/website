@@ -76,7 +76,9 @@ const ADDED: Readonly<Record<string, string>> = {
  *  patch may change more than literals, and each patch's header must cite it. D077 (phone first, founder in chat,
  *  2026-12-02, guards approved in chat the same day): the store form asks only the WhatsApp number (no name, email, age
  *  or tick), and AddressForm also asks the name, the child's age and a missing email, so the two forms' tests fill and
- *  assert those fields. Listing a path here accepts that one path and nothing near it. */
+ *  assert those fields. D081 (K-272, the founder's 11 December flow) puts the live tick back and has AddressForm ask the
+ *  email first; the same two entries cover it, their patches cite both decisions. Listing a path here accepts that one
+ *  path and nothing near it. */
 const REWORKED: Readonly<Record<string, string>> = {
   "src/features/preorder/components/PreorderForm.test.tsx": "D077",
   "src/features/preorder/components/AddressForm.test.tsx": "D077",
