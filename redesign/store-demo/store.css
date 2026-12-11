@@ -1,0 +1,160 @@
+/* Demo store (store.kheelona.com, local only). Sits on the site's own site.min.css: same tokens, faces, buttons,
+   price rows, perks, trust row and FAQ. Only what a checkout needs and the site doesn't have is added here. */
+.store-body { padding-bottom: 0; background: var(--bg-soft); }
+
+/* Demo ribbon */
+.demo-ribbon { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.75rem; padding: 0.5rem var(--gutter); background: var(--p-butter); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
+.demo-ribbon__reset { border: 0; background: none; padding: 0.25rem 0; font-weight: 600; color: #0066cc; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2rem; }
+
+/* Header */
+.snav { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: saturate(180%) blur(1.25rem); backdrop-filter: saturate(180%) blur(1.25rem); box-shadow: 0 1px 0 var(--line); }
+.snav__bar { width: min(100% - 2 * var(--gutter), var(--max)); margin: 0 auto; height: 4rem; display: flex; align-items: center; gap: 1rem; }
+.snav__secure { display: none; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--green); }
+.snav__secure svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.snav__help { margin-left: auto; font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: none; padding: 0.5rem 0.875rem; border-radius: 999px; background: rgba(0, 0, 0, 0.05); }
+.snav__help:hover { background: rgba(0, 0, 0, 0.09); }
+@media (min-width: 600px) { .snav__secure { display: inline-flex; } }
+
+/* Layout: on a phone the product is a compact strip above the checkout; from 900px it sits beside it and stays put */
+.store { padding: 1rem 0 3rem; }
+.store__grid { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 900px) {
+  .store { padding: 2.5rem 0 4rem; }
+  .store__grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; }
+  .prod { position: sticky; top: 5.5rem; }
+}
+
+/* What you are buying */
+.prod { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 1rem; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.prod__pic { position: relative; display: grid; place-items: center; border-radius: 1.25rem; background: radial-gradient(60% 60% at 50% 55%, #fff6ea, var(--bg-soft)); aspect-ratio: 4 / 5; }
+.prod__pic img { width: 82%; height: auto; filter: drop-shadow(0 0.75rem 0.75rem rgba(0, 0, 0, 0.12)); }
+.prod__sticker { display: none; }
+.prod__eyebrow { font-size: 0.75rem; margin: 0 0 0.25rem; }
+.prod__title { font: 650 1.5rem/1.05 var(--display); letter-spacing: -0.01em; margin: 0 0 0.375rem; }
+.prod__price b { font-size: 1.75rem; }
+.prod .splitrows { display: none; }
+.prod .later { margin-top: 0.25rem; font-size: 0.75rem; }
+.prod__perks { display: none; }
+@media (min-width: 900px) {
+  .prod { grid-template-columns: 1fr; gap: 1.25rem; padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: var(--radius-lg); }
+  .prod__pic { aspect-ratio: 16 / 11; border-radius: var(--radius); }
+  .prod__pic img { width: auto; height: 86%; }
+  .prod__sticker { display: grid; }
+  .prod__eyebrow { font-size: 0.875rem; }
+  .prod__title { font-size: clamp(2rem, 3.2vw, 2.75rem); margin-bottom: 0.75rem; }
+  .prod__price b { font-size: clamp(2.5rem, 4vw, 3.25rem); }
+  .prod .splitrows, .prod__perks { display: grid; }
+  .prod .splitrows { display: block; }
+  .prod .later { font-size: 0.8125rem; }
+}
+
+/* The checkout card */
+.co { padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--radius-lg); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 2.5rem 5rem -3.125rem rgba(0, 0, 0, 0.35); outline: none; scroll-margin-top: 5rem; }
+.costeps { display: flex; gap: 0.5rem; list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.costeps[hidden] { display: none; } /* shown only once the payment is done (store.js) */
+.costeps li { flex: 1; display: flex; align-items: center; gap: 0.5rem; padding-top: 0.625rem; border-top: 0.1875rem solid var(--bg-soft); font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); transition: border-color 0.4s var(--ease-out), color 0.3s; }
+.costeps i { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.75rem; background: var(--bg-soft); transition: background-color 0.3s, color 0.3s; }
+.costeps li.is-now { color: var(--ink); border-color: var(--ink); }
+.costeps li.is-now i { background: var(--ink); color: #fff; }
+.costeps li.is-done { color: var(--green); border-color: var(--green); }
+.costeps li.is-done i { background: var(--green); color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); background-size: 0.75rem; background-position: center; background-repeat: no-repeat; }
+
+.pane { animation: pane-in 0.5s var(--ease-out); }
+@keyframes pane-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@media (prefers-reduced-motion: reduce) { .pane { animation: none; } }
+.pane__title { font: 650 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--display); letter-spacing: -0.01em; margin: 0 0 0.5rem; text-wrap: balance; outline: none; }
+.pane__lead { margin: 0 0 1.375rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
+
+/* Fields: 1.0625rem text so iPhone Safari never zooms into a field */
+.field { margin: 0 0 1rem; border: 0; padding: 0; min-width: 0; }
+.field label, .field legend { display: block; margin: 0 0 0.375rem; padding: 0; font-weight: 600; font-size: 0.9375rem; }
+.field .opt { font-weight: 400; color: var(--ink-3); }
+.field input:not([type="radio"]), .field select { width: 100%; min-height: 3.25rem; padding: 0 1rem; border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 1rem; background: #fff; font: 400 1.0625rem/1.2 var(--text); color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none; appearance: none; }
+.field select { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 1rem center / 1rem no-repeat; padding-right: 2.5rem; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 0.25rem rgba(29, 29, 31, 0.08); }
+.field.is-bad input, .field.is-bad select, .field.is-bad .telbox { border-color: #c4320a; }
+.hint { margin: 0.375rem 0 0; font-size: 0.8125rem; color: var(--ink-2); line-height: 1.4; }
+.err { margin: 0.25rem 0 0; font-size: 0.8125rem; font-weight: 600; color: #b42318; }
+.err:empty { display: none; }
+.grid2, .grid3 { display: grid; gap: 0 1rem; }
+@media (min-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } .grid3 { grid-template-columns: 0.8fr 1fr 1.2fr; } }
+
+.telbox { display: flex; align-items: center; border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 1rem; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
+.telbox:focus-within { border-color: var(--ink); box-shadow: 0 0 0 0.25rem rgba(29, 29, 31, 0.08); }
+.telbox__cc { padding: 0 0.75rem 0 1rem; font-weight: 600; font-size: 1.0625rem; color: var(--ink-2); border-right: 1px solid var(--line); line-height: 1.75rem; }
+.field .telbox input { border: 0; box-shadow: none; font-size: 1.25rem; letter-spacing: 0.04em; padding-left: 0.75rem; }
+
+.agechips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.agechips label { margin: 0; }
+.agechips input { position: absolute; opacity: 0; pointer-events: none; }
+.agechips span { display: grid; place-items: center; min-width: 3rem; min-height: 2.875rem; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.16); font-weight: 600; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.agechips input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.agechips input:focus-visible + span { outline: 0.1875rem solid #0a6ee8; outline-offset: 0.125rem; }
+
+.co__cta { width: 100%; margin-top: 0.5rem; min-height: 3.5rem; font-size: 1.0625rem; }
+.co__cta[disabled] { opacity: 0.6; cursor: progress; }
+.fine { margin: 0.875rem 0 0; font-size: 0.8125rem; color: var(--ink-2); line-height: 1.45; }
+.fine a { color: #0066cc; }
+.co .trust { font-size: 0.8125rem; }
+
+/* Paid banner (top of the details step) */
+.paid { display: flex; gap: 0.75rem; align-items: center; padding: 0.875rem 1rem; margin: 0 0 1.5rem; border-radius: 1.125rem; background: var(--p-mint); font-size: 0.9375rem; line-height: 1.35; }
+.paid b { display: block; }
+.paid__meta { font-size: 0.8125rem; color: var(--ink-2); }
+.paid__tick, .done__badge { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--green); }
+.paid__tick svg, .done__badge svg { width: 1.125rem; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Done */
+.done { text-align: left; }
+.done__badge { width: 3.5rem; height: 3.5rem; margin-bottom: 1rem; animation: pop 0.6s var(--ease-out); }
+.done__badge svg { width: 1.625rem; }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+.sum { margin: 0 0 1.5rem; border-radius: 1.125rem; background: var(--bg-soft); font-size: 0.9375rem; }
+.sum div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.75rem 1rem; }
+.sum div + div { border-top: 1px solid var(--line); }
+.sum dt { color: var(--ink-2); }
+.sum dd { margin: 0; font-weight: 600; }
+.sum dd .small { display: block; font-weight: 400; }
+.done__row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.done__row .btn { flex: 1 1 12rem; }
+
+/* FAQ + footer */
+.sfaq { margin-top: 2.5rem; display: grid; gap: 1rem; }
+@media (min-width: 900px) { .sfaq { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; margin-top: 3.5rem; } .sfaq .h3 { padding-top: 0.75rem; } }
+/* Films (the Meet Khelu page's section, products/khelu): a white band between the checkout and the questions, a little
+   tighter than on the product page so the questions stay close to the pay button. The footer is the main site's own. */
+.store-films { margin-top: 2.5rem; padding: clamp(3rem, 7vw, 5.5rem) 0; background: #fff; box-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line); }
+@media (min-width: 900px) { .store-films { margin-top: 3.5rem; } }
+.store-films + .sfaq { margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+/* Dummy payment: a bottom sheet on phones, a centred card from 600px */
+.pay { width: 100%; max-width: 100%; margin: auto 0 0; padding: 0; border: 0; border-radius: 1.75rem 1.75rem 0 0; background: #fff; color: var(--ink); box-shadow: 0 -1rem 3rem -1rem rgba(0, 0, 0, 0.35); }
+.pay[open] { animation: sheet-up 0.45s var(--ease-out); }
+.pay::backdrop { background: rgba(20, 20, 24, 0.45); -webkit-backdrop-filter: blur(0.25rem); backdrop-filter: blur(0.25rem); }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (min-width: 600px) { .pay { max-width: 26rem; margin: auto; border-radius: 1.75rem; } @keyframes sheet-up { from { transform: translateY(1.5rem); opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .pay[open] { animation: none; } }
+.pay__head { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 1rem; border-bottom: 1px solid var(--line); background: linear-gradient(135deg, var(--p-peach), var(--p-butter)); border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.pay__tag { display: inline-block; margin: 0 0 0.375rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.pay__title { font: 650 1.75rem/1 var(--display); margin: 0; }
+.pay__to { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--ink-2); }
+.pay__x { flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.7); cursor: pointer; display: grid; place-items: center; }
+.pay__x svg { width: 1rem; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.pay__body { padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.methods { border: 0; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.method { display: flex; align-items: center; gap: 0.875rem; padding: 0.75rem 0.875rem; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 1rem; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.method:has(input:checked) { border-color: var(--ink); background: var(--bg-soft); }
+.method input { accent-color: var(--ink); width: 1.125rem; height: 1.125rem; margin: 0; order: 3; margin-left: auto; }
+.method b { display: block; font-size: 0.9375rem; }
+.method small { color: var(--ink-2); font-size: 0.8125rem; }
+.method__ic { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: #fff; box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; font: 800 0.6875rem/1 var(--text); letter-spacing: 0.02em; }
+.method__ic svg { width: 1.25rem; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.pay__go { width: 100%; min-height: 3.5rem; font-size: 1.0625rem; }
+.pay__fail { display: block; margin: 0.75rem auto 0; border: 0; background: none; font-size: 0.8125rem; color: var(--ink-3); text-decoration: underline; text-underline-offset: 0.2rem; cursor: pointer; padding: 0.5rem; }
+.pay__note { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--ink-3); text-align: center; line-height: 1.4; }
+.pay__busy, .pay__ok { display: grid; justify-items: center; gap: 0.75rem; padding-block: 2.5rem; text-align: center; }
+.pay__busy[hidden], .pay__ok[hidden], .pay__bad[hidden] { display: none; }
+.pay__ok .done__badge { margin: 0; }
+.pay__bad p { margin: 0 0 1rem; text-align: center; line-height: 1.5; }
+.spin { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0.25rem solid var(--bg-soft); border-top-color: var(--ink); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
