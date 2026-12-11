@@ -21,7 +21,7 @@ const AGE_HINT = "Khelu is for children aged 3+. Just the number is fine, like 4
 const EMAIL_HINT = "We email your confirmation here.";
 const LIVE_REASSURANCE =
   "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.";
-const NO_EMAIL_REASSURANCE = "Your order is already safe. If you can’t finish this now, we’ll call you on 9876543210 to take these details.";
+const NO_EMAIL_REASSURANCE = "Your order is already safe. If you can’t finish this now, we’ll call you on +91 98765 43210 to take these details.";
 const READ_ONLY_NOTE = "To change this email, message us on WhatsApp.";
 const D072_LINE = "This PIN code belongs to a different state. Please check your PIN code and state.";
 const AGE_LINE = "Just the age is enough, like 3, or 2 and 5 for two children.";
@@ -439,10 +439,38 @@ describe("/thanks by what the order knows", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Where should it go?" })).toBeInTheDocument();
   });
 
-  it("an order with all four and its address opens on the saved step", async () => {
+  it("an order with all four and its address is the done state: All set, the lede, the saved card, no form", async () => {
     arrange({ email: "priya@example.com", parent_name: "Priya Menon", child_age: "4", address: SAVED_ADDRESS });
     const { container } = render(await ThanksPage());
     expect(container.querySelector("form")).toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "Your delivery address" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("All set, Priya.");
+    expect(container.textContent).toContain("Your Khelu is reserved. Your confirmation is on its way to priya@example.com.");
+    expect(screen.getByText("We have your address.")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ks-rd-steps li.is-done")).toHaveLength(3);
+  });
+
+  it("the details state prints ONE lead under its heading: the reassurance, not the step's old intro", async () => {
+    arrange({});
+    const { container } = render(await ThanksPage());
+    const section = container.querySelector("section#address")!;
+    expect(section.querySelector("h2")!.textContent).toBe("Where should it go?");
+    expect(Array.from(section.querySelectorAll("p.ks-thanks__intro")).map((p) => p.textContent)).toEqual([NO_EMAIL_REASSURANCE]);
+    expect(container.textContent).not.toContain("One last thing, and it takes under a minute");
+  });
+
+  it("the banner names the order and the WhatsApp number as the parent reads it, grouped; the step bar is at 3", async () => {
+    arrange({});
+    const { container } = render(await ThanksPage());
+    expect(container.querySelector(".ks-rd-paid__meta")!.textContent).toBe("Order number KH-A2B3-C4D5 · +91 98765 43210");
+    expect(Array.from(container.querySelectorAll(".ks-rd-steps li")).map((li) => li.className)).toEqual(["is-done", "is-done", "is-now"]);
+    expect(container.querySelector(".ks-rd-steps li.is-now")!.textContent).toBe("3Delivery");
+  });
+
+  it("an unconfirmed order keeps the live confirming head, its order card inside the card, and the step bar at 2", async () => {
+    arrange({ status: "created" });
+    const { container } = render(await ThanksPage());
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Thank you. We are confirming it now.");
+    expect(container.querySelector(".ks-rd-co section.ks-order")).not.toBeNull();
+    expect(container.querySelector(".ks-rd-steps li.is-now")!.textContent).toBe("2Pay ₹499");
   });
 });

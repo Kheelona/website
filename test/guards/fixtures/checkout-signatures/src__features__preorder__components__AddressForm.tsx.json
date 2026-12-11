@@ -13,6 +13,7 @@
     "import { INDIAN_STATES } from \"../lib/india\";",
     "import { validateAddress, validateDetails, emailRefusal, normaliseEmail, hasErrors, CHILD_AGE_MAX, type AddressInput, type DetailsInput, type FieldErrors, } from \"../lib/validate\";",
     "import { preorderAnalytics } from \"../lib/analytics\";",
+    "import { groupedPhone } from \"@/lib/format/phone\";",
     "import { track } from \"@/lib/tracking/track\";",
     "export function AddressForm({ orderRef, token, tier, phone, existing, details, }: {",
     "    orderRef: string;",
@@ -99,6 +100,10 @@
     "{copy.saved.change}",
     "@form onSubmit={onSubmit}",
     "@form noValidate",
+    "{needEmail ? (__JSX_fragment__) : (copy.reassurance)}",
+    "{copy.reassuranceNoEmail.before}",
+    "{groupedPhone(phone)}",
+    "{copy.reassuranceNoEmail.after}",
     "{needEmail ? (__JSX_Field__) : (__JSX_div__)}",
     "@Field name=\"email\"",
     "@Field type=\"email\"",
@@ -158,10 +163,6 @@
     "{failure}",
     "@button type=\"submit\"",
     "@button disabled={state === \"saving\"}",
-    "{state === \"saving\" ? copy.saving : copy.save}",
-    "{needEmail ? (__JSX_fragment__) : (copy.reassurance)}",
-    "{copy.reassuranceNoEmail.before}",
-    "{phone}",
-    "{copy.reassuranceNoEmail.after}"
+    "{state === \"saving\" ? copy.saving : copy.save}"
   ]
 }

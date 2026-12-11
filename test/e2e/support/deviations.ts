@@ -1843,6 +1843,24 @@ export const STORE_WORDS = {
   filmsLead: { mockup: "Real children in real homes. Press play on any of them.", build: "Real children, real families. Press play on any of them." },
 } as const;
 
+/** The store redesign (K-272, D081; wiki/qa/deviations.md V74): the PR #81 demo's look and the 11 December flow built into
+ *  the store, so the store page and /thanks differ from mockup/store.html and mockup/pages/store-confirmation.html in their
+ *  structure (the product card, the step bar, the films before the questions, the kheelona.com footer; the /thanks banner, the
+ *  one lead under the details step's heading, the done state). Every comparison of a money string stays exactly as it was:
+ *  the amounts, the balance, the refund promise, the delivery line and the agreement card are compared with the mockup's
+ *  words unchanged; only the items below are set aside, each by its own name and never by a pattern. */
+export const K272_STORE = {
+  decision: "D081",
+  /** Fold 3 of /thanks: the details step. The mockup asks the address alone, in a form that ends with a muted reassurance
+   *  line and a button "Save my address". The build's form also asks the email, the name and the child's age, opens with ONE
+   *  lead under the heading (the reassurance, so the mockup's trailing one goes), and its button reads "Save and finish" (the
+   *  founder's word, sign-off row 62). */
+  thanksFold3: {
+    save: { mockup: "Save my address", build: "Save and finish" },
+    reassuranceMovedUp: true,
+  },
+} as const;
+
 /** Fold 3 of the guide and the FAQ's fifth item, by what both pages share (the build's CTA block by its place after the
  *  link row: the second actions row of the fold, and its group). */
 const guideAnswer = (n: number) => `section[aria-labelledby="answers-title"] .kh-trust__item:nth-child(${n}) .kh-trust__body`;

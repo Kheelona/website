@@ -20,6 +20,7 @@ import {
   type FieldErrors,
 } from "../lib/validate";
 import { preorderAnalytics } from "../lib/analytics";
+import { groupedPhone } from "@/lib/format/phone";
 import { track } from "@/lib/tracking/track";
 
 /** Where the Kheelu goes (§8.25-t).
@@ -163,6 +164,19 @@ export function AddressForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="ks-form ks-addr">
+      {/* The one lead under the step's heading (D081): the order is safe, and how the details still reach us. With no email
+          yet the founder calls the WhatsApp number, shown grouped; with one, the link in its email brings the parent back. */}
+      <p className="kh-body ks-thanks__intro">
+        {needEmail ? (
+          <>
+            {copy.reassuranceNoEmail.before}
+            {groupedPhone(phone)}
+            {copy.reassuranceNoEmail.after}
+          </>
+        ) : (
+          copy.reassurance
+        )}
+      </p>
       {needEmail ? (
         <Field
           label={copy.labels.email}
@@ -263,18 +277,6 @@ export function AddressForm({
       <button type="submit" disabled={state === "saving"} className="kh-btn kh-btn--primary kh-btn--l kh-btn--block">
         <span>{state === "saving" ? copy.saving : copy.save}</span>
       </button>
-
-      <p className="kh-body-s ks-muted">
-        {needEmail ? (
-          <>
-            {copy.reassuranceNoEmail.before}
-            {phone}
-            {copy.reassuranceNoEmail.after}
-          </>
-        ) : (
-          copy.reassurance
-        )}
-      </p>
     </form>
   );
 }

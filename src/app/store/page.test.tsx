@@ -97,29 +97,45 @@ async function renderPage() {
 }
 
 describe("store page: the configured store (token mode)", () => {
-  it("composes the first screen, the form, the questions and then the agreement card, then the films (D070 / C1)", async () => {
+  it("composes the product card, the phone step, the films, the questions, then the agreement card (K-272, D081; the PR #81 order)", async () => {
     const { main } = await renderPage();
     expect(Array.from(main.querySelectorAll("h1, h2")).map((h) => h.textContent)).toEqual([
-      "Pre-order Khelu.",
-      "Your details",
+      "Bring Khelu home.",
+      "Pre-order now",
+      "Real children, real families.",
       "Questions before you pay",
       "What you are agreeing to",
-      /* The selling update (task Q2.12; D057 item 2; the D2C plan v2 §10). */
-      "See Khelu ask.",
     ]);
     expect(main.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  /* D070 / C1 (K-176), the reservation layout: Pay always on screen, the answers beside it, no new words. */
-  describe("the reservation layout (D070 / C1)", () => {
-    it("puts the questions directly after the pay block and the agreement card after them, the card's words as they were", async () => {
+  /* K-272 (D081), the new store's order: the checkout first (Pay and the pay bar stay, D070 / C1, K-176), the films, the
+     questions, the agreement card, the kheelona.com footer, the payments line. */
+  describe("the page order and the checkout (D081)", () => {
+    it("puts the checkout, the films, the questions and the agreement card in that order, then the site footer and the payments line", async () => {
       const { main } = await renderPage();
-      const form = main.querySelector("#details")!;
-      const questions = main.querySelector(".ks-faq")!;
-      const card = main.querySelector(".ks-agree")!;
-      expect(form.compareDocumentPosition(questions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(questions.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(main.querySelector(".ks-store__side")!.children[0]).toBe(questions);
+      const order = ["#checkout", "#films", ".ks-faq", ".ks-agree", ".ks-rd-foot", ".ks-store-payments"].map((selector) => main.querySelector(selector)!);
+      for (const el of order) expect(el).not.toBeNull();
+      for (let i = 1; i < order.length; i += 1) {
+        expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+      }
+    });
+
+    it("holds the form in #details inside the #checkout card (the pay bar finds the form there), with the step bar at 1", async () => {
+      const { main } = await renderPage();
+      const card = main.querySelector("#checkout")!;
+      expect(card.getAttribute("tabindex")).toBe("-1");
+      expect(card.querySelector("#details form")).not.toBeNull();
+      const steps = Array.from(card.querySelectorAll(".ks-rd-steps li"));
+      expect(steps.map((li) => li.textContent)).toEqual(["1Phone", "2Pay ₹499", "3Delivery"]);
+      expect(steps.map((li) => li.className)).toEqual(["is-now", "", ""]);
+    });
+
+    it("puts the phone step's heading and lead above the form", async () => {
+      const { main } = await renderPage();
+      const details = main.querySelector("#details")!;
+      expect(details.querySelector("h2")!.textContent).toBe("Pre-order now");
+      expect(details.querySelector(".ks-rd-pane__lead")!.textContent).toBe("That’s all we need to reserve yours. Delivery details come after you pay.");
     });
 
     it("opens the three money answers (paying today, the refund, the delivery date) and leaves how to pay closed", async () => {
@@ -139,23 +155,18 @@ describe("store page: the configured store (token mode)", () => {
       ]);
     });
 
-    it("makes the small Khelu a link to the first film, named by that film's own play label, and the strip plays it there", async () => {
+    it("the product card's picture is the page's one eager, high-priority image, with the store's alt text", async () => {
       const { main } = await renderPage();
-      const link = main.querySelector<HTMLAnchorElement>(".ks-store-top a.ks-store-top__film")!;
-      expect(link.getAttribute("href")).toBe("#learning-by-asking");
-      expect(link.getAttribute("aria-label")).toBe(
-        "Play: Learning by asking. Khelu asks her to explain carrom, and thanks her for the reminder.",
-      );
-      expect(link.querySelector("img")!.getAttribute("alt")).toBe(storePage.top.image.alt);
-      // The link is a film's play button's name, so the film it names is a tile of the strip, carrying that id.
-      expect(main.querySelector('[aria-labelledby="ask-title"] li#learning-by-asking[data-video-id="learning-by-asking"]')).not.toBeNull();
-      expect(link.querySelector("img")!.getAttribute("loading")).toBe("eager");
+      const img = main.querySelector<HTMLImageElement>(".ks-rd-prod img")!;
+      expect(img.getAttribute("alt")).toBe(storePage.top.image.alt);
+      expect(img.getAttribute("loading")).toBe("eager");
+      expect(img.getAttribute("fetchpriority")).toBe("high");
+      expect(Array.from(main.querySelectorAll("img")).filter((i) => i.getAttribute("fetchpriority") === "high")).toHaveLength(1);
     });
 
-    it("keeps every link's address: the trust links still lead to the marketing site (the no-JavaScript fallback), the consent line's too", async () => {
+    it("keeps every link's address: the pay block's trust links still lead to the marketing site (the no-JavaScript fallback), the consent line's too", async () => {
       const { main } = await renderPage();
       const hrefs = (selector: string) => Array.from(main.querySelectorAll<HTMLAnchorElement>(selector)).map((a) => new URL(a.href).pathname + new URL(a.href).hash);
-      expect(hrefs(".ks-store-top .kh-trustline a")).toEqual(["/refund#before-dispatch", "/shipping#when"]);
       expect(hrefs(".ks-pay-beside .kh-trustline a")).toEqual(["/refund#returns", "/refund#faulty", "/terms#payment", "/shipping#where"]);
       expect(hrefs(".ks-consent a")).toEqual(["/terms", "/refund"]);
     });
@@ -189,19 +200,17 @@ describe("store page: the configured store (token mode)", () => {
     expect(main.textContent).not.toMatch(/Ships|20 October/);
   });
 
-  it("shows the films below every money answer, with no <video> until play is pressed", async () => {
+  it("shows the seven films between the checkout and the questions, with no <video> in the HTML", async () => {
     const { main } = await renderPage();
-    const films = main.querySelector('[aria-labelledby="ask-title"]')!;
-    const store = main.querySelector(".ks-store")!;
-    expect(store.compareDocumentPosition(films) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(films.querySelectorAll("[data-video-id], .ks-film")).not.toHaveLength(0);
+    const films = main.querySelector('[aria-labelledby="ks-rd-films-title"]')!;
+    expect(films.querySelectorAll(".ks-rd-film")).toHaveLength(7);
     expect(main.querySelector("video")).toBeNull();
-    expect(films.querySelector('a[href="#details"]')!.textContent).toContain("Back to your details");
+    expect(main.querySelector("dialog")).not.toBeNull(); // the viewer: closed until a film is asked for
   });
 
   it("closes <main> with the payments line (deviations V1); the WhatsApp bubble floats after it", async () => {
     const { main } = await renderPage();
-    const blocks = Array.from(main.children);
+    const blocks = Array.from(main.querySelector(".ks-rd")!.children);
     expect(blocks.at(-1)!.matches("a.ks-wa")).toBe(true);
     expect(blocks.at(-2)!.matches(".ks-store-payments")).toBe(true);
     expect(blocks.at(-2)!.textContent).toBe(
@@ -272,7 +281,7 @@ describe("store page: full mode", () => {
     expect(main.querySelector("form .ks-price")!.textContent).toBe(
       "₹7,999 (incl. GST), paid in full when you order. Until we dispatch your Khelu, all of it is refundable.",
     );
-    expect(main.querySelector(".ks-store-top__price")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
+    expect(main.querySelector(".ks-rd-fullline")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
     expect(main.querySelector(".ks-agree")!.textContent).toContain("Nothing due before delivery");
   });
 });

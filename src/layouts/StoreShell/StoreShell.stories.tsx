@@ -7,11 +7,13 @@ import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-tex
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
+import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { formatInr, LAUNCH_AMOUNT_PAISE, LAUNCH_PRICE } from "@/config/site";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
 import { confirmation } from "@/content/en-IN/store/confirmation";
 import { AddressForm } from "@/features/preorder";
+import { groupedPhone } from "@/lib/format/phone";
 import { THANKS_PAID } from "../../../test/fixtures/store/thanks-paid";
 import { StoreShell } from "./StoreShell";
 
@@ -36,38 +38,52 @@ const { order, token } = THANKS_PAID;
 const paid = formatInr(order.amount_paise);
 const balance = formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise));
 
-/** /thanks, paid, a token order with no address yet (store-confirmation.html), inside the store chrome. */
+/** /thanks, paid, a token order with no address yet (store-confirmation.html as K-272 / D081 redesigned it: the step bar at 3,
+ *  the green banner with the order number and the WhatsApp number, the details form with its one lead, the order card under
+ *  the details card), inside the store chrome. */
 export const ThanksPaid: Story = {
   name: "Thanks paid",
   render: () => (
     <StoreShell>
-      <div className="ph-no-capture ph-mask kh-section ks-thanks">
-        <div className="ks-thanks__col">
-          <ConfirmationHead copy={confirmation.head.paid} amount={paid} email={order.email} />
-          <OrderRows
-            copy={confirmation.order}
-            orderRef={order.order_ref}
-            paid={paid}
-            balance={balance}
-            price={LAUNCH_PRICE}
-            createdAt={order.created_at}
-          />
-          <AddressStep copy={confirmation.address.empty}>
-            <AddressForm
+      <div className="ks-rd">
+        <div className="ph-no-capture ph-mask kh-section ks-thanks">
+          <div className="ks-thanks__col">
+            <div className="ks-rd-co">
+              <StoreSteps current={3} amount={paid} />
+              <div className="ks-rd-paid">
+                <ConfirmationHead
+                  copy={confirmation.head.paid}
+                  amount={paid}
+                  email={order.email}
+                  meta={`${confirmation.order.number} ${order.order_ref} · ${groupedPhone(order.phone)}`}
+                />
+              </div>
+              <AddressStep copy={{ heading: confirmation.address.empty.heading }}>
+                <AddressForm
+                  orderRef={order.order_ref}
+                  token={token}
+                  tier={order.tier}
+                  phone={order.phone}
+                  existing={order.address}
+                  details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+                />
+              </AddressStep>
+            </div>
+            <OrderRows
+              copy={confirmation.order}
               orderRef={order.order_ref}
-              token={token}
-              tier={order.tier}
-              phone={order.phone}
-              existing={order.address}
-              details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+              paid={paid}
+              balance={balance}
+              price={LAUNCH_PRICE}
+              createdAt={order.created_at}
             />
-          </AddressStep>
-          <StepsSection variant="thanks" heading={confirmation.next.heading} steps={fillSteps(confirmation.next.token, { balance })} />
-          <HelpBlock copy={confirmation.help} />
+            <StepsSection variant="thanks" heading={confirmation.next.heading} steps={fillSteps(confirmation.next.token, { balance })} />
+            <HelpBlock copy={confirmation.help} />
+          </div>
         </div>
+        <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
+        <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="thanks" />
       </div>
-      <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
-      <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="thanks" />
     </StoreShell>
   ),
 };

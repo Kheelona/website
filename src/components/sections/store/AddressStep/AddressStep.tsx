@@ -24,7 +24,7 @@ export function AddressStep({ copy, children, id = "address", titleId = "address
   return (
     <section id={id} aria-labelledby={titleId}>
       <RichText as="h2" className="kh-title ks-h2" id={titleId} text={copy.heading} />
-      <RichText as="p" className="kh-body ks-thanks__intro" text={copy.intro} />
+      {copy.intro !== undefined && <RichText as="p" className="kh-body ks-thanks__intro" text={copy.intro} />}
       {children}
     </section>
   );

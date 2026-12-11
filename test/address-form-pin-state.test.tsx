@@ -42,7 +42,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "Flat 4B, Sunrise Apartments", pincode: "560001", city: "Kochi", state: "Kerala" });
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByText(MISMATCH)).toBeInTheDocument();
@@ -56,11 +56,11 @@ describe("AddressForm, PIN code against the state (D072)", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "Flat 4B, Sunrise Apartments", pincode: "560001", city: "Bengaluru", state: "Kerala" });
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
     expect(screen.getByText(MISMATCH)).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(await screen.findByText("We have your address.")).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "10", pincode: "560041", city: "Bengaluru", state: "Karnataka" });
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const init = fetchMock.mock.calls[0][1] as RequestInit;
@@ -87,7 +87,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "10", pincode: "560041", city: "X", state: "Karnataka" });
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
   });

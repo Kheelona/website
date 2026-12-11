@@ -95,7 +95,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Save my address"
+      "label": "Save and finish"
     }
   },
   "saved": {

@@ -89,9 +89,9 @@ describe("the store page, in both modes (the page and its metadata)", () => {
     const { default: StorePage, generateMetadata } = await import("@/app/store/page");
     const doc = new DOMParser().parseFromString(`<!doctype html><html><body><main>${renderToStaticMarkup((await StorePage()) as ReactElement)}</main></body></html>`, "text/html");
     expect(oldNameIn(seenIn(doc.body))).toEqual([]);
-    expect(doc.querySelector("h1")!.textContent).toBe("Pre-order Khelu.");
+    expect(doc.querySelector("h1")!.textContent).toBe("Bring Khelu home."); // K-272 (D081): the redesigned first screen
     expect(doc.querySelector("img")!.getAttribute("alt")).toMatch(/^Khelu by Kheelona: /);
-    expect(doc.body.textContent).toContain("See Khelu ask.");
+    expect(doc.body.textContent).toContain("Real children, real families.");
     expect(oldNameIn(stringsIn(JSON.parse(JSON.stringify(await generateMetadata()))))).toEqual([]);
     expect((await generateMetadata()).description).toMatch(/^Pre-order Khelu by Kheelona/);
   }, 60_000);
@@ -134,13 +134,30 @@ describe("/thanks, in every state", () => {
     expect(oldNameIn(seenIn(container))).toEqual([]);
   });
 
-  it("the paid state says Khelu in its heading, its tab and its saved-address step", async () => {
+  it("the paid state says Khelu in its heading and its tab", async () => {
     cookieValue = liveSession();
-    order({ address: { line1: "1 Test Road", city: "Bengaluru", state: "Karnataka", pincode: "560001" } });
+    order();
     const { default: ThanksPage } = await import("@/app/store/thanks/page");
     const { container } = render(await ThanksPage());
     expect(container.querySelector("h1")!.textContent).toBe("Your Khelu is reserved.");
     expect(document.head.querySelector("title")!.textContent).toBe("Your Khelu is reserved · Kheelona");
+  });
+
+  it("the done state (K-272, D081) says Khelu in its lede and its tab, and the saved address in its card", async () => {
+    cookieValue = liveSession();
+    order({ address: { line1: "1 Test Road", city: "Bengaluru", state: "Karnataka", pincode: "560001" } });
+    const { default: ThanksPage } = await import("@/app/store/thanks/page");
+    const { container } = render(await ThanksPage());
+    expect(container.querySelector("h1")!.textContent).toBe("All set, Priya.");
+    expect(document.head.querySelector("title")!.textContent).toBe("Your Khelu is reserved · Kheelona");
+    expect(container.textContent).toContain("Your Khelu is reserved. Your confirmation is on its way to parent@example.com.");
+  });
+
+  it("an unconfirmed order with its details and address keeps the saved-address step's words, Khelu included", async () => {
+    cookieValue = liveSession();
+    order({ status: "created", address: { line1: "1 Test Road", city: "Bengaluru", state: "Karnataka", pincode: "560001" } });
+    const { default: ThanksPage } = await import("@/app/store/thanks/page");
+    const { container } = render(await ThanksPage());
     expect(container.textContent).toContain("This is where your Khelu will go");
   });
 

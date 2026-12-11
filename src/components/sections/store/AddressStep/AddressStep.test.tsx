@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AddressForm } from "@/features/preorder";
 import { confirmation } from "@/content/en-IN/store/confirmation";
+import { K272_STORE } from "../../../../../test/e2e/support/deviations";
 import { mockupFold, skeleton, words } from "../../../../../test/support/mockup-compare";
 import { AddressStep } from "./AddressStep";
 
@@ -25,8 +26,21 @@ const DETAILS = { parentName: "Priya Menon", childAge: "4", email: "priya@exampl
 const withoutDetails = (root: Element) => {
   const copy = root.cloneNode(true) as Element;
   copy.querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"], .ks-addr__email').forEach((f) => (f.closest(".kh-field") ?? f).remove());
+  // D081: the build's form opens with its own lead (the reassurance); the mockup ends with it (deviations V74).
+  copy.querySelector("form > p.ks-thanks__intro")?.remove();
   return copy;
 };
+/** The mockup's fold 3 as the build is allowed to differ from it (V74): the trailing reassurance has moved up (set aside on
+ *  both sides) and the button reads "Save and finish". Nothing else is touched. */
+function approvedFold3(): Element {
+  const fold = mockupFold("store-confirmation", "section#address").cloneNode(true) as Element;
+  fold.querySelector("form > p:last-child")?.remove();
+  const { save } = K272_STORE.thanksFold3;
+  const button = fold.querySelector('button[type="submit"]')!;
+  expect(button.textContent!.trim()).toBe(save.mockup);
+  (button.querySelector("span") ?? button).textContent = save.build;
+  return fold;
+}
 
 describe("AddressStep", () => {
   beforeEach(() => {
@@ -39,7 +53,7 @@ describe("AddressStep", () => {
         <AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />
       </AddressStep>,
     );
-    const mockup = mockupFold("store-confirmation", "section#address");
+    const mockup = approvedFold3();
     expect(skeleton(withoutFieldIds(withoutDetails(container.firstElementChild!)))).toBe(skeleton(withoutFieldIds(mockup)));
     /* The list's choices one by one: the mockup's source puts a line break between its <option>s, React none, and an
        option is inline text to words(). */
@@ -72,10 +86,12 @@ describe("AddressStep", () => {
     expect(state.options[0]).toHaveTextContent("Choose your state");
     expect(state.options[0].disabled).toBe(true);
     expect(state.value).toBe("");
-    const save = screen.getByRole("button", { name: "Save my address" });
+    const save = screen.getByRole("button", { name: "Save and finish" });
     expect(save.className).toBe("kh-btn kh-btn--primary kh-btn--l kh-btn--block");
     expect(save.className).not.toMatch(/kh-btn--cta/);
-    expect(form.lastElementChild!.className).toBe("kh-body-s ks-muted");
+    // D081: the reassurance is the form's one lead, first in the form (under the step's heading), no longer its last line.
+    expect(form.firstElementChild!.className).toBe("kh-body ks-thanks__intro");
+    expect(form.lastElementChild).toBe(save);
   });
 
   it("the form's failure is a DS danger alert, announced", async () => {
@@ -86,7 +102,7 @@ describe("AddressStep", () => {
     await user.type(screen.getByLabelText("PIN code"), "560076");
     await user.type(screen.getByLabelText("City or town"), "Bengaluru");
     await user.selectOptions(screen.getByLabelText("State"), "Karnataka");
-    await user.click(screen.getByRole("button", { name: "Save my address" }));
+    await user.click(screen.getByRole("button", { name: "Save and finish" }));
     const alert = await screen.findByRole("alert");
     expect(alert.className).toBe("kh-alert kh-alert--danger");
     expect(alert.textContent).toBe("This link cannot be used any more.");
@@ -95,7 +111,7 @@ describe("AddressStep", () => {
   it("a field error is the DS error line on its field", async () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
-    await user.click(screen.getByRole("button", { name: "Save my address" }));
+    await user.click(screen.getByRole("button", { name: "Save and finish" }));
     const line1 = screen.getByLabelText(/Flat or house/);
     expect(line1).toHaveAttribute("aria-invalid", "true");
     expect(line1.closest(".kh-field")!.className).toBe("kh-field kh-field--error");
@@ -126,7 +142,7 @@ describe("AddressStep", () => {
     await user.type(screen.getByLabelText("PIN code"), "560076");
     await user.type(screen.getByLabelText("City or town"), "Bengaluru");
     await user.selectOptions(screen.getByLabelText("State"), "Karnataka");
-    await user.click(screen.getByRole("button", { name: "Save my address" }));
+    await user.click(screen.getByRole("button", { name: "Save and finish" }));
     expect(await screen.findByRole("button", { name: "Saving…" })).toBeDisabled();
   });
 });

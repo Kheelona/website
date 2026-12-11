@@ -24,7 +24,8 @@ export const addressForm = {
     email: "We email your confirmation here.",
   },
   statePlaceholder: "Choose your state",
-  save: "Save my address",
+  /* NEW words (K-272, D081; founder sign-off list, row 62): the form asks the email, the name and the age too, so it saves "and finish"; "Saving…" is live. */
+  save: "Save and finish",
   saving: "Saving…",
   reassurance:
     "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.",

@@ -53,7 +53,7 @@ describe("AddressForm", () => {
     await user.type(screen.getByLabelText(/PIN code/i), "56004");
     await user.type(screen.getByLabelText(/City or town/i), existing.city);
     await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     expect(fetch).not.toHaveBeenCalled();
     expect(screen.getByText(/six digits, and never starts with a zero/i)).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("AddressForm", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
@@ -101,7 +101,7 @@ describe("AddressForm", () => {
     await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
     await user.type(screen.getByLabelText(/City or town/i), existing.city);
     await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
     expect(fetch).not.toHaveBeenCalled();
     expect(screen.getByText("We need a name to put on the order.")).toBeInTheDocument();
     expect(screen.getByText("Tell us your child's age, so we send you the right thing.")).toBeInTheDocument();
@@ -111,7 +111,7 @@ describe("AddressForm", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     expect(await screen.findByText("We have your address.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
@@ -141,7 +141,7 @@ describe("AddressForm", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
     await completeAddress(user);
-    await user.click(screen.getByRole("button", { name: /Save my address/ }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "This link cannot be used any more.",

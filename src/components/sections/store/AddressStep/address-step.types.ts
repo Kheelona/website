@@ -3,7 +3,8 @@ import type { RichTextString } from "@/content/types";
 /** The address step's heading and line (store-confirmation.html fold 3): one pair with no address yet, one once saved. */
 export interface AddressStepCopy {
   readonly heading: RichTextString;
-  readonly intro: RichTextString;
+  /** The line under the heading; the details state prints none (K-272, D081): its one lead is the form's reassurance. */
+  readonly intro?: RichTextString;
 }
 
 /** The address form's words (src/features/preorder/components/AddressForm.tsx, restyled in task 5.16): the five
