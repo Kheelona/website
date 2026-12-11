@@ -74,9 +74,10 @@ function approved(): Element {
   const eyebrow = SELLING_CLOSES.store.edits.filter((edit) => edit.at === ".kh-eyebrow");
   const el = comparable(withSellerFacts(withFacts(withFacts(mockupFold("store", "div.mk-store"), CLAIM_FIXES.store.edits), eyebrow)), "section.mk-faq");
   el.querySelector(".mk-inapp")!.remove();
+  el.querySelector('input[name="accepted"]')!.removeAttribute("required");
   el.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
   el.querySelectorAll(".mk-agree .mk-nowrap").forEach((n) => n.replaceWith(...Array.from(n.childNodes)));
-  return phoneFirstMockup(el); // D077: the form asks only the number
+  return phoneFirstMockup(el); // D077, D081: the form asks the number and the tick
 }
 
 describe("StoreDetails", () => {

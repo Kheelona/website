@@ -75,7 +75,7 @@
         "type": "text",
         "inputMode": "numeric",
         "autocomplete": "postal-code",
-        "maxLength": 6,
+        "maxLength": 7,
         "required": true,
         "checked": null,
         "options": null

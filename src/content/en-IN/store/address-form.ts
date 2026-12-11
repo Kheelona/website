@@ -18,14 +18,29 @@ export const addressForm = {
     state: "State",
   },
   hints: {
-    childAge: "Khelu is made for children aged 3 to 7. Just the number is fine, like 4.",
-    email: "We send your confirmation here.",
+    /* NEW words (K-272, the founder's approved age line, with the live example): "3+", never "3 to 7", in an edited string. */
+    childAge: "Khelu is for children aged 3+. Just the number is fine, like 4.",
+    /* The live hint (preorder-form.ts), not #67's "We send…". */
+    email: "We email your confirmation here.",
   },
   statePlaceholder: "Choose your state",
   save: "Save my address",
   saving: "Saving…",
   reassurance:
     "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.",
+  /* NEW words (K-272, D081, founder's sign-off list): the email is asked here, once, so a paid order often has none yet,
+     and then there is no link in an email to come back by. The founder calls the WhatsApp number instead. */
+  reassuranceNoEmail: {
+    before: "Your order is already safe. If you can’t finish this now, we’ll call you on ",
+    after: " to take these details.",
+  },
+  /* NEW words (K-272, D081): the order already has an email (Razorpay handed one over, or it was saved before), so it is
+     shown, never asked again, and a change is a person-to-person job. */
+  emailKnown: {
+    before: "To change this email, ",
+    link: "message us on WhatsApp",
+    after: ".",
+  },
   saved: {
     title: "We have your address.",
     before: "That is everything we need. You can change it any time before dispatch: ",

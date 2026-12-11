@@ -56,6 +56,8 @@ export const ThanksPaid: Story = {
             <AddressForm
               orderRef={order.order_ref}
               token={token}
+              tier={order.tier}
+              phone={order.phone}
               existing={order.address}
               details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
             />

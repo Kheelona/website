@@ -50,6 +50,7 @@ function withoutControlIds(source: Element): Element {
  *  help line beside the pay button without the call (D063 item 2; task Q2.3). */
 function approvedForm(): Element {
   const form = withoutControlIds(withSellerFacts(mockupFold("store", "form.mk-form")));
+  form.querySelector('input[name="accepted"]')!.removeAttribute("required");
   form.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
   return phoneFirstMockup(form);
 }
@@ -70,10 +71,10 @@ describe("PreorderForm, restyled", () => {
     const phone = screen.getByLabelText("Indian WhatsApp number");
     expect(phone).toHaveAttribute("name", "phone");
     expect(phone).toHaveAccessibleDescription("For messages about your order, including the link to pay the balance before dispatch.");
-    // Phone first (D077): the number is the only field, and there is no tick.
+    // Phone first (D077, D081): the number and the live tick are the only controls.
     expect(screen.queryByLabelText("Your child’s age")).toBeNull();
     expect(screen.queryByLabelText("Email")).toBeNull();
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /I accept the pre-order terms/ })).not.toBeChecked();
   });
 
   it("shows +91 inside the phone field as decoration only (hidden, never part of the value)", () => {
@@ -90,8 +91,8 @@ describe("PreorderForm, restyled", () => {
     expect(screen.getByRole("link", { name: /^pre-order terms\s?\(opens in a new tab\)$/ })).toHaveAttribute("href", `${MARKETING_ORIGIN}/terms`);
     const refund = screen.getByRole("link", { name: /^refund policy\s?\(opens in a new tab\)$/ });
     expect(refund.querySelector(".kh-sr")).toHaveTextContent(NOTE.trim());
-    expect(refund.closest("p")!.textContent).toBe(
-      `By paying, you accept the pre-order terms${NOTE} and the refund policy${NOTE}, and we will message you about your order on WhatsApp.`,
+    expect(refund.closest(".kh-check__text")!.textContent).toBe(
+      `I accept the pre-order terms${NOTE} and the refund policy${NOTE}, and I am happy to hear about my own order on WhatsApp.`,
     );
     expect(refund).toHaveAttribute("href", `${MARKETING_ORIGIN}/refund`);
     expect(refund).toHaveAttribute("target", "_blank");
@@ -126,6 +127,7 @@ describe("PreorderForm, restyled", () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(screen.getByLabelText("Indian WhatsApp number"), "9187546483");
+    await user.click(screen.getByRole("checkbox"));
     await act(async () => screen.getByRole("button").closest("form")!.requestSubmit());
     const busy = screen.getByRole("button", { name: "Setting up your payment…" });
     expect(busy).toBeDisabled();

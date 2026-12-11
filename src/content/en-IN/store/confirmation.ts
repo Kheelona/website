@@ -36,7 +36,7 @@ export interface ConfirmationContent {
   readonly titles: { readonly paid: string; readonly other: string };
   readonly head: {
     readonly paid: ConfirmationHeadCopy;
-    /** Paid, with no email on the order yet (D077, phone first: Razorpay's copy of it has not landed). */
+    /** Paid, with no email on the order yet (D077, D081: the email is asked on this page; Razorpay's window does not). */
     readonly paidNoEmail: ConfirmationHeadCopy;
     readonly created: ConfirmationHeadCopy;
     readonly linkNeeded: ConfirmationHeadCopy;
@@ -95,7 +95,7 @@ export const confirmation = {
       lede: [
         "We have your ",
         { slot: "amount" },
-        ", and your place in the queue is held from the moment you paid. Add your details below, and we will email your confirmation.",
+        ", and your place in the queue is held from the moment you paid.",
       ],
     },
     created: {

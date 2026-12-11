@@ -72,12 +72,13 @@ export async function POST(request: Request) {
     childAge: str(body.childAge, CHILD_AGE_MAX),
     accepted: body.accepted === true,
   };
-  /* PHONE FIRST (D077, founder, 2026-12-02). The store asks only the WhatsApp number before the payment; the pay button
-     says that paying accepts the pre-order terms and the refund policy, so paying is the acceptance and is recorded
-     below with its time, as the tick was. Razorpay's window asks the email (it reaches the row from the payment, in
-     markPaid), and the name and the child's age are asked after paying, with the address. The three columns are
-     `not null`, so they start empty, not null: no migration. A page from before the switch still sends the full form;
-     that is checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
+  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081). The store asks only the WhatsApp number and
+     the tick before the payment. The tick (`accepted`, exactly `true`) is required here as validateContact requires
+     it, and is recorded below with its time, as it always was. Razorpay's window is set not to ask the email, so the
+     email, the name and the child's age are asked after paying, with the address, on /thanks (if a payment ever does
+     carry an email, markPaid reads it back and writes it only to an empty email). The three columns are `not null`,
+     so they start empty, not null: no migration. A page from before the switch still sends the full form; that is
+     checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
   const full = Boolean(contact.parentName || contact.email || contact.childAge);
   const errors = full ? validateContact(contact) : validatePhoneStart(contact);
   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
@@ -173,7 +174,7 @@ export async function POST(request: Request) {
         orderRef,
         Date.now() + ADDRESS_TOKEN_TTL_MS,
       ),
-      /* Phone first (D077): only the number, so Razorpay's window asks the email itself. */
+      /* Phone first (D077, D081): only the number. */
       prefill: full
         ? { name: contact.parentName, email: contact.email, contact: normalisePhone(contact.phone) }
         : { contact: normalisePhone(contact.phone) },

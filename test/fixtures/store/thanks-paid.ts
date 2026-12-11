@@ -8,7 +8,7 @@ import type { PreorderRow } from "@/lib/store/db";
  * this order, and by test/e2e/thanks-paid.spec.ts, which writes the same order number and email into the mockup's two
  * sample slots. Never shipped. */
 
-type PaidOrder = Pick<PreorderRow, "order_ref" | "tier" | "amount_paise" | "status" | "email" | "parent_name" | "child_age" | "address" | "created_at">;
+type PaidOrder = Pick<PreorderRow, "order_ref" | "tier" | "amount_paise" | "status" | "email" | "phone" | "parent_name" | "child_age" | "address" | "created_at">;
 
 export const THANKS_PAID: { readonly order: Readonly<PaidOrder>; readonly token: string } = {
   order: {
@@ -19,6 +19,7 @@ export const THANKS_PAID: { readonly order: Readonly<PaidOrder>; readonly token:
     amount_paise: TOKEN_AMOUNT_PAISE,
     status: "paid",
     email: "parent@example.com",
+    phone: "9876543210",
     /* Phone first (D077): asked after paying, so a just-paid order has them empty and /thanks asks for them. */
     parent_name: "",
     child_age: "",

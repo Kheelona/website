@@ -40,7 +40,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
 
   it("stops a Karnataka PIN against Kerala, under the PIN field, and sends nothing", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "Flat 4B, Sunrise Apartments", pincode: "560001", city: "Kochi", state: "Kerala" });
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 
@@ -54,7 +54,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
 
   it("saves once the parent fixes the state", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "Flat 4B, Sunrise Apartments", pincode: "560001", city: "Bengaluru", state: "Kerala" });
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
     expect(screen.getByText(MISMATCH)).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
 
   it("posts a house or flat of just '10' for a valid Karnataka address", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "10", pincode: "560041", city: "Bengaluru", state: "Karnataka" });
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 
@@ -85,7 +85,7 @@ describe("AddressForm, PIN code against the state (D072)", () => {
 
   it("posts a one-letter city too", async () => {
     const user = userEvent.setup();
-    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={DETAILS} />);
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={DETAILS} />);
     await fill(user, { line1: "10", pincode: "560041", city: "X", state: "Karnataka" });
     await user.click(screen.getByRole("button", { name: /Save my address/ }));
 

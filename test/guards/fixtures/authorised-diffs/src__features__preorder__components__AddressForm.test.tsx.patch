@@ -3,8 +3,13 @@ Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/features/preorder/
 
 D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): REWORKED (checkout-freeze REWORKED): the form also asks the name and the child's age (and a missing email), so the helpers fill them and the saved state needs them. Added: the email is asked only when the order has none; the saved card waits for the name and the age; a save without them is refused; every field carries its autofill token. The PIN, state, token, failure and reassurance assertions are unchanged.
 
+D081 (K-272, the founder's 11 December 2026 flow; wiki/decisions/D081-store-redesign-details-after-paying.md): the details form is also given the order's tier and WhatsApp number
+(`tier`, `phone`: the refused-save event carries the order's tier, and the reassurance names the number when the order has no email yet), so every render in this file passes
+`tier="launch" phone="9876543210"`. No assertion is added, removed or weakened here; the K-272 behaviour is proved in test/k272-details-step.test.tsx, test/email-check-form-k240.test.tsx
+and test/form-rejected-reason-k242.test.tsx (new files).
+
 diff --git a/src/features/preorder/components/AddressForm.test.tsx b/src/features/preorder/components/AddressForm.test.tsx
-index 2abdfa7d..34b4cbc3 100644
+index 2abdfa7..04496e8 100644
 --- a/src/features/preorder/components/AddressForm.test.tsx
 +++ b/src/features/preorder/components/AddressForm.test.tsx
 @@ -11,7 +11,13 @@ const existing = {
@@ -26,7 +31,7 @@ index 2abdfa7d..34b4cbc3 100644
  
    it("treats the landmark as optional and everything else as required", () => {
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      expect(screen.getByLabelText(/Landmark or area/i)).not.toBeRequired();
      for (const label of [/Flat or house/i, /PIN code/i, /City or town/i]) {
        expect(screen.getByLabelText(label)).toBeRequired();
@@ -35,7 +40,7 @@ index 2abdfa7d..34b4cbc3 100644
  
    it("offers states as a list, so a courier can read the answer", () => {
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      expect(screen.getByRole("option", { name: "Karnataka" })).toBeInTheDocument();
      expect(screen.getByRole("option", { name: "Tamil Nadu" })).toBeInTheDocument();
    });
@@ -43,7 +48,7 @@ index 2abdfa7d..34b4cbc3 100644
    it("catches a bad PIN code before it reaches the server", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
 +    await user.type(screen.getByLabelText(/Your name/i), details.parentName);
 +    await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
      await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
@@ -54,7 +59,7 @@ index 2abdfa7d..34b4cbc3 100644
    it("sends the order reference and the token with the address", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      await completeAddress(user);
      await user.click(screen.getByRole("button", { name: /Save my address/ }));
  
@@ -70,24 +75,24 @@ index 2abdfa7d..34b4cbc3 100644
    });
  
 +  it("asks the name and the child's age, and the email only when the order has none (D077)", async () => {
-+    const { unmount } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "priya@example.com" }} />);
++    const { unmount } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "priya@example.com" }} />);
 +    expect(screen.getByLabelText(/Your name/i)).toBeRequired();
 +    expect(screen.getByLabelText(/child’s age/i)).toBeRequired();
 +    expect(screen.queryByLabelText(/^Email/i)).toBeNull();
 +    unmount();
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "" }} />);
 +    expect(screen.getByLabelText(/^Email/i)).toBeRequired();
 +  });
 +
 +  it("does not open on the saved card while the name or age is missing, even with an address (D077)", () => {
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} details={{ ...details, parentName: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" existing={existing} details={{ ...details, parentName: "" }} />);
 +    expect(screen.queryByText("We have your address.")).toBeNull();
 +    expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
 +  });
 +
 +  it("refuses to save without the name and the child's age (D077)", async () => {
 +    const user = userEvent.setup();
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "x@y.in" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "x@y.in" }} />);
 +    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
 +    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
 +    await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -101,7 +106,7 @@ index 2abdfa7d..34b4cbc3 100644
    it("confirms, then still lets them change it", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      await completeAddress(user);
      await user.click(screen.getByRole("button", { name: /Save my address/ }));
  
@@ -110,7 +115,7 @@ index 2abdfa7d..34b4cbc3 100644
    it("opens in the saved state when an address already exists, prefilled", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} details={details} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" existing={existing} details={details} />);
      expect(screen.getByText("We have your address.")).toBeInTheDocument();
      await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
      expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
@@ -119,7 +124,7 @@ index 2abdfa7d..34b4cbc3 100644
      );
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      await completeAddress(user);
      await user.click(screen.getByRole("button", { name: /Save my address/ }));
  
@@ -130,7 +135,7 @@ index 2abdfa7d..34b4cbc3 100644
 +  /* Autofill on iPhone and Android (founder, 2026-12-02, with D077): every field a saved contact card can answer
 +     carries its standard autocomplete token, so Safari/iCloud Keychain and Chrome/Google fill it in one tap. */
 +  it("lets iPhone and Android autofill every field it can", () => {
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ parentName: "", childAge: "", email: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "" }} />);
 +    const tokens: [RegExp, string][] = [
 +      [/Your name/i, "name"],
 +      [/^Email/i, "email"],
@@ -146,7 +151,7 @@ index 2abdfa7d..34b4cbc3 100644
 +
    it("tells them it can wait, because it can", () => {
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
-+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" details={{ ...details, parentName: "", childAge: "" }} />);
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
      expect(screen.getByText(/Your order is already safe/i)).toBeInTheDocument();
    });
  });

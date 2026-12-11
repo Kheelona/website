@@ -5,9 +5,10 @@ import { resetRateLimits } from "@/lib/store/rate-limit";
 import { signAddressToken } from "@/lib/store/signing";
 
 /**
- * PHONE FIRST (D077, founder, 2026-12-02), at the three routes it touches: create-order takes the number alone, the
- * address route takes the name and the child's age (and a missing email) after paying, and the browser's confirm reads
- * the email back from the payment before marking the order paid.
+ * PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081), at the routes it touches: create-order takes the
+ * number and the tick, the address route takes the email, the name and the child's age after paying (the email checked
+ * with D078's clean-up and four lines, written only where the order has none), and the browser's confirm and the webhook
+ * read an email back from the payment if Razorpay ever collects one.
  */
 
 let calls: RecordedCall[] = [];
@@ -36,6 +37,13 @@ const saveAddress = (await import("@/app/api/preorder/address/route")).POST;
 const confirm = (await import("@/app/api/preorder/confirm/route")).POST;
 const webhook = (await import("@/app/api/razorpay/webhook/route")).POST;
 
+/** Answers for one `table.operation` key, one per await in order (the last one repeats): the route's two UPDATEs and its
+ *  read are told apart by the order they run in, which a fixed answer cannot do. */
+function queue(key: string, ...answers: { data?: unknown; error?: unknown }[]) {
+  const rest = [...answers];
+  Object.defineProperty(results, key, { configurable: true, enumerable: true, get: () => (rest.length > 1 ? rest.shift()! : rest[0]) });
+}
+
 const post = (handler: (r: Request) => Promise<Response>, path: string, body: unknown) =>
   handler(
     new Request(`https://store.kheelona.com${path}`, {
@@ -57,24 +65,24 @@ beforeEach(() => {
   createRazorpayOrder.mockResolvedValue({ id: "order_abc", amount: TOKEN_AMOUNT_PAISE, currency: "INR", status: "created" });
 });
 
-describe("create-order takes the WhatsApp number alone", () => {
+describe("create-order takes the WhatsApp number and the tick", () => {
   it("creates the order from the number, the other columns empty, terms recorded with their time", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "+91 91875 46483", tier: "launch" });
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "+91 91875 46483", accepted: true, tier: "launch" });
     expect(response.status).toBe(200);
     const row = firstArg(calls, "preorders", "insert")!;
     expect(row).toMatchObject({ phone: "9187546483", parent_name: "", email: "", child_age: "", wa_consent: true, amount_paise: TOKEN_AMOUNT_PAISE });
     expect(typeof row.terms_accepted_at).toBe("string");
   });
 
-  it("prefills Razorpay with the number only, so its window asks the email", async () => {
-    const body = (await (await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", tier: "launch" })).json()) as {
+  it("prefills Razorpay with the number only", async () => {
+    const body = (await (await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", accepted: true, tier: "launch" })).json()) as {
       prefill: Record<string, unknown>;
     };
     expect(body.prefill).toEqual({ contact: "9187546483" });
   });
 
   it("refuses a bad number with the phone message, and creates nothing", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", tier: "launch" });
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", accepted: true, tier: "launch" });
     expect(response.status).toBe(422);
     expect(((await response.json()) as { errors: Record<string, string> }).errors).toEqual({
       phone: "We need a 10 digit Indian mobile number, the one you use on WhatsApp.",
@@ -82,8 +90,40 @@ describe("create-order takes the WhatsApp number alone", () => {
     expect(calls.some((c) => c.method === "insert")).toBe(false);
   });
 
+  it("refuses an unticked box with the live line, and creates nothing (D081)", async () => {
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", tier: "launch" });
+    expect(response.status).toBe(422);
+    expect(((await response.json()) as { errors: Record<string, string> }).errors).toEqual({
+      accepted: "Please tick the box to accept the pre-order terms.",
+    });
+    expect(calls.some((c) => c.method === "insert")).toBe(false);
+  });
+
+  it.each([["on"], ["true"], [1], [null]])("the tick must be exactly true: %j is not", async (accepted) => {
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", accepted, tier: "launch" });
+    expect(response.status).toBe(422);
+    expect(calls.some((c) => c.method === "insert")).toBe(false);
+  });
+
+  it("names both fields when the number and the tick are both refused", async () => {
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", tier: "launch" });
+    const { errors } = (await response.json()) as { errors: Record<string, string> };
+    expect(Object.keys(errors)).toEqual(["phone", "accepted"]);
+  });
+
+  it("an old page's full four-field body is still checked as it always was and stored whole", async () => {
+    const response = await post(createOrder, "/api/preorder/create-order", {
+      parentName: "Priya Menon", phone: "9187546483", email: "Priya@Example.com", childAge: "3", accepted: true, tier: "launch",
+    });
+    expect(response.status).toBe(200);
+    expect(firstArg(calls, "preorders", "insert")).toMatchObject({
+      parent_name: "Priya Menon", phone: "9187546483", email: "priya@example.com", child_age: "3", wa_consent: true,
+    });
+    expect(((await response.json()) as { prefill: unknown }).prefill).toEqual({ name: "Priya Menon", email: "priya@example.com", contact: "9187546483" });
+  });
+
   it("a half-filled old form (an email but no name) is checked as the old form and refused", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", email: "p@example.com", tier: "launch" });
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", email: "p@example.com", accepted: true, tier: "launch" });
     expect(response.status).toBe(422);
   });
 });
@@ -105,6 +145,79 @@ describe("the address route takes the details after paying", () => {
     expect(response.status).toBe(422);
     const { errors } = (await response.json()) as { errors: Record<string, string> };
     expect(Object.keys(errors).sort()).toEqual(["childAge", "parentName"]);
+  });
+
+  describe("the email, asked here while the order has none (D081)", () => {
+    const withDetails = { orderRef: "KH-A2B3-C4D5", token, parentName: "Priya Menon", childAge: "4", ...address };
+
+    it("is required when the order has none: refused with the store's own lines, never the old generic one", async () => {
+      results["preorders.select"] = { data: { email: "" }, error: null };
+      const empty = await post(saveAddress, "/api/preorder/address", withDetails);
+      expect(empty.status).toBe(422);
+      expect(((await empty.json()) as { errors: Record<string, string> }).errors).toEqual({
+        email: "We need an email address, so we can send your confirmation.",
+      });
+      for (const [typed, line] of [
+        ["priya menon@example.com", "Please remove the space from your email address."],
+        ["priya.example.com", "An email address has one @ in it, like name@gmail.com."],
+        ["priya@example", "Please check your email address. It should look like name@gmail.com."],
+      ]) {
+        const response = await post(saveAddress, "/api/preorder/address", { ...withDetails, email: typed });
+        expect(response.status).toBe(422);
+        expect(((await response.json()) as { errors: Record<string, string> }).errors.email).toBe(line);
+      }
+      expect(calls.some((c) => c.method === "update")).toBe(false);
+    });
+
+    it("is cleaned on the server too, with the same normaliseEmail as the form, and stored lower case", async () => {
+      results["preorders.select"] = { data: { email: "" }, error: null };
+      queue("preorders.update", { data: { order_ref: "KH-A2B3-C4D5" }, error: null }, { data: { order_ref: "KH-A2B3-C4D5", status: "created", email: "priya@example.com" }, error: null });
+      const response = await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "\u200BPriya @ Example.com." });
+      expect(response.status).toBe(200);
+      const writes = calls.filter((c) => c.method === "update").map((c) => c.args[0]);
+      expect(writes).toEqual([{ address, parent_name: "Priya Menon", child_age: "4" }, { email: "priya@example.com" }]);
+    });
+
+    it("is not asked again once the order has one: no email needed, none written, no confirmation sent", async () => {
+      results["preorders.select"] = { data: { email: "priya@example.com" }, error: null };
+      const response = await post(saveAddress, "/api/preorder/address", withDetails);
+      expect(response.status).toBe(200);
+      expect(calls.filter((c) => c.method === "update").map((c) => c.args[0])).toEqual([{ address, parent_name: "Priya Menon", child_age: "4" }]);
+      expect(sendLateAck).not.toHaveBeenCalled();
+    });
+
+    it("never overwrites an email: the write is guarded by email = '', so a second try finds no row and sends nothing", async () => {
+      results["preorders.select"] = { data: { email: "" }, error: null };
+      queue("preorders.update", { data: { order_ref: "KH-A2B3-C4D5" }, error: null }, { data: null, error: null });
+      const response = await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "other@example.com" });
+      expect(response.status).toBe(200);
+      const emailUpdate = calls.findIndex((c) => c.method === "update" && (c.args[0] as Record<string, unknown>).email);
+      expect(calls.slice(emailUpdate + 1, emailUpdate + 3).map((c) => c.args)).toEqual([["order_ref", "KH-A2B3-C4D5"], ["email", ""]]);
+      expect(sendLateAck).not.toHaveBeenCalled();
+    });
+
+    it("sends the late confirmation exactly once: when the email lands on a paid order, not on a created one", async () => {
+      results["preorders.select"] = { data: { email: "" }, error: null };
+      queue("preorders.update", { data: { order_ref: "KH-A2B3-C4D5" }, error: null }, { data: { order_ref: "KH-A2B3-C4D5", status: "created", email: "priya@example.com" }, error: null });
+      await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "priya@example.com" });
+      expect(sendLateAck).not.toHaveBeenCalled(); // notifyPaid will send it at payment, the order has its email by then
+
+      queue("preorders.update", { data: { order_ref: "KH-A2B3-C4D5" }, error: null }, { data: { order_ref: "KH-A2B3-C4D5", status: "paid", email: "priya@example.com" }, error: null });
+      await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "priya@example.com" });
+      expect(sendLateAck).toHaveBeenCalledTimes(1);
+
+      queue("preorders.update", { data: { order_ref: "KH-A2B3-C4D5" }, error: null }, { data: null, error: null });
+      await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "priya@example.com" });
+      expect(sendLateAck).toHaveBeenCalledTimes(1); // the second save finds the email already there
+    });
+
+    it("an order that cannot be edited (neither created nor paid) is the live 409, with nothing written", async () => {
+      results["preorders.select"] = { data: null, error: null };
+      results["preorders.update"] = { data: null, error: null };
+      const response = await post(saveAddress, "/api/preorder/address", { ...withDetails, email: "priya@example.com" });
+      expect(response.status).toBe(409);
+      expect(sendLateAck).not.toHaveBeenCalled();
+    });
   });
 
   it("an address alone (a page from before D077) is saved exactly as before", async () => {

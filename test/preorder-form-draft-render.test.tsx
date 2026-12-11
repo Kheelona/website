@@ -28,6 +28,7 @@ const DRAFT = { v: 1, savedAt: NOW.getTime(), parentName: "Asha Probe", phone: "
 
 const label = (text: string) => screen.getByLabelText(text, { exact: false }) as HTMLInputElement;
 const phoneField = () => label("WhatsApp number");
+const tick = () => screen.getByRole("checkbox") as HTMLInputElement;
 
 const seed = (draft: Record<string, unknown> = DRAFT) => sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 const stored = () => JSON.parse(sessionStorage.getItem(DRAFT_KEY)!) as Record<string, unknown>;
@@ -66,7 +67,8 @@ describe("a stored draft comes back when the form appears", () => {
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
     expect(phoneField().value).toBe("9000000001");
-    expect(container.querySelectorAll("input:not([type=hidden])")).toHaveLength(1);
+    expect(container.querySelectorAll("input:not([type=hidden])")).toHaveLength(2); // the number and the tick (D081)
+    expect(tick().checked).toBe(false);
   });
 
   it("puts nothing anywhere else even if the stored value carries a name, email, age or tick", () => {
@@ -77,7 +79,7 @@ describe("a stored draft comes back when the form appears", () => {
 
     expect(phoneField().value).toBe("9000000001");
     expect(container.textContent).not.toContain("Asha");
-    expect(container.querySelector('[type="checkbox"]')).toBeNull();
+    expect(tick().checked).toBe(false); // a stored tick is never put back
   });
 
   it("is not a change by the person: nothing is sent to any tracker, and the first real keystroke still starts the form", async () => {
@@ -245,6 +247,7 @@ function fakePaymentWindow(outcome: "pays" | "is closed") {
 
 async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
   await user.type(phoneField(), "9187546483");
+  await user.click(tick());
   expect(sessionStorage.getItem(DRAFT_KEY)).not.toBeNull(); // there while the parent is paying
   await user.click(screen.getByRole("button", { name: /Pay ₹499/ }));
 }
@@ -278,7 +281,7 @@ describe("the payment window", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
     await fillAndSubmit(user);
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your number is still here when you want to finish."));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your details are still here when you want to finish."));
 
     expect(assign).not.toHaveBeenCalled();
     expect(stored()).toMatchObject({ phone: "9187546483" });

@@ -11,8 +11,9 @@ vi.mock("../lib/checkout", () => ({ startCheckout }));
  * The form that takes money. Each test below is one way this could quietly cost
  * a real parent something.
  */
-/* Phone first (D077, founder, 2026-12-02): the WhatsApp number is the whole form. Razorpay's window asks the email,
-   and the name and the child's age are asked after paying (AddressForm). */
+/* Phone first (D077, founder, 2026-12-02; the 11 December flow, D081): the WhatsApp number and the live tick are the
+   whole form. Razorpay's window does not ask the email, and the email, the name and the child's age are asked after
+   paying (AddressForm). */
 function fill(overrides: Partial<Record<string, string>> = {}) {
   return {
     "WhatsApp number": "9187546483",
@@ -24,6 +25,7 @@ async function completeForm(user: ReturnType<typeof userEvent.setup>) {
   for (const [label, value] of Object.entries(fill())) {
     await user.type(screen.getByLabelText(label, { exact: false }), value as string);
   }
+  await user.click(screen.getByRole("checkbox"));
 }
 
 describe("PreorderForm", () => {
@@ -48,13 +50,13 @@ describe("PreorderForm", () => {
     );
   });
 
-  it("asks for the WhatsApp number and nothing else, with no tick (D077)", () => {
+  it("asks for the WhatsApp number and the one tick, and nothing else (D077, D081)", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     expect(screen.getByLabelText("WhatsApp number", { exact: false })).toBeInTheDocument();
     for (const label of ["Your name", "Email", "Your child’s age"]) {
       expect(screen.queryByLabelText(label, { exact: false })).toBeNull();
     }
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
     expect(screen.getAllByRole("textbox").length + screen.queryAllByRole("combobox").length).toBe(1);
     // and nothing else: an address field here would be the flow-order mistake
     expect(screen.queryByLabelText(/PIN code/i)).toBeNull();
@@ -83,9 +85,10 @@ describe("PreorderForm", () => {
     expect(
       screen.getByText("We need a 10 digit Indian mobile number, the one you use on WhatsApp."),
     ).toBeInTheDocument();
+    expect(screen.getByText("Please tick the box to accept the pre-order terms.")).toBeInTheDocument();
   });
 
-  it("sends the number alone, never a name, email or age it did not ask for (D077)", async () => {
+  it("sends the number and the tick, never a name, email or age it did not ask for (D077, D081)", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await completeForm(user);
@@ -95,7 +98,8 @@ describe("PreorderForm", () => {
     const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
     const body = JSON.parse((init as RequestInit).body as string) as Record<string, unknown>;
     expect(body.phone).toBe("9187546483");
-    for (const key of ["parentName", "email", "childAge", "accepted"]) expect(body).not.toHaveProperty(key);
+    expect(body.accepted).toBe(true);
+    for (const key of ["parentName", "email", "childAge"]) expect(body).not.toHaveProperty(key);
   });
 
   /* THE test in this file. A form that posts its own price is a form that can be
@@ -192,9 +196,8 @@ describe("PreorderForm", () => {
     expect(await screen.findByText("That number is not on WhatsApp.")).toBeInTheDocument();
   });
 
-  it("links the terms and the refund policy in the sentence that replaced the tick", () => {
+  it("links the terms and the refund policy where the tick is", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    expect(screen.getByText(/By paying, you accept the/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "pre-order terms(opens in a new tab)" })).toHaveAttribute(
       "href",
       "https://kheelona.com/terms",

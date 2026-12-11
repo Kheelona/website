@@ -83,8 +83,9 @@ describe("TierCheckout: the store page's folds for an event tier", () => {
     try {
       const user = userEvent.setup();
       renderCheckout();
-      // Phone first (D077): the number is the whole form.
+      // Phone first (D077, D081): the number and the tick are the whole form.
       await user.type(screen.getByLabelText("Indian WhatsApp number", { exact: false }), "9187546483");
+      await user.click(screen.getByRole("checkbox"));
       await user.click(screen.getByRole("button", { name: "Pay ₹99 and reserve" }));
       await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
       const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];

@@ -23,8 +23,15 @@ the rate limit, the Razorpay call and every response are unchanged.
 
 D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): an order starts from the WhatsApp number alone (validatePhoneStart). `parent_name`, `email` and `child_age` are stored as empty strings (the columns stay `not null`: no migration), the terms are recorded with their time as the tick's were, and Razorpay is prefilled with the number only so its window asks the email. A body that still carries the full form (a page from before the switch) is checked by validateContact and stored whole, exactly as before. The tier, the server-side amount, the row-first order of operations, the attribution columns and every response field are unchanged.
 
+D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat; wiki/decisions/D081-store-redesign-details-after-paying.md): the store asks the number AND the
+tick before paying (the founder kept the live tick box and its live words). The phone-only branch above already builds `contact` with `accepted: body.accepted === true`
+and runs `validatePhoneStart(contact)`; that function now also checks the tick (exactly `true`, as `validateContact` does), so an order from the number alone is refused with
+the live line "Please tick the box to accept the pre-order terms." unless the tick came with it, and `wa_consent` and `terms_accepted_at` are recorded as they always were. In
+this file only two comments change (D077's note and the prefill note: Razorpay's window is set not to ask the email, so the email is asked on /thanks); no logic line moves.
+The full four-field body of a page that predates the switch is still checked by `validateContact` and stored whole. Proof: test/store-phone-first.routes.test.ts.
+
 diff --git a/src/app/api/preorder/create-order/route.ts b/src/app/api/preorder/create-order/route.ts
-index 14d38367..d84a9715 100644
+index 14d3836..fa3c50c 100644
 --- a/src/app/api/preorder/create-order/route.ts
 +++ b/src/app/api/preorder/create-order/route.ts
 @@ -8,8 +8,11 @@ import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "@/lib/store/signing";
@@ -48,23 +55,24 @@ index 14d38367..d84a9715 100644
   *    3. insert OUR row first, status 'created'
   *    4. then create the gateway order and attach its id
   *
-@@ -69,7 +72,14 @@ export async function POST(request: Request) {
+@@ -69,7 +72,15 @@ export async function POST(request: Request) {
      childAge: str(body.childAge, CHILD_AGE_MAX),
      accepted: body.accepted === true,
    };
 -  const errors = validateContact(contact);
-+  /* PHONE FIRST (D077, founder, 2026-12-02). The store asks only the WhatsApp number before the payment; the pay button
-+     says that paying accepts the pre-order terms and the refund policy, so paying is the acceptance and is recorded
-+     below with its time, as the tick was. Razorpay's window asks the email (it reaches the row from the payment, in
-+     markPaid), and the name and the child's age are asked after paying, with the address. The three columns are
-+     `not null`, so they start empty, not null: no migration. A page from before the switch still sends the full form;
-+     that is checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
++  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081). The store asks only the WhatsApp number and
++     the tick before the payment. The tick (`accepted`, exactly `true`) is required here as validateContact requires
++     it, and is recorded below with its time, as it always was. Razorpay's window is set not to ask the email, so the
++     email, the name and the child's age are asked after paying, with the address, on /thanks (if a payment ever does
++     carry an email, markPaid reads it back and writes it only to an empty email). The three columns are `not null`,
++     so they start empty, not null: no migration. A page from before the switch still sends the full form; that is
++     checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
 +  const full = Boolean(contact.parentName || contact.email || contact.childAge);
 +  const errors = full ? validateContact(contact) : validatePhoneStart(contact);
    if (hasErrors(errors)) return json(422, { error: "invalid", errors });
  
    const client = db(env);
-@@ -86,12 +96,12 @@ export async function POST(request: Request) {
+@@ -86,12 +97,12 @@ export async function POST(request: Request) {
           to filter (§8.26). Token and event orders keep the due→link_sent→paid
           lifecycle. */
        balance_status: tierResult.tier.id === FULL_TIER ? "none" : "due",
@@ -80,7 +88,7 @@ index 14d38367..d84a9715 100644
        /* The single tick covers the terms, the refund policy and order updates on
           WhatsApp. Recording it as a fact WITH A TIME is the difference between
           "they agreed" and "they agreed, on this date, to this version". */
-@@ -110,13 +120,20 @@ export async function POST(request: Request) {
+@@ -110,13 +121,20 @@ export async function POST(request: Request) {
           Razorpay webhook that later reports the purchase server-side is called
           by Razorpay, so it has none of this. Read entirely from the request the
           browser already sent, so the client gained no new say in it. */
@@ -102,7 +110,7 @@ index 14d38367..d84a9715 100644
      })
      .select("id, order_ref")
      .single();
-@@ -156,11 +173,10 @@ export async function POST(request: Request) {
+@@ -156,11 +174,10 @@ export async function POST(request: Request) {
          orderRef,
          Date.now() + ADDRESS_TOKEN_TTL_MS,
        ),
@@ -111,7 +119,7 @@ index 14d38367..d84a9715 100644
 -        email: contact.email,
 -        contact: normalisePhone(contact.phone),
 -      },
-+      /* Phone first (D077): only the number, so Razorpay's window asks the email itself. */
++      /* Phone first (D077, D081): only the number. */
 +      prefill: full
 +        ? { name: contact.parentName, email: contact.email, contact: normalisePhone(contact.phone) }
 +        : { contact: normalisePhone(contact.phone) },

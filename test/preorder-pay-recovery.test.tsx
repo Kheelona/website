@@ -202,7 +202,7 @@ describe("Continue paying", () => {
     expect(options.order_id).toBe("order_PROBE000000001");
     expect(options.key).toBe("rzp_test_probe");
     expect(options.amount).toBe(49_900);
-    // Phone first (D077): only the number; Razorpay's window asks the email.
+    // Phone first (D077, D081): only the number; the email is asked on /thanks.
     expect(options.prefill).toEqual({ contact: "9187546483" });
     expect(calls("/api/preorder/create-order")).toHaveLength(0);
     expect("callback_url" in options).toBe(false);
@@ -245,6 +245,7 @@ describe("a new payment from the form", () => {
   async function fillAndPay(user: ReturnType<typeof userEvent.setup>, container: HTMLElement) {
     const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
+    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await waitFor(() => expect(FakeRazorpay.instances).toHaveLength(1));
   }
@@ -294,6 +295,7 @@ describe("a new payment from the form", () => {
     const { container } = mount();
     const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
+    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await screen.findByText(/payment window would not open/i);
     expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();

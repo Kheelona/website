@@ -11,7 +11,7 @@ export interface AddressStepCopy {
  *  and the saved state. Plain text: the form is a client island and prints them as they are. */
 export interface AddressFormCopy {
   readonly labels: {
-    /** Phone first (D077): the details asked after paying, above the address. */
+    /** Phone first (D077, D081): the details asked after paying, above the address. */
     readonly parentName: string;
     readonly childAge: string;
     readonly email: string;
@@ -26,6 +26,12 @@ export interface AddressFormCopy {
   readonly save: string;
   readonly saving: string;
   readonly reassurance: string;
+  /** The reassurance while the order has no email yet (D081): the founder's call to take the details, on the WhatsApp
+   *  number. The words before the number, and after it. */
+  readonly reassuranceNoEmail: { readonly before: string; readonly after: string };
+  /** The email, once the order has one, is shown and not asked again (D081): the line under it, with the WhatsApp link
+   *  in the middle. */
+  readonly emailKnown: { readonly before: string; readonly link: string; readonly after: string };
   readonly saved: {
     readonly title: string;
     /** The words before the WhatsApp link, the link's words, and the words after it. */

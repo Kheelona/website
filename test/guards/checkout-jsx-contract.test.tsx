@@ -30,6 +30,14 @@ import { ROOT, readRepoFile } from "../e2e/support/repo";
  * has none, the email. PreorderForm.json and AddressForm.json were re-seeded from the D077 tree with KH_SEED_CONTRACT=1
  * after deleting them, and the diff against the previous fixtures was reviewed: only those fields changed. The drive code
  * below fills the D077 forms; every assertion is as it was. OrderSummary, /thanks and the store layout are untouched.
+ *
+ * D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat): the live tick is back (the founder kept it), so the
+ * store form's fields are the number and the tick; the details form (AddressForm) also takes the order's tier and WhatsApp number, asks
+ * the email as its first field while the order has none and shows it read-only (not a field) once it has one, and its PIN field allows
+ * 7 characters ("560 041"). PreorderForm.json and AddressForm.json were re-seeded again with KH_SEED_CONTRACT=1 after deleting them, and
+ * the new records were proved from the old ones by script (output/2026-W47/engineering/K272-dev-log.md): the main-branch PreorderForm
+ * record minus the name, email and age fields equals the new one; the AddressForm record differs only by the PIN field's maxLength. The
+ * drive code below ticks the box again; every assertion is as it was.
  */
 
 const FIXTURES = "test/guards/fixtures/checkout-contract";
@@ -132,8 +140,9 @@ const TIERS = {
 const gtag = vi.fn();
 
 async function fillValid(container: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
-  // D077: the number is the whole form; there is no tick.
+  // D077 + D081: the number and the live tick are the whole form.
   await user.type(container.querySelector('[name="phone"]')!, "9187546483");
+  await user.click(container.querySelector('[name="accepted"]')!);
 }
 
 /** The submit button's block (architecture §16.2: "a refund sentence in the same block as the
@@ -179,9 +188,9 @@ async function preorderState(props: (typeof TIERS)[keyof typeof TIERS], state: "
   const user = userEvent.setup();
   const { container } = render(<PreorderForm {...props} />);
   const typedOnce = async () => {
-    // D077: one field, so the "typed twice, counted once" check types into it twice.
+    // D077 + D081: two controls, the number and the tick, so the "typed in two fields, counted once" check uses both.
     await user.type(container.querySelector('[name="phone"]')!, "9");
-    await user.type(container.querySelector('[name="phone"]')!, "1");
+    await user.click(container.querySelector('[name="accepted"]')!);
     return gtag.mock.calls.filter((c) => c[1] === "preorder_form_started").length;
   };
   let formStartedAfterTwoFields: number | null = null;
@@ -273,14 +282,14 @@ describe("checkout-jsx-contract", () => {
   it("AddressForm keeps its fields, submit and saved state", () => {
     const out: Record<string, unknown> = {};
     // D077: a just-paid phone-first order (no name, no age, no email yet), so every field the form can ask is listed.
-    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" existing={null} details={{ parentName: "", childAge: "", email: "" }} />);
+    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" tier="launch" phone="9876543210" existing={null} details={{ parentName: "", childAge: "", email: "" }} />);
     const form = empty.container.querySelector("form");
     out.empty = { forms: empty.container.querySelectorAll("form").length, noValidate: form?.noValidate ?? null, fields: form ? fields(form) : [], submit: submitOf(empty.container) };
     cleanup();
     const saved = render(
       <AddressForm
         orderRef="KH-TEST-0001"
-        token="t"
+        token="t" tier="launch" phone="9876543210"
         existing={{ line1: "12 Test Road", line2: "", city: "Bengaluru", state: "Karnataka", pincode: "560076" }}
         details={{ parentName: "QA Test Parent", childAge: "4", email: "qa@example.com" }}
       />,

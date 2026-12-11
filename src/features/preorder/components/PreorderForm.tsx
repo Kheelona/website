@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Alert } from "@/components/ui/Alert/Alert";
+import { Checkbox } from "@/components/ui/Checkbox/Checkbox";
 import { Field } from "@/components/ui/Field/Field";
 import { checkoutPrices, checkoutWords } from "@/components/sections/store/StoreDetails/checkout-words";
 import type { PreorderFormCopy } from "@/components/sections/store/StoreDetails/store-details.types";
@@ -35,9 +36,10 @@ import { payReturnUrl, prefersRedirectCheckout } from "./redirect-checkout";
 
 /** The pre-order form (§8.25-s).
  *
- *  PHONE FIRST SINCE D077 (founder, 2026-12-02): one field, the WhatsApp number, and the pay button. Razorpay's own
- *  window asks the email; the name and the child's age are asked after paying, with the address (AddressForm). The
- *  tick became a sentence beside the button: paying is the acceptance. The rest of this note is the history.
+ *  PHONE FIRST SINCE D077 (founder, 2026-12-02), AS DECIDED ON 11 DECEMBER (D081): one field, the WhatsApp number, the
+ *  tick (terms, refunds, order updates on WhatsApp: its live words and its live refusal) and the pay button. Razorpay's
+ *  window asks the phone and the payment, never the email; the email, the name and the child's age are asked after
+ *  paying, with the address (AddressForm, on /thanks). The rest of this note is the history.
  *
  *  Four fields and one tick, which is the whole of it. The founder's call, and
  *  the right one: every extra field costs completions, and the two things we
@@ -101,8 +103,9 @@ export function PreorderForm({
   const [state, setState] = useState<"idle" | "working" | "paying">("idle");
   const [failure, setFailure] = useState<string | null>(null);
 
-  /* The name, phone and email stay in THIS tab (sessionStorage, 30 minutes, never the child's age) so a parent who
-     leaves to pay in a UPI app finds them still filled in (D070 / B3; ./form-draft.ts). */
+  /* The phone stays in THIS tab (sessionStorage, 30 minutes) so a parent who leaves to pay in a UPI app finds it still
+     filled in (D070 / B3; ./form-draft.ts). It is the only draftable field the form has now (D081), and the name and
+     email slots of the draft stay empty. */
   const draftRef = useFormDraft();
 
   /* A payment this tab started and left (an in-app browser, a UPI app) is asked after once, on arrival: paid goes to the
@@ -135,7 +138,10 @@ export function PreorderForm({
     setFailure(null);
 
     const form = new FormData(event.currentTarget);
-    const contact: PhoneStartInput = { phone: String(form.get("phone") ?? "") };
+    const contact: PhoneStartInput = {
+      phone: String(form.get("phone") ?? ""),
+      accepted: form.get("accepted") === "on",
+    };
 
     const found = validatePhoneStart(contact);
     setErrors(found);
@@ -149,8 +155,8 @@ export function PreorderForm({
       });
       /* Which fields sent the parent back, by name only and never what was
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
-         task 6.2; architecture §8.2). When the email is among them, one of four
-         fixed codes says why (D079), never the address; undefined is dropped. */
+         task 6.2; architecture §8.2). There is no email field before paying any more (D081), so no
+         email_reason here: it is sent where an email can be refused, by AddressForm on /thanks (D079). */
       track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
       return;
     }
@@ -207,13 +213,13 @@ export function PreorderForm({
           preorderAnalytics.dismissed(tier);
           setState("idle");
           setFailure(
-            "You closed the payment window, and nothing was charged. Your number is still here when you want to finish.",
+            "You closed the payment window, and nothing was charged. Your details are still here when you want to finish.",
           );
         },
         onPaid: (paid) => {
           sheet.close();
           preorderAnalytics.purchase(data.orderRef!, data.amountPaise!, tier);
-          /* Paid: the saved name, phone and email have done their job (D070 / B3), and so has the saved payment (B2). */
+          /* Paid: the saved phone has done its job (D070 / B3), and so has the saved payment (B2). */
           clearFormDraft();
           clearPending();
           /* Confirm in the background and move on. The parent should not wait on
@@ -257,8 +263,8 @@ export function PreorderForm({
     }
   }
 
-  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The name,
-     phone and email come from the form's own fields (B3 put them back), and the events are those of a normal open, bar
+  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The phone
+     comes from the form's own field (B3 puts it back), and the events are those of a normal open, bar
      the start of a checkout, which already happened. The notice is only hidden while the window is up (the form is
      busy), so a window that will not open, or one that is closed again, leaves the parent with the same choice: the
      order is still open. It goes when the payment is made or the parent starts again. */
@@ -277,7 +283,7 @@ export function PreorderForm({
         razorpayOrderId: resume.rzpOrderId,
         amountPaise: resume.amountPaise,
         orderRef: resume.orderRef,
-        /* Phone first (D077): only the number; Razorpay's window asks the email. */
+        /* Phone first (D077, D081): only the number. Razorpay's window is set not to ask the email; it is asked on /thanks. */
         prefill: { contact: normalisePhone(String(typed.get("phone") ?? "")) },
         tier,
         callbackUrl: prefersRedirectCheckout(navigator.userAgent) ? payReturnUrl(window.location.origin) : undefined,
@@ -324,18 +330,24 @@ export function PreorderForm({
         hint={copy.hints.phone[mode]}
         error={errors.phone}
       />
-      {/* Phone first (D077): the tick box is now this sentence; paying is the acceptance. */}
-      <p className="kh-body-s ks-muted ks-consent">
-        {copy.consent.lead}{" "}
-        <PolicyLink href="/terms" note={copy.newTabNote}>
-          {copy.consent.terms}
-        </PolicyLink>{" "}
-        {copy.consent.join}{" "}
-        <PolicyLink href="/refund" note={copy.newTabNote}>
-          {copy.consent.refund}
-        </PolicyLink>
-        {copy.consent.tail}
-      </p>
+      <Checkbox
+        consent
+        name="accepted"
+        error={errors.accepted}
+        label={
+          <>
+            {copy.consent.lead}{" "}
+            <PolicyLink href="/terms" note={copy.newTabNote}>
+              {copy.consent.terms}
+            </PolicyLink>{" "}
+            {copy.consent.join}{" "}
+            <PolicyLink href="/refund" note={copy.newTabNote}>
+              {copy.consent.refund}
+            </PolicyLink>
+            {copy.consent.tail}
+          </>
+        }
+      />
 
       {failure ? (
         /* A DS danger Alert (role=alert) so it is announced, and not only for a

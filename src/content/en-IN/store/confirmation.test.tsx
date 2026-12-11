@@ -319,8 +319,8 @@ describe("/thanks, the page", () => {
     /* D077: the details fields above the address are not in the mockup (see "labels the form" above); the rest of the
        column is compared as it always was. */
     built
-      .querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"]')
-      .forEach((field) => field.closest(".kh-field")!.remove());
+      .querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"], .ks-addr__email')
+      .forEach((field) => (field.closest(".kh-field") ?? field).remove());
     built.querySelectorAll("input[id], select[id]").forEach((field) => field.removeAttribute("id"));
     expect(skeleton(built, SKELETON)).toBe(skeleton(mockupMain(), SKELETON));
     expect(words(built, { skip: "option" })).toBe(withDeliveryDate(words(mockupMain(), { skip: "option" })));

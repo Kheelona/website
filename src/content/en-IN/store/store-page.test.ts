@@ -136,14 +136,10 @@ describe("store page module: fold 3, the form and what sits beside the pay butto
     expect(preorderFormCopy.hints.phone.full).toBe("For messages about your order.");
   });
 
-  /* Phone first (D077, founder, 2026-12-02): the tick box became a sentence beside the pay button, so the words are
-     the decision's, not the mockup's checkbox row; the two links and the new-tab note are as they were. */
-  it("the consent sentence verbatim, around its two links (D077)", () => {
+  it("the consent row verbatim, around its two links (the tick stays on the 11 December flow, D081)", () => {
     const { lead, terms, join, refund, tail } = preorderFormCopy.consent;
-    expect(`${lead} ${terms} ${join} ${refund}${tail}`).toBe(
-      "By paying, you accept the pre-order terms and the refund policy, and we will message you about your order on WhatsApp.",
-    );
     const text = the(".kh-check__text > span", form);
+    expect(`${lead} ${terms} ${join} ${refund}${tail}`).toBe(seen(text));
     expect(Array.from(text.querySelectorAll("a")).map((a) => seen(a))).toEqual([terms, refund]);
     expect(preorderFormCopy.newTabNote).toBe(navigation.labels.newTabNote);
     expect(norm(the(".kh-sr", text).textContent)).toBe(norm(navigation.labels.newTabNote));

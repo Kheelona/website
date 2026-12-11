@@ -79,8 +79,9 @@ afterEach(() => {
 async function payThroughTheForm() {
   const user = userEvent.setup();
   const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-  const values: Record<string, string> = { phone: "9187546483" }; // phone first (D077)
+  const values: Record<string, string> = { phone: "9187546483" }; // phone first (D077): the number and the tick (D081)
   for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
+  await user.click(container.querySelector('[name="accepted"]')!);
   await user.click(container.querySelector('button[type="submit"]')!);
   await waitFor(() => expect(assign).toHaveBeenCalled());
 }

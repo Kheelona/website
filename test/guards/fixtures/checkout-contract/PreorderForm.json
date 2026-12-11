@@ -4,6 +4,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": false,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -32,6 +43,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",
@@ -62,6 +84,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -90,6 +123,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",
@@ -120,6 +164,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": false,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -148,6 +203,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",
@@ -178,6 +244,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -206,6 +283,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",
@@ -236,6 +324,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": false,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -264,6 +363,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",
@@ -294,6 +404,17 @@
     "noValidate": true,
     "fields": [
       {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
+      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -322,6 +443,17 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
+      {
+        "name": "accepted",
+        "tag": "input",
+        "type": "checkbox",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": true,
+        "options": null
+      },
       {
         "name": "phone",
         "tag": "input",

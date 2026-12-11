@@ -4,7 +4,7 @@ import { verifyAddressToken } from "@/lib/store/signing";
 import { isOrderRef } from "@/lib/store/order-ref";
 import { rateLimit, clientKey } from "@/lib/store/rate-limit";
 import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
-import { validateAddress, validateDetails, hasErrors } from "@/features/preorder/lib/validate";
+import { validateAddress, validateDetails, normaliseEmail, hasErrors } from "@/features/preorder/lib/validate";
 import { sendLateAck } from "@/lib/store/fulfil";
 
 /** Attach or change a delivery address (§8.25-n).
@@ -55,18 +55,29 @@ export async function POST(request: Request) {
     pincode: str(body.pincode, 10).trim(),
   };
 
-  /* PHONE FIRST (D077, founder, 2026-12-02): the name and the child's age are asked here, after paying, with the
-     address (and the email when Razorpay handed none over). Sent together by the /thanks form; a request without them
-     (an older page) is an address alone, exactly as before. The email is written only to an order that has none, so
-     this link can never move a confirmation to a different inbox. */
+  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the name and the child's age are asked here,
+     after paying, with the address, and so is the email (Razorpay's window does not ask it). Sent together by the
+     /thanks form; a request without them (an older page) is an address alone, exactly as before. The email is asked
+     while the order has none, so it is checked then, with the store's own clean-up and four reasons (D078); it is
+     written only to an order that has none, so this link can never move a confirmation to a different inbox. */
   const withDetails = typeof body.parentName === "string";
   const details = {
     parentName: str(body.parentName, 80).trim(),
     childAge: str(body.childAge, 20).trim(),
-    email: str(body.email, 160).trim().toLowerCase(),
+    email: normaliseEmail(str(body.email, 160)),
   };
+  let needEmail = false;
+  if (withDetails) {
+    const { data: held } = await db(env)
+      .from("preorders")
+      .select("email")
+      .eq("order_ref", orderRef)
+      .in("status", ["created", "paid"])
+      .maybeSingle();
+    needEmail = !!held && !(held as Pick<PreorderRow, "email">).email;
+  }
   const errors = {
-    ...(withDetails ? validateDetails(details, false) : {}),
+    ...(withDetails ? validateDetails(details, needEmail) : {}),
     ...validateAddress(address),
   };
   if (hasErrors(errors)) return json(422, { error: "invalid", errors });

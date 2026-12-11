@@ -11,6 +11,8 @@ import { INDIAN_STATES } from "../lib/india";
 import {
   validateAddress,
   validateDetails,
+  emailRefusal,
+  normaliseEmail,
   hasErrors,
   CHILD_AGE_MAX,
   type AddressInput,
@@ -18,6 +20,7 @@ import {
   type FieldErrors,
 } from "../lib/validate";
 import { preorderAnalytics } from "../lib/analytics";
+import { track } from "@/lib/tracking/track";
 
 /** Where the Kheelu goes (§8.25-t).
  *
@@ -42,25 +45,38 @@ import { preorderAnalytics } from "../lib/analytics";
  *  failure lines stay where the frozen logic has them. Layout classes are
  *  styled by the AddressStep section around the form.
  *
- *  PHONE FIRST (D077, founder, 2026-12-02): the store asks only the phone before paying, so this form also asks the
- *  parent's name and the child's age, above the address, and the email when Razorpay handed none over. All of it is
- *  saved together by /api/preorder/address with the same signed token. An order that already has its details and its
- *  address opens on the saved card, as before. */
+ *  PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the store asks only the phone (and the tick)
+ *  before paying, and Razorpay's window is set not to ask the email, so this is where the email, the parent's name and
+ *  the child's age are asked, above the address. All of it is saved together by /api/preorder/address with the same
+ *  signed token. The email is a field only while the order has none; once it has one (Razorpay handed it over, or it
+ *  was saved) it is shown, never asked again and never re-sent: a change is a message to us on WhatsApp, so a
+ *  forwarded link can never move a confirmation to another inbox. An order that has all four details and its address
+ *  opens on the saved card, as before. A refused save reports its field names (and the email's reason code, never
+ *  the address) as `preorder_form_rejected`, as the store form does (D079, K-242; Q6). */
 export function AddressForm({
   orderRef,
   token,
+  tier,
+  phone,
   existing,
   details,
 }: {
   orderRef: string;
   token: string;
+  /** The order's tier, for the refusal event (the order's, not the page's). */
+  tier: string;
+  /** The order's WhatsApp number, for the reassurance while there is no email yet (the founder calls it). */
+  phone: string;
   existing?: AddressInput | null;
-  /** The order's details as they are now: empty strings until the parent gives them here (D077). */
+  /** The order's details as they are now: empty strings until the parent gives them here (D077, D081). */
   details?: DetailsInput;
 }) {
   const known = details ?? { parentName: "", childAge: "", email: "" };
-  const needEmail = !known.email;
-  const complete = Boolean(existing && known.parentName && known.childAge);
+  /* The email the order holds: from the page, or the one this form has just saved (the route writes it only where the
+     order has none, and from then on it is read-only here too). */
+  const [orderEmail, setOrderEmail] = useState(known.email);
+  const needEmail = !orderEmail;
+  const complete = Boolean(existing && known.parentName && known.childAge && known.email);
   const [errors, setErrors] = useState<FieldErrors<AddressInput & DetailsInput>>({});
   const [state, setState] = useState<"idle" | "saving" | "saved">(complete ? "saved" : "idle");
   const [failure, setFailure] = useState<string | null>(null);
@@ -75,13 +91,14 @@ export function AddressForm({
       line2: String(form.get("line2") ?? ""),
       city: String(form.get("city") ?? ""),
       state: String(form.get("state") ?? ""),
-      pincode: String(form.get("pincode") ?? ""),
+      /* "560 041" is how a PIN is often written; the spaces go before the check and the request (the field allows 7). */
+      pincode: String(form.get("pincode") ?? "").replace(/\s+/g, ""),
     };
 
     const typed: DetailsInput = {
       parentName: String(form.get("parentName") ?? ""),
       childAge: String(form.get("childAge") ?? ""),
-      email: needEmail ? String(form.get("email") ?? "") : "",
+      email: needEmail ? normaliseEmail(String(form.get("email") ?? "")) : "",
     };
     const found = { ...validateDetails(typed, needEmail), ...validateAddress(address) };
     setErrors(found);
@@ -90,6 +107,9 @@ export function AddressForm({
         behavior: "smooth",
         block: "center",
       });
+      /* Names only, never what was typed: to GA4 and PostHog through the dispatcher, never Meta (D079). The email's one
+         of four fixed codes only when the email is among the refused fields. */
+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: found.email ? (emailRefusal(typed.email) ?? undefined) : undefined });
       return;
     }
 
@@ -110,6 +130,7 @@ export function AddressForm({
       }
 
       preorderAnalytics.addressSaved(orderRef);
+      if (typed.email) setOrderEmail(typed.email);
       setState("saved");
     } catch {
       setState("idle");
@@ -142,6 +163,28 @@ export function AddressForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="ks-form ks-addr">
+      {needEmail ? (
+        <Field
+          label={copy.labels.email}
+          name="email"
+          type="email"
+          inputMode="email"
+          required
+          autoComplete="email"
+          hint={copy.hints.email}
+          error={errors.email}
+        />
+      ) : (
+        <div className="kh-field ks-addr__email">
+          <p className="kh-field__label">{copy.labels.email}</p>
+          <p className="kh-body">{orderEmail}</p>
+          <p className="kh-body-s ks-muted">
+            {copy.emailKnown.before}
+            <a href={SUPPORT_WHATSAPP_HREF}>{copy.emailKnown.link}</a>
+            {copy.emailKnown.after}
+          </p>
+        </div>
+      )}
       <Field
         label={copy.labels.parentName}
         name="parentName"
@@ -160,18 +203,6 @@ export function AddressForm({
         hint={copy.hints.childAge}
         error={errors.childAge}
       />
-      {needEmail ? (
-        <Field
-          label={copy.labels.email}
-          name="email"
-          type="email"
-          inputMode="email"
-          required
-          autoComplete="email"
-          hint={copy.hints.email}
-          error={errors.email}
-        />
-      ) : null}
       <Field
         label={copy.labels.line1}
         name="line1"
@@ -197,7 +228,7 @@ export function AddressForm({
           required
           autoComplete="postal-code"
           defaultValue={existing?.pincode}
-          maxLength={6}
+          maxLength={7}
           error={errors.pincode}
         />
         <Field
@@ -233,7 +264,17 @@ export function AddressForm({
         <span>{state === "saving" ? copy.saving : copy.save}</span>
       </button>
 
-      <p className="kh-body-s ks-muted">{copy.reassurance}</p>
+      <p className="kh-body-s ks-muted">
+        {needEmail ? (
+          <>
+            {copy.reassuranceNoEmail.before}
+            {phone}
+            {copy.reassuranceNoEmail.after}
+          </>
+        ) : (
+          copy.reassurance
+        )}
+      </p>
     </form>
   );
 }

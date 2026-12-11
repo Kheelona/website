@@ -132,18 +132,25 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
   return errors;
 }
 
-/** PHONE FIRST (D077, founder, 2026-12-02): the store asks for the WhatsApp number and nothing else before the payment.
- *  Razorpay's own window asks the email; the name and the child's age come after paying, with the address. */
-export type PhoneStartInput = Pick<ContactInput, "phone">;
+/** PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the store asks for the WhatsApp number and the tick
+ *  (terms, refunds, order updates on WhatsApp) and nothing else before the payment. The email, the name, the child's age
+ *  and the address come after paying, on /thanks. The two messages are the live ones, word for word. */
+export type PhoneStartInput = Pick<ContactInput, "phone" | "accepted">;
 
 export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
-  return normalisePhone(input.phone)
-    ? {}
-    : { phone: "We need a 10 digit Indian mobile number, the one you use on WhatsApp." };
+  const errors: FieldErrors<PhoneStartInput> = {};
+  if (!normalisePhone(input.phone)) {
+    errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
+  }
+  if (!input.accepted) {
+    errors.accepted = "Please tick the box to accept the pre-order terms.";
+  }
+  return errors;
 }
 
-/** The details asked after payment, beside the address (D077). The email only when the order has none yet: Razorpay
- *  normally hands it over with the payment. */
+/** The details asked after payment, beside the address (D077, D081): the name and the child's age, and the email while the
+ *  order has none. The email is asked once, here, because Razorpay's window does not ask it. The caller runs
+ *  `normaliseEmail` first (D078), and the reasons and their lines are the store's own four (D078, D079). */
 export type DetailsInput = { parentName: string; childAge: string; email: string };
 
 export function validateDetails(input: DetailsInput, needEmail: boolean): FieldErrors<DetailsInput> {
@@ -154,9 +161,9 @@ export function validateDetails(input: DetailsInput, needEmail: boolean): FieldE
   const age = input.childAge.trim();
   if (age.length < 1) errors.childAge = "Tell us your child's age, so we send you the right thing.";
   else if (age.length > CHILD_AGE_MAX) errors.childAge = "Just the age is enough, like 3, or 2 and 5 for two children.";
-  const email = input.email.trim();
-  if ((needEmail || email) && !looksLikeEmail(email)) {
-    errors.email = "We need an email address, so we can send your confirmation.";
+  if (needEmail || input.email.trim()) {
+    const emailReason = emailRefusal(input.email);
+    if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];
   }
   return errors;
 }
