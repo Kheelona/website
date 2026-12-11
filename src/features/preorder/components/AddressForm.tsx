@@ -103,13 +103,13 @@ export function AddressForm({
     const found = { ...validateDetails(typed, needEmail), ...validateAddress(address) };
     setErrors(found);
     if (hasErrors(found)) {
+      /* Names only, never what was typed: to GA4 and PostHog through the dispatcher, never Meta (D079). The email's one
+         of four fixed codes only when the email is among the refused fields. */
+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: found.email ? (emailRefusal(typed.email) ?? undefined) : undefined });
       document.querySelector("[aria-invalid='true']")?.scrollIntoView({
         behavior: "smooth",
         block: "center",
       });
-      /* Names only, never what was typed: to GA4 and PostHog through the dispatcher, never Meta (D079). The email's one
-         of four fixed codes only when the email is among the refused fields. */
-      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: found.email ? (emailRefusal(typed.email) ?? undefined) : undefined });
       return;
     }
 

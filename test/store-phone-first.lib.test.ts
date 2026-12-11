@@ -10,6 +10,10 @@ import type { PreorderRow } from "@/lib/store/db";
  * The money path is unchanged; what is new is where the email comes from. These pin that: the email is read back from
  * the payment and written only to an order that has none, the confirmation is never sent to an empty address, and a
  * confirmation skipped for want of an email is sent exactly once when the email arrives.
+ *
+ * K-272 (D081, the founder's 11 December flow) amends the first line: the store asks the number AND the live tick, and the
+ * founder had Razorpay's "Collect email from customers" switched off, so the email is normally asked on /thanks; the code
+ * stays tolerant of a payment that carries one, which is what the cases below prove.
  */
 
 /* A fake Supabase whose answers are queued per `table.operation`, so a function that UPDATEs twice can be told two

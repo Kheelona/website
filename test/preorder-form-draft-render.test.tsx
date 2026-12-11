@@ -9,7 +9,7 @@ import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /**
  * The pre-order form keeps the name, phone and email in this tab (D070 / B3; K-171). Since D077 (phone first,
- * 2026-12-02) the form has one field, the WhatsApp number, so that is the one the draft fills and saves; the stored shape
+ * 2026-12-02; D081, 11 December: the live tick stays) the form has one text field, the WhatsApp number, so that is the one the draft fills and saves (the tick is never stored); the stored shape
  * (`form-draft.ts`) is unchanged, its name and email simply empty.
  *
  * Drives the real `PreorderForm` with real typing, in jsdom, against jsdom's own `sessionStorage`. The helper's own
