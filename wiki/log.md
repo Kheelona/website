@@ -1721,3 +1721,24 @@ byte (`test/fixtures/feeds/microsoft-shopping-approved.tsv`, `test/microsoft-sho
 tab, line break or double quote. Not linked, not in the sitemap, `robots.txt`, `llms.txt` and `pricing.md` unchanged, no redirect
 (redirect-hops guard lists the path). No page, bundle, tracking, checkout or store change. [url-map](site/url-map.md) §2 and §3
 updated. Record: [D080](decisions/D080-microsoft-shopping-feed-url.md).
+
+## [2026-12-02 09:54] build | Demo store (local only): phone first, then a dummy payment, then delivery details
+The founder asked for a local demo of store.kheelona.com in the site's own look, with a new order of steps: phone number only,
+then payment, then the rest of the details after paying; a dummy payment, no Razorpay. Built as a static page on the site's
+`site.min.css` in `redesign/store-demo/` (index.html, store.css, store.js) on branch `growth/2026-W49/store-demo`
+(worktree `.wt-store-demo`): **not committed, not pushed, and the real store and checkout are untouched**. No analytics
+and no network calls; the order lives in the browser's storage so a reload after paying comes back to the details step.
+Prices, delivery date, perks and FAQ copy are taken from the live home page. Served with `python3 -m http.server 5180` from
+`redesign/`, at http://store.kheelona.localhost:5180/store-demo/. Checked in Chrome (iPhone 13 and 1440x900): phone
+validation, a failed and a successful payment, reload after paying, details validation, done screen; no script errors.
+
+## [2026-12-11 15:41] build | Demo store: the Meet Khelu films and the site's footer; committed for review, kept off the live site
+The founder asked to add the films from the Meet Khelu page to the demo store, below the checkout and before the questions, and
+to use the main site's footer. `redesign/store-demo/index.html` now carries the product page's films section (the same seven
+films, words and markup, from `products/khelu`), its films viewer and the site footer (`pages/_shell/footer.html`'s output).
+One difference: in the footer and the viewer, Pre-order Khelu scrolls to this page's checkout instead of opening the store.
+`store-films.js` runs the rail, the viewer and the footer wave without `main.min.js` (no smooth scroll, cursor or page code on a
+checkout). The founder approved it on a phone-width check in Chrome. **Kept off the live site:** the redesign build publishes
+every `<dir>/index.html`, so `store-demo` is added to `optimize.mjs` `EXCLUDE_TOP` and `check-seo.py` `SKIP`; the build makes
+the same 41 pages without it and check-seo passes. Still a demo: dummy payment, no Razorpay, no analytics; the real store and
+checkout are untouched. Branch `growth/2026-W50/store-demo-films` from `main` `f6c189b0`.
