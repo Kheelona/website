@@ -1,5 +1,6 @@
 import type { SlotText } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { filmsStrip } from "../films";
+import { navigation } from "../navigation";
 
 /**
  * The words of the store redesign (K-272, D081; spec section 5): the product card, the step bar, the phone step's heading, the
@@ -67,6 +68,8 @@ export const storeRedesign = {
   footer: {
     navLabel: "Footer",
     cta: "Pre-order Khelu",
+    /* The Khelu column is typed here: navigation.ts still spells it "Kheelu" for the unserved Next pages (V71 renamed the
+       live site's). The Read and Help columns and the grievance link are the one source, navigation.ts. */
     columns: [
       {
         label: "Khelu",
@@ -76,28 +79,14 @@ export const storeRedesign = {
           { label: "Setup", href: "/setup" },
         ],
       },
-      {
-        label: "Read",
-        links: [
-          { label: "Stories", href: "/stories" },
-          { label: "Choosing an AI toy", href: "/ai-toys-for-kids-in-india" },
-          { label: "Team", href: "/team" },
-        ],
-      },
-      {
-        label: "Help",
-        links: [
-          { label: "Contact", href: "/contact" },
-          { label: "Shipping", href: "/shipping" },
-          { label: "Refunds", href: "/refund" },
-          { label: "Terms", href: "/terms" },
-          { label: "Privacy", href: "/privacy" },
-        ],
-      },
+      ...(["read", "help"] as const).map((id) => {
+        const column = navigation.footer.columns.find((c) => c.id === id)!;
+        return { label: column.title, links: column.links };
+      }),
     ],
     legal: "© 2026 Kheelona Robotics Private Limited · Made in India",
     address: "5th Floor, No 51 (Old Site No 1), Kokarya Business Synergy Center, 5th Main, 5th Block Jayanagar, Bengaluru 560041, Karnataka, India",
-    reach: { whatsapp: "WhatsApp", email: "hello@kheelona.com", grievance: { label: "Grievance officer", href: "/contact#grievance" } },
+    reach: { whatsapp: "WhatsApp", email: "hello@kheelona.com", grievance: navigation.footer.grievance },
     word: "kheelona",
   },
   /** /thanks, the done state: NEW (✍ row 64), "All set, {first name}."; the lede is live (rows 51 and 65); the address row's

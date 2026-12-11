@@ -9,7 +9,9 @@ import { StoreProduct } from "./StoreProduct";
 
 const token = buildOffer("token");
 const full = buildOffer("full");
-const image = storePage.top.image;
+/** The picture as a sized path (the test's next/image stand-in renders the width and height it is given; the real one reads
+ *  them from the static import the page passes). */
+const image = { src: "/media/kheelu-front.webp", width: 1080, height: 1324, alt: storePage.top.image.alt } as const;
 
 describe("StoreProduct, token mode", () => {
   it("the eyebrow with Ages 3+, the page's one h1, the price in total", () => {
