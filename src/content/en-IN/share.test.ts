@@ -23,8 +23,8 @@ const ADDRESS = "https://kheelona.com/?utm_source=whatsapp&utm_medium=referral&u
    mode the advance after it, refundable. */
 const MESSAGE = {
   token:
-    "Kheelu is a screen-free talking toy for children aged 3 to 7. It answers every why, then asks one back. ₹4,999 in total; ₹499 today reserves yours, refundable.",
-  full: "Kheelu is a screen-free talking toy for children aged 3 to 7. It answers every why, then asks one back. ₹7,999 in total, paid in full when you order.",
+    "Kheelu is a screen-free talking toy for children aged 3+. It answers every why, then asks one back. ₹4,999 in total; ₹499 today reserves yours, refundable.",
+  full: "Kheelu is a screen-free talking toy for children aged 3+. It answers every why, then asks one back. ₹7,999 in total, paid in full when you order.",
 } as const;
 
 /** The words WhatsApp opens with: the `text` parameter of the share link, decoded. */
@@ -95,10 +95,11 @@ describe("the message's rules (task 8c.2 acceptance 4)", () => {
     expect(full.text).not.toMatch(/refundable|advance|today/);
   });
 
-  it("names the age band as 3 to 7, never anything under 3", () => {
+  /* D089 (the founder, 13 Dec 2026): the band reads "3+"; "3 to 7" is the old band. */
+  it("names the age band as 3+, never the old 3 to 7 or anything under 3", () => {
     for (const { text } of messages) {
-      expect(text).toContain("aged 3 to 7");
-      expect(text).not.toMatch(/\b[0-2]\b|\b3\+|\b3 and up\b|\bunder 3\b/);
+      expect(text).toContain("aged 3+");
+      expect(text).not.toMatch(/\b[0-2]\b|\b3 to 7\b|\bunder 3\b/);
     }
   });
 

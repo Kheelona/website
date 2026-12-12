@@ -84,14 +84,14 @@ export const hubPath: SitePath = plannedPath("stories/hub");
  *  stories.html prints them. */
 const words = {
   meta: {
-    title: "Parenting guides for ages 3 to 7 · Kheelona",
+    title: "Parenting guides for ages 3+ · Kheelona",
     description:
-      "Parenting guides for 3 to 7 year olds, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
+      "Parenting guides for children aged 3+, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
     og: DEFAULT_OG,
   },
   heading: {
     eyebrow: "Parenting guides",
-    title: "Guides for parents of {hand:3 to 7 year olds}",
+    title: "Guides for parents of {hand:children aged 3+}",
     lead: "Plain-words parenting guides on screen time, talking, play and AI toys. Each one answers the question first, then shows its sources.",
     id: "stories-title",
   },

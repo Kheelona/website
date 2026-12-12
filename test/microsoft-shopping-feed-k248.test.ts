@@ -13,6 +13,8 @@ import { buildOffer } from "@/lib/offer/offer";
  * fixture is a copy of it); in full mode only the price cell differs. The offer is the real `buildOffer`; only the route test
  * mocks `getOffer`. Since D082 (the founder, 12 Dec 2026: no delivery date anywhere, "Lot 1 deliveries will start soon") the
  * availability_date cell is empty in the fixture and the feed alike; the fixture lost the date's 21 bytes and nothing else.
+ * Since D089 (the founder, 13 Dec 2026: the age band is "3+") the title and description say "ages 3+" and "aged 3+"; the
+ * fixture lost the two "to 7"s' 8 bytes and nothing else.
  */
 
 const ROOT = join(__dirname, "..");
@@ -87,8 +89,8 @@ describe("the feed body (a to d)", () => {
     }
   });
 
-  it("the fixture itself is what the spec says, less the retired date (D082): 1,197 bytes, two LF-ended lines", () => {
-    expect(FIXTURE.length).toBe(1197);
+  it("the fixture itself is what the spec says, less the retired date (D082) and the old band's \"to 7\"s (D089): 1,189 bytes, two LF-ended lines", () => {
+    expect(FIXTURE.length).toBe(1189);
     expect(FIXTURE_TEXT.split("\n").length).toBe(3);
   });
 });

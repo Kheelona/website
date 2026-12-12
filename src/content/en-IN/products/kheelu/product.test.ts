@@ -18,7 +18,7 @@ import { product, type SpecRow } from "./product";
  * page facts applied (task 6.7: the parent app's phones filled, D055 item 26; every row and line still
  * waiting on an F4 value hidden on every environment, the box contents kept, D054 item 19), languages
  * with their `lang` codes, the three modes, and the schema fields that never change (Product `@id`,
- * ages 3 to 7). Then the founder's D058 (task 8b.1; deviation V27; CLAIM_FIXES["meet-kheelu"]): the
+ * ages 3+). Then the founder's D058 (task 8b.1; deviation V27; CLAIM_FIXES["meet-kheelu"]): the
  * Microphone and Parent app rows and the Safety panel's first line follow the live team's code check. */
 
 const doc = (slug: string) => new DOMParser().parseFromString(readRepoFile(`mockup/${slug}.html`), "text/html");

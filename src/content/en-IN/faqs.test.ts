@@ -27,7 +27,7 @@ import {
   TEXT_DEVIATIONS,
   VISUAL_HIDDEN,
 } from "../../../test/e2e/support/deviations";
-import { withDeliveryDate, withStoreName } from "../../../test/e2e/support/mockup-text";
+import { withMockupFacts, withStoreName } from "../../../test/e2e/support/mockup-text";
 import { readRepoFile } from "../../../test/e2e/support/repo";
 import { findBanned } from "../../../test/guards/banned-phrases.data";
 import { mockupFold } from "../../../test/support/mockup-compare";
@@ -184,7 +184,7 @@ describe.each(MOCKUP_PAGES)("mockup %s, token mode, word for word", (slug, ids) 
     const named = slug === "store" ? withStoreName : (text: string) => text;
     expect(plain(item.question, token)).toBe(named(norm(shown.querySelector(".kh-faq__q span")?.textContent)));
     /* The frozen mockups (D046) keep the old delivery line; the build prints D068's (deviations.md V69). */
-    const paragraphs = Array.from(shown.querySelectorAll(".kh-faq__a > p, .kh-faq__a > ul > li")).map((el) => named(withDeliveryDate(norm(el.textContent))));
+    const paragraphs = Array.from(shown.querySelectorAll(".kh-faq__a > p, .kh-faq__a > ul > li")).map((el) => named(withMockupFacts(norm(el.textContent))));
     const rendered = [plain(item.answer, token), ...(item.detail ?? []).flatMap((b) => blockText(b, token))];
     if (id === P15.id) {
       // The approved answer, with P15's one sentence (the replacement is never vacuous: the mockup has the old line).
@@ -242,8 +242,8 @@ describe("task 7.1b's copy fixes in the shared answers (deviations V18, V19)", (
     for (const id of ["what-ages", "age-three"] as const) expect(plain(faqs[id].answer, token), id).not.toMatch(/we advise|while they play/);
   });
 
-  it("keep /safety's open answer at the copy page's 50 words with the one wording (CMO copy review 7.1b, minor 1)", () => {
-    expect(words(plain(faqs["age-three"].answer, token))).toBe(50);
+  it("keep /safety's open answer at the copy page's 50 words less D089's two (aged 3+), 48, with the one wording (CMO copy review 7.1b, minor 1)", () => {
+    expect(words(plain(faqs["age-three"].answer, token))).toBe(48);
   });
 
   it("say the refund reaches you within 7 working days of the return reaching us, as /refund does (D056 item 4)", () => {
@@ -267,14 +267,14 @@ describe("task 8b.1's claim fixes in the shared answers (D058; deviations V26-V3
 
   it("give the age answers' mechanism in the live team's words, at the copy pages' word counts", () => {
     const mechanism = "At setup, you enter your child’s age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with Google’s safety filters on top.";
-    for (const [id, n] of [["what-ages", 58], ["right-for-a-three-year-old", 59]] as const) {
+    for (const [id, n] of [["what-ages", 56], ["right-for-a-three-year-old", 57]] /* D089: "aged 3+" is two words shorter than "aged 3 to 7" */ as const) {
       expect(plain(faqs[id].answer, token).endsWith(`If your child is 3, keep a grown-up nearby. ${mechanism}`), id).toBe(true);
       expect(words(plain(faqs[id].answer, token)), id).toBe(n);
     }
     expect(plain(faqs["ai-toy-age"].answer, token)).toContain(
       "You enter your child’s age in the parent app, and Kheelu’s AI is given child-safety rules and that age on every conversation.",
     );
-    expect(words(plain(faqs["ai-toy-age"].answer, token))).toBe(59);
+    expect(words(plain(faqs["ai-toy-age"].answer, token))).toBe(57); // D089: two words fewer
   });
 
   /* The "Replies" line without its pre-launch test sentence since task Q2.17: the founder ruled it not true (D066 item 6,
@@ -422,7 +422,7 @@ describe("Home's questions (task Q2.9; the D2C plan v2 §2 fold 10)", () => {
     "what-is-kheelu": {
       question: "What is Kheelu?",
       answer:
-        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3 to 7. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
+        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
     },
     "screen-time-in-disguise": {
       question: "Isn’t this just screen time in disguise?",
@@ -473,8 +473,9 @@ describe("Home's questions (task Q2.9; the D2C plan v2 §2 fold 10)", () => {
         expect(findBanned(`${plain(faqs[id].question, offer)}\n${plain(faqs[id].answer, offer)}`), `${id} ${offer.mode}`).toEqual([]);
       }
     }
-    // The plan counts 58 and 40; this file's counter (the answer-length guard's) reads "3 to 7" as three words, so 59.
-    expect(words(plain(faqs["what-is-kheelu"].answer, token))).toBe(59);
+    // The plan counts 58 and 40; this file's counter (the answer-length guard's) read the plan's "3 to 7" as three words, so 59,
+    // and reads D089's "3+" (13 Dec 2026) as one, so 57.
+    expect(words(plain(faqs["what-is-kheelu"].answer, token))).toBe(57);
     expect(words(plain(faqs["screen-time-in-disguise"].answer, token))).toBe(40);
   });
 

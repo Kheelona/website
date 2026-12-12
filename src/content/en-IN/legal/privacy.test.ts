@@ -271,7 +271,7 @@ describe("the privacy page: Kheelona's own model (D035)", () => {
 
   it("says why, where, how to turn it off and what happens to what was used, in the founder's words (D055 item 12)", () => {
     const training = partText("training");
-    expect(training).toContain("Why:\nto make Kheelu better at understanding and answering children aged 3 to 7.");
+    expect(training).toContain("Why:\nto make Kheelu better at understanding and answering children aged 3+.");
     expect(training).toContain("Where:\nIndia, on Google Cloud.");
     expect(training).toContain(
       "We take them out of our training data. A model already trained keeps what it learned, but they are never used again.",

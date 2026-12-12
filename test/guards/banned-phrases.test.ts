@@ -6,7 +6,7 @@ import { ARTICLE_SLUGS } from "@/content/en-IN/routes";
 import { ARTICLE_CLAIM_FIXES, CLAIM_FIXES, editsBeforeClaimFixes } from "../e2e/support/deviations";
 import type { PageFacts } from "../e2e/support/page-facts";
 import { ROOT, isTestOrStory, listFiles, readRepoFile } from "../e2e/support/repo";
-import { approvedMockupText, htmlToText, MOCKUP_DELIVERY, MOCKUP_SLUGS, withDeliveryDate } from "../e2e/support/mockup-text";
+import { approvedMockupText, htmlToText, MOCKUP_DELIVERY, MOCKUP_SLUGS, withMockupFacts } from "../e2e/support/mockup-text";
 import { codeWithoutComments, parseSource, sourceStrings } from "../e2e/support/source";
 import { mockupFold, parseMockup } from "../support/mockup-compare";
 import { blockSentences, withFacts } from "../support/mockup-facts";
@@ -102,7 +102,7 @@ describe("no pattern carries a RegExp modifier group, so Node 22 loads this file
 
 describe("every entry is green on approved copy", () => {
   it.each(MOCKUP_SLUGS)("mockup %s", (slug) => {
-    const hits = findBannedOnMockup(slug, withDeliveryDate(approvedMockupText(slug)));
+    const hits = findBannedOnMockup(slug, withMockupFacts(approvedMockupText(slug)));
     expect(hits, hits.map((h) => `${h.id}: "${h.match}" in "${h.sentence}"`).join("\n")).toEqual([]);
   });
 
@@ -136,7 +136,7 @@ describe("rule 3's exemption: the withdrawn claims the frozen mockups still prin
   const RULES: Readonly<Record<ClaimFixedMockup, PageFacts>> = { ...CLAIM_FIXES, ...ARTICLE_CLAIM_FIXES };
   const exempted = BANNED_PHRASES.flatMap((entry) => (entry.mockupExempt?.on ?? []).map((slug) => ({ entry, slug })));
   const rowOf = (slug: ClaimFixedMockup) => /\bV\d+\b/.exec(RULES[slug].approvedBy)?.[0];
-  const textOf = (el: Element) => withDeliveryDate(blockSentences(el).join("\n"));
+  const textOf = (el: Element) => withMockupFacts(blockSentences(el).join("\n"));
   const shown = (hits: readonly { id: string; match: string; sentence: string }[]) => hits.map((h) => `${h.id}: "${h.match}" in "${h.sentence}"`).join("\n");
 
   it("names exactly the mockups whose routes carry a claim-fix rule, each an approved page", () => {
@@ -159,7 +159,7 @@ describe("rule 3's exemption: the withdrawn claims the frozen mockups still prin
   });
 
   it("is needed wherever it applies: without the field rule 3 is red on exactly the exempted pages and entries", () => {
-    const red = MOCKUP_SLUGS.flatMap((slug) => [...new Set(findBanned(withDeliveryDate(approvedMockupText(slug))).map((h) => `${h.id} on ${slug}`))]);
+    const red = MOCKUP_SLUGS.flatMap((slug) => [...new Set(findBanned(withMockupFacts(approvedMockupText(slug))).map((h) => `${h.id} on ${slug}`))]);
     expect(red.sort()).toEqual(exempted.map(({ entry, slug }) => `${entry.id} on ${slug}`).sort());
   });
 
@@ -314,22 +314,24 @@ describe("the D061 entries: the advisor's stale facts, the idea not one phrasing
     ["ships-20-october", "Dispatch starts on 20 Oct."],
     ["ships-20-october", "Delivered to your door by 20 October."],
     ["ships-20-october", "Arrives 20/10/2026."],
-    /* Open-ended ages (D009: 3 to 7). */
-    ["open-ended-ages", "Ages 3+"],
-    ["open-ended-ages", "SCREEN-FREE · AGES 3+"],
-    ["open-ended-ages", "Badge: NEW · Screen-free AI toy · Ages 3+"],
+    /* Open-ended ages (D009, D061). D089 (the founder, 13 Dec 2026) lets 3 stand without a ceiling ("Ages 3+" is the band
+       now), so the advisor's "3" lines are tried here with another age, each the same sentence: the guard stays red on
+       every age but 3. */
+    ["open-ended-ages", "Ages 2+"],
+    ["open-ended-ages", "SCREEN-FREE · AGES 2+"],
+    ["open-ended-ages", "Badge: NEW · Screen-free AI toy · Ages 2+"],
     ["open-ended-ages", "AI books: Stories that answer back. (Ages 5+, coming soon)"],
     ["open-ended-ages", "6+"],
     ["open-ended-ages", "Tap an age circle: 3, 4, 5, 6+"],
-    ["open-ended-ages", "A soft, screen-free AI toy for children aged 3 and up."],
-    ["open-ended-ages", "Ages 3 and up. It grows with your child."],
-    ["open-ended-ages", "For 3 years and above."],
-    ["open-ended-ages", "Suitable from 3 years onwards."],
-    ["open-ended-ages", "Made for 3+ year olds."],
-    ["open-ended-ages", "For kids aged three and older."],
-    ["open-ended-ages", "Kids 3+ love it."],
-    ["open-ended-ages", "Perfect for kids 3+ who love stories."],
-    ["open-ended-ages", "Ages 3 plus"],
+    ["open-ended-ages", "A soft, screen-free AI toy for children aged 4 and up."],
+    ["open-ended-ages", "Ages 4 and up. It grows with your child."],
+    ["open-ended-ages", "For 2 years and above."],
+    ["open-ended-ages", "Suitable from 2 years onwards."],
+    ["open-ended-ages", "Made for 4+ year olds."],
+    ["open-ended-ages", "For kids aged four and older."],
+    ["open-ended-ages", "Kids 2+ love it."],
+    ["open-ended-ages", "Perfect for kids 4+ who love stories."],
+    ["open-ended-ages", "Ages 2 plus"],
     /* A part-price in the pre-order button (D028, D041 G1: "Pre-order Kheelu"; DARK-03). */
     ["part-price-button", "Pre-order for ₹499"],
     ["part-price-button", "Button: Pre-order ₹499"],
@@ -383,7 +385,7 @@ describe("the D061 entries: the advisor's stale facts, the idea not one phrasing
     "Lot 1 deliveries will start soon.",
     "Last updated: 14 October 2026",
     "Ships from",
-    "Kheelu is made for children aged 3 to 7.",
+    "Kheelu is made for children aged 3+.",
     "Screen time for a 3-year-old, and up to age 7",
     "In January 2026, Common Sense Media advised parents not to give AI toys, which it describes as “smart toys with voice-based interactions”, to children aged 5 and under, and to use extreme caution before buying them for children aged 6 to 12.",
     "Children should be taught in their home language until at least Grade 5, and preferably till Grade 8 and beyond.",
@@ -440,7 +442,8 @@ describe("the D061 entries: the advisor's stale facts, the idea not one phrasing
     expect(planted).toEqual({
       "cash-on-delivery": "Cash on delivery",
       "ships-20-october": "Ships 20 Oct",
-      "open-ended-ages": "Ages 3+",
+      // The advisor's "Ages 3+" until D089 (the founder, 13 Dec 2026) let 3 stand without a ceiling; the guard is proven on 2.
+      "open-ended-ages": "Ages 2+",
       "part-price-button": "Pre-order for ₹499",
       "pilot-homes": "Real pilot homes",
       "backed-by": "Backed by top programs",
@@ -575,7 +578,7 @@ describe("the expert-clip entries: never a doctor, an endorsement or the video's
  * schema date 2026-11-15 are retired as the delivery date. The entry is scoped to delivery wording, never every
  * "mid-November": the journal sync runs findBanned over every dashboard post and stops the production build on a hit, so
  * a post that says "mid-November" about the weather or a festival must pass. The frozen mockups (D046) still print the old
- * line, so rule 3 reads each with the D068 date fact applied (withDeliveryDate; deviations.md V69), and the entry is proved
+ * line, so rule 3 reads each with the D068 date fact applied (withMockupFacts; deviations.md V69), and the entry is proved
  * red on the raw mockup text, so that reading cannot go vacuous. */
 describe("the D068 entry: the retired delivery date, in delivery wording only (F1)", () => {
   const ID = "delivery-mid-november";
@@ -628,14 +631,14 @@ describe("the D068 entry: the retired delivery date, in delivery wording only (F
     for (const slug of printing) {
       const raw = approvedMockupText(slug);
       expect(findBanned(raw).map((h) => h.id), `${slug} (raw)`).toContain(ID);
-      const read = withDeliveryDate(raw);
+      const read = withMockupFacts(raw);
       expect(read, slug).toContain(DELIVERY_TEXT);
       expect(findBannedOnMockup(slug, read).map((h) => h.id), `${slug} (D068 applied)`).not.toContain(ID);
     }
   });
 
   it("leaves no mid-November in any mockup once the date fact is applied", () => {
-    for (const slug of MOCKUP_SLUGS) expect(withDeliveryDate(approvedMockupText(slug)), slug).not.toMatch(/mid[- ]Nov/i);
+    for (const slug of MOCKUP_SLUGS) expect(withMockupFacts(approvedMockupText(slug)), slug).not.toMatch(/mid[- ]Nov/i);
   });
 });
 

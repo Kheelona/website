@@ -46,8 +46,8 @@ export const aiToysPage = {
     title: "AI toys for kids in India: how to choose one · Kheelona",
     description: {
       token:
-        "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3 to 7. {price:headline} in total; reserve with a refundable {price:token}.",
-      full: "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3 to 7. {price:full} in total, delivered anywhere in India.",
+        "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3+. {price:headline} in total; reserve with a refundable {price:token}.",
+      full: "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3+. {price:full} in total, delivered anywhere in India.",
     },
     og: DEFAULT_OG,
   },
@@ -61,7 +61,7 @@ export const aiToysPage = {
           id: "hero-title",
           eyebrow: "A guide for parents",
           title: "AI toys for kids in India: five checks {hand:before you buy.}",
-          lead: "Before you buy an AI toy in India, put five questions to its maker. Does it have a screen or a camera? When is its microphone on? Can it reach the open internet? Can you read every conversation? Does it speak your family’s languages? A good AI toy for a 3 to 7 year old answers all five plainly.",
+          lead: "Before you buy an AI toy in India, put five questions to its maker. Does it have a screen or a camera? When is its microphone on? Can it reach the open internet? Can you read every conversation? Does it speak your family’s languages? A good AI toy for a child aged 3+ answers all five plainly.",
         },
         media: {
           kind: "art",
@@ -119,7 +119,7 @@ export const aiToysPage = {
           id: "answers-title",
           eyebrow: "Kheelu’s answers",
           title: "How Kheelu meets {hand:each check.}",
-          lead: "Kheelu by Kheelona is a screen-free plush toy for children aged 3 to 7. Its answers, in the same order:",
+          lead: "Kheelu by Kheelona is a screen-free plush toy for children aged 3+. Its answers, in the same order:",
         },
         items: [
           { icon: "eye-slash", title: "Screen or camera", body: "Neither. No screen and no camera." },

@@ -112,10 +112,10 @@ const TEAM = { author: "Kheelona", byline: "The Kheelona team" };
 /* The words every guide page shares (src/content/en-IN/stories/articles/index.ts, articlePageCopy; hub.ts words). */
 const COPY = {
   hub: {
-    title: "Parenting guides for ages 3 to 7 · Kheelona",
-    description: "Parenting guides for 3 to 7 year olds, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
+    title: "Parenting guides for ages 3+ · Kheelona",
+    description: "Parenting guides for children aged 3+, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
     eyebrow: "Parenting guides",
-    heading: "Guides for parents of {hand:3 to 7 year olds}",
+    heading: "Guides for parents of {hand:children aged 3+}",
     lead: "Plain-words parenting guides on screen time, talking, play and AI toys. Each one answers the question first, then shows its sources.",
     written: "Written by the Kheelona team in Bengaluru.",
     topicsLabel: "Topics",
@@ -128,7 +128,7 @@ const COPY = {
         ["/ai-toys-for-kids-in-india", "AI toys for kids in India: five checks before you buy"],
         ["/talking-toys-that-talk-back", "Talking toys: a toy that repeats, or a toy that talks back?"],
         ["/talking-soft-toys-and-bunnies", "Talking soft toys and bunnies: recorded voice or real conversation?"],
-        ["/ai-robot-or-ai-plush", "AI robot or AI plush for a 3 to 7 year old?"],
+        ["/ai-robot-or-ai-plush", "AI robot or AI plush for a child aged 3+?"],
         ["/learning-toys-for-4-and-5-year-olds", "Learning toys for 4 and 5 year olds, skill by skill"],
         ["/talking-toy-that-speaks-hindi", "A talking toy that speaks Hindi: what to check before you buy"],
         ["/bedtime-story-toy-for-kids", "A bedtime story toy for kids in India: six things to check before you buy"],
@@ -138,7 +138,7 @@ const COPY = {
     /* K-207: the bedtime-stories page in its own one-line list after "Buying guides" (sprint-2 link plan, pick (a)). */
     readAloud: {
       heading: "Read aloud",
-      links: [["/short-bedtime-stories-for-kids", "Short bedtime stories for kids aged 3 to 7"]],
+      links: [["/short-bedtime-stories-for-kids", "Short bedtime stories for kids aged 3+"]],
     },
   },
   published: "First published",
@@ -147,12 +147,12 @@ const COPY = {
   sources: "Sources",
   related: "Related guides",
   videoLabel: "Play video:",
-  keep: { title: "Keep reading", label: "All guides for parents of 3 to 7 year olds", href: "/stories" },
+  keep: { title: "Keep reading", label: "All guides for parents of children aged 3+", href: "/stories" },
   close: {
-    heading: { title: "A toy that {hand:asks back.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back." },
+    heading: { title: "A toy that {hand:asks back.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back." },
     topicHeadings: {
-      "screen-time": { title: "A toy that talks, {hand:with no screen.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks." },
-      "ai-and-safety": { title: "A toy you can {hand:check.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It has no camera and can’t browse the internet, and you can read every conversation in the parent app." },
+      "screen-time": { title: "A toy that talks, {hand:with no screen.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks." },
+      "ai-and-safety": { title: "A toy you can {hand:check.}", lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It has no camera and can’t browse the internet, and you can read every conversation in the parent app." },
     },
     cta: { label: "Pre-order Kheelu", value: "finale" },
     price: "{price:token} today, refundable. {price:headline} in total.",

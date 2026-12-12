@@ -37,7 +37,7 @@ export const LATE_TALKERS_KEEP: RelatedGuidesConfig = {
     { title: "How to get your child talking", href: "/stories#talking" },
     { title: "Raising a bilingual child in India", href: "/stories#talking" },
   ],
-  action: { label: "All guides for parents of 3 to 7 year olds", href: "/stories" },
+  action: { label: "All guides for parents of children aged 3+", href: "/stories" },
 };
 
 const meta = {

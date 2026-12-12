@@ -39,7 +39,7 @@ describe("TierCheckout: the store page's folds for an event tier", () => {
     // The band stays on the first screen (task 7.1c): the tier's name first, then the store's own age band (the band
     // alone since task Q2.12, whose "Screen-free AI toy" opens the store's own eyebrow).
     expect(top.querySelector(".kh-eyebrow")!.textContent).toBe(`Bangalore expo price · ${STORE_AGE_BAND}`);
-    expect(top.querySelector(".kh-eyebrow")!.textContent).toBe("Bangalore expo price · Ages 3 to 7");
+    expect(top.querySelector(".kh-eyebrow")!.textContent).toBe("Bangalore expo price · Ages 3+");
     expect(within(top as HTMLElement).getByRole("heading", { level: 1 }).textContent).toBe("Pre-order Khelu.");
     expect(container.querySelectorAll("h1")).toHaveLength(1);
     expect(Array.from(container.querySelectorAll("h2")).map((h) => h.textContent)).toEqual([

@@ -6,7 +6,7 @@ import { FaqList, faqPlainItems } from "./FaqList";
 
 const sign = <svg className="kh-icon" data-icon="plus" aria-hidden="true" />;
 const ITEMS = [
-  { id: "ages", question: "What ages is Kheelu for?", answer: "Kheelu is made for children aged 3 to 7." },
+  { id: "ages", question: "What ages is Kheelu for?", answer: "Kheelu is made for children aged 3+." },
   { id: "arrival", question: "When will my Kheelu arrive?", answer: "Lot 1 deliveries will start soon." },
 ];
 const list = (ui: React.ReactElement) => render(ui).container.firstElementChild as HTMLElement;
@@ -21,7 +21,7 @@ describe("FaqList", () => {
       '<details class="kh-faq__item">' +
         '<summary class="kh-faq__q"><span>What ages is Kheelu for?</span>' +
         '<span class="kh-faq__sign" aria-hidden="true"><svg class="kh-icon" data-icon="plus" aria-hidden="true"></svg></span></summary>' +
-        '<div class="ks-faq__clip"><div class="kh-faq__a"><p>Kheelu is made for children aged 3 to 7.</p></div></div>' +
+        '<div class="ks-faq__clip"><div class="kh-faq__a"><p>Kheelu is made for children aged 3+.</p></div></div>' +
         "</details>",
     );
   });
@@ -55,7 +55,7 @@ describe("FaqList", () => {
 
   it("keeps the extra detail after the answer paragraph, inside the clip", () => {
     const faq = list(<FaqList sign={sign} items={[{ ...ITEMS[0], detail: <ul><li>One more line</li></ul> }]} />);
-    expect(faq.querySelector(".ks-faq__clip > .kh-faq__a")?.innerHTML).toBe("<p>Kheelu is made for children aged 3 to 7.</p><ul><li>One more line</li></ul>");
+    expect(faq.querySelector(".ks-faq__clip > .kh-faq__a")?.innerHTML).toBe("<p>Kheelu is made for children aged 3+.</p><ul><li>One more line</li></ul>");
   });
 
   it("reveals on scroll only when asked, and takes the parent's class", () => {

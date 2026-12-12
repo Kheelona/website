@@ -99,7 +99,7 @@ export const setupPage = {
         copy: [
           "You enter your child’s age in the parent app. On every conversation, the AI model that answers your child is given that age and child-safety rules, with Google’s safety filters on top.",
           "You can change it later. Kheelu picks up the change the next time it’s online.",
-          "Kheelu is made for children aged 3 to 7. If your child is 3, keep a grown-up nearby.",
+          "Kheelu is made for children aged 3+. If your child is 3, keep a grown-up nearby.",
           "While you’re in the app, you can also choose your family’s languages.",
         ],
       },

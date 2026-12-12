@@ -1862,3 +1862,9 @@ The founder's wording for the buy box's H1 and the line under it. check-seo, sit
 ## [2026-12-13 03:40] build | Meet Khelu: "Age 3+", icon features, "37% off" + "First 500 units", reviews section with placeholders (D088)
 The founder's notes on the buy box. Review boxes carry [PLACEHOLDER] markers, so the production build stops until real reviews replace them.
 site-pages, banned-phrase and rejected-wording tests pass; check-seo passes; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 05:10] build | Ages 3+ everywhere; "Khelu: AI rabbit for kids"; Recognised by after the reviews; WhatsApp thought cloud (D089)
+The founder's instructions. One rule set over redesign sources, src/content, schema, llms/pricing and the tests (mockups read through
+`withMockupFacts`; open-ended-ages narrowed to allow 3 only; four FAQ/lead word counts two lower). Full Vitest: only the 31 Node-24
+baseline failures remain (same as before the change); check-seo passes. 13 dashboard posts still say "3 to 7" (edit in admin Blog).
+Legal pages now say 3+: to re-review. Not pushed.

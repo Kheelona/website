@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ICON_PATHS, ICON_VIEWBOX } from "@/assets/icons.generated";
-import { asBuilt, canonical, mockupFold } from "../../../../test/support/mockup-compare";
+import { asBuilt, canonical, mockupFold, readAgeBandAsBuilt } from "../../../../test/support/mockup-compare";
 import { Field } from "./Field";
 
 /* Field (task 2.5): the DS TextField (`kh-field`) as the approved store and confirmation mockups use it
@@ -198,10 +198,11 @@ describe("Field", () => {
           type="text"
           maxLength={20}
           required
-          hint="Khelu is made for children aged 3 to 7. Just the number is fine, like 4."
+          hint="Khelu is made for children aged 3+. Just the number is fine, like 4."
         />,
       );
-      expectSameMarkup(age.container.firstElementChild!, mockupElement("store", ".kh-field:has(#childAge)"));
+      /* The hint in D089's age band ("3+"; the frozen mockup prints "3 to 7"). */
+      expectSameMarkup(age.container.firstElementChild!, readAgeBandAsBuilt(mockupElement("store", ".kh-field:has(#childAge)")));
     });
 
     it("confirmation: the address lines and the PIN code", () => {

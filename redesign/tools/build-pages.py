@@ -288,7 +288,7 @@ def blog_node(articles):
             "author": person(bp["author"]) if isinstance(bp.get("author"), dict) else {"@id": ORG_ID},
             "image": img["url"], "inLanguage": SEO["locale"]}.items() if v})
     return {"@type": "Blog", "@id": ORIGIN + "/stories#blog", "url": ORIGIN + "/stories", "name": BLOG_NAME,
-            "description": "Parenting guides for 3 to 7 year olds: screen time, talking and language, learning and play, and AI toys and safety.",
+            "description": "Parenting guides for children aged 3+: screen time, talking and language, learning and play, and AI toys and safety.",
             "inLanguage": SEO["locale"], "publisher": {"@id": ORG_ID}, "mainEntityOfPage": {"@id": ORIGIN + "/stories#webpage"},
             "blogPost": posts}
 
@@ -469,7 +469,7 @@ def machine_file(name, routes, articles):
 
 def webmanifest():
     return json.dumps({
-        "name": "Kheelona", "short_name": "Kheelona", "description": "Khelu by Kheelona: a screen-free plush toy that talks, for ages 3 to 7.",
+        "name": "Kheelona", "short_name": "Kheelona", "description": "Khelu by Kheelona: a screen-free plush toy that talks, for ages 3+.",
         "start_url": "/", "scope": "/", "display": "browser", "lang": "en-IN",
         "background_color": "#ffffff", "theme_color": SEO["themeColor"],
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},

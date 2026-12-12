@@ -6,7 +6,7 @@ import { toPlainText } from "@/lib/content/plain-text";
 import { buildOffer } from "@/lib/offer/offer";
 import { CLAIM_FIXES, COPY_FIXES, GUIDE_ANSWERS, GUIDE_PRICE_FAQ, SELLING_CLOSES } from "../../../../test/e2e/support/deviations";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
-import { mockupRoute } from "../../../../test/support/mockup-compare";
+import { mockupRoute, readAgeBandAsBuilt } from "../../../../test/support/mockup-compare";
 import { withFacts } from "../../../../test/support/mockup-facts";
 import { faqs } from "../faqs";
 import { DEFAULT_OG } from "../organization";
@@ -32,8 +32,11 @@ const mockup = new DOMParser().parseFromString(readRepoFile(`mockup/${SLUG}.html
 /* With task 7.1b's copy fix (V22) and task 8b.1's claim fixes (D058; deviations.md V31) applied: check 4, Kheelu's
    answers and the age answer in the live team's code-checked words; then the selling update's (task Q2.12; D065; the D2C
    plan v2 §6; SELLING_CLOSES): two of Kheelu's answers in the founder's words, the button after them with the price line
-   and the trust line, and the price question without GST, the first 500 or the balance. */
-const main = withFacts(withFacts(withFacts(mockup.querySelector("main")!, COPY_FIXES[SLUG].edits), CLAIM_FIXES[SLUG].edits), SELLING_CLOSES[SLUG].edits);
+   and the trust line, and the price question without GST, the first 500 or the balance.
+   Last, the age band in D089's words ("3+"; the frozen mockup prints "3 to 7"). */
+const main = readAgeBandAsBuilt(
+  withFacts(withFacts(withFacts(mockup.querySelector("main")!, COPY_FIXES[SLUG].edits), CLAIM_FIXES[SLUG].edits), SELLING_CLOSES[SLUG].edits),
+);
 const fold = (labelledBy: string) => {
   const el = main.querySelector(`[aria-labelledby="${labelledBy}"]`);
   if (!el) throw new Error(`mockup/${SLUG}.html has no fold labelled by #${labelledBy}`);
@@ -144,13 +147,13 @@ describe("the buyer's guide: its folds", () => {
 
 describe("fold 1: the answer-first hero", () => {
   const hero = entry("hero-section");
-  it("carries the approved H1 (option B, its Hand accent), the eyebrow and the 59-word lead, word for word", () => {
+  it("carries the approved H1 (option B, its Hand accent), the eyebrow and the 57-word lead (59 less D089's two), word for word", () => {
     if (hero.config.variant !== "answer") throw new Error("not an answer hero");
     const { heading } = hero.config;
     expect(heading.title).toBe("AI toys for kids in India: five checks {hand:before you buy.}");
     expect({ eyebrow: heading.eyebrow, title: heading.title, lead: plain(heading.lead!), id: heading.id }).toEqual(headingOf(fold("hero-title")));
-    expect(plain(heading.lead!).split(/\s+/)).toHaveLength(59);
-    expect(plain(heading.lead!)).toMatch(/\b3 to 7\b/);
+    expect(plain(heading.lead!).split(/\s+/)).toHaveLength(57);
+    expect(plain(heading.lead!)).toMatch(/\baged 3\+/);
   });
 
   it("has no CTA (the sticky bar shows from first paint) and places Myra's board as the mockup does, clamped on tablets", () => {
@@ -430,10 +433,10 @@ describe("the buyer's guide: page-wide rules", () => {
   it("has the copy page's title and the plan's two descriptions, ₹4,999 in total leading the advance in token mode (D028), and the default share card", () => {
     expect(plain(aiToysPage.meta.title)).toBe("AI toys for kids in India: how to choose one · Kheelona");
     expect(toPlainText(aiToysPage.meta.description, token)).toBe(
-      "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3 to 7. ₹4,999 in total; reserve with a refundable ₹499.",
+      "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3+. ₹4,999 in total; reserve with a refundable ₹499.",
     );
     expect(toPlainText(aiToysPage.meta.description, full)).toBe(
-      "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3 to 7. ₹7,999 in total, delivered anywhere in India.",
+      "AI toys for kids in India: five checks to make before you buy, and how Kheelu meets each. Ages 3+. ₹7,999 in total, delivered anywhere in India.",
     );
     for (const offer of [token, full]) expect(toPlainText(aiToysPage.meta.description, offer).length).toBeLessThanOrEqual(155);
     expect(aiToysPage.meta.og).toBe(DEFAULT_OG);

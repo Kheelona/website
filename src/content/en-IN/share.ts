@@ -31,8 +31,8 @@ export const share = {
   href: "https://wa.me/",
   text: {
     token:
-      "Kheelu is a screen-free talking toy for children aged 3 to 7. It answers every why, then asks one back. {price:headline} in total; {price:token} today reserves yours, refundable.",
-    full: "Kheelu is a screen-free talking toy for children aged 3 to 7. It answers every why, then asks one back. {price:full} in total, paid in full when you order.",
+      "Kheelu is a screen-free talking toy for children aged 3+. It answers every why, then asks one back. {price:headline} in total; {price:token} today reserves yours, refundable.",
+    full: "Kheelu is a screen-free talking toy for children aged 3+. It answers every why, then asks one back. {price:full} in total, paid in full when you order.",
   },
   address: `${CANONICAL_ORIGIN}/?utm_source=whatsapp&utm_medium=referral&utm_campaign=2026-10-share`,
 } as const satisfies OfferShareCopy;

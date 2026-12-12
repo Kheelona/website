@@ -84,14 +84,14 @@ export const articlePageCopy = {
      approval (task 8b.2d)"). */
   videoLabel: "Play video:",
   /* story-talking-toys-and-late-talkers.html fold 9 (story-talking-toys-and-late-talkers.md fold 9). */
-  keep: { title: "Keep reading", action: { label: "All guides for parents of 3 to 7 year olds", href: HUB_PATH } },
+  keep: { title: "Keep reading", action: { label: "All guides for parents of children aged 3+", href: HUB_PATH } },
   /* The journal close block, identical to the hub's (stories.md fold 6; story-*.html close). Full mode changes only the
      price sentence, which the offer words. Since task Q2.15 (the consistency review's CON-7; D066 item 4) the ghost link
      reads as /team's and /contact's. */
   close: {
     heading: {
       title: "A toy that {hand:asks back.}",
-      lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back.",
+      lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back.",
     },
     /* The selling update's close by topic (the D2C plan v2 §7, the CMO's review of v2; task Q2.12). The learning guides
        keep the shared heading: they cite adult-child talk research, and a close about more back-and-forth would make
@@ -101,11 +101,11 @@ export const articlePageCopy = {
     topicHeadings: {
       "screen-time": {
         title: "A toy that talks, {hand:with no screen.}",
-        lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks.",
+        lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks.",
       },
       "ai-and-safety": {
         title: "A toy you can {hand:check.}",
-        lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It has no camera and can’t browse the internet, and you can read every conversation in the parent app.",
+        lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It has no camera and can’t browse the internet, and you can read every conversation in the parent app.",
       },
     },
     cta: "finale",

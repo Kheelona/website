@@ -125,7 +125,7 @@ const ACCEPTANCE = {
 /** D083 (the founder, 2026-12-12): Kheelu is an AI toy, used under a parent's supervision. The mockup (the fixture) has no such
  *  sentence; the page adds it to the short version's "Who it’s for." point and as section 9's second paragraph. */
 const SUPERVISION = {
-  point: { mockup: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7.", now: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7. It’s an AI toy: use it under a parent’s supervision." },
+  point: { mockup: "You must be 18 or over to pre-order. Kheelu is made for children aged 3+.", now: "You must be 18 or over to pre-order. Kheelu is made for children aged 3+. It’s an AI toy: use it under a parent’s supervision." },
   ages: "Kheelu is an AI toy. Children should use it under a parent’s or guardian’s supervision.",
 } as const;
 

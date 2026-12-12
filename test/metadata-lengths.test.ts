@@ -6,7 +6,7 @@ import type { Meta, OfferMode } from "@/content/types";
 import { toPlainText } from "@/lib/content/plain-text";
 import { buildOffer } from "@/lib/offer/offer";
 import { pageMeta } from "@/lib/seo/metadata";
-import { MOCKUP_SLUGS } from "./e2e/support/mockup-text";
+import { MOCKUP_SLUGS, withAgeBand } from "./e2e/support/mockup-text";
 import { ROOT, readRepoFile } from "./e2e/support/repo";
 import { mockupRoute } from "./e2e/support/routes";
 import { isStillLegacy } from "./guards/legacy-paths";
@@ -165,8 +165,9 @@ describe("the metadata of every route whose content module is written", () => {
       if (!slug) continue;
       const copy = copyMeta(slug);
       const text = plain(page, mode);
-      expect(same(text.title), `${route.path} title (${slug}.md)`).toBe(same(copy.title));
-      expect(same(text.description), `${route.path} description (${slug}.md)`).toBe(same(copy.description[mode]));
+      /* The copy pages still word the age band "3 to 7"; the build says D089's "3+" (the founder, 13 Dec 2026). */
+      expect(same(text.title), `${route.path} title (${slug}.md)`).toBe(same(withAgeBand(copy.title)));
+      expect(same(text.description), `${route.path} description (${slug}.md)`).toBe(same(withAgeBand(copy.description[mode])));
       compared++;
     }
     // The three approved articles have copy pages; every page module written in wave 5 adds one.

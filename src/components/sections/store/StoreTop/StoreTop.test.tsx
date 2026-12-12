@@ -37,7 +37,7 @@ const content: StoreTopConfig = {
 };
 
 /** The store's first screen as approved, with the eyebrow of the selling update (task Q2.12; D065 item 1; the D2C plan v2
- *  §10; SELLING_CLOSES.store): "Screen-free AI toy · Ages 3 to 7", the band no-wrap. */
+ *  §10; SELLING_CLOSES.store): "Screen-free AI toy · Ages 3+", the band no-wrap. */
 const FIRST_SCREEN_EDITS = SELLING_CLOSES.store.edits.filter((edit) => edit.at === ".kh-eyebrow");
 
 describe("StoreTop", () => {

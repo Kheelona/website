@@ -7,7 +7,7 @@ import { toPlainText } from "@/lib/content/plain-text";
 import { buildOffer } from "@/lib/offer/offer";
 import { pageMeta } from "@/lib/seo/metadata";
 import { CLAIM_FIXES, KHEELONA_PLUS, SELLING_CLOSES, STORE_WORDS } from "../../../../test/e2e/support/deviations";
-import { withDeliveryDate, withStoreName } from "../../../../test/e2e/support/mockup-text";
+import { withAgeBand, withMockupFacts, withStoreName } from "../../../../test/e2e/support/mockup-text";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
 import { withSellerFacts } from "../../../../test/e2e/support/seller-facts";
 import { mockupRoute, parseMockup, trustLinkHref } from "../../../../test/support/mockup-compare";
@@ -67,18 +67,18 @@ describe("store page module: meta (store.md, At a glance)", () => {
     const tokenMeta = pageMeta({ ...storePage.meta, path: "/", offer: token });
     expect(tokenMeta.title).toEqual({ absolute: "Pre-order Khelu · Kheelona" });
     expect(tokenMeta.description).toBe(
-      "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7. ₹4,999 (incl. GST); reserve yours today with a refundable ₹499.",
+      "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+. ₹4,999 (incl. GST); reserve yours today with a refundable ₹499.",
     );
     expect(pageMeta({ ...storePage.meta, path: "/", offer: full }).description).toBe(
-      "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7. ₹7,999 (incl. GST), with delivery anywhere in India included.",
+      "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+. ₹7,999 (incl. GST), with delivery anywhere in India included.",
     );
     expect(storePage.meta.og).toBe(DEFAULT_OG);
   });
 
   it("the token description equals the approved mockup's", () => {
     const description = /<meta name="description" content="([^"]*)"/.exec(readRepoFile("mockup/store.html"))![1];
-    /* The mockup keeps Gate A's "Kheelu"; the store prints "Khelu" (V71, D070 / C1). */
-    expect(toPlainText(storePage.meta.description, token)).toBe(withStoreName(description));
+    /* The mockup keeps Gate A's "Kheelu"; the store prints "Khelu" (V71, D070 / C1), and the band in D089's "3+". */
+    expect(toPlainText(storePage.meta.description, token)).toBe(withAgeBand(withStoreName(description)));
   });
 });
 
@@ -95,9 +95,9 @@ describe("store page module: fold 1, heading and price", () => {
 
   /* D065 item 1 (the D2C plan v2 §10): the founder's eyebrow, the age band kept whole when it wraps beside the small
      Kheelu on a phone (as the event page keeps it, task 7.1c). */
-  it("the eyebrow is the founder's, “Screen-free AI toy · Ages 3 to 7”, the age band on one line", () => {
+  it("the eyebrow is the founder's, “Screen-free AI toy · Ages 3+”, the age band on one line", () => {
     expect(plain(storePage.top.eyebrow)).toBe(STORE_WORDS.eyebrow.build);
-    expect(storePage.top.eyebrow).toBe("Screen-free AI toy · {nowrap:Ages 3 to 7}");
+    expect(storePage.top.eyebrow).toBe("Screen-free AI toy · {nowrap:Ages 3+}");
   });
 
   it("the image is the site's own photo of Khelu, redesign/assets/img/kheelu-1200.webp (D084; a static import: Next reads its size)", () => {
@@ -130,7 +130,8 @@ describe("store page module: fold 3, the form and what sits beside the pay butto
     expect([l.parentName, l.phone, l.email, l.childAge]).toEqual(labels);
     expect(hints.phone.token).toBe(hint("phone"));
     expect(hints.email).toBe(hint("email"));
-    expect(hints.childAge).toBe(hint("childAge"));
+    // The band in D089's words ("3+"; the frozen mockup prints "3 to 7").
+    expect(hints.childAge).toBe(withAgeBand(hint("childAge")));
   });
 
   it("the full-mode phone hint is the copy page's", () => {
@@ -189,7 +190,7 @@ describe("store page module: fold 4, what you are agreeing to", () => {
     ];
     expect(built).toEqual(
       /* The frozen mockup (D046) keeps the old delivery line; the build prints D068's (deviations.md V69). */
-      rows.map((li) => ({ icon: iconOf(li.querySelector("svg")), head: withDeliveryDate(norm(the(".kh-label", li).textContent)), note: norm(the(".mk-muted", li).textContent) })),
+      rows.map((li) => ({ icon: iconOf(li.querySelector("svg")), head: withMockupFacts(norm(the(".kh-label", li).textContent)), note: norm(the(".mk-muted", li).textContent) })),
     );
   });
 
@@ -227,7 +228,7 @@ describe("store page module: fold 5, questions before you pay", () => {
     expect(storePage.questions.heading).toEqual({ title: norm(the("h2", fold).textContent), id: the("h2", fold).id });
     const items = Array.from(fold.querySelectorAll(".kh-faq__item")).map((d) => ({
       q: norm(the(".kh-faq__q", d).textContent),
-      a: withDeliveryDate(norm(the(".kh-faq__a", d).textContent)),
+      a: withMockupFacts(norm(the(".kh-faq__a", d).textContent)),
     }));
     expect(storePage.questions.items.map((id) => ({ q: plain(faqs[id].question), a: plain(faqs[id].answer) }))).toEqual(items);
   });
@@ -301,7 +302,8 @@ describe("store page module: sources", () => {
     }
   });
 
+  /* The old ages are "3 to 7" since D089 (the founder, 13 Dec 2026), which made "3+" the band. */
   it("names no banned line (\"Families already using Kheelu\", the old ages)", () => {
-    expect(source).not.toMatch(/Families already using|ages 3\+|nearly 3/);
+    expect(source).not.toMatch(/Families already using|ages 3 to 7|nearly 3/);
   });
 });

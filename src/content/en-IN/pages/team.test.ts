@@ -157,7 +157,7 @@ describe("fold 1: the hero, with the CMO's first-screen fix (M-T1)", () => {
   it("leads with the CMO's fix M-T1 verbatim, in place of the mockup's lede", () => {
     const lead = plain(config().heading.lead!);
     expect(lead).toBe(
-      "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3 to 7. You’re trusting us near your child, so here is who we are.",
+      "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3+. You’re trusting us near your child, so here is who we are.",
     );
     expect(headingOf(fold("hero-title")).lead).toBe(
       "Kheelu is designed by parents in Bengaluru. You’re trusting us near your child, so here is who we are.",
@@ -167,7 +167,7 @@ describe("fold 1: the hero, with the CMO's first-screen fix (M-T1)", () => {
   it("says on the first screen what Kheelu is, the age band and the search term (M-T1; keyword map §4.1)", () => {
     const lead = plain(config().heading.lead!);
     expect(lead).toMatch(/\bscreen-free plush toy that talks\b/);
-    expect(lead).toMatch(/\baged 3 to 7\b/);
+    expect(lead).toMatch(/\baged 3\+/);
     expect(lead).toMatch(/^Kheelona’s founders\b/);
   });
 
@@ -437,7 +437,7 @@ describe("the team page: page-wide rules", () => {
   it("has the copy page's title and description and the default share card", () => {
     expect(plain(teamPage.meta.title)).toBe("Kheelona founders: the parents building Kheelu");
     expect(plain(teamPage.meta.description)).toBe(
-      "Meet the Kheelona founders, Apoorva Sahu, Aman Soni and Kashyap C.R: parents in Bengaluru building Kheelu, a screen-free plush toy for ages 3 to 7.",
+      "Meet the Kheelona founders, Apoorva Sahu, Aman Soni and Kashyap C.R: parents in Bengaluru building Kheelu, a screen-free plush toy for ages 3+.",
     );
     expect(teamPage.meta.og).toBe(DEFAULT_OG);
   });

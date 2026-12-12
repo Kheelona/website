@@ -62,7 +62,7 @@ describe("event page: a signed, live tier", () => {
     expoRow();
     const { container } = await visit("bangalore-expo", SIG);
     expect(calls.find((c) => c.table === "event_tiers" && c.method === "eq")?.args).toEqual(["id", "bangalore-expo"]);
-    expect(container.querySelector(".ks-store-top .kh-eyebrow")!.textContent).toBe("Bangalore expo price · Ages 3 to 7");
+    expect(container.querySelector(".ks-store-top .kh-eyebrow")!.textContent).toBe("Bangalore expo price · Ages 3+");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Pre-order Khelu.");
     expect(screen.getByRole("button", { name: "Pay ₹99" })).toBeInTheDocument();
     expect(container.querySelector(".ks-store-top__price")!.textContent).toContain("₹99 today");

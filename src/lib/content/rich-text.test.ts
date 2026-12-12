@@ -23,7 +23,7 @@ const text = (value: string) => ({ kind: "text", text: value });
 
 describe("plain text", () => {
   it("is one text node", () => {
-    expect(parseRichText("Ages 3 to 7 (incl. GST), a toy.")).toEqual([text("Ages 3 to 7 (incl. GST), a toy.")]);
+    expect(parseRichText("Ages 3+ (incl. GST), a toy.")).toEqual([text("Ages 3+ (incl. GST), a toy.")]);
   });
 
   it("is nothing at all when empty", () => {

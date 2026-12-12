@@ -5,6 +5,7 @@ import { toPlainText } from "@/lib/content/plain-text";
 import { hubGroups } from "@/lib/journal/to-article";
 import { STORIES_REMOVED_CARD } from "../../../../test/e2e/support/deviations";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
+import { readAgeBandAsBuilt } from "../../../../test/support/mockup-compare";
 import { approvedArticle } from "../../../../test/fixtures/journal/approved";
 import { DEFAULT_OG } from "../organization";
 import { ARTICLE_SLUGS, routes, type ArticleSlug } from "../routes";
@@ -20,7 +21,10 @@ import { topics } from "./topics";
  * from the journal registry. Held to the approved hub (mockup/stories.html) through the approved export of the guides
  * (test/fixtures/journal/approved), which journal.test.ts holds equal to the snapshot while the journal is the export. */
 
+/* The hub's own words (its head, hero and close) in D089's age band ("3+"; the frozen mockup prints "3 to 7"). A guide's
+   card keeps its post's own words, as the dashboard publishes them. */
 const hub = new DOMParser().parseFromString(readRepoFile("mockup/stories.html"), "text/html");
+for (const own of hub.querySelectorAll("title, meta[name='description'], main > section:first-of-type, #close")) readAgeBandAsBuilt(own);
 const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 /** A guide as the founder approved it (until 8b.2e: its own module). */
 const article = (slug: ArticleSlug): Article => approvedArticle(slug);
@@ -106,9 +110,9 @@ describe("the hub page", () => {
 
   it("carries the copy page's title and description (stories.md, at a glance) and the default share card", () => {
     expect(hubPage.meta).toEqual({
-      title: "Parenting guides for ages 3 to 7 · Kheelona",
+      title: "Parenting guides for ages 3+ · Kheelona",
       description:
-        "Parenting guides for 3 to 7 year olds, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
+        "Parenting guides for children aged 3+, in plain words: screen time, talking and language, learning toys, and AI toys and safety.",
       og: DEFAULT_OG,
     });
     expect(toPlainText(hubPage.meta.title)).toBe(hub.querySelector("title")?.textContent);
@@ -126,8 +130,8 @@ describe("the hub page", () => {
     if (hero.config.variant !== "hub") return;
     const { heading, written, topics: jump } = hero.config;
     expect(heading.id).toBe(fold.querySelector("h1")?.id);
-    expect(heading.title).toBe("Guides for parents of {hand:3 to 7 year olds}");
-    expect(fold.querySelector("h1 .kh-hand")?.textContent).toBe("3 to 7 year olds");
+    expect(heading.title).toBe("Guides for parents of {hand:children aged 3+}");
+    expect(fold.querySelector("h1 .kh-hand")?.textContent).toBe("children aged 3+");
     expect([heading.eyebrow, toPlainText(heading.title as string), heading.lead, written].map((s) => norm(s as string))).toEqual(
       [".kh-eyebrow", "h1", ".kh-heading__lead", ".mk-written"].map((sel) => norm(fold.querySelector(sel)?.textContent)),
     );

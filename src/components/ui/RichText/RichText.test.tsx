@@ -73,8 +73,8 @@ describe("RichText: the inline syntax rendered as the mockup marks it up", () =>
   });
 
   it("renders the crayon mark and a no-wrap phrase", () => {
-    expect(html(<RichText text="{mark:Conversation} helps, {nowrap:ages 3 to 7}" />)).toBe(
-      '<span class="kh-mark">Conversation</span> helps, <span class="ks-nowrap">ages 3 to 7</span>',
+    expect(html(<RichText text="{mark:Conversation} helps, {nowrap:ages 3+}" />)).toBe(
+      '<span class="kh-mark">Conversation</span> helps, <span class="ks-nowrap">ages 3+</span>',
     );
   });
 

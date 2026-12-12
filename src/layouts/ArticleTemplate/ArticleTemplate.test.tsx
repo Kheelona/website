@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CLOSES_ALIKE, SELLING_CLOSES } from "../../../test/e2e/support/deviations";
 import { withSellerFacts } from "../../../test/e2e/support/seller-facts";
-import { mockupFold, skeleton, words } from "../../../test/support/mockup-compare";
+import { mockupFold, readAgeBandAsBuilt, skeleton, words } from "../../../test/support/mockup-compare";
 import { withFacts } from "../../../test/support/mockup-facts";
 import { STORE_URL } from "@/config/site";
 import { organization } from "@/content/en-IN/organization";
@@ -66,6 +66,9 @@ function approvedMain(slug: Slug): Element {
   const main = withSellerFacts(withFacts(withFacts(mockupFold(key, "main"), selling), alike));
   main.querySelectorAll(".mk-related a.kh-listitem").forEach((row, i) => row.setAttribute("href", `/stories/${approvedArticle(slug).related[i]}`));
   main.querySelectorAll('a[href="store.html"]').forEach((link) => link.setAttribute("href", STORE_URL));
+  /* The closes are the site's words (articles/index.ts), in D089's age band ("3+"; the frozen mockups print "3 to 7"); the
+     head and body are the post's own, as the dashboard publishes them. */
+  main.querySelectorAll(".mk-close, .mk-keep").forEach((close) => readAgeBandAsBuilt(close));
   return main;
 }
 
@@ -172,7 +175,7 @@ describe("ArticleTemplate: the three approved articles", () => {
     const container = page(approvedArticle("talking-toys-and-late-talkers"));
     expect(container.querySelector(".kh-btn--cta, [data-ph-capture-attribute-cta], #close")).toBeNull();
     const keep = screen.getByRole("region", { name: "Keep reading" });
-    expect(within(keep).getByRole("link", { name: "All guides for parents of 3 to 7 year olds" })).toHaveAttribute("href", "/stories");
+    expect(within(keep).getByRole("link", { name: "All guides for parents of children aged 3+" })).toHaveAttribute("href", "/stories");
   });
 
   it("follows the offer's mode in the close's price sentence", () => {

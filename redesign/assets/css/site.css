@@ -126,6 +126,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 @media (min-width: 600px) { .ctabar__btns .btn--ghost .label-short { display: none; } }
 .wa { position: fixed; z-index: 44; right: 1rem; bottom: calc(var(--bar) + 1rem); width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: #25d366; box-shadow: 0 0.75rem 1.875rem -0.625rem rgba(37, 211, 102, 0.7); transform: scale(0); transition: transform 0.5s var(--ease-out); }
 .wa.is-on { transform: scale(1); }
+.wa__think { display: none; } /* shown on the product page only (product.css, D089) */
 .wa svg { width: 1.75rem; fill: #fff; }
 
 /* ---------- Kheelu (the living product) ---------- */

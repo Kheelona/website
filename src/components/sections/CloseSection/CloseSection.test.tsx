@@ -12,7 +12,7 @@ import type { ArtBoardRef } from "@/content/types";
 import { buildOffer } from "@/lib/offer/offer";
 import type { CtaSecondary, SellingContext } from "../CtaBlock/cta-block.types";
 import { withSellerFacts } from "../../../../test/e2e/support/seller-facts";
-import { addClass, builtMarkup, canonical, mockupFold, renderedElement, STORE, withLinesBeside, without, withOneCtaShape } from "../../../../test/support/mockup-compare";
+import { addClass, builtMarkup, canonical, mockupFold, readAgeBandAsBuilt, renderedElement, STORE, withLinesBeside, without, withOneCtaShape } from "../../../../test/support/mockup-compare";
 import { CloseSection } from "./CloseSection";
 import { CLAMPED_SPLIT_COLUMN_SIZES } from "./close-art";
 import { CenterClose } from "./close-fold";
@@ -40,7 +40,7 @@ const art = (tone: ArtBoardRef["tone"], label: string): ArtBoardRef => ({
 });
 const JOURNAL_HEADING = {
   title: "A toy that {hand:asks back.}",
-  lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back.",
+  lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back.",
 };
 const journal: CloseSectionConfig = {
   variant: "journal",
@@ -76,7 +76,7 @@ const CASES: Case[] = [
       heading: {
         eyebrow: "Pre-order",
         title: "Bring home a toy that {hand:asks back.}",
-        lead: "For your own child, or as a gift for a 3 to 7 year old in the family.",
+        lead: "For your own child, or as a gift for a child aged 3+ in the family.",
       },
       // The trust line in place of meet-kheelu.html's five-item row since task Q2.8's review (the D2C plan v2 §1.1; the
       // harness reads the mockup's row so, test/support/mockup-compare.ts withPriceLine).
@@ -143,9 +143,10 @@ const adjust = (el: Element) => {
   addClass(el, ".ks-gd-close > .kh-split", "kh-split--wide-start");
 };
 /* Every close as D063 items 2-3 rule its mockup (task Q2.3; test/e2e/support/seller-facts.ts): the help and contact
-   lines keep WhatsApp and the email, without the number; the product close with its lines beside the button (Q2.15). */
+   lines keep WhatsApp and the email, without the number; the product close with its lines beside the button (Q2.15); the
+   age band as D089 words it ("3+"). */
 const ruledFold = (slug: string, fold: string) => {
-  const ruled = withSellerFacts(mockupFold(slug, fold));
+  const ruled = readAgeBandAsBuilt(withSellerFacts(mockupFold(slug, fold)));
   return slug === "meet-kheelu" ? withLinesBeside(ruled) : ruled;
 };
 

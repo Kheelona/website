@@ -30,7 +30,7 @@ import { redesignPaymentsLine } from "./payments-line";
 
 /** The store's age band (store.md fold 1), which the event page's eyebrow keeps beside a tier's price name (event-page.ts;
  *  task 7.1c). */
-export const STORE_AGE_BAND = "Ages 3 to 7";
+export const STORE_AGE_BAND = "Ages 3+";
 
 /** The store page's own folds. */
 export interface StorePageContent {
@@ -57,8 +57,8 @@ export const storePage = {
     title: "Pre-order Khelu · Kheelona",
     description: {
       token:
-        "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7. {price:headline} (incl. GST); reserve yours today with a refundable {price:token}.",
-      full: "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7. {price:full} (incl. GST), with delivery anywhere in India included.",
+        "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+. {price:headline} (incl. GST); reserve yours today with a refundable {price:token}.",
+      full: "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+. {price:full} (incl. GST), with delivery anywhere in India included.",
     },
     og: DEFAULT_OG,
   },

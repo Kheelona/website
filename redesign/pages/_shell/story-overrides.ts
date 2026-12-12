@@ -58,10 +58,10 @@ const ul = (...items: readonly Block[]): List => ({ type: "bulletList", content:
 export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   "screen-free-does-not-mean-silent": {
     fields: {
-      lead: "Which screen-free toys suit a 3 to 7 year old, type by type, and how to choose the ones that fill a home with talk.",
+      lead: "Which screen-free toys suit a child aged 3+, type by type, and how to choose the ones that fill a home with talk.",
       answer: {
-        question: "What are screen-free toys for 3 to 7 year olds?",
-        text: "Screen-free toys are toys with no display. For a 3 to 7 year old, that means blocks, puzzles, crayons and dough, pretend-play sets, picture books, puppets, board games, and audio or talking toys. The best ones give your child something to do or say. A simple test: will this toy wait for my child, or perform at them?",
+        question: "What are screen-free toys for children aged 3+?",
+        text: "Screen-free toys are toys with no display. For a child aged 3+, that means blocks, puzzles, crayons and dough, pretend-play sets, picture books, puppets, board games, and audio or talking toys. The best ones give your child something to do or say. A simple test: will this toy wait for my child, or perform at them?",
       },
       updated: "2026-12-08",
     },
@@ -83,7 +83,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
       title: "How to reduce screen time for kids: a 7-day plan",
       metaTitle: "How to reduce screen time for kids: a 7-day plan · Kheelona",
       accent: null,
-      description: "How to reduce screen time for kids aged 3 to 7: a gentle 7-day plan, what to give instead of a phone, and the 3-6-9-12 rule explained.",
+      description: "How to reduce screen time for kids aged 3+: a gentle 7-day plan, what to give instead of a phone, and the 3-6-9-12 rule explained.",
       author: "Apoorva Sahu",
       sources: [
         {
@@ -104,7 +104,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
         nodes: [
           h2("What is the 3-6-9-12 rule for screen time?"),
           p(t("It is a set of age markers from the French psychiatrist Serge Tisseron, first published in 2008: no screens before 3, no games console of their own before 6, no internet before 9, and no internet alone before 12.[^3] It says what to introduce and when, not how many minutes a day, so it sits beside the limits above.")),
-          p(t("For a 3 to 7 year old, it comes to this: limit screens, share them and talk about what you watched; let a personal console wait until 6; let the internet wait until 9, and then with an adult alongside.[^3]")),
+          p(t("For a child aged 3+, it comes to this: limit screens, share them and talk about what you watched; let a personal console wait until 6; let the internet wait until 9, and then with an adult alongside.[^3]")),
           p(t("One difference to know. India's paediatricians draw the first line at 2, not 3: the Indian Academy of Pediatrics says children below 2 should not be exposed to any type of screen.[^1]")),
         ],
       },
@@ -138,7 +138,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
             p(b("A queue or a waiting room:"), t(" a game that needs nothing, such as “I spy” or “What’s missing?”")),
             p(b("While you cook:"), t(" a job beside you, such as shelling peas or tearing coriander.")),
             p(b("During your work call:"), t(" blocks, dough or a puzzle on a tray, set out before the call starts.")),
-            p(b("The hour before bed:"), t(" a story, read, told or played aloud, with nothing to watch. To begin, try "), a("Short bedtime stories for kids aged 3 to 7", "/short-bedtime-stories-for-kids"), t(".")),
+            p(b("The hour before bed:"), t(" a story, read, told or played aloud, with nothing to watch. To begin, try "), a("Short bedtime stories for kids aged 3+", "/short-bedtime-stories-for-kids"), t(".")),
           ),
           h2("What can a child do at a restaurant or in the car without a phone?"),
           p(t("Draw, stick, spot and listen. Keep a small pouch of things that start in seconds and stop anywhere, and save it for outings, so it stays new. At a restaurant, plan for the long wait between ordering and eating. In the car, give your child things to look for and to listen to.")),
@@ -186,7 +186,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
     insert: [
       {
         before: "What child-safety groups advise about AI toys at this age, and our answer, is in our guide to what to look for in a safe AI toy.",
-        nodes: [p(t("Choosing between a robot and a soft toy? Read "), a("AI robot or AI plush for a 3 to 7 year old?", "/ai-robot-or-ai-plush"))],
+        nodes: [p(t("Choosing between a robot and a soft toy? Read "), a("AI robot or AI plush for a child aged 3+?", "/ai-robot-or-ai-plush"))],
       },
     ],
   },
@@ -199,7 +199,7 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   /* K-254 S8 (decision 2026-12-08-k254-fact-fixes): the dashboard's Website tab cannot save lead (K-214), so the approved lead is set here. */
   "screen-time-child-sleep": {
     fields: { updated: "2026-12-04", lead: "Understand how screens impact rest and how the IAP's screen-time guidelines can help your family build calmer nights." },
-    insert: [{ after: "We can fill that hour with things that ground them in the real world. A warm bath works wonders. Reading a physical book together in dim light helps their eyes relax. Talking about what happened at school that day gives them a chance to process their emotions. These quiet moments signal to the nervous system that the day is completely done.", nodes: [p(t("Need a story for tonight? Here are "), a("seven short bedtime stories for children aged 3 to 7", "/short-bedtime-stories-for-kids"), t(", each with a read-aloud time."))] }],
+    insert: [{ after: "We can fill that hour with things that ground them in the real world. A warm bath works wonders. Reading a physical book together in dim light helps their eyes relax. Talking about what happened at school that day gives them a chance to process their emotions. These quiet moments signal to the nervous system that the day is completely done.", nodes: [p(t("Need a story for tonight? Here are "), a("seven short bedtime stories for children aged 3+", "/short-bedtime-stories-for-kids"), t(", each with a read-aloud time."))] }],
   },
   "busy-hands-no-screens": {
     fields: { updated: "2026-12-04" },

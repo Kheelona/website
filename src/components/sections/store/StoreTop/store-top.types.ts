@@ -4,7 +4,7 @@ import type { Copy, ImageRef, TrustItem } from "@/content/types";
  * screen. The price sentence is the offer's (D028), so it is not here. */
 
 export interface StoreTopConfig {
-  /** "Ages 3 to 7": the band first (benchmarks A9). */
+  /** "Ages 3+": the band first (benchmarks A9). */
   readonly eyebrow: Copy;
   /** The page's one h1: "Pre-order Kheelu." (store.md question 1, option A). */
   readonly title: Copy;

@@ -7,6 +7,7 @@ import type { PageContent } from "@/layouts/PageTemplate/page-template.types";
 import { PAGE_HEADING_KINDS } from "@/layouts/sections-registry";
 import { toPlainText } from "@/lib/content/plain-text";
 import { buildOffer } from "@/lib/offer/offer";
+import { withAgeBand } from "../../../../test/e2e/support/mockup-text";
 import { ROOT, readRepoFile } from "../../../../test/e2e/support/repo";
 import { DEFAULT_OG } from "../organization";
 import { routeFor } from "../routes";
@@ -52,7 +53,8 @@ describe("the 404's meta (404.md, At a glance)", () => {
   it("is word for word the copy page's title and meta description", () => {
     const copy = copyMeta();
     expect(same(toPlainText(notFoundPage.meta.title))).toBe(copy.title);
-    expect(same(toPlainText(notFoundPage.meta.description))).toBe(copy.description);
+    // The copy page still words the band "3 to 7"; the build says D089's "3+" (the founder, 13 Dec 2026).
+    expect(same(toPlainText(notFoundPage.meta.description))).toBe(withAgeBand(copy.description));
   });
 
   it("fits the search result: title within 60 characters, description within 155, the brand once", () => {

@@ -141,10 +141,10 @@ export const storeMode: Equals<OfferMode, PreorderMode> = true;
 /* ── Meta ── */
 
 export const homeMeta = {
-  title: "Kheelu by Kheelona: the screen-free AI toy, ages 3 to 7",
+  title: "Kheelu by Kheelona: the screen-free AI toy, ages 3+",
   description: {
-    token: "A screen-free plush toy, ages 3 to 7. {price:headline} (incl. GST), delivered anywhere in India.",
-    full: "A screen-free plush toy, ages 3 to 7. {price:full} (incl. GST), delivered anywhere in India.",
+    token: "A screen-free plush toy, ages 3+. {price:headline} (incl. GST), delivered anywhere in India.",
+    full: "A screen-free plush toy, ages 3+. {price:full} (incl. GST), delivered anywhere in India.",
   },
   og: { image: "/og/home.jpg", alt: "Kheelu, the cream plush rabbit, beside a smiling boy." },
 } satisfies Meta;
@@ -156,7 +156,7 @@ export const relativeOg = { title: "t", description: "d", og: { image: "og.png",
 export const ageFaq = {
   id: "age-three",
   question: "Is Kheelu OK for a 3-year-old?",
-  answer: "Kheelu is made for children aged 3 to 7. For 3-year-olds, we advise having a grown-up nearby.",
+  answer: "Kheelu is made for children aged 3+. For 3-year-olds, we advise having a grown-up nearby.",
 } satisfies FaqItem;
 
 export const groupsFaq = {
@@ -452,7 +452,7 @@ export const termsDoc = {
   },
   parts: [
     { id: "scope", group: "Your pre-order", title: "What these terms cover.", blocks: [{ kind: "p", text: "These terms cover your pre-order." }] },
-    { id: "ages", group: "Using Kheelu", title: "Who Kheelu is for.", answer: "Kheelu is made for children aged 3 to 7.", blocks: [] },
+    { id: "ages", group: "Using Kheelu", title: "Who Kheelu is for.", answer: "Kheelu is made for children aged 3+.", blocks: [] },
   ],
 } satisfies LegalDoc;
 

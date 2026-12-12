@@ -52,7 +52,7 @@ interface Stub {
  *  last words, and its lead, with the daily limit as D065 item 5 confirms it. */
 const SCREEN_TIME_CLOSE = {
   title: 'A toy that talks, <span class="kh-hand">with no screen.</span>',
-  lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks.",
+  lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It answers your child, then asks a question back, and each Kheelu has a daily limit on how long it talks.",
 } as const;
 
 /** The guide that left the journal (D053). */

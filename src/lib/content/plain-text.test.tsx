@@ -33,7 +33,7 @@ const priceSentence = {
 
 describe("toPlainText", () => {
   it("leaves a string with no tokens as it is", () => {
-    expect(toPlainText("Kheelu is made for children aged 3 to 7.")).toBe("Kheelu is made for children aged 3 to 7.");
+    expect(toPlainText("Kheelu is made for children aged 3+.")).toBe("Kheelu is made for children aged 3+.");
   });
 
   it("keeps the words of accents and no-wrap phrases and drops their markup", () => {

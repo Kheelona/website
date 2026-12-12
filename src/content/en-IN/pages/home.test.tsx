@@ -129,7 +129,7 @@ describe("Home fold 1 · hero (plan §2.0 and fold 1; D065 item 1)", () => {
   const hero = fold("hero-title");
 
   it("says the founder's eyebrow and h1 and the two-line lead, word for word", () => {
-    expect(text(hero.querySelector(".kh-eyebrow"))).toBe("Screen-free AI toy · Ages 3 to 7");
+    expect(text(hero.querySelector(".kh-eyebrow"))).toBe("Screen-free AI toy · Ages 3+");
     expect(text(hero.querySelector("h1"))).toBe("The AI toy that answers every why, then asks your child one back.");
     expect(all(hero, "h1 .kh-hand").map((s) => s.textContent)).toEqual(["one back."]);
     expect(text(hero.querySelector(".kh-heading__lead"))).toBe("Kheelu by Kheelona is a soft plush rabbit. You can read every chat.");
@@ -284,7 +284,7 @@ describe("Home fold 5 · Kheelu asks, your child thinks (plan fold 5; the CMO's 
     ],
     [
       "From age 3. Still asking back at 7.",
-      "Made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.",
+      "Made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.",
     ],
   ];
 
@@ -498,7 +498,7 @@ describe("Home fold 11 · close (plan fold 11)", () => {
     expect(text(close.querySelector(".kh-eyebrow"))).toBe("Pre-order");
     expect(text(close.querySelector("h2"))).toBe("It asks. They think.");
     expect(all(close, "h2 .kh-hand").map((s) => s.textContent)).toEqual(["They think."]);
-    expect(text(close.querySelector(".kh-heading__lead"))).toBe("For your own child, or as a gift for a 3 to 7 year old in the family.");
+    expect(text(close.querySelector(".kh-heading__lead"))).toBe("For your own child, or as a gift for a child aged 3+ in the family.");
     expect(chilli(close)).toEqual(["finale"]);
     expect(text(close.querySelector(".ks-price"))).toBe(PRICE_LINE.token);
     expect(trustRow(close)).toEqual(TRUST);
@@ -552,7 +552,7 @@ describe("Home: the selling rules on every fold (plan §1.1, §1.4, §1.5; D065 
     }
   });
 
-  it("names ages 3 to 7 only, and nothing under 3 but “under 3”", () => {
+  it("names ages 3+ only, and nothing under 3 but “under 3”", () => {
     expect(text(TOKEN.main)).not.toMatch(/\b[0-2]\s*(?:years?|yrs?|months? old)\b|toddler|bab(?:y|ies)/i);
   });
 
@@ -591,8 +591,8 @@ describe("Home: full mode (ADR-005)", () => {
 
 describe("Home: search and share metadata (plan §2, title, meta)", () => {
   it.each([
-    ["token", "Kheelu by Kheelona: a screen-free AI toy for ages 3 to 7 that answers every why, then asks one back. ₹4,999 in total; reserve with a refundable ₹499."],
-    ["full", "Kheelu by Kheelona: a screen-free AI toy for ages 3 to 7 that answers every why, then asks one back. ₹7,999 in total, delivered anywhere in India."],
+    ["token", "Kheelu by Kheelona: a screen-free AI toy for ages 3+ that answers every why, then asks one back. ₹4,999 in total; reserve with a refundable ₹499."],
+    ["full", "Kheelu by Kheelona: a screen-free AI toy for ages 3+ that answers every why, then asks one back. ₹7,999 in total, delivered anywhere in India."],
   ] as const)("is the plan's title and %s-mode description, with no GST, and the Kheelu card", (mode, description) => {
     const offer = buildOffer(mode);
     expect(toPlainText(homePage.meta.title, offer)).toBe("Kheelu by Kheelona: a screen-free plush toy that talks");

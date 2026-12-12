@@ -19,7 +19,7 @@ export const notFoundPage = {
   meta: {
     title: "Page not found · Kheelona",
     description:
-      "We can’t find that page. Meet Kheelu, the screen-free plush toy for ages 3 to 7, read our guides for parents, or talk to the team.",
+      "We can’t find that page. Meet Kheelu, the screen-free plush toy for ages 3+, read our guides for parents, or talk to the team.",
     og: DEFAULT_OG,
   },
   sections: [
@@ -36,7 +36,7 @@ export const notFoundPage = {
           links: [
             { icon: "house", tone: "sun", title: "Home", sub: "What Kheelu is, on one page.", href: "/" },
             { icon: "heart", tone: "chilli", title: "Meet Kheelu", sub: "The toy, its three modes and the price.", href: "/products/khelu" },
-            { icon: "book-open", tone: "blue", title: "Stories", sub: "Guides for parents of 3 to 7 year olds.", href: "/stories" },
+            { icon: "book-open", tone: "blue", title: "Stories", sub: "Guides for parents of children aged 3+.", href: "/stories" },
             { icon: "chat-circle-dots", tone: "sun", title: "Contact", sub: "WhatsApp, call or email the team.", href: "/contact" },
           ],
         },

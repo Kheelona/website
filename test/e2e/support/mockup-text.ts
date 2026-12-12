@@ -97,6 +97,25 @@ export function withDeliveryDate(text: string): string {
     .replace(/(\bLot 1 deliveries will start soon\.\s+)If that date moves,/g, "$1If they are delayed,");
 }
 
+/** D089 (the founder, 13 Dec 2026): Khelu's age band reads "3+" where the frozen mockups (D046, never edited) print "3 to 7".
+ *  Applied to a mockup's text like `withDeliveryDate`, so an approved comparison reads the build's words. */
+export function withAgeBand(text: string): string {
+  return text
+    .replace(/\bfor a 3 to 7 year old\b/g, "for a child aged 3+")
+    .replace(/\bFor a 3 to 7 year old\b/g, "For a child aged 3+")
+    .replace(/\ba 3 to 7 year old\b/g, "a child aged 3+")
+    .replace(/\b3 to 7 year olds\b/g, "children aged 3+")
+    .replace(/\b3 to 7 year old\b/g, "child aged 3+")
+    .replace(/\b([Aa])ges 3 to 7\b/g, "$1ges 3+")
+    .replace(/\b([Aa])ged 3 to 7\b/g, "$1ged 3+")
+    .replace(/\baged three to seven\b/g, "aged three and up");
+}
+
+/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. */
+export function withMockupFacts(text: string): string {
+  return withAgeBand(withDeliveryDate(text));
+}
+
 /** The toy's name as the frozen mockups print it (D046, Gate A) and as the store prints it since the founder's decision of
  *  24 Nov 2026 (D070 / C1, K-176; deviations.md V71): "Kheelu" became "Khelu" on the store, in every string a buyer sees
  *  there (the page, /thanks, the event page, the order email, the payment sheet). The mockups are never edited. */

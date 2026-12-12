@@ -191,7 +191,7 @@ describe("withoutHiddenSlots: one content string", () => {
     expect(withoutHiddenSlots(others)).toBe(others);
     expect(withoutHiddenSlots(`{price:mrp} (incl. of all taxes) ${token("F4 x")}`)).toBe("{price:mrp} (incl. of all taxes)");
     expect(withoutHiddenSlots(token("region"))).toBe(token("region"));
-    expect(withoutHiddenSlots("Ages 3 to 7")).toBe("Ages 3 to 7");
+    expect(withoutHiddenSlots("Ages 3+")).toBe("Ages 3+");
   });
 
   it("refuses a malformed slot instead of hiding it", () => {

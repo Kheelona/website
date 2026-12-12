@@ -13,7 +13,7 @@ import { jsonLdBlocks, jsonLdMismatches, revealOnMoneyInDocument } from "../../.
 import { APP_STORE, GOOGLE_PLAY, PAGE_FACTS, type FactEdit } from "../../../../test/e2e/support/page-facts";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
 import { withSellerFacts } from "../../../../test/e2e/support/seller-facts";
-import { mockupFold, mockupLinks, skeleton, words } from "../../../../test/support/mockup-compare";
+import { mockupFold, mockupLinks, readAgeBandAsBuilt, skeleton, words } from "../../../../test/support/mockup-compare";
 import { withFacts } from "../../../../test/support/mockup-facts";
 import { DEFAULT_OG } from "../organization";
 import { routeFor } from "../routes";
@@ -50,9 +50,12 @@ const V8: FactEdit = { at: ".kh-step__body", was: "Hold it for 3 seconds, until 
 
 /** The approved page: the mockup's <main> with V8, the founder's page facts and task 7.1b's age line applied, then task
  *  8b.1's claim fixes in a pass of their own, then task Q2.12's selling close in another, then D063 item 2: the help
- *  fold's contact line without the call (WhatsApp or email; task Q2.3; seller-facts.ts). */
-const APPROVED = withSellerFacts(
-  withFacts(withFacts(withFacts(MOCKUP, [...PAGE_FACTS.setup.edits, V8, ...COPY_FIXES.setup.edits]), CLAIM_FIXES.setup.edits), SELLING_CLOSES.setup.edits),
+ *  fold's contact line without the call (WhatsApp or email; task Q2.3; seller-facts.ts); last, fold 4's age band in
+ *  D089's words ("3+"; the frozen mockup prints "3 to 7"). */
+const APPROVED = readAgeBandAsBuilt(
+  withSellerFacts(
+    withFacts(withFacts(withFacts(MOCKUP, [...PAGE_FACTS.setup.edits, V8, ...COPY_FIXES.setup.edits]), CLAIM_FIXES.setup.edits), SELLING_CLOSES.setup.edits),
+  ),
 );
 
 const LABELS = ["hero-title", "before-title", "connect-title", "age-title", "button-title", "talk-title", "help-title", "close-title"];
@@ -146,7 +149,7 @@ describe("Setup: the folds of the approved page", () => {
     expect(items(MOCKUP).slice(1, 3)).toEqual(items(BUILT).slice(1, 3));
     const ageLine = (main: Element) => words(all(fold(main, "age-title"), "p")[2]);
     expect(ageLine(MOCKUP)).toBe(`Kheelu is made for children aged 3 to 7. ${COPY_FIXES.setup.mockup[0]}`);
-    expect(ageLine(BUILT)).toBe(`Kheelu is made for children aged 3 to 7. ${COPY_FIXES.setup.build[0]}`);
+    expect(ageLine(BUILT)).toBe(`Kheelu is made for children aged 3+. ${COPY_FIXES.setup.build[0]}`);
     const rest = (main: Element) => {
       const copy = main.cloneNode(true) as Element;
       const gone = [
@@ -351,7 +354,7 @@ describe("Setup: the wake-up button (D018; gate-a-open-items A10)", () => {
   it("never says “wake word”, “teach the hello” or a blanket “works offline” (claims §4.1; setup.md keyword rules)", () => {
     const text = words(BUILT);
     expect(text).not.toMatch(/wake[- ]?word|teach the hello|works offline|toddler/i);
-    expect(text).toMatch(/\b3 to 7\b/);
+    expect(text).toMatch(/\baged 3\+/);
   });
 
   it("shows the tummy unit, square and never wider than its crop, with the copy page's alt", () => {
@@ -446,6 +449,6 @@ describe("Setup: the founder's page facts and task 7.1b's age line for the pixel
     expect(selectors).toHaveLength(1);
     const found = BUILT.querySelectorAll(selectors[0]);
     expect(found).toHaveLength(1);
-    expect(words(found[0])).toBe(`Kheelu is made for children aged 3 to 7. ${COPY_FIXES.setup.build[0]}`);
+    expect(words(found[0])).toBe(`Kheelu is made for children aged 3+. ${COPY_FIXES.setup.build[0]}`);
   });
 });
