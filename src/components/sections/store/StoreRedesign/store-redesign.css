@@ -1,0 +1,429 @@
+/* The store redesign's one stylesheet (K-272, D081; the PR #81 demo's look: store-demo/store.css plus the footer, films and
+   product-card rules it took from the site's CSS). EXEMPT from no-off-token by ONE exact-path entry in
+   test/guards/token-exceptions.ts (EXEMPT_FILES), which cites D081: the demo's look (Glory and Instrument Sans, its
+   colours, radii and shadows) is not in the design-system tokens. Everything is scoped under `.ks-rd`, the root class
+   the store's first page and /thanks put on their content, so the event pages, the partner page and the not-found page
+   keep the design system's look untouched.
+   How it works: the DS components (Field, Checkbox, Alert, Card, the buttons, the header and footer) read semantic tokens
+   (--surface, --text, --cta, --font-body, --radius-*), so the look is mostly those tokens set again here; the rest is the
+   layout of the new pieces (ks-rd-*) and a few overrides where the DS's shape differs from the demo's (the 4 px press
+   shadow, the 2 px field edge). The header and footer sit outside <main>, so the same tokens are set on the body while it
+   holds a `.ks-rd` page (`body:has(.ks-rd)`, inside :is() so a browser without :has() skips that selector alone). The
+   page keeps its own fonts; the root layout's DS font preloads are untouched, and the redesigned routes preload the two faces below
+   themselves (RedesignFontPreloads: the gate's CLS fix). No filter on the LCP image (.ks-rd-prod__img): the gate's LCP fix. */
+
+/* Fonts: two faces, as the site has them (redesign/assets/css/site.css), self-hosted in public/redesign-fonts. Glory's
+   capitals are 8% shorter than the old heading face's, so it is scaled 108%; the fallbacks carry the faces' metrics so
+   nothing moves when the web fonts arrive. font-display: swap on both. */
+@font-face { font-family: "Glory"; src: url("/redesign-fonts/glory-var-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; size-adjust: 108%; }
+@font-face { font-family: "Instrument Sans"; src: url("/redesign-fonts/instrument-sans-var-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Glory Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"); font-weight: 100 900; size-adjust: 88%; ascent-override: 110.45%; descent-override: 27%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 100.48%; ascent-override: 96.54%; descent-override: 24.88%; line-gap-override: 0%; }
+
+/* Tokens */
+/* The phone's text inflation (Safari and Chrome on a phone enlarge text blocks on their own, `auto`) is off for the store: every size here is the
+   one written. This stylesheet is the store host's only (the marketing site is the redesign's own HTML). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+:is(.ks-rd, body:has(.ks-rd)) {
+  --surface: #f5f5f7;
+  --surface-raised: #fff;
+  --surface-band: #f5f5f7;
+  --text: #1d1d1f;
+  --text-muted: #5c5c62;
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.5);
+  --cta: #1d1d1f;
+  --on-cta: #fff;
+  --primary: #1d1d1f;
+  --on-primary: #fff;
+  --link: #0066cc;
+  --deep-blue: #1d1d1f;
+  --shadow-press: 0 0.5rem 1.5rem -0.625rem rgba(0, 0, 0, 0.45);
+  --radius-m: 1rem;
+  --radius-l: 1.75rem;
+  --radius-xl: 2.5rem;
+  --font-display: "Glory", "Glory Fallback", system-ui, -apple-system, sans-serif;
+  --font-body: "Instrument Sans", "Instrument Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rd-ink-3: #6e6e73;
+  --rd-line: rgba(0, 0, 0, 0.08);
+  --rd-green: #167a54;
+  --rd-butter: #fff1c4;
+  --rd-mint: #d8f2e7;
+  --rd-peach: #ffe6d3;
+  --rd-warm: #a24a0c;
+  --rd-danger: #b42318;
+  --rd-gutter: clamp(1.25rem, 5vw, 3rem);
+  --rd-max: 74rem;
+}
+body:has(.ks-rd) { background: var(--surface); color: var(--text); font-family: var(--font-body); }
+.ks-rd { color: var(--text); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.ks-rd *, .ks-rd *::before, .ks-rd *::after { box-sizing: border-box; }
+
+/* Chrome: the header is the demo's sticky translucent bar; the store footer keeps its words and links on the redesign's
+   surface. */
+body:has(.ks-rd) .ks-store-head { position: sticky; top: 0; z-index: 40; min-height: 4rem; border: 0; background: rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: saturate(180%) blur(1.25rem); backdrop-filter: saturate(180%) blur(1.25rem); box-shadow: 0 1px 0 var(--rd-line); }
+body:has(.ks-rd) .ks-store-head__in { min-height: 4rem; }
+body:has(.ks-rd) .ks-store-head__help { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+/* D081, the founder's answer of 12 December 2026 (K-272 round 4): the store legal block (the store footer's five policy links, the company
+   name, address, WhatsApp and email line, grievance officer and ©) is not shown on `/` and /thanks. The five policies stay reachable through the
+   kheelona.com footer's Help column (the same URLs), and the seller and grievance facts stay on kheelona.com /contact, /privacy, /refund, /shipping
+   and /terms. Hidden here and only here: StoreShell and its contract (store-layout.json, five links) are untouched, and the event pages and every other
+   store page, which carry no `.ks-rd`, keep the block. The payments line is not part of it and stays (the page's last line, above the bubble's clearance). */
+body:has(.ks-rd) .kh-footer { display: none; }
+body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+/* Where the kheelona.com footer card ends (on `/` and on /thanks), the payments line carries on in the card's last colour, so the card runs
+   into it with no band between. Its markup, content and order are untouched. */
+.ks-rd-foot ~ .ks-store-payments { background: #f7f3ee; }
+:is(.ks-rd, body:has(.ks-rd)) :where(h1, h2, h3, .kh-title) { font-family: var(--font-display); }
+
+/* Shared bits */
+.ks-rd-wrap { width: min(100% - 2 * var(--rd-gutter), var(--rd-max)); margin-inline: auto; }
+.ks-rd-eyebrow { margin: 0 0 0.25rem; font: 600 0.75rem/1.3 var(--font-body); color: var(--text-muted); }
+.ks-rd-h2 { margin: 0; font: 650 clamp(2.125rem, 4.8vw, 4.25rem)/1.03 var(--font-display); letter-spacing: -0.011em; text-wrap: balance; }
+.ks-rd-lead { margin: 1rem 0 0; max-width: 36rem; font: 400 clamp(1.125rem, 1.5vw, 1.35rem)/1.5 var(--font-body); color: var(--text-muted); text-wrap: pretty; }
+.ks-rd-mark { padding: 0 0.12em; border-radius: 0.375rem; background: linear-gradient(transparent 12%, var(--mk, #fff0b0) 12%, var(--mk, #fff0b0) 92%, transparent 92%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ks-rd-mark--mint { --mk: #cdeedd; }
+.ks-rd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 3.25rem; padding: 0 1.625rem; border: 0; border-radius: 999px; background: var(--text); color: #fff; font: 600 1rem/1 var(--font-body); text-decoration: none; box-shadow: var(--shadow-press); }
+.ks-rd-btn:hover { background: #000; }
+.ks-rd .kh-icon { font-size: 1em; }
+
+/* Layout of the first screen: on a phone the product is a compact strip above the checkout; from 900 px it sits beside it
+   and stays put. */
+.ks-rd-main { padding: 1rem 0 0; }
+.ks-rd-grid { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 900px) {
+  .ks-rd-main { padding-top: 2.5rem; }
+  .ks-rd-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; }
+  .ks-rd-prod { position: sticky; top: 5.5rem; }
+}
+
+/* What you are buying */
+.ks-rd-prod { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 1rem; border-radius: var(--radius-l); background: #fff; box-shadow: 0 0 0 1px var(--rd-line); }
+.ks-rd-prod__pic { position: relative; display: grid; place-items: center; border-radius: 1.25rem; background: radial-gradient(60% 60% at 50% 55%, #fff6ea, var(--surface)); aspect-ratio: 4 / 5; }
+.ks-rd-prod__img { width: 82%; height: auto; aspect-ratio: var(--kh-ratio); }
+.ks-rd-prod > * { min-width: 0; }
+.ks-rd-sticker { display: none; position: absolute; top: 7%; left: 7%; width: 6rem; height: 6rem; border-radius: 50%; place-content: center; text-align: center; background: #ffd466; color: var(--text); font: 600 0.8125rem/1.1 var(--font-display); box-shadow: 0 0.5rem 1rem -0.5rem rgba(0, 0, 0, 0.35); rotate: -8deg; }
+.ks-rd-sticker b { display: block; margin-top: 0.125rem; font: 700 1.25rem/1 var(--font-display); }
+.ks-rd-prod__title { margin: 0 0 0.375rem; font: 650 1.5rem/1.05 var(--font-display); letter-spacing: -0.01em; }
+.ks-rd-price { display: flex; align-items: baseline; gap: 0.625rem; margin: 0; }
+.ks-rd-price b { font: 650 1.75rem/1 var(--font-display); letter-spacing: -0.014em; }
+.ks-rd-price span { font-size: 0.875rem; color: var(--text-muted); }
+.ks-rd-split, .ks-rd-perks { display: none; }
+.ks-rd-later { margin: 0.25rem 0 0; font-size: 0.75rem; font-weight: 600; color: var(--rd-warm); }
+.ks-rd-fullline { margin: 0.5rem 0 0; font-size: 0.875rem; color: var(--text-muted); }
+.ks-rd-split { margin: 0.875rem 0 0; padding: 0; list-style: none; border-radius: 1rem; background: var(--surface); font-size: 0.9375rem; }
+.ks-rd-split li { display: flex; justify-content: space-between; padding: 0.625rem 1rem; }
+.ks-rd-split li + li { border-top: 1px solid var(--rd-line); }
+.ks-rd-perks { grid-column: 1 / -1; list-style: none; padding: 0; margin: 0; gap: 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
+.ks-rd-perks li { display: flex; gap: 0.625rem; }
+.ks-rd-perks li::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.0625rem; border-radius: 50%; background: #e3f6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23167a54' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 0.75rem no-repeat; }
+@media (min-width: 900px) {
+  /* One track that may shrink (`minmax(0, 1fr)`, not `1fr`, whose minimum is its widest child's min-content): the picture's own width
+     (the photo's intrinsic size) held the track open and pushed the text 30 to 60 px past the card at 900 to 1279 px. */
+  .ks-rd-prod { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: var(--radius-xl); }
+  .ks-rd-prod__pic { aspect-ratio: 16 / 11; border-radius: var(--radius-l); }
+  .ks-rd-prod__img { width: auto; height: 86%; }
+  .ks-rd-sticker { display: grid; }
+  .ks-rd-eyebrow { font-size: 0.875rem; }
+  .ks-rd-prod__title { margin-bottom: 0.75rem; font-size: clamp(2rem, 3.2vw, 2.75rem); }
+  .ks-rd-price b { font-size: clamp(2.5rem, 4vw, 3.25rem); }
+  .ks-rd-split { display: block; }
+  .ks-rd-perks { display: grid; }
+  .ks-rd-later { font-size: 0.8125rem; }
+}
+
+/* The checkout card and its step bar */
+.ks-rd-co { padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--radius-xl); background: #fff; box-shadow: 0 0 0 1px var(--rd-line), 0 2.5rem 5rem -3.125rem rgba(0, 0, 0, 0.35); outline: none; scroll-margin-top: 5rem; min-width: 0; }
+.ks-rd-steps { display: flex; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.ks-rd-steps li { flex: 1; display: flex; align-items: center; gap: 0.5rem; padding-top: 0.625rem; border-top: 0.1875rem solid var(--surface); font-size: 0.8125rem; font-weight: 600; color: var(--rd-ink-3); }
+.ks-rd-steps i { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.75rem; background: var(--surface); }
+.ks-rd-steps li.is-now { color: var(--text); border-color: var(--text); }
+.ks-rd-steps li.is-now i { background: var(--text); color: #fff; }
+.ks-rd-steps li.is-done { color: var(--rd-green); border-color: var(--rd-green); }
+.ks-rd-steps li.is-done i { background: var(--rd-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 0.75rem no-repeat; }
+.ks-rd-pane__title { margin: 0 0 0.5rem; font: 650 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.ks-rd-pane__lead { margin: 0 0 1.375rem; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
+
+/* The form, in the demo's shape: 1.0625rem text so iPhone Safari never zooms into a field */
+/* One track that may shrink (minmax(0, 1fr)): an implicit `auto` track takes its fields' min-content, and a text input's is its
+   intrinsic width (about 315 px), which made the phone step 35 px wider than a 320 px screen (the sideways wobble). */
+.ks-rd .ks-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.ks-rd .kh-field { max-width: none; min-width: 0; gap: 0.375rem; }
+.ks-rd .kh-field__input { min-width: 0; }
+.ks-rd .kh-field__label { font: 600 0.9375rem/1.3 var(--font-body); }
+.ks-rd .kh-field__input { min-height: 3.25rem; padding: 0 1rem; border: 1px solid rgba(0, 0, 0, 0.22); border-radius: 1rem; font: 400 1.0625rem/1.2 var(--font-body); }
+.ks-rd .kh-field__input:hover { border-color: rgba(0, 0, 0, 0.4); }
+.ks-rd .kh-field__input:focus-visible { outline: none; border-color: var(--text); box-shadow: 0 0 0 0.25rem rgba(29, 29, 31, 0.08); }
+.ks-rd .kh-field--error .kh-field__input { border-color: var(--rd-danger); }
+.ks-rd .kh-field__hint { font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); }
+.ks-rd .kh-field__error { font: 600 0.8125rem/1.4 var(--font-body); color: var(--rd-danger); }
+.ks-rd .ks-tel .kh-field__input { padding-left: 4.25rem; font-size: 1.25rem; letter-spacing: 0.04em; }
+.ks-rd .ks-tel__cc { left: 1rem; font-size: 1.0625rem; font-weight: 600; color: var(--text-muted); border-right-color: var(--rd-line); }
+.ks-rd .kh-select__input { padding-right: 2.5rem; }
+.ks-rd .kh-check__label { min-height: 0; padding: 0; font: 400 0.8125rem/1.45 var(--font-body); color: var(--text-muted); }
+.ks-rd .kh-check__label a { color: var(--link); }
+.ks-rd .kh-check__box { border-radius: 0.375rem; }
+.ks-rd .kh-btn { min-height: 3.5rem; margin-bottom: 0; border-width: 0; font: 600 1.0625rem/1 var(--font-body); }
+.ks-rd .kh-btn--cta:hover, .ks-rd .kh-btn--primary:hover { filter: none; background: #000; }
+.ks-rd .kh-btn--cta:active, .ks-rd .kh-btn--primary:active { transform: scale(0.99); box-shadow: var(--shadow-press); }
+.ks-rd .kh-btn--secondary { border: 1px solid rgba(0, 0, 0, 0.16); box-shadow: none; margin-bottom: 0; }
+.ks-rd .kh-btn--ghost { color: var(--link); }
+.ks-rd .kh-alert { border-radius: 1rem; }
+.ks-rd .ks-price { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--text-muted); }
+.ks-rd .ks-price a { color: var(--link); }
+.ks-pay-arrow { margin-left: 0.375rem; }
+/* The payment states in the demo's look (D081, round 3; the words are the live ones). Closed, would not open, provider error: a soft box, centred,
+   the first sentence bold on its own line, no icon. Still open: the banner's layout (icon and bold line) in a peach tint, then the two buttons. */
+.ks-pay-bad { display: block; max-width: none; padding: 1rem 1.125rem; border-radius: 1.125rem; background: #f5f5f7; text-align: center; line-height: 1.5; }
+.ks-pay-bad .kh-alert__icon { display: none; }
+.ks-pay-bad .kh-alert__content { justify-items: center; gap: 0.25rem; }
+.ks-pay-bad .kh-alert__title { font-weight: 700; }
+.ks-pay-bad .kh-alert__body p { margin: 0; }
+.ks-pay-open { max-width: none; align-items: center; padding: 0.875rem 1rem; border-radius: 1.125rem; background: #ffe6d3; }
+.ks-pay-open .kh-alert__icon { display: grid; place-items: center; box-sizing: border-box; width: 2.25rem; height: 2.25rem; margin: 0; border-radius: 50%; background: #1d1d1f; color: #fff; font-size: 1.125rem; }
+.ks-pay-open { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.75rem; text-align: left; }
+.ks-pay-open .kh-alert__content { display: contents; }
+.ks-pay-open .kh-alert__title { margin: 0; font-weight: 700; }
+.ks-pay-open .ks-inapp__action { grid-column: 1 / -1; justify-content: flex-start; margin: 0; }
+.ks-rd-checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.125rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--text-muted); }
+.ks-rd-checks li { display: flex; gap: 0.5rem; align-items: center; }
+.ks-rd-checks li::before { content: ""; flex: none; width: 1rem; height: 1rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23167a54' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 1rem no-repeat; }
+.ks-rd .ks-pay-beside { display: grid; gap: 0.75rem; }
+.ks-rd .kh-trustline { font-size: 0.8125rem; color: var(--text-muted); }
+.ks-rd .kh-trustline .kh-icon { color: var(--rd-green); }
+.ks-rd .ks-trust a { text-decoration-color: rgba(0, 0, 0, 0.25); }
+.ks-rd .ks-muted { color: var(--text-muted); }
+
+/* The pay bar keeps the DS buy bar's slot and behaviour; only its surface follows the page */
+.ks-rd .kh-buybar { border-top-color: var(--rd-line); }
+
+/* Questions and the agreement card */
+.ks-rd-below { margin-top: clamp(2.5rem, 6vw, 4rem); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.ks-rd .ks-faq { display: grid; gap: 1rem; }
+/* The demo's questions row: the heading beside the list from 900 px (the agreement card is no longer on this page). */
+@media (min-width: 900px) { .ks-rd .ks-faq { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; align-items: start; } }
+.ks-rd .ks-h2 { margin: 0; font: 650 clamp(1.3rem, 1.8vw, 1.6rem)/1.2 var(--font-display); letter-spacing: -0.005em; }
+/* The questions as the demo's one card with hairlines between (the DS draws a card per question) */
+.ks-rd .kh-faq { display: block; max-width: none; padding: 0.25rem 1.5rem; border-radius: var(--radius-l); background: #fff; box-shadow: 0 0 0 1px var(--rd-line); }
+.ks-rd .kh-faq__item { border: 0; border-radius: 0; background: transparent; }
+.ks-rd .kh-faq__item + .kh-faq__item { border-top: 1px solid var(--rd-line); }
+.ks-rd .kh-faq__q { padding-inline: 0; font: 600 1rem/1.35 var(--font-display); }
+.ks-rd .kh-faq__q:hover, .ks-rd .kh-faq__item[open] > .kh-faq__q:hover { border-radius: 0; background: transparent; color: #0a5bb5; }
+.ks-rd .kh-faq__a { padding-inline: 0; font-size: 0.9375rem; line-height: 1.5; max-width: none; }
+
+/* Films: a white band between the checkout and the questions */
+.ks-rd-films { margin-top: 2.5rem; padding: clamp(3rem, 7vw, 5.5rem) 0; background: #fff; box-shadow: 0 1px 0 var(--rd-line), 0 -1px 0 var(--rd-line); overflow-x: clip; }
+@media (min-width: 900px) { .ks-rd-films { margin-top: 3.5rem; } }
+.ks-rd-films__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; }
+.ks-rd-shead { max-width: 46rem; }
+.ks-rd-rail__nav { display: flex; align-items: center; gap: 0.5rem; }
+.ks-rd-rail__count { min-width: 3.75rem; margin-right: 0.25rem; font: 600 0.875rem/1 var(--font-body); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ks-rd-rail__btn { display: none; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--rd-line), 0 0.75rem 1.5rem -1rem rgba(0, 0, 0, 0.3); color: var(--text); cursor: pointer; transition: transform var(--duration-base) var(--ease-standard), opacity var(--duration-base) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .ks-rd-rail__btn { display: grid; } }
+.ks-rd-rail__btn:hover:not(:disabled) { transform: scale(1.08); }
+.ks-rd-rail__btn:disabled { opacity: 0.35; cursor: default; }
+.ks-rd-rail { overscroll-behavior-x: contain; display: flex; gap: 1.25rem; margin: 2.25rem calc(50% - 50vw) 0; padding: 0.5rem max(var(--rd-gutter), calc((100vw - var(--rd-max)) / 2)) 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--rd-gutter), calc((100vw - var(--rd-max)) / 2)); scrollbar-width: none; }
+.ks-rd-rail::-webkit-scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) { .ks-rd-rail { scroll-snap-type: none; } }
+.ks-rd-film { flex: none; width: clamp(13.5rem, 19vw, 16.25rem); scroll-snap-align: start; }
+@media (max-width: 899px) { .ks-rd-film { width: min(62vw, 16.25rem); } }
+.ks-rd-film__play { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; padding: 0; border-radius: 1.625rem; overflow: hidden; background: #eee; cursor: pointer; box-shadow: 0 1.5rem 2.5rem -2rem rgba(0, 0, 0, 0.5); transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-film__play:hover { transform: translateY(-0.375rem); box-shadow: 0 2.25rem 3rem -2rem rgba(0, 0, 0, 0.55); }
+.ks-rd-film__play img, .ks-rd-film__play video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ks-rd-film__play::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(0, 0, 0, 0.35)); }
+.ks-rd-film__len { position: absolute; z-index: 2; left: 0.875rem; bottom: 1.125rem; padding: 0.375rem 0.625rem; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font: 600 0.75rem/1 var(--font-body); color: var(--text); font-variant-numeric: tabular-nums; }
+.ks-rd-film__icon { position: absolute; z-index: 2; right: 0.875rem; bottom: 0.875rem; width: 2.875rem; height: 2.875rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.92); color: var(--text); transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-film__play:hover .ks-rd-film__icon { transform: scale(1.12); }
+.ks-rd-film h3 { margin: 1rem 0 0.25rem; font: 600 1.0625rem/1.3 var(--font-display); }
+.ks-rd-film p { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--text-muted); }
+.ks-rd-films__consent { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--rd-ink-3); }
+
+/* The films viewer: a full-screen <dialog>, vertical scroll-snap, one film per screen */
+html.reels-open { overflow: hidden; }
+.ks-rd-reels { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; overflow: hidden; --reels-strip: calc(3.875rem + env(safe-area-inset-bottom)); }
+.ks-rd-reels::backdrop { background: #000; }
+.ks-rd-reels__track { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.ks-rd-reels__track::-webkit-scrollbar { display: none; }
+.ks-rd-reels__slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; cursor: pointer; }
+.ks-rd-reels__poster, .ks-rd-reels__slide video { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--reels-strip)); object-fit: contain; background: #000; }
+.ks-rd-reels__slide video { z-index: 1; }
+.ks-rd-reels__cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--reels-strip); padding: 4rem max(1.25rem, calc((100% - 40rem) / 2)) 1.75rem; background: linear-gradient(transparent, rgba(0, 0, 0, 0.65)); pointer-events: none; }
+.ks-rd-reels__cap h3 { margin: 0; font: 650 1.375rem/1.15 var(--font-display); letter-spacing: -0.007em; }
+.ks-rd-reels__cap p { margin: 0.375rem 0 0; font-size: 0.9375rem; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
+.ks-rd-reels__bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 0.1875rem; background: rgba(255, 255, 255, 0.2); }
+.ks-rd-reels__bar b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.ks-rd-reels__slide.is-paused::after { content: ""; position: absolute; z-index: 2; left: 50%; top: calc((100% - var(--reels-strip)) / 2); width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; border-radius: 50%; background: rgba(0, 0, 0, 0.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M0 0l10 6-10 6z' fill='white'/%3E%3C/svg%3E") 56% 50% / 1.375rem no-repeat; pointer-events: none; }
+.ks-rd-reels__top { position: absolute; z-index: 4; top: 0; right: 0; left: 0; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; padding: calc(0.875rem + env(safe-area-inset-top)) 0.875rem 0.875rem; background: linear-gradient(rgba(0, 0, 0, 0.45), transparent); pointer-events: none; }
+.ks-rd-reels__top > * { pointer-events: auto; }
+.ks-rd-reels__count { margin-right: auto; padding-left: 0.375rem; font: 600 0.875rem/1 var(--font-body); color: rgba(255, 255, 255, 0.85); font-variant-numeric: tabular-nums; }
+.ks-rd-reels__btn { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 1.25rem; cursor: pointer; }
+.ks-rd-reels__btn:hover { background: rgba(255, 255, 255, 0.28); }
+.ks-rd-reels__btn[aria-pressed="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; top: 50%; height: 0.125rem; border-radius: 1px; background: currentColor; rotate: -45deg; }
+.ks-rd-reels__nav { position: absolute; z-index: 4; right: 1.25rem; top: 50%; translate: 0 -50%; display: none; flex-direction: column; gap: 0.75rem; }
+@media (hover: hover) and (pointer: fine) { .ks-rd-reels__nav { display: flex; } }
+.ks-rd-reels__hint { position: absolute; z-index: 4; left: 50%; top: calc(4.5rem + env(safe-area-inset-top)); translate: -50% 0; margin: 0; padding: 0.625rem 1rem; border-radius: 999px; background: rgba(0, 0, 0, 0.5); font: 600 0.875rem/1 var(--font-body); white-space: nowrap; pointer-events: none; }
+.ks-rd-reels__hint span { display: inline-block; margin-right: 0.25rem; }
+.ks-rd-reels__hint.is-gone { visibility: hidden; }
+.ks-rd-reels__cta { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--reels-strip); display: flex; align-items: flex-start; gap: 0.875rem; padding: 0.5rem max(1.25rem, calc((100% - 40rem) / 2)) 0; pointer-events: none; }
+.ks-rd-reels__order { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); color: #fff; font: 600 0.875rem/1 var(--font-body); text-decoration: none; white-space: nowrap; pointer-events: auto; }
+.ks-rd-reels__order:hover { background: rgba(255, 255, 255, 0.28); }
+.ks-rd-reels__order:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ks-rd-reels.is-end .ks-rd-reels__order, .ks-rd-reels.is-end .ks-rd-reels__order:hover { background: #fff; box-shadow: none; color: #111; }
+.ks-rd-reels__price { display: flex; align-items: center; min-height: 2.75rem; margin: 0; font: 500 0.75rem/1.35 var(--font-body); color: rgba(255, 255, 255, 0.9); visibility: hidden; }
+.ks-rd-reels.is-end .ks-rd-reels__price { visibility: visible; }
+.ks-rd-reels.is-end:not(.is-last) .ks-rd-reels__hint, .ks-rd-reels.is-end:not(.is-last) .ks-rd-reels__hint.is-gone { visibility: visible; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .ks-rd-reels { --reels-strip: 0px; }
+  .ks-rd-reels__cta { left: auto; right: 0; height: auto; padding: 0 1.25rem 1rem; align-items: flex-end; bottom: 0; top: auto; }
+}
+
+/* The kheelona.com footer, without the brain line (redesign/assets/css/site.css, "16 · Footer", and the touch override at the foot
+   of the file): the same rules, the same values, at rest. What the site animates is still here: the wave is drawn at t = 0 by the
+   server, the bubbles do not drift, the letters are in place (no entrance). The bubbles use the touch rule everywhere, a radial
+   mask where the site blurs (nothing on this page uses a CSS filter: one delayed the first frame at the gate). Only transform
+   moves, on hover, with the DS tokens; reduced motion switches it off below. */
+.ks-rd-foot { position: relative; padding-top: 1.5rem; background: var(--surface); font-size: 0.875rem; color: var(--text-muted); }
+.ks-rd-foot__card { position: relative; z-index: 2; overflow: hidden; border-radius: 2.5rem 2.5rem 0 0; background: linear-gradient(#fdfbf7, #f7f3ee); box-shadow: 0 -1px 0 var(--rd-line); padding-top: 4rem; }
+.ks-rd-foot__wave { position: absolute; left: 0; top: 0.75rem; width: 100%; height: 3.75rem; fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; pointer-events: none; }
+.ks-rd-foot__wave path:nth-child(1) { stroke: #f59ab8; }
+.ks-rd-foot__wave path:nth-child(2) { stroke: #f7b98b; }
+.ks-rd-foot__wave path:nth-child(3) { stroke: #f2cf72; }
+.ks-rd-foot__wave path:nth-child(4) { stroke: #8fd3c1; }
+.ks-rd-foot__wave path:nth-child(5) { stroke: #8ec5f0; }
+.ks-rd-foot__wave path:nth-child(6) { stroke: #b9a6f5; }
+.ks-rd-foot__bubbles i { position: absolute; border-radius: 50%; opacity: 0.55; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
+.ks-rd-foot__bubbles i:nth-child(1) { left: 6%; top: 20%; width: 16rem; height: 16rem; background: #fde4ee; }
+.ks-rd-foot__bubbles i:nth-child(2) { right: 8%; top: 8%; width: 18rem; height: 18rem; background: #dcedfc; }
+.ks-rd-foot__bubbles i:nth-child(3) { left: 40%; top: 45%; width: 14rem; height: 14rem; background: #fff1c4; }
+.ks-rd-foot__bubbles i:nth-child(4) { right: 30%; bottom: 0; width: 15rem; height: 15rem; background: #d8f2e7; }
+.ks-rd-foot__bubbles i:nth-child(5) { left: 18%; bottom: -4rem; width: 13rem; height: 13rem; background: #ebe4fd; }
+.ks-rd-foot__in { position: relative; display: grid; gap: 2.5rem; padding-top: 1.5rem; }
+.ks-rd-foot__logo { height: 2.25rem; width: auto; }
+.ks-rd-foot__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; }
+.ks-rd-foot .ks-rd-btn { white-space: nowrap; cursor: pointer; }
+.ks-rd-foot__arrow { transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot .ks-rd-btn:hover .ks-rd-foot__arrow { transform: translateX(0.25rem); }
+.ks-rd-foot__price { margin: 0; font-size: 0.8125rem; color: var(--text-muted); }
+.ks-rd-foot__cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ks-rd-foot__label { margin: 0 0 0.375rem; font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rd-ink-3); }
+.ks-rd-foot ul { list-style: none; padding: 0; margin: 0; }
+.ks-rd-foot__cols a { display: inline-flex; min-height: 2.375rem; align-items: center; text-decoration: none; color: var(--text); font-size: 0.9375rem; background: linear-gradient(90deg, #f59ab8, #f2cf72, #8fd3c1, #8ec5f0) left 82% / 0 2px no-repeat; transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot__cols a:hover { background-size: 100% 2px; transform: translateX(0.25rem); }
+.ks-rd-foot__word { position: relative; display: flex; justify-content: center; margin: 2.5rem 0 -0.16em; font: 700 clamp(4.5rem, 19vw, 19rem)/0.8 var(--font-display); letter-spacing: -0.019em; user-select: none;
+  background: linear-gradient(100deg, #f59ab8, #f7b98b, #f2cf72, #8fd3c1, #8ec5f0, #b9a6f5, #f59ab8) 0% 50% / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.9; }
+.ks-rd-foot__word span { display: inline-block; transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot__word span:hover { transform: translateY(-0.08em) rotate(-3deg); }
+@media (min-width: 900px) { .ks-rd-foot__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 4rem; } }
+@media (max-width: 899px) {
+  .ks-rd-foot { padding-top: 1rem; }
+  .ks-rd-foot__card { border-radius: 1.75rem 1.75rem 0 0; padding-top: 3.25rem; }
+  .ks-rd-foot__in { text-align: center; justify-items: center; }
+  .ks-rd-foot__cta { justify-content: center; }
+  .ks-rd-foot__cols { text-align: left; width: 100%; gap: 1rem; }
+}
+
+/* /thanks from 900 px: the product card beside the card, as on the store page (D081, round 3). Below 900 px it is not shown (and its picture is lazy). */
+.ks-rd-prod--aside { display: none; }
+@media (min-width: 900px) {
+  .ks-rd .ks-thanks { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; align-items: start; width: min(100% - 2 * var(--rd-gutter), var(--rd-max)); margin-inline: auto; padding-inline: 0; }
+  .ks-rd .ks-thanks .ks-rd-prod--aside { display: grid; }
+  .ks-rd .ks-thanks .ks-thanks__col { max-width: none; margin-inline: 0; }
+}
+
+/* /thanks in the same look: the banner, the step bar at 3, the details and the done state */
+.ks-rd .ks-thanks { padding-block: 1rem 2rem; }
+.ks-rd .ks-thanks__col { gap: 1.5rem; max-width: 44rem; }
+.ks-rd .ks-thanks__eyebrow { color: var(--rd-green); font-size: 0.75rem; }
+.ks-rd p.ks-thanks__intro { margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty; }
+.ks-rd p.ks-thanks__lede { color: var(--text); font-size: 0.9375rem; line-height: 1.45; }
+.ks-rd .ks-h2 { margin: 0 0 0.5rem; }
+.ks-rd .kh-heading__title { margin: 0; font: 650 1.25rem/1.2 var(--font-display); letter-spacing: -0.005em; }
+.ks-rd-paid { display: flex; gap: 0.75rem; align-items: center; margin: 0 0 1.5rem; padding: 0.875rem 1rem; border-radius: 1.125rem; background: var(--rd-mint); font-size: 0.9375rem; line-height: 1.35; }
+.ks-rd-paid b { display: block; }
+.ks-rd-paid__tick { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--rd-green); color: #fff; font-size: 1.125rem; }
+.ks-rd-paid__meta { display: block; font-size: 0.8125rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.ks-rd-done__badge { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem; border-radius: 50%; background: var(--rd-green); color: #fff; font-size: 1.625rem; }
+@keyframes ks-rd-pop { from { transform: scale(0.4); opacity: 0; } }
+.ks-rd-done__badge { animation: ks-rd-pop var(--duration-enter) var(--ease-bounce) both; }
+.ks-rd .ks-order { margin: 0 0 1.25rem; border-radius: 1.125rem; box-shadow: none; background: var(--surface); border-color: transparent; }
+/* The card title is the DS card's `h2.kh-card__title` (24 px), not a `.kh-title`: both are matched. */
+.ks-rd .ks-order :is(.kh-title, .kh-card__title) { font: 600 1rem/1.3 var(--font-display); }
+/* Inside the card (the confirming state) the box has 16 px above it at every width, so it never touches the paragraph above (round 5b); its 20 px below is the rule above. */
+.ks-rd .ks-rd-co .ks-order { margin-top: 1rem; }
+.ks-rd .ks-addr { gap: 1rem; }
+.ks-rd .ks-addr .kh-btn--block { display: flex; width: 100%; }
+/* The demo's grids (from 560 px): the name beside the email, the PIN code, the city and the state in one row */
+.ks-rd-grid2, .ks-rd-grid3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; } /* start: a field with a hint under it must not stretch its neighbour (the name input beside the email) */
+@media (min-width: 560px) { .ks-rd-grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ks-rd-grid3 { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr); } }
+/* The child's age: six chips in a fieldset, the demo's (a radio hidden, its label the chip) */
+.ks-age { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ks-age__legend { display: block; margin: 0 0 0.375rem; padding: 0; font: 600 0.9375rem/1.3 var(--font-body); }
+.ks-age__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ks-age__chip { margin: 0; }
+.ks-age__chip input { position: absolute; opacity: 0; pointer-events: none; }
+.ks-age__chip span { display: grid; place-items: center; min-width: 3rem; min-height: 2.875rem; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.16); font-weight: 600; cursor: pointer; }
+.ks-age__chip input:checked + span { background: var(--text); border-color: var(--text); color: #fff; }
+.ks-age__chip input:focus-visible + span { outline: 0.1875rem solid #0a6ee8; outline-offset: 0.125rem; }
+.ks-age--error .ks-age__chip span { border-color: var(--rd-danger); }
+.ks-age__hint, .ks-age__error { margin: 0.375rem 0 0; }
+/* The done screen: the demo's summary card, and its two buttons */
+.ks-rd-sum { margin: 0 0 1.5rem; border-radius: 1.125rem; background: var(--surface); font-size: 0.9375rem; }
+.ks-rd-sum div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.75rem 1rem; }
+.ks-rd-sum div + div { border-top: 1px solid var(--rd-line); }
+.ks-rd-sum dt { color: var(--text-muted); }
+.ks-rd-sum dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ks-rd-sum dd small { display: block; font-size: inherit; font-weight: 400; }
+.ks-rd-done__row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.ks-rd-done__row > * { flex: 1 1 12rem; }
+.ks-rd .ks-addr__email { gap: 0.25rem; }
+.ks-rd .ks-addr__email p { margin: 0; }
+.ks-rd .ks-addr__email .kh-field__label { font: 600 0.9375rem/1.3 var(--font-body); }
+.ks-rd .ks-addr__saved { border-radius: 1.125rem; box-shadow: none; background: var(--surface); border-color: transparent; }
+
+/* ROUND 4 (K-272, the founder on a phone, 12 December 2026): below 900 px everything around and under the card on /thanks is at the store card's
+   scale (body 15 px, secondary text 13 to 14 px, section headings at most 20 px, tighter spacing); the pre-order card itself is as it was.
+   A: "What happens next", "Your order" and the link-needed and cannot-open heads. C: the kheelona.com footer's column links on both pages. */
+@media (max-width: 899px) {
+  .ks-rd .ks-thanks__col > :not(.ks-rd-co) { font-size: 0.9375rem; line-height: 1.5; }
+  .ks-rd .ks-thanks__col { gap: 1rem; }
+  .ks-rd .ks-thanks { padding-block: 0.5rem 1rem; }
+  /* What happens next: heading, then three rows of a small numbered circle beside the title with the text under it */
+  .ks-rd .ks-thanks__col > section[aria-labelledby="next-title"] .ks-h2 { margin: 0 0 0.625rem; font: 650 1.125rem/1.25 var(--font-display); }
+  .ks-rd .ks-thanks__steps { gap: 0.75rem; }
+  .ks-rd .ks-thanks__steps .kh-step { grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.625rem; row-gap: 0.125rem; align-items: center; }
+  .ks-rd .ks-thanks__steps .kh-step__num { grid-row: 1 / span 2; align-self: start; width: 1.75rem; height: 1.75rem; margin: 0; font-size: 1.125rem; }
+  .ks-rd .ks-thanks__steps .kh-step__title { grid-column: 2; font: 600 0.9375rem/1.3 var(--font-body); }
+  .ks-rd .ks-thanks__steps .kh-step__body { grid-column: 2; font-size: 0.8125rem; line-height: 1.4; }
+  /* Your order: label and value in rows like the done screen's table, small padding, thin separators */
+  .ks-rd .ks-thanks .ks-order { margin: 0; padding: 0.75rem 0.875rem; gap: 0.125rem; }
+  .ks-rd .ks-thanks .ks-order :is(.kh-title, .kh-card__title) { font: 650 1.125rem/1.25 var(--font-display); }
+  .ks-rd .ks-thanks .ks-order__rows > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.5rem; /* 6rem (round 5b: at 360 px the due amount took three lines in 7.5rem; "Order number" needs 92 px, so it stays on one line) */ padding-block: 0.375rem; font-size: 0.875rem; line-height: 1.4; }
+  .ks-rd .ks-thanks .ks-order__rows dt { font-size: 0.875rem; }
+  .ks-rd .ks-thanks .ks-order__rows dd { font-size: 0.875rem; font-weight: 600; text-align: left; margin-left: 0; }
+  /* The link-needed head and the cannot-open panel: a heading at most 20 px and a 15 px lede */
+  .ks-rd .ks-thanks__col > section .kh-heading__title, .ks-rd .kh-section:not(.ks-thanks) .kh-heading__title { font: 650 1.25rem/1.25 var(--font-display); }
+  .ks-rd .ks-thanks__col > section .ks-thanks__lede, .ks-rd .kh-section:not(.ks-thanks) .kh-heading__lead { font-size: 0.9375rem; line-height: 1.5; }
+  /* The kheelona.com footer's links: 14 px, regular weight, rows about 8 px apart, each a tap target of at least 28 px */
+  .ks-rd-foot__cols a { min-height: 0; padding-block: 0.25rem; font: 400 0.875rem/1.25rem var(--font-body); }
+}
+
+/* ROUND 5 (K-272, D081; the founder: "your order details as well is way too big", 12 December 2026), below 900 px only; the desktop rules above are unchanged.
+   1. The done screen's summary table at the "Your order" box's scale: 14 px labels and values, 13 px grey notes under the value, a narrower label column
+      (5.5rem; "Before delivery" may take two lines), tighter rows, the thin separators and the rounded grey box kept.
+   2. The "Your order" box inside the card (the confirming state) has about 16 px above and below it again: round 4's `margin: 0` for the box under the card
+      left it touching the paragraph above and the heading below; the card's blocks carry no margins of their own, so these are the visible gaps. */
+@media (max-width: 899px) {
+  .ks-rd-sum { margin-bottom: 1.25rem; font-size: 0.875rem; line-height: 1.35; }
+  .ks-rd-sum div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.4375rem 0.875rem; }
+  .ks-rd-sum dt { font-size: 0.875rem; }
+  .ks-rd-sum dd { font-size: 0.875rem; font-weight: 600; }
+  .ks-rd-sum dd small { font-size: 0.8125rem; line-height: 1.3; font-weight: 400; color: var(--text-muted); }
+  .ks-rd .ks-rd-co .ks-order { margin-block: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-rd-done__badge { animation: none; }
+  .ks-rd-film__play, .ks-rd-film__icon, .ks-rd-rail__btn { transition: none; }
+  .ks-rd-foot__arrow, .ks-rd-foot__cols a, .ks-rd-foot__word span { transition: none; }
+}

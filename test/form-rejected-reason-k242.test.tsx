@@ -1,21 +1,25 @@
 import { act, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PreorderForm } from "@/features/preorder/components/PreorderForm";
-import { emailRefusal, normaliseEmail, validateContact, type ContactInput } from "@/features/preorder/lib/validate";
+import { AddressForm } from "@/features/preorder/components/AddressForm";
+import { emailRefusal, normaliseEmail, validateContact, validateDetails, type ContactInput } from "@/features/preorder/lib/validate";
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /**
  * D079 (K-242): when the store form refuses the email address, `preorder_form_rejected` also says WHY, as one of four
  * fixed codes in a new `email_reason` property, so the pulse can tell a typo from a phone quirk. The code, never the
  * typed value or any part of it. Same two destinations as before (GA4 and PostHog through the dispatcher), never Meta.
+ * Since D081 (K-272, Q6) the email is typed on /thanks, so the form that can refuse it, and report the code, is the
+ * details step (AddressForm), with `tier` = the order's tier; the phone step (PreorderForm) has no email field and never
+ * sends an `email_reason` (test/k272-phone-step.test.tsx).
  *
  * Two halves. Pure: `emailRefusal` returns the code, and the message the parent reads for that code is still the line
- * D078 approved. Real: the real PreorderForm against spies on window.gtag, window.fbq and the PostHog instance, the
- * instruments of test/checkout-events.test.tsx; no network, no payment. The frozen PreorderForm.test.tsx and the checkout
- * tests take literal-only patches, so these assertions live in a new file. Every expectation is a literal written from
- * output/2026-W47/engineering/K242-spec.md ("Codes (exact)"), never computed by the code under test. All data is
- * made up (example.com addresses, "Priya").
+ * D078 approved, from `validateContact` (the old full form, still accepted by the route) and `validateDetails` (the
+ * details step). Real: the real AddressForm against spies on window.gtag, window.fbq and the PostHog instance, the
+ * instruments of test/checkout-events.test.tsx; no network. The frozen AddressForm.test.tsx takes a reviewed patch, so
+ * these assertions live in a new file. Every expectation is a literal written from
+ * output/2026-W47/engineering/K242-spec.md ("Codes (exact)"), never computed by the code under test. All data is made up
+ * (example.com addresses, "Priya").
  */
 
 const EMPTY = "We need an email address, so we can send your confirmation.";
@@ -30,6 +34,7 @@ const LINE: Record<Code, string> = { email_empty: EMPTY, email_space: SPACE, ema
 
 const GOOD: ContactInput = { parentName: "Priya Menon", phone: "9187546483", email: "priya@example.com", childAge: "3", accepted: true };
 const withEmail = (email: string): ContactInput => ({ ...GOOD, email });
+const detailsWith = (email: string) => ({ parentName: "Priya Menon", childAge: "3", email });
 
 /* ── Pure: the code, and the unchanged line behind it ─────────────────────────────────────── */
 
@@ -77,6 +82,19 @@ describe("emailRefusal: why an address is refused, as a fixed code (D079)", () =
     expect(validateContact(withEmail(value)).email).toBeUndefined();
   });
 
+  it.each(REFUSED)("validateDetails (needEmail) shows the same approved line for %j: %s (D081)", (value, code) => {
+    expect(validateDetails(detailsWith(value), true).email).toBe(LINE[code]);
+  });
+
+  it.each(ACCEPTED)("validateDetails has no email error for %j", (value) => {
+    expect(validateDetails(detailsWith(value), true).email).toBeUndefined();
+  });
+
+  it("validateDetails does not ask for the email once the order has one, and still refuses a bad one that was sent", () => {
+    expect(validateDetails(detailsWith(""), false).email).toBeUndefined();
+    expect(validateDetails(detailsWith("priya@example"), false).email).toBe(CHECK);
+  });
+
   it("the four lines are the four D078 lines, word for word", () => {
     expect(Object.values(LINE)).toEqual([
       "We need an email address, so we can send your confirmation.",
@@ -87,7 +105,7 @@ describe("emailRefusal: why an address is refused, as a fixed code (D079)", () =
   });
 });
 
-/* ── Real: the form's own emissions ───────────────────────────────────────────────────────── */
+/* ── Real: the details form's own emissions ───────────────────────────────────────────────── */
 
 type Emission = { to: "ga4" | "posthog-browser"; name: string; params: Record<string, unknown> };
 
@@ -134,18 +152,26 @@ afterEach(() => {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-async function fill(container: HTMLElement, user: User, values: { phone?: string; email?: string; accepted?: boolean }) {
+/** Fill the details step as a parent would; `address: false` leaves the address empty, `name: ""` the name. */
+async function fill(container: HTMLElement, user: User, values: { email?: string; name?: string; address?: boolean }) {
   const type = (name: string, value: string) => user.type(container.querySelector(`[name="${name}"]`)!, value);
-  await type("parentName", "Priya Menon");
-  if (values.phone) await type("phone", values.phone);
   if (values.email) await type("email", values.email);
+  if (values.name !== "") await type("parentName", values.name ?? "Priya Menon");
   await type("childAge", "3");
-  if (values.accepted !== false) await user.click(container.querySelector('[name="accepted"]')!);
+  if (values.address !== false) {
+    await type("line1", "12 Test Road");
+    await type("pincode", "560076");
+    await type("city", "Bengaluru");
+    await user.selectOptions(container.querySelector('[name="state"]')!, "Karnataka");
+  }
 }
 
 const submitButton = (container: HTMLElement) => container.querySelector('button[type="submit"]')!;
 const rejections = () => emitted.filter((e) => e.name === "preorder_form_rejected");
-const render_ = () => render(<PreorderForm tier="launch" amountLabel="₹499" />).container;
+const renderForm = (tier = "launch") =>
+  render(
+    <AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier={tier} phone="9876543210" existing={null} details={{ parentName: "", childAge: "", email: "" }} />,
+  ).container;
 
 /** A typed value as a test title, with anything that is not plain ASCII written out, so an invisible character is legible. */
 const show = (typed: string) => JSON.stringify(typed).replace(/[^\x20-\x7E]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0"));
@@ -161,11 +187,11 @@ const TYPED: ReadonlyArray<readonly [Code, string]> = [
   ["email_format", "priya@example..com"],
 ];
 
-describe("PreorderForm reports the reason an email was refused, and only the reason", () => {
+describe("AddressForm reports the reason an email was refused, and only the reason (Q6)", () => {
   it.each(TYPED.map(([code, typed]) => ({ code, typed, shown: show(typed) })))("$code for $shown: GA4 and PostHog get exactly { tier, fields, email_reason }", async ({ code, typed }) => {
     const user = userEvent.setup();
-    const container = render_();
-    await fill(container, user, { phone: "9187546483", email: typed });
+    const container = renderForm();
+    await fill(container, user, { email: typed });
     await user.click(submitButton(container));
 
     expect(rejections().map((e) => [e.to, e.name, e.params])).toEqual([
@@ -179,66 +205,75 @@ describe("PreorderForm reports the reason an email was refused, and only the rea
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("an empty submit names every field as before, plus email_reason email_empty", async () => {
-    const container = render_();
+  it("the tier is the order's, not the page's", async () => {
+    const user = userEvent.setup();
+    const container = renderForm("blr-aug");
+    await fill(container, user, { email: "priya@example" });
+    await user.click(submitButton(container));
+    expect(rejections().map((e) => e.params.tier)).toEqual(["blr-aug", "blr-aug"]);
+  });
+
+  it("an empty save names every field the form asks, in the validators' order, plus email_reason email_empty", async () => {
+    const container = renderForm();
     await act(async () => {
       container.querySelector("form")!.requestSubmit();
     });
+    const fields = "parentName,childAge,email,line1,city,state,pincode";
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted", email_reason: "email_empty" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "parentName,phone,email,childAge,accepted", email_reason: "email_empty" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields, email_reason: "email_empty" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields, email_reason: "email_empty" }],
     ]);
     expect(fbqCalls).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("the email and another field refused together: fields lists both, in form order, with the reason", async () => {
+  it("the email and another field refused together: fields lists both, with the reason", async () => {
     const user = userEvent.setup();
-    const container = render_();
-    await fill(container, user, { phone: "12345", email: "priya@example", accepted: false });
+    const container = renderForm();
+    await fill(container, user, { email: "priya@example", name: "" });
     await user.click(submitButton(container));
     expect(rejections().map((e) => [e.to, e.params])).toEqual([
-      ["ga4", { tier: "launch", fields: "phone,email,accepted", email_reason: "email_format" }],
-      ["posthog-browser", { tier: "launch", fields: "phone,email,accepted", email_reason: "email_format" }],
+      ["ga4", { tier: "launch", fields: "parentName,email", email_reason: "email_format" }],
+      ["posthog-browser", { tier: "launch", fields: "parentName,email", email_reason: "email_format" }],
     ]);
   });
 
-  it("no email_reason when the email is fine: a refused phone sends exactly the keys tier and fields", async () => {
+  it("no email_reason when the email is fine: a refused name sends exactly the keys tier and fields", async () => {
     const user = userEvent.setup();
-    const container = render_();
-    await fill(container, user, { phone: "12345", email: "priya@example.com" });
+    const container = renderForm();
+    await fill(container, user, { email: "priya@example.com", name: "" });
     await user.click(submitButton(container));
     expect(rejections().map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "parentName" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "parentName" }],
     ]);
     for (const e of rejections()) expect(Object.keys(e.params)).toEqual(["tier", "fields"]);
     expect(JSON.stringify(emitted)).not.toContain("email_reason");
     expect(fbqCalls).toEqual([]);
   });
 
-  it("a valid submit reports no rejection", async () => {
+  it("a valid save reports no rejection", async () => {
     fetchMock.mockImplementation(async (url: string) => {
-      if (url === "/api/preorder/create-order") return new Response(JSON.stringify({ message: "stop here" }), { status: 400 });
+      if (url === "/api/preorder/address") return new Response(JSON.stringify({ message: "stop here" }), { status: 400 });
       throw new Error(`unexpected request to ${url}`);
     });
     const user = userEvent.setup();
-    const container = render_();
-    await fill(container, user, { phone: "9187546483", email: "Priya@Example.com." });
+    const container = renderForm();
+    await fill(container, user, { email: "Priya@Example.com." });
     await user.click(submitButton(container));
     expect(emitted.map((e) => e.name)).not.toContain("preorder_form_rejected");
     expect(JSON.stringify(emitted)).not.toContain("email_reason");
   });
 });
 
-describe("PreorderForm never sends the typed email, or any part of it, in a rejection", () => {
+describe("AddressForm never sends the typed email, or any part of it, in a rejection", () => {
   const parts = (typed: string) => typed.split(/[@.\s]+/).filter((p) => p.length >= 3);
 
   const visible = TYPED.filter(([, typed]) => typed.replace(/\u200B/g, "") !== "").map(([code, typed]) => ({ code, typed, shown: show(typed) }));
   it.each(visible)("$code for $shown: the typed value and its parts are nowhere in what is emitted", async ({ code, typed }) => {
     const user = userEvent.setup();
-    const container = render_();
-    await fill(container, user, { phone: "9187546483", email: typed });
+    const container = renderForm();
+    await fill(container, user, { email: typed });
     await user.click(submitButton(container));
 
     expect(rejections()).toHaveLength(2);
@@ -246,8 +281,8 @@ describe("PreorderForm never sends the typed email, or any part of it, in a reje
     expect(everything).not.toContain(typed.toLowerCase());
     expect(everything).not.toContain(typed.toLowerCase().replace(/\s+/g, ""));
     for (const part of parts(typed)) expect(everything, `the part ${JSON.stringify(part)} leaked`).not.toContain(part.toLowerCase());
-    // Names and the lowest-risk parts of the made-up parent do not leave either.
-    expect(everything).not.toMatch(/priya|menon|9187546483/);
+    // Names, the address and the child's age of the made-up parent do not leave either.
+    expect(everything).not.toMatch(/priya|menon|test road|560076|bengaluru/);
     // The only new value is one of the four codes.
     for (const e of rejections()) expect(CODES).toContain(e.params.email_reason);
     expect(rejections().every((e) => e.params.email_reason === code)).toBe(true);
@@ -257,10 +292,11 @@ describe("PreorderForm never sends the typed email, or any part of it, in a reje
     const seen = new Set<unknown>();
     for (const [, typed] of TYPED) {
       emitted = [];
-      sessionStorage.clear(); // the form keeps a draft of what was typed, per tab; each case starts from an empty one
       const user = userEvent.setup();
-      const { container, unmount } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-      await fill(container, user, { phone: "9187546483", email: typed });
+      const { container, unmount } = render(
+        <AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" existing={null} details={{ parentName: "", childAge: "", email: "" }} />,
+      );
+      await fill(container, user, { email: typed });
       await user.click(submitButton(container));
       for (const e of rejections()) seen.add(e.params.email_reason);
       unmount();

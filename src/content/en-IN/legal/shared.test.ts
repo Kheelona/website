@@ -18,8 +18,8 @@ import { legalTemplateCopy } from "./shared";
 const PAGES = ["privacy", "terms", "refund", "shipping"] as const;
 /** The founder's "Last updated" date per page (D055 item 8): 14 October 2026 on three, and on /privacy 13 November 2026,
  *  the day he approved the OpenAI wording (D069), moved to 8 December 2026 for the email refusal code sentence (D079,
- *  K-242; proposed, pending the founder's sign-off). */
-const UPDATED_ON = { privacy: "8 December 2026", terms: "14 October 2026", refund: "14 October 2026", shipping: "14 October 2026" } as const;
+ *  K-242) and to 12 December 2026 for the store redesign's sentences (D081, K-272; both proposed, pending the founder's sign-off). */
+const UPDATED_ON = { privacy: "12 December 2026", terms: "12 December 2026", refund: "14 October 2026", shipping: "14 October 2026" } as const;
 const text = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
 
 describe("the legal template's shared words", () => {

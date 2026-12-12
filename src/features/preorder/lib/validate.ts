@@ -132,6 +132,45 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
   return errors;
 }
 
+/** PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December): before the payment the store asks for the WhatsApp
+ *  number and nothing else. There is NO tick: the parent accepts the pre-order terms and the refund policy by paying, as the
+ *  line under the button says ("By paying you accept…"), and the server records the time of that press (create-order). The
+ *  email, the name, the child's age and the address come after paying, on /thanks. The message is the live one, word for word. */
+export type PhoneStartInput = Pick<ContactInput, "phone">;
+
+export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
+  const errors: FieldErrors<PhoneStartInput> = {};
+  if (!normalisePhone(input.phone)) {
+    errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
+  }
+  return errors;
+}
+
+/** The six answers to "Your child's age" on /thanks (D081, round 3: buttons, stored as text). 7+ is for a child past seven; there
+ *  is no "Other" and no answer under three (Khelu is for children aged 3+). The legacy full-form `validateContact` keeps its
+ *  free-text rule for the old open pages. */
+export const CHILD_AGES = ["3", "4", "5", "6", "7", "7+"] as const;
+export type ChildAge = (typeof CHILD_AGES)[number];
+export const CHILD_AGE_REFUSAL = "Please choose your child’s age.";
+
+/** The details asked after payment, beside the address (D077, D081): the name and the child's age, and the email while the
+ *  order has none. The email is asked once, here, because Razorpay's window does not ask it. The caller runs
+ *  `normaliseEmail` first (D078), and the reasons and their lines are the store's own four (D078, D079). */
+export type DetailsInput = { parentName: string; childAge: string; email: string };
+
+export function validateDetails(input: DetailsInput, needEmail: boolean): FieldErrors<DetailsInput> {
+  const errors: FieldErrors<DetailsInput> = {};
+  const name = input.parentName.trim();
+  if (name.length < 2) errors.parentName = "We need a name to put on the order.";
+  else if (name.length > 80) errors.parentName = "That is longer than we can fit on a label.";
+  if (!(CHILD_AGES as readonly string[]).includes(input.childAge)) errors.childAge = CHILD_AGE_REFUSAL;
+  if (needEmail || input.email.trim()) {
+    const emailReason = emailRefusal(input.email);
+    if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];
+  }
+  return errors;
+}
+
 export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
   const errors: FieldErrors<AddressInput> = {};
 

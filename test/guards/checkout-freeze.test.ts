@@ -23,6 +23,10 @@ import { parseSource } from "../e2e/support/source";
  *     migration that adds a nullable column). It is the mirror of RETIRED and narrower: the path must be listed exactly,
  *     the file's own header must cite the decision, the decision must have its note in wiki/decisions, and a migration
  *     may only ADD a nullable column and comment on it.
+ *   - a REWORKED frozen test (D077, phone first, 2026-12-02): a frozen test file whose subject a founder decision
+ *     changed may take a patch that is not literal-only, accepted only for a path listed in REWORKED below and only when
+ *     its patch header cites that path's own decision, which must have its note in wiki/decisions. It is printed every
+ *     run. Every other frozen test stays literal-only.
  * A frozen folder that gains any other file fails too. Presentation files are not byte-frozen: their
  * proofs are checkout-signature and checkout-jsx-contract; a patch stored for one is a review
  * record and is printed, not applied.
@@ -68,6 +72,32 @@ const RETIRED: Readonly<Record<string, string>> = {
 const ADDED: Readonly<Record<string, string>> = {
   "supabase/migrations/0005_ph_session_id.sql": "D075",
 };
+/** Frozen tests a founder decision changed the subject of, each with that decision: the only frozen tests whose reviewed
+ *  patch may change more than literals, and each patch's header must cite it. D077 (phone first, founder in chat,
+ *  2026-12-02, guards approved in chat the same day): the store form asks only the WhatsApp number (no name, email, age
+ *  or tick), and AddressForm also asks the name, the child's age and a missing email, so the two forms' tests fill and
+ *  assert those fields. D081 (K-272, the founder's 11 December flow) puts the live tick back and has AddressForm ask the
+ *  email first; the same two entries cover it, their patches cite both decisions. Listing a path here accepts that one
+ *  path and nothing near it. */
+const REWORKED: Readonly<Record<string, string>> = {
+  "src/features/preorder/components/PreorderForm.test.tsx": "D077",
+  "src/features/preorder/components/AddressForm.test.tsx": "D077",
+  /* D081, round 3 of 12 December 2026: /thanks shows the store's product card beside the order card from 900 px, and the card's split row
+     prints "₹499" too, so the frozen page test's one-element lookup of the paid amount is scoped to the order card. */
+  "src/app/store/thanks/page.test.tsx": "D081",
+};
+/** Why a frozen test's reviewed patch is refused, or null: literal-only, unless REWORKED lists the path and the patch's
+ *  header cites its decision. */
+function testPatchRefusal(path: string, before: string, after: string, patch: string): string | null {
+  const decision = REWORKED[path];
+  if (decision) {
+    return new RegExp(`\\b${decision}\\b`).test(patchHeader(patch))
+      ? null
+      : `REWORKED by ${decision}, but the patch's header does not cite ${decision}`;
+  }
+  const why = literalOnlyDiff(path, before, after);
+  return why ? `the reviewed patch is not literal-only (${why})` : null;
+}
 /** Inside a frozen folder but owned by a task (guard-test ownership): 1.3 changes it with posthog-server.ts. */
 const NOT_FROZEN = ["src/lib/store/posthog-server.test.ts"];
 /** Presentation files (ADR-013 class 3): guarded by checkout-signature and checkout-jsx-contract. */
@@ -250,6 +280,19 @@ describe("checkout-freeze instruments", () => {
     }
   });
 
+  it("accepts a non-literal test patch only for a REWORKED path whose header cites its decision", () => {
+    const before = `expect(screen.getByLabelText("Your name")).toBeInTheDocument();\n`;
+    const after = `expect(screen.queryByLabelText("Your name")).toBeNull();\n`;
+    const cited = "Why: D077, phone first.\n\ndiff --git a/x b/x\n";
+    const uncited = "Why: a restyle.\n\ndiff --git a/x b/x\n";
+    const reworked = "src/features/preorder/components/PreorderForm.test.tsx";
+    expect(testPatchRefusal(reworked, before, after, cited)).toBeNull();
+    expect(testPatchRefusal(reworked, before, after, uncited)).toMatch(/does not cite D077/);
+    // any other frozen test stays literal-only, whatever its header says
+    expect(testPatchRefusal("src/features/preorder/components/OrderSummary.test.tsx", before, after, cited)).toMatch(/not literal-only/);
+    expect(testPatchRefusal("src/features/preorder/components/OrderSummary.test.tsx", before, before.replace("Your name", "Name"), uncited)).toBeNull();
+  });
+
   it("finds the money block at the tag", () => {
     const block = moneyBlock(tagText(SITE)!);
     expect(block).toMatch(/LAUNCH_AMOUNT_PAISE = 499_900/);
@@ -279,8 +322,8 @@ function expectedBytes(path: string): Buffer {
   if (!patch) return then;
   const patched = applyPatch(then.toString("utf8"), patch);
   if (/\.test\.tsx?$/.test(path)) {
-    const why = literalOnlyDiff(path, then.toString("utf8"), patched);
-    if (why) throw new Error(`${path}: the reviewed patch is not literal-only (${why})`);
+    const why = testPatchRefusal(path, then.toString("utf8"), patched, patch);
+    if (why) throw new Error(`${path}: ${why}`);
   }
   return Buffer.from(patched, "utf8");
 }
@@ -328,6 +371,18 @@ describe(`checkout-freeze: frozen logic equals ${FREEZE_TAG}`, () => {
     const then = new Set(tagFiles(FROZEN_DIRS));
     const added = unauthorisedAdditions(listFiles(FROZEN_DIRS).filter((p) => !then.has(p)));
     expect(added, `new files inside frozen folders: ${added.join(", ")}`).toEqual([]);
+  });
+
+  it.each(Object.entries(REWORKED))("%s is reworked by its founder decision, %s, through a patch that cites it", (path, decision) => {
+    expect(CHECKOUT_TESTS.includes(path) || /\.test\.tsx?$/.test(path), `${path} is not a frozen test`).toBe(true);
+    const patch = patches.get(path);
+    expect(patch, `${path}: REWORKED by ${decision} but has no reviewed patch`).toBeDefined();
+    expect(patchHeader(patch!), `${path}: the patch must cite ${decision}`).toMatch(new RegExp(`\\b${decision}\\b`));
+    expect(
+      readdirSync(join(ROOT, "wiki/decisions")).some((f) => f.startsWith(`${decision}-`)),
+      `${decision} has no note in wiki/decisions`,
+    ).toBe(true);
+    console.log(`[checkout-freeze] ${path}: reworked by its founder decision (${decision}), non-literal patch accepted`);
   });
 
   it.each(Object.entries(ADDED))("%s is added by its founder decision, %s, and is only additive", (path, decision) => {

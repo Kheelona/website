@@ -24,6 +24,31 @@ import { ROOT, readRepoFile } from "../e2e/support/repo";
  *   /thanks (paid, created, link needed, cannot open): order data only inside the
  *     ph-no-capture ph-mask container, which exists exactly where the order is shown.
  *   Store layout: robots noindex, the policy links.
+ *
+ * D077 (phone first, founder, 2026-12-02, approved in chat: "OK, update the checkout guards for D077"): the store form's
+ * fields became the WhatsApp number alone (no tick), and AddressForm gained the name, the child's age and, when the order
+ * has none, the email. PreorderForm.json and AddressForm.json were re-seeded from the D077 tree with KH_SEED_CONTRACT=1
+ * after deleting them, and the diff against the previous fixtures was reviewed: only those fields changed. The drive code
+ * below fills the D077 forms; every assertion is as it was. OrderSummary, /thanks and the store layout are untouched.
+ *
+ * D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat): the live tick is back (the founder kept it), so the
+ * store form's fields are the number and the tick; the details form (AddressForm) also takes the order's tier and WhatsApp number, asks
+ * the email as its first field while the order has none and shows it read-only (not a field) once it has one, and its PIN field allows
+ * 7 characters ("560 041"). PreorderForm.json and AddressForm.json were re-seeded again with KH_SEED_CONTRACT=1 after deleting them, and
+ * the new records were proved from the old ones by script (output/2026-W47/engineering/K272-dev-log.md): the main-branch PreorderForm
+ * record minus the name, email and age fields equals the new one; the AddressForm record differs only by the PIN field's maxLength. The
+ * drive code below ticks the box again; every assertion is as it was.
+ *
+ * D081, round 3 (the founder, 12 December 2026): the tick is gone again and the child's age is six buttons. The PreorderForm record is
+ * re-seeded (delete, KH_SEED_CONTRACT=1) and proved from the previous one by script (dev log): minus the `accepted` field, with the
+ * label "Pay ₹499 →" and the refund sentence and the two policy links still in the button's block, it equals the new one. The drive code
+ * no longer clicks a tick; every other assertion is as it was.
+ *
+ * D081, round 3 (continued): AddressForm.json is re-seeded too (delete, KH_SEED_CONTRACT=1). The child's age is six radio buttons named
+ * `childAge` (3, 4, 5, 6, 7, 7+) instead of one text input of that name, the name field now comes before the email, the done screen's
+ * buttons ("Change details", "Back to kheelona.com →") replace the saved card when the page gives the form a summary, and the submit
+ * reads "Save and finish →". Proved by script against the previous record (dev log): with the age field, the order of the fields and
+ * the label set aside, the two records are equal field for field.
  */
 
 const FIXTURES = "test/guards/fixtures/checkout-contract";
@@ -126,16 +151,8 @@ const TIERS = {
 const gtag = vi.fn();
 
 async function fillValid(container: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
-  const values: Record<string, string> = {
-    parentName: "QA Test Parent",
-    phone: "9187546483",
-    email: "qa@example.com",
-    childAge: "4",
-  };
-  for (const [name, value] of Object.entries(values)) {
-    await user.type(container.querySelector(`[name="${name}"]`)!, value);
-  }
-  await user.click(container.querySelector('[name="accepted"]')!);
+  // D077 + D081 (round 3: no tick, acceptance is by paying): the number is the whole form.
+  await user.type(container.querySelector('[name="phone"]')!, "9187546483");
 }
 
 /** The submit button's block (architecture §16.2: "a refund sentence in the same block as the
@@ -181,8 +198,8 @@ async function preorderState(props: (typeof TIERS)[keyof typeof TIERS], state: "
   const user = userEvent.setup();
   const { container } = render(<PreorderForm {...props} />);
   const typedOnce = async () => {
-    await user.type(container.querySelector('[name="parentName"]')!, "Q");
-    await user.type(container.querySelector('[name="email"]')!, "q");
+    // D077 + D081 (round 3: no tick): one control, so "typed twice, counted once" types two characters in the number.
+    await user.type(container.querySelector('[name="phone"]')!, "98");
     return gtag.mock.calls.filter((c) => c[1] === "preorder_form_started").length;
   };
   let formStartedAfterTwoFields: number | null = null;
@@ -273,15 +290,17 @@ describe("checkout-jsx-contract", () => {
 
   it("AddressForm keeps its fields, submit and saved state", () => {
     const out: Record<string, unknown> = {};
-    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" existing={null} />);
+    // D077: a just-paid phone-first order (no name, no age, no email yet), so every field the form can ask is listed.
+    const empty = render(<AddressForm orderRef="KH-TEST-0001" token="t" tier="launch" phone="9876543210" existing={null} details={{ parentName: "", childAge: "", email: "" }} />);
     const form = empty.container.querySelector("form");
     out.empty = { forms: empty.container.querySelectorAll("form").length, noValidate: form?.noValidate ?? null, fields: form ? fields(form) : [], submit: submitOf(empty.container) };
     cleanup();
     const saved = render(
       <AddressForm
         orderRef="KH-TEST-0001"
-        token="t"
+        token="t" tier="launch" phone="9876543210"
         existing={{ line1: "12 Test Road", line2: "", city: "Bengaluru", state: "Karnataka", pincode: "560076" }}
+        details={{ parentName: "QA Test Parent", childAge: "4", email: "qa@example.com" }}
       />,
     );
     out.saved = {

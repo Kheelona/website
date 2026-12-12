@@ -1721,3 +1721,53 @@ byte (`test/fixtures/feeds/microsoft-shopping-approved.tsv`, `test/microsoft-sho
 tab, line break or double quote. Not linked, not in the sitemap, `robots.txt`, `llms.txt` and `pricing.md` unchanged, no redirect
 (redirect-hops guard lists the path). No page, bundle, tracking, checkout or store change. [url-map](site/url-map.md) §2 and §3
 updated. Record: [D080](decisions/D080-microsoft-shopping-feed-url.md).
+
+## [2026-12-02 10:54] build | D077 phone-first checkout: store asks only the WhatsApp number, Razorpay asks the email, details after paying (branch, not pushed)
+The founder asked (2 Dec) for the local demo's flow on store.kheelona.com with real payments, replacing the current form
+directly, Razorpay's window asking the email, and autofill on every field on iPhone and Android. Built on branch
+`growth/2026-W49/store-phone-first` ([D077](decisions/D077-phone-first-checkout.md)): create-order takes the number alone
+(name/email/age stored as empty strings: no migration); `fetchPaymentEmail` + the webhook's payment entity give the order
+its email inside `markPaid` (only where it is empty); a confirmation skipped for want of an email goes once, late
+(`sendLateAck`); /thanks asks the name and the child's age (and a missing email) with the address; the team alert names the
+order by phone while the name is not given; `address-level1` added to the state select. New tests:
+`test/store-phone-first.lib.test.ts` (16), `test/store-phone-first.routes.test.ts` (12), autofill checks in both form tests;
+about 20 existing test files updated to the one-field form. Whole suite: all green except the checkout guards
+(checkout-freeze, checkout-signature, checkout-jsx-contract, tracking-freeze), which need their reviewed patches and
+fixtures regenerated for D077 (blocked pending the founder's explicit OK), and the known Node-22-only failures on this Mac
+(placeholders, journal-sync, topics, env). Not committed, not pushed; nothing is live.
+
+## [2026-12-02 11:08] gate | D077 checkout guards updated with the founder's OK; full verification on this Mac (branch, not pushed)
+The founder approved in chat: "OK, update the checkout guards for D077". checkout-signature: the three presentation
+signatures regenerated (KH_UPDATE_SIGNATURES=1) and the diff reviewed: only the D077 fields, validation and the state's
+autocomplete. checkout-jsx-contract: PreorderForm.json and AddressForm.json re-seeded (KH_SEED_CONTRACT=1 after deleting
+them); proven mechanically that the old PreorderForm record minus the four removed fields equals the new one, and
+AddressForm gained only its three fields and address-level1. checkout-freeze: ten reviewed patches regenerated against
+archive/pre-reset-2026-10-10 (eight logic files, each with a D077 paragraph; five of them new), and a narrow REWORKED list
+(PreorderForm.test.tsx, AddressForm.test.tsx: a non-literal patch only when its header cites D077, printed every run) with
+its own self-test; every other frozen test stays literal-only. Each guard proven red by a planted violation (an unreviewed
+PAYABLE_STATUSES change, a reworked patch without D077, an extra store field), then restored byte for byte. jscpd: one
+new clone from two added imports in the address route, removed by reordering those imports (no logic change).
+Verification: tsc (both configs) clean; eslint 0 errors (warnings all pre-existing); jscpd at its 3 baseline clones;
+design-system checksums intact (643 files); vitest 7817 passed, 27 failed, all of them Node-24-only tests on this Mac
+(placeholders, journal-sync, topics, env: ERR_UNKNOWN_FILE_EXTENSION on Node 22.16); full production build with its 5
+prebuild and 2 postbuild steps passed (NODE_OPTIONS=--experimental-strip-types for Node 22); local end-to-end on next dev
+with a scratch Supabase stand-in, Chrome emulation iPhone 13, Pixel 7, 1440x900: 95 checks passed (store form, order row,
+gateway refusal wording, /thanks with and without the payment's email, saving, autofill tokens, no page errors, no
+sideways scroll). Still to do before the PR: one Razorpay Test Mode payment locally (needs the founder's rzp_test_ keys
+in .env.local). No database change, no Razorpay change, nothing deleted; not committed, not pushed, nothing live.
+
+## [2026-12-12 18:00] build | K-272 store redesign: the PR #81 demo's look and the 11 December flow on the store (D081; branch, not pushed)
+The founder decided on 11 December to build the demo store's look and order of steps into store.kheelona.com
+([D081](decisions/D081-store-redesign-details-after-paying.md)). One branch: Aman's #67 commit (author kept; six conflicts
+resolved) plus K-272's commits. Stage A: the live tick box back before paying (`validatePhoneStart` checks the phone and the tick;
+`create-order` requires `accepted === true`), the email, name, child's age and address asked on /thanks with the live validators
+(K-240 email clean-up and four lines, K-184 PIN and state, K-165/K-182 house number), the email read-only once the order has one,
+`email_reason` sent only where an email field exists (the details step, Q6), the founder's age line "Khelu is for children aged 3+.".
+Stage B: the look (product card, step bar, films rail and full-screen viewer, the kheelona.com footer without the brain line, the
+/thanks banner and done state, "Save and finish"), one stylesheet scoped under `.ks-rd`. Stage C: `/privacy` (the store sentence and
+the Meta and OpenAI accuracy edits; the tick paragraph unchanged; "Last updated" 12 December 2026, proposed), this record, the
+deviations row V74, new tests (no child data to any tracker or ad platform, the footer, the films, the confirmation email exactly once).
+Guards regenerated and reviewed: validate.ts, create-order, address, the two frozen form tests (patches cite D077 and D081), the
+signatures, the contract fixtures (proofs in the dev log), banned-phrases (two exact strings), `EXEMPT_FILES` (one exact path).
+**The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
+

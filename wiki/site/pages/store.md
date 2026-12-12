@@ -1,7 +1,7 @@
 ---
 title: "Store (store.kheelona.com): page copy for the Gate A mockup"
 type: page-copy
-updated: 2026-12-08
+updated: 2026-12-12
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../qa/cmo-review-built-c-2026-10-14.md (m1; "Needs the founder" 2), task 7.1c (see "Changes after approval (task 7.1c)")
@@ -666,3 +666,31 @@ task 7.1c and task 8b.1 above); no amount, promise, pay-button label or keyword 
 | Fold 2, in-app browser note | The Copy block is unchanged. A new note bullet records that the note is switched off for every browser; the 7.1c bullet stays as history, marked superseded. No browser shows the fold; the mockup still prints it as an example | D073: the founder's test payments passed on iPhone and Android, B2 carries in-app payments, and the founder chose all in-app browsers over the tested ones only. If B2 is reverted, the note comes back in the same release. Deviation V25 retires; V73 replaces it |
 | Phone order and laptop layout | The phone order's fold 2 reads "switched off since C2, D073; shown in the mockup" (it read "only in in-app browsers") | So the page stays true |
 | Sources, front matter | The in-app note's sources row and the front matter cite D073 | So every new line has its source |
+
+## Changes after approval (K-272, D081, 2026-12-12): the redesign, pending the founder's word-for-word sign-off
+
+The store's first page now takes the PR #81 demo's look and the 11 December flow ([D081](../../decisions/D081-store-redesign-details-after-paying.md);
+deviations V74). Order of folds: product card (the picture, "Khelu by Kheelona · Ages 3+", "Bring Khelu home.", the price, the split
+rows, "₹4,999 for the first 500 units. ₹7,999 after that.", five perks; full mode: the full-price sentence instead), the checkout card
+(step bar Phone · Pay ₹499 · Delivery, "Pre-order now", "That’s all we need to reserve yours. Delivery details come after you pay.", the
+form, the price sentence, the trust row, the payment-window line, the help line), the seven films (rail and full-screen viewer), the
+questions, the agreement card, the kheelona.com footer WITHOUT "We make AI toys that develop brains.", the payments line, the store
+footer. The form asks the WhatsApp number and the live tick only (Fold 3's name, email and age rows moved to /thanks). The pay bar and the
+WhatsApp bubble stay. New strings (the founder's list): the eyebrow, the step bar, "Pre-order now" and its lead. Everything else is live.
+
+### Round 3 (K-272, D081, the founder, 12 December 2026)
+
+The phone step is the demo's: no step bar, heading "Pre-order now", the number field (label "Indian WhatsApp number", "+91", the live hint),
+the button "Pay ₹499 →" (full mode "Pay ₹7,999 →"), the fine print "₹499 today, refundable until dispatch. ₹4,999 in total (incl. GST). By
+paying you accept the pre-order terms and the refund policy." (full mode: "₹7,999 (incl. GST), paid in full when you order. Until we
+dispatch your Khelu, all of it is refundable. By paying you accept…"), and a check-mark row of three items: "Full refund until dispatch · 7-day
+returns", "6-month warranty", "UPI, card or net banking". There is no tick box: paying is the acceptance, and the server records the
+time of the press. The questions open collapsed, and the "What you are agreeing to" card is not on this page (the event pages keep it).
+The trust row with links, the Razorpay line and the "Rather talk to a person?" line left the card; the payments line and the legal
+block below the footer carry them. The 320 px sideways wobble was the form's implicit grid track (`minmax(0, 1fr)` now).
+
+### Round 4 (K-272, D081, the founder on a phone, 12 December 2026)
+
+The store legal block under the page (the five policy links, company name, address, WhatsApp and email line, grievance officer, ©) is not shown on this
+page; the payments line stays. The five policies are the kheelona.com footer's Help column (the same URLs). The footer's column links are 14 px, regular weight,
+on phones. Text inflation is off (`text-size-adjust: 100%`).

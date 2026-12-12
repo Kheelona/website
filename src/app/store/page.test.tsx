@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { REDESIGN_FONT_FILES } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { STORE_ORIGIN } from "@/config/env";
 import { seller } from "@/content/en-IN/seller";
@@ -97,38 +98,67 @@ async function renderPage() {
 }
 
 describe("store page: the configured store (token mode)", () => {
-  it("composes the first screen, the form, the questions and then the agreement card, then the films (D070 / C1)", async () => {
+  /* The CLS fix (K-272, D081): the redesign's body font is Instrument Sans, so both faces are preloaded here and on /thanks
+     only; the root layout keeps the design system's three. Rendered as an element tree, so React's preload() reaches the render. */
+  it("preloads the redesign's two fonts, each once, as fonts from this site (K-272, D081)", async () => {
+    const { default: StorePage } = await import("./page");
+    const html = renderToStaticMarkup((await StorePage()) as ReactElement);
+    const fonts = html.match(/<link rel="preload"[^>]*as="font"[^>]*>/g) ?? [];
+    expect(fonts).toHaveLength(REDESIGN_FONT_FILES.length);
+    for (const href of REDESIGN_FONT_FILES) {
+      const link = fonts.filter((tag) => tag.includes(`href="${href}"`));
+      expect(link, href).toHaveLength(1);
+      expect(link[0]).toContain('type="font/woff2"');
+      expect(link[0]).toContain('crossorigin=""');
+    }
+  });
+
+  it("composes the product card, the phone step, the films, then the questions (K-272, D081; the PR #81 order; no agreement card since round 3)", async () => {
     const { main } = await renderPage();
     expect(Array.from(main.querySelectorAll("h1, h2")).map((h) => h.textContent)).toEqual([
-      "Pre-order Khelu.",
-      "Your details",
+      "Bring Khelu home.",
+      "Pre-order now",
+      "Real children, real families.",
       "Questions before you pay",
-      "What you are agreeing to",
-      /* The selling update (task Q2.12; D057 item 2; the D2C plan v2 §10). */
-      "See Khelu ask.",
     ]);
     expect(main.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  /* D070 / C1 (K-176), the reservation layout: Pay always on screen, the answers beside it, no new words. */
-  describe("the reservation layout (D070 / C1)", () => {
-    it("puts the questions directly after the pay block and the agreement card after them, the card's words as they were", async () => {
+  /* K-272 (D081), the new store's order: the checkout first (Pay and the pay bar stay, D070 / C1, K-176), the films, the
+     questions, the kheelona.com footer, the payments line. The "What you are agreeing to" card is not on this page (round 3 of
+     12 December: acceptance is by paying; the event pages keep it). */
+  describe("the page order and the checkout (D081)", () => {
+    it("puts the checkout, the films and the questions in that order, then the site footer and the payments line", async () => {
       const { main } = await renderPage();
-      const form = main.querySelector("#details")!;
-      const questions = main.querySelector(".ks-faq")!;
-      const card = main.querySelector(".ks-agree")!;
-      expect(form.compareDocumentPosition(questions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(questions.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(main.querySelector(".ks-store__side")!.children[0]).toBe(questions);
+      const order = ["#checkout", "#films", ".ks-faq", ".ks-rd-foot", ".ks-store-payments"].map((selector) => main.querySelector(selector)!);
+      for (const el of order) expect(el).not.toBeNull();
+      for (let i = 1; i < order.length; i += 1) {
+        expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+      }
     });
 
-    it("opens the three money answers (paying today, the refund, the delivery date) and leaves how to pay closed", async () => {
+    it("holds the form in #details inside the #checkout card (the pay bar finds the form there), with no step bar on the phone step", async () => {
+      const { main } = await renderPage();
+      const card = main.querySelector("#checkout")!;
+      expect(card.getAttribute("tabindex")).toBe("-1");
+      expect(card.querySelector("#details form")).not.toBeNull();
+      expect(card.querySelector(".ks-rd-steps")).toBeNull(); // the steps are on /thanks only (round 3)
+    });
+
+    it("puts the phone step's heading and lead above the form", async () => {
+      const { main } = await renderPage();
+      const details = main.querySelector("#details")!;
+      expect(details.querySelector("h2")!.textContent).toBe("Pre-order now");
+      expect(details.querySelector(".ks-rd-pane__lead")!.textContent).toBe("That’s all we need to reserve yours. Delivery details come after you pay.");
+    });
+
+    it("opens with every question collapsed (round 3: none open by default)", async () => {
       const { main } = await renderPage();
       const rows = Array.from(main.querySelectorAll<HTMLDetailsElement>(".ks-faq details"));
       expect(rows.map((d) => [d.id, d.hasAttribute("open")])).toEqual([
-        ["faq-paying-today", true],
-        ["faq-change-my-mind", true],
-        ["faq-store-arrival", true],
+        ["faq-paying-today", false],
+        ["faq-change-my-mind", false],
+        ["faq-store-arrival", false],
         ["faq-how-to-pay", false],
       ]);
       expect(rows.map((d) => d.querySelector("summary")!.textContent)).toEqual([
@@ -139,25 +169,28 @@ describe("store page: the configured store (token mode)", () => {
       ]);
     });
 
-    it("makes the small Khelu a link to the first film, named by that film's own play label, and the strip plays it there", async () => {
+    it("the product card's picture is the page's one eager, high-priority image, with the store's alt text", async () => {
       const { main } = await renderPage();
-      const link = main.querySelector<HTMLAnchorElement>(".ks-store-top a.ks-store-top__film")!;
-      expect(link.getAttribute("href")).toBe("#learning-by-asking");
-      expect(link.getAttribute("aria-label")).toBe(
-        "Play: Learning by asking. Khelu asks her to explain carrom, and thanks her for the reminder.",
-      );
-      expect(link.querySelector("img")!.getAttribute("alt")).toBe(storePage.top.image.alt);
-      // The link is a film's play button's name, so the film it names is a tile of the strip, carrying that id.
-      expect(main.querySelector('[aria-labelledby="ask-title"] li#learning-by-asking[data-video-id="learning-by-asking"]')).not.toBeNull();
-      expect(link.querySelector("img")!.getAttribute("loading")).toBe("eager");
+      const img = main.querySelector<HTMLImageElement>(".ks-rd-prod img")!;
+      expect(img.getAttribute("alt")).toBe(storePage.top.image.alt);
+      expect(img.getAttribute("loading")).toBe("eager");
+      expect(img.getAttribute("fetchpriority")).toBe("high");
+      expect(Array.from(main.querySelectorAll("img")).filter((i) => i.getAttribute("fetchpriority") === "high")).toHaveLength(1);
     });
 
-    it("keeps every link's address: the trust links still lead to the marketing site (the no-JavaScript fallback), the consent line's too", async () => {
+    it("the card has the demo's fine print with the two policy links, and no trust links, payment-window line or help line (round 3)", async () => {
       const { main } = await renderPage();
       const hrefs = (selector: string) => Array.from(main.querySelectorAll<HTMLAnchorElement>(selector)).map((a) => new URL(a.href).pathname + new URL(a.href).hash);
-      expect(hrefs(".ks-store-top .kh-trustline a")).toEqual(["/refund#before-dispatch", "/shipping#when"]);
-      expect(hrefs(".ks-pay-beside .kh-trustline a")).toEqual(["/refund#returns", "/refund#faulty", "/terms#payment", "/shipping#where"]);
-      expect(hrefs(".ks-consent a")).toEqual(["/terms", "/refund"]);
+      expect(hrefs(".ks-pay-beside .ks-price a")).toEqual(["/terms", "/refund"]);
+      expect(main.querySelector(".ks-pay-beside .kh-trustline")).toBeNull();
+      expect(main.querySelector(".ks-pay-beside .ks-help")).toBeNull();
+      expect(main.querySelector("#checkout")!.textContent).not.toMatch(/Razorpay|Rather talk to a person/);
+      expect(Array.from(main.querySelectorAll(".ks-pay-beside .ks-rd-checks li")).map((li) => li.textContent)).toEqual([
+        "Full refund until dispatch · 7-day returns",
+        "6-month warranty",
+        "UPI, card or net banking",
+      ]);
+      expect(main.querySelector(".ks-pay-beside .ks-rd-checks a")).toBeNull();
     });
 
     it("draws no pay bar in the server HTML (it mounts after hydration: nothing to show, nothing to shift), and the form's own button is the only Pay", async () => {
@@ -167,41 +200,40 @@ describe("store page: the configured store (token mode)", () => {
     });
   });
 
-  it("wires the checkout as before: the launch tier's amount on the pay button, the token sentence beside it", async () => {
+  it("wires the checkout as before: the launch tier's amount on the pay button, the demo's fine print beside it, then the acceptance by paying", async () => {
     const { main } = await renderPage();
-    expect(main.querySelector('button[type="submit"]')!.textContent).toBe("Pay ₹499 and reserve");
-    expect(main.querySelector("form .ks-price")!.textContent).toBe(
-      "Reserve yours for ₹499 today, refundable until dispatch, then pay ₹4,500 before delivery: ₹4,999 in total (incl. GST).",
+    expect(main.querySelector('button[type="submit"]')!.textContent).toBe("Pay ₹499 →");
+    expect(main.querySelector("form .ks-price")!.textContent).toMatch(
+      /^₹499 today, refundable until dispatch\. ₹4,999 in total \(incl\. GST\)\. By paying you accept the pre-order terms.* and the refund policy.*\.$/,
     );
     expect(main.querySelectorAll("form")).toHaveLength(1);
   });
 
-  it("puts the trust row, the payment window line and the help line inside the form's block, after the price", async () => {
+  it("puts the fine print, then the check-mark row, inside the form's block, after the pay button", async () => {
     const { main } = await renderPage();
     const beside = main.querySelector("form .ks-pay-beside")!;
-    expect(Array.from(beside.children).map((c) => c.className)).toEqual(["kh-body-s ks-price", "kh-trustline ks-trust", "kh-body-s ks-muted", "kh-body-s ks-help"]);
+    expect(Array.from(beside.children).map((c) => c.className)).toEqual(["kh-body-s ks-price", "ks-rd-checks"]);
+    const button = main.querySelector('form button[type="submit"]')!;
+    expect(button.compareDocumentPosition(beside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("the agreement card states the D023 delivery line, never the old ship date", async () => {
+  it("has no agreement card (round 3), and never the old ship date", async () => {
     const { main } = await renderPage();
-    const card = main.querySelector(".ks-agree")!;
-    expect(card.textContent).toContain("Deliveries start 15 December 2026");
-    expect(main.textContent).not.toMatch(/Ships|20 October/);
+    expect(main.querySelector(".ks-agree")).toBeNull();
+    expect(main.textContent).not.toMatch(/What you are agreeing to|Ships|20 October/);
   });
 
-  it("shows the films below every money answer, with no <video> until play is pressed", async () => {
+  it("shows the seven films between the checkout and the questions, with no <video> in the HTML", async () => {
     const { main } = await renderPage();
-    const films = main.querySelector('[aria-labelledby="ask-title"]')!;
-    const store = main.querySelector(".ks-store")!;
-    expect(store.compareDocumentPosition(films) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(films.querySelectorAll("[data-video-id], .ks-film")).not.toHaveLength(0);
+    const films = main.querySelector('[aria-labelledby="ks-rd-films-title"]')!;
+    expect(films.querySelectorAll(".ks-rd-film")).toHaveLength(7);
     expect(main.querySelector("video")).toBeNull();
-    expect(films.querySelector('a[href="#details"]')!.textContent).toContain("Back to your details");
+    expect(main.querySelector("dialog")).not.toBeNull(); // the viewer: closed until a film is asked for
   });
 
   it("closes <main> with the payments line (deviations V1); the WhatsApp bubble floats after it", async () => {
     const { main } = await renderPage();
-    const blocks = Array.from(main.children);
+    const blocks = Array.from(main.querySelector(".ks-rd")!.children);
     expect(blocks.at(-1)!.matches("a.ks-wa")).toBe(true);
     expect(blocks.at(-2)!.matches(".ks-store-payments")).toBe(true);
     expect(blocks.at(-2)!.textContent).toBe(
@@ -268,12 +300,12 @@ describe("store page: full mode", () => {
   it("the full tier's amount on the pay button, the full-price sentence with its refund promise, the full card", async () => {
     mode.value = "full";
     const { main } = await renderPage();
-    expect(main.querySelector('button[type="submit"]')!.textContent).toBe("Pay ₹7,999 and pre-order");
-    expect(main.querySelector("form .ks-price")!.textContent).toBe(
-      "₹7,999 (incl. GST), paid in full when you order. Until we dispatch your Khelu, all of it is refundable.",
+    expect(main.querySelector('button[type="submit"]')!.textContent).toBe("Pay ₹7,999 →");
+    expect(main.querySelector("form .ks-price")!.textContent).toMatch(
+      /^₹7,999 \(incl\. GST\), paid in full when you order\. Until we dispatch your Khelu, all of it is refundable\. By paying you accept the pre-order terms.* and the refund policy.*\.$/,
     );
-    expect(main.querySelector(".ks-store-top__price")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
-    expect(main.querySelector(".ks-agree")!.textContent).toContain("Nothing due before delivery");
+    expect(main.querySelector(".ks-rd-fullline")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
+    expect(main.querySelector(".ks-agree")).toBeNull();
   });
 });
 
@@ -391,7 +423,7 @@ describe("store page: source", () => {
   it("imports the two checkout components by file, never the feature barrel (it also loads AddressForm's client code)", () => {
     expect(SOURCE).not.toMatch(/from "@\/features\/preorder";/);
     expect(SOURCE).toContain('from "@/features/preorder/components/PreorderForm"');
-    expect(SOURCE).toContain('from "@/features/preorder/components/OrderSummary"');
+    expect(SOURCE).not.toMatch(/import .*OrderSummary/); // the agreement card is not on this page since round 3 (the event pages keep it)
   });
 
   it("types no words: the copy is the content module's", () => {

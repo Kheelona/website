@@ -143,7 +143,7 @@ function visibilityChange(state: "visible" | "hidden") {
 async function openTheSheet() {
   const user = userEvent.setup();
   const view = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-  const values: Record<string, string> = { parentName: "QA Test Parent", phone: "9187546483", email: "qa@example.com", childAge: "2.5" };
+  const values: Record<string, string> = { phone: "9187546483" };
   for (const [name, value] of Object.entries(values)) await user.type(view.container.querySelector(`[name="${name}"]`)!, value);
   await user.click(view.container.querySelector('[name="accepted"]')!);
   await user.click(view.container.querySelector('button[type="submit"]')!);
@@ -231,7 +231,7 @@ describe("preorder_payment_window_hidden: the parent left the page with the shee
       });
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    for (const [name, value] of Object.entries({ parentName: "QA Test Parent", phone: "9187546483", email: "qa@example.com", childAge: "2.5" })) {
+    for (const [name, value] of Object.entries({ phone: "9187546483" })) {
       await user.type(container.querySelector(`[name="${name}"]`)!, value);
     }
     await user.click(container.querySelector('[name="accepted"]')!);
@@ -255,7 +255,7 @@ describe("preorder_payment_window_hidden: the parent left the page with the shee
     delete win.Razorpay;
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    for (const [name, value] of Object.entries({ parentName: "QA Test Parent", phone: "9187546483", email: "qa@example.com", childAge: "2.5" })) {
+    for (const [name, value] of Object.entries({ phone: "9187546483" })) {
       await user.type(container.querySelector(`[name="${name}"]`)!, value);
     }
     await user.click(container.querySelector('[name="accepted"]')!);

@@ -1,0 +1,92 @@
+Reviewed diff of src/app/api/preorder/address/route.ts against archive/pre-reset-2026-10-10 (checkout-freeze, ADR-013 class 1).
+Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/app/api/preorder/address/route.ts (keep this header above it).
+
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): a request that carries `parentName` also saves `parent_name` and `child_age` with the address (validateDetails), and writes an email only to an order whose email is `''`; a paid order that only then gets an email is sent its confirmation once (`sendLateAck`). A request without them (a page from before the switch) saves the address alone, exactly as before. The signed-token authorisation, the status allow-list and every refusal are unchanged.
+
+D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat; wiki/decisions/D081-store-redesign-details-after-paying.md): the email is asked on /thanks while the
+order has none (Razorpay's window is set not to ask it), so the details request now also carries it. Three changes to D077's block, nothing else:
+  - a request that carries `parentName` first reads the order's email (one SELECT with the same `created`/`paid` guard) and calls `validateDetails(details, needEmail)`, where
+    `needEmail` is true while the order has none (D077 passed `false`): the email is then required, and checked with the store's own four lines (D078, via validateDetails);
+  - the email is cleaned with `normaliseEmail` (D078; it lower-cases, as `trim().toLowerCase()` did) before it is checked and written;
+  - the write itself is D077's, unchanged: only to a row whose email is '' (so a forwarded link can never move a confirmation to another inbox), then `sendLateAck` once, only when
+    that write lands on a paid order. An address-only request (a page from before D077) is untouched.
+Proof: test/store-phone-first.routes.test.ts (needs the email; the four lines; cleaned server side; read-only once set; never overwritten; late confirmation exactly once).
+
+diff --git a/src/app/api/preorder/address/route.ts b/src/app/api/preorder/address/route.ts
+index 75e0c53..8957491 100644
+--- a/src/app/api/preorder/address/route.ts
++++ b/src/app/api/preorder/address/route.ts
+@@ -1,10 +1,11 @@
+ import { storeEnv } from "@/lib/store/env";
+-import { db } from "@/lib/store/db";
++import { db, type PreorderRow } from "@/lib/store/db";
+ import { verifyAddressToken } from "@/lib/store/signing";
+ import { isOrderRef } from "@/lib/store/order-ref";
+ import { rateLimit, clientKey } from "@/lib/store/rate-limit";
+ import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
+-import { validateAddress, hasErrors } from "@/features/preorder/lib/validate";
++import { validateAddress, validateDetails, normaliseEmail, hasErrors } from "@/features/preorder/lib/validate";
++import { sendLateAck } from "@/lib/store/fulfil";
+ 
+ /** Attach or change a delivery address (§8.25-n).
+  *
+@@ -54,7 +55,31 @@ export async function POST(request: Request) {
+     pincode: str(body.pincode, 10).trim(),
+   };
+ 
+-  const errors = validateAddress(address);
++  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the name and the child's age are asked here,
++     after paying, with the address, and so is the email (Razorpay's window does not ask it). Sent together by the
++     /thanks form; a request without them (an older page) is an address alone, exactly as before. The email is asked
++     while the order has none, so it is checked then, with the store's own clean-up and four reasons (D078); it is
++     written only to an order that has none, so this link can never move a confirmation to a different inbox. */
++  const withDetails = typeof body.parentName === "string";
++  const details = {
++    parentName: str(body.parentName, 80).trim(),
++    childAge: str(body.childAge, 20).trim(),
++    email: normaliseEmail(str(body.email, 160)),
++  };
++  let needEmail = false;
++  if (withDetails) {
++    const { data: held } = await db(env)
++      .from("preorders")
++      .select("email")
++      .eq("order_ref", orderRef)
++      .in("status", ["created", "paid"])
++      .maybeSingle();
++    needEmail = !!held && !(held as Pick<PreorderRow, "email">).email;
++  }
++  const errors = {
++    ...(withDetails ? validateDetails(details, needEmail) : {}),
++    ...validateAddress(address),
++  };
+   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
+ 
+   /* Allowed while 'created' as well as 'paid': a parent can reach /thanks
+@@ -62,12 +87,25 @@ export async function POST(request: Request) {
+      see would be a strange thing to do to someone who has just paid us. */
+   const { data, error } = await db(env)
+     .from("preorders")
+-    .update({ address })
++    .update(withDetails ? { address, parent_name: details.parentName, child_age: details.childAge } : { address })
+     .eq("order_ref", orderRef)
+     .in("status", ["created", "paid"])
+     .select("order_ref")
+     .maybeSingle();
+ 
++  if (data && withDetails && details.email) {
++    const { data: emailed, error: emailError } = await db(env)
++      .from("preorders")
++      .update({ email: details.email })
++      .eq("order_ref", orderRef)
++      .eq("email", "")
++      .select("*")
++      .maybeSingle();
++    if (emailError) console.error("[address] email update failed", emailError);
++    /* A paid order that only now has an email never had its confirmation: it goes now, once. */
++    else if (emailed && (emailed as PreorderRow).status === "paid") await sendLateAck(env, emailed as PreorderRow);
++  }
++
+   if (error) {
+     console.error("[address] update failed", error);
+     return json(500, {

@@ -63,8 +63,10 @@ export const termsPage = {
     og: DEFAULT_OG,
   },
   status: "approved",
-  /* "Last updated", the founder's date (D055 item 8). Approved as final on 2026-10-22 (D067). */
-  approvedOn: "2026-10-14",
+  /* "Last updated", the founder's date (D055 item 8). Approved as final on 2026-10-22 (D067); moved from 14 October to 12 December
+   * 2026 for the one sentence that says how the terms are accepted (K-272, D081, the founder's round 3: paying, not a tick box):
+   * PROPOSED words, and the date a working value, pending the founder's word-for-word sign-off. */
+  approvedOn: "2026-12-12",
   hero: {
     eyebrow: "Terms",
     title: "Pre-order terms, in {hand:plain words.}",
@@ -111,7 +113,7 @@ export const termsPage = {
           kind: "p",
           text: `These terms are an agreement between you and ${seller.legalName} (“Kheelona”, “we”). Part one covers a pre-order placed on our store at store.kheelona.com. Part two covers using Kheelu and its parent app. Our ${PRIVACY}, ${REFUNDS} and ${SHIPPING} pages are part of these terms too.`,
         },
-        { kind: "p", text: "When you tick the box at checkout, you accept these terms and our refund policy." },
+        { kind: "p", text: "When you press Pay at checkout, you accept these terms and our refund policy." },
       ],
     },
     {

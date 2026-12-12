@@ -1,7 +1,7 @@
 import { storeEnv } from "@/lib/store/env";
 import { db } from "@/lib/store/db";
-import { verifyCheckoutSignature } from "@/lib/store/razorpay";
-import { markPaid, notifyPaid } from "@/lib/store/fulfil";
+import { verifyCheckoutSignature, fetchPaymentEmail } from "@/lib/store/razorpay";
+import { markPaid, notifyPaid, sendLateAck } from "@/lib/store/fulfil";
 import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "@/lib/store/signing";
 import { rateLimit, clientKey } from "@/lib/store/rate-limit";
 import { str } from "@/lib/store/http";
@@ -76,7 +76,10 @@ export async function POST(request: Request) {
 
   let orderRef: string | null = null;
   try {
-    const result = await markPaid(env, { rzpOrderId: orderId, paymentId });
+    /* Phone first (D077): the email comes from the payment itself (see /api/preorder/confirm). */
+    const email = await fetchPaymentEmail(env, paymentId);
+    const result = await markPaid(env, { rzpOrderId: orderId, paymentId, email });
+    if (result.outcome === "already" && result.late) await sendLateAck(env, result.late);
     if (result.outcome === "paid") {
       await notifyPaid(env, result.order);
       orderRef = result.order.order_ref;

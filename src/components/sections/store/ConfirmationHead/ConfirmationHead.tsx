@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { HelpLine } from "@/components/ui/HelpLine/HelpLine";
 import { ContentIcon } from "@/components/ui/Icon/Icon";
 import { RichText } from "@/components/ui/RichText/RichText";
@@ -16,6 +17,8 @@ export interface ConfirmationHeadProps {
   help?: HelpLineCopy;
   /** The h1's id, which names the section. */
   id?: string;
+  /** A small line after the lede inside the head (K-272, D081: "Order number … · phone" in the paid banner). */
+  meta?: ReactNode;
 }
 
 /**
@@ -26,7 +29,7 @@ export interface ConfirmationHeadProps {
  * `ks-thanks__col`, store-confirmation.css:8-9), which the page draws around them with the PostHog privacy classes.
  * Server component.
  */
-export function ConfirmationHead({ copy, amount, email, help, id = "thanks-title" }: ConfirmationHeadProps) {
+export function ConfirmationHead({ copy, amount, email, help, id = "thanks-title", meta }: ConfirmationHeadProps) {
   const values = { ...(amount !== undefined ? { amount } : {}), ...(email !== undefined ? { email } : {}) };
   return (
     <section aria-labelledby={id}>
@@ -39,6 +42,7 @@ export function ConfirmationHead({ copy, amount, email, help, id = "thanks-title
           <RichText text={copy.heading} />
         </h1>
         <p className="kh-body-l ks-thanks__lede">{fillSlots(copy.lede, values as Record<"amount" | "email", string>)}</p>
+        {meta !== undefined && <p className="ks-rd-paid__meta">{meta}</p>}
         {help !== undefined && <HelpLine size="body" lead={<RichText text={help.lead} />} contact={<RichText text={help.contact} />} />}
       </header>
     </section>

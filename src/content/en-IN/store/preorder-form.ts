@@ -19,6 +19,8 @@ export const preorderFormCopy = {
     email: "Email",
     childAge: "Your child’s age",
   },
+  /* The demo's example in the empty number field (K-272, D081, round 3). */
+  placeholders: { phone: "98765 43210" },
   hints: {
     /* Question 2, option (a): the hint claims only the consent row and the published balance step. */
     phone: {
@@ -29,12 +31,14 @@ export const preorderFormCopy = {
     /* The age-band review, row 9: "made for children aged 3 to 7", and an example inside the band. */
     childAge: "Khelu is made for children aged 3 to 7. Just the number is fine, like 4.",
   },
+  /* The acceptance by paying (K-272, D081, round 3 of 12 December: no tick box): "By paying you accept the pre-order terms and the
+     refund policy." closes the price sentence beside the pay button, around its two policy links. */
   consent: {
-    lead: "I accept the",
+    lead: "By paying you accept the",
     terms: "pre-order terms",
     join: "and the",
     refund: "refund policy",
-    tail: ", and I am happy to hear about my own order on WhatsApp.",
+    tail: ".",
   },
   newTabNote: navigation.labels.newTabNote,
   price: {
