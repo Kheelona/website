@@ -93,6 +93,7 @@ body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }
 .ks-rd-prod { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 1rem; border-radius: var(--radius-l); background: #fff; box-shadow: 0 0 0 1px var(--rd-line); }
 .ks-rd-prod__pic { position: relative; display: grid; place-items: center; border-radius: 1.25rem; background: radial-gradient(60% 60% at 50% 55%, #fff6ea, var(--surface)); aspect-ratio: 4 / 5; }
 .ks-rd-prod__img { width: 82%; height: auto; aspect-ratio: var(--kh-ratio); }
+.ks-rd-prod > * { min-width: 0; }
 .ks-rd-sticker { display: none; position: absolute; top: 7%; left: 7%; width: 6rem; height: 6rem; border-radius: 50%; place-content: center; text-align: center; background: #ffd466; color: var(--text); font: 600 0.8125rem/1.1 var(--font-display); box-shadow: 0 0.5rem 1rem -0.5rem rgba(0, 0, 0, 0.35); rotate: -8deg; }
 .ks-rd-sticker b { display: block; margin-top: 0.125rem; font: 700 1.25rem/1 var(--font-display); }
 .ks-rd-prod__title { margin: 0 0 0.375rem; font: 650 1.5rem/1.05 var(--font-display); letter-spacing: -0.01em; }
@@ -109,7 +110,9 @@ body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }
 .ks-rd-perks li { display: flex; gap: 0.625rem; }
 .ks-rd-perks li::before { content: ""; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.0625rem; border-radius: 50%; background: #e3f6ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23167a54' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 0.75rem no-repeat; }
 @media (min-width: 900px) {
-  .ks-rd-prod { grid-template-columns: 1fr; gap: 1.25rem; padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: var(--radius-xl); }
+  /* One track that may shrink (`minmax(0, 1fr)`, not `1fr`, whose minimum is its widest child's min-content): the picture's own width
+     (the photo's intrinsic size) held the track open and pushed the text 30 to 60 px past the card at 900 to 1279 px. */
+  .ks-rd-prod { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: var(--radius-xl); }
   .ks-rd-prod__pic { aspect-ratio: 16 / 11; border-radius: var(--radius-l); }
   .ks-rd-prod__img { width: auto; height: 86%; }
   .ks-rd-sticker { display: grid; }
@@ -339,7 +342,7 @@ html.reels-open { overflow: hidden; }
 .ks-rd .ks-addr { gap: 1rem; }
 .ks-rd .ks-addr .kh-btn--block { display: flex; width: 100%; }
 /* The demo's grids (from 560 px): the name beside the email, the PIN code, the city and the state in one row */
-.ks-rd-grid2, .ks-rd-grid3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.ks-rd-grid2, .ks-rd-grid3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; } /* start: a field with a hint under it must not stretch its neighbour (the name input beside the email) */
 @media (min-width: 560px) { .ks-rd-grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ks-rd-grid3 { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr); } }
 /* The child's age: six chips in a fieldset, the demo's (a radio hidden, its label the chip) */
 .ks-age { margin: 0; padding: 0; border: 0; min-width: 0; }

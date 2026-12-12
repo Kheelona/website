@@ -26,6 +26,37 @@ function declared(selector: string): Record<string, string> {
   return out;
 }
 
+/** The declarations of every rule with exactly this selector inside the given media query. */
+function declaredIn(media: string, selector: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  css.walkAtRules("media", (at) => {
+    if (at.params !== media) return;
+    at.walkRules((rule) => {
+      if (rule.selector !== selector) return;
+      rule.walkDecls((decl) => {
+        out[decl.prop] = decl.value;
+      });
+    });
+  });
+  return out;
+}
+
+describe("the product card keeps its children inside it from 900 px (K-272 round 3: they stuck out 30 to 60 px at 900 to 1279)", () => {
+  it("its single column may shrink: minmax(0, 1fr), never a bare 1fr whose minimum is the picture's width", () => {
+    expect(declaredIn("(min-width: 900px)", ".ks-rd-prod")["grid-template-columns"]).toBe("minmax(0, 1fr)");
+  });
+
+  it("and every child may shrink below its content's width", () => {
+    expect(declared(".ks-rd-prod > *")["min-width"]).toBe("0");
+  });
+});
+
+describe("a two-column row of fields keeps each input its own height", () => {
+  it("the rows align to the top, so the name input does not stretch beside the email's hint", () => {
+    expect(declared(".ks-rd-grid2, .ks-rd-grid3")["align-items"]).toBe("start");
+  });
+});
+
 describe("the store's forms cannot be wider than the card", () => {
   it("the form is one shrinkable track, so a field's intrinsic width never sets the page's width", () => {
     expect(declared(".ks-rd .ks-form")).toMatchObject({ display: "grid", "grid-template-columns": "minmax(0, 1fr)" });
