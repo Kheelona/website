@@ -14,19 +14,25 @@ const full = buildOffer("full");
 const image = { src: "/media/kheelu-front.webp", width: 1080, height: 1324, alt: storePage.top.image.alt } as const;
 
 describe("StoreProduct, token mode", () => {
-  it("the eyebrow with Ages 3+, the page's one h1, the price in total", () => {
+  it("the eyebrow with Ages 3+, the page's one h1, the later price struck through, then the price (D084)", () => {
     const { container } = render(<StoreProduct offer={token} image={image} />);
     expect(container.querySelector(".ks-rd-eyebrow")!.textContent).toBe("Khelu by Kheelona · Ages 3+");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Bring Khelu home.");
-    expect(container.querySelector(".ks-rd-price")!.textContent).toBe("₹4,999 in total");
+    const price = container.querySelector(".ks-rd-price")!;
+    expect(price.textContent).toBe("Later price ₹7,999 ₹4,999");
+    const was = price.querySelector("s.ks-rd-was")!;
+    expect(was.textContent).toBe("Later price ₹7,999");
+    expect(was.querySelector(".kh-sr")!.textContent).toBe("Later price ");
+    expect(price.querySelector("b")!.textContent).toBe("₹4,999");
+    expect(container.textContent).not.toMatch(/in total|for the first 500 units/);
     expect(container.textContent).not.toMatch(/3 to 7/);
   });
 
-  it("the split rows (today, refundable; before delivery) and the cap line", () => {
+  it("the split rows (today, refundable; before delivery), and no cap line (D084)", () => {
     const { container } = render(<StoreProduct offer={token} image={image} />);
     const rows = Array.from(container.querySelectorAll(".ks-rd-split li")).map((li) => li.textContent);
     expect(rows).toEqual(["Today, refundable₹499", "Before delivery₹4,500"]);
-    expect(container.querySelector(".ks-rd-later")!.textContent).toBe("₹4,999 for the first 500 units. ₹7,999 after that.");
+    expect(container.querySelector(".ks-rd-later")).toBeNull();
   });
 
   it("the sticker is decoration (hidden from assistive technology) and carries the headline price", () => {
@@ -41,7 +47,7 @@ describe("StoreProduct, token mode", () => {
     expect(Array.from(container.querySelectorAll(".ks-rd-perks li")).map((li) => li.textContent)).toEqual([
       `${token.delivery}. Pre-orders go out first.`,
       "In the box: Khelu, a charger and a quick-start card",
-      "Delivery included anywhere in India",
+      "Free delivery anywhere in India",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",
     ]);
@@ -59,9 +65,10 @@ describe("StoreProduct, token mode", () => {
 });
 
 describe("StoreProduct, full mode", () => {
-  it("shows the full price in total and its own sentence, with no split rows, cap line or sticker", () => {
+  it("shows the full price alone (nothing struck, no \"in total\") and its own sentence, with no split rows, cap line or sticker", () => {
     const { container } = render(<StoreProduct offer={full} image={image} />);
-    expect(container.querySelector(".ks-rd-price")!.textContent).toBe("₹7,999 in total");
+    expect(container.querySelector(".ks-rd-price")!.textContent).toBe("₹7,999");
+    expect(container.querySelector(".ks-rd-was")).toBeNull();
     expect(container.querySelector(".ks-rd-fullline")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
     expect(container.querySelector(".ks-rd-split")).toBeNull();
     expect(container.querySelector(".ks-rd-later")).toBeNull();

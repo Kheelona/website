@@ -100,10 +100,11 @@ describe("store page module: fold 1, heading and price", () => {
     expect(storePage.top.eyebrow).toBe("Screen-free AI toy · {nowrap:Ages 3 to 7}");
   });
 
-  it("the image is the DS kheelu-front.webp, the mockup's file (a static import: Next reads its 1080 x 1324 size)", () => {
+  it("the image is the site's own photo of Khelu, redesign/assets/img/kheelu-1200.webp (D084; a static import: Next reads its size)", () => {
     const src: unknown = storePage.top.image.src;
     const path = typeof src === "string" ? src : (src as { src: string }).src;
-    expect(path).toMatch(/Kheelu\/kheelu-front\.webp$/);
+    expect(path).toMatch(/kheelu-1200\.webp$/);
+    // The mockup (Gate A) still shows the DS photo; the store left it for the site's (D084).
     expect(the("img", the("section.mk-store-top")).getAttribute("src")).toMatch(/Kheelu\/kheelu-front\.webp$/);
   });
 

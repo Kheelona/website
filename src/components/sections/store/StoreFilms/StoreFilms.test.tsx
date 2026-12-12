@@ -79,7 +79,7 @@ describe("the rail", () => {
     const { container } = render(<StoreFilms offer={offer} checkoutId="checkout" />);
     expect(screen.getByRole("region", { name: "Real children, real families." })).toBeInTheDocument();
     expect(container.querySelector(".ks-rd-eyebrow")!.textContent).toBe("Seven films");
-    expect(container.querySelector(".ks-rd-lead")!.textContent).toBe("Press play on any of them.");
+    expect(container.querySelector(".ks-rd-lead")!.textContent).toBe("Watch the children do the thinking. Then hear from two of their parents.");
     expect(container.querySelector(".ks-rd-films__consent")!.textContent).toBe("Shared with each family’s written consent.");
   });
 

@@ -18,8 +18,10 @@ const IMAGE_SIZES = "(max-width: 899px) 120px, 240px";
 
 /**
  * What you are buying (K-272, D081; spec section 1 S0, section 5 rows 4 to 15; the PR #81 demo's `.prod` card): the picture,
- * the eyebrow, the page's one h1, the price and, in token mode, the split rows and the cap line; in full mode the full
- * price's own sentence instead; then the perks. On a phone the card is a compact strip above the checkout (picture,
+ * the eyebrow, the page's one h1, the price and, in token mode, the split rows; in full mode the full price's own sentence
+ * instead; then the perks. In token mode the later price stands struck through before the price (D084, the founder on
+ * 12 December 2026: the DS later-price style with a red line, named "Later price" for screen readers; no "in total" and no
+ * cap line). In full mode the price stands alone: there is nothing to strike. On a phone the card is a compact strip above the checkout (picture,
  * eyebrow, h1 and the price; the rows and the perks wait for 900 px); from 900 px it is the sticky left column.
  * Every amount is a `{price:…}` token filled from the offer the server priced; the delivery line is the offer's own,
  * so it follows the store's delivery source (D054). The picture is the page's LCP: eager, fetchpriority high, a small
@@ -47,20 +49,25 @@ export function StoreProduct({ offer, image, aside = false }: StoreProductProps)
           <span className="ks-rd-mark">{copy.title.mark}</span>
         </Title>
         <p className="ks-rd-price">
-          <b>{offer.prices.headline}</b> <span>{copy.total}</span>
+          {token ? (
+            <>
+              <s className="ks-rd-was">
+                <span className="kh-sr">{copy.later} </span>
+                {offer.prices.full}
+              </s>{" "}
+            </>
+          ) : null}
+          <b>{offer.prices.headline}</b>
         </p>
         {token ? (
-          <>
-            <ul className="ks-rd-split">
-              {copy.split.map((row) => (
-                <li key={row.label}>
-                  <span>{row.label}</span>
-                  <b>{offer.prices[row.price]}</b>
-                </li>
-              ))}
-            </ul>
-            <RichText as="p" className="ks-rd-later" text={copy.cap} offer={offer} />
-          </>
+          <ul className="ks-rd-split">
+            {copy.split.map((row) => (
+              <li key={row.label}>
+                <span>{row.label}</span>
+                <b>{offer.prices[row.price]}</b>
+              </li>
+            ))}
+          </ul>
         ) : (
           <RichText as="p" className="ks-rd-fullline" text={offer.sentence} offer={offer} />
         )}

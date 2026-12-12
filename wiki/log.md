@@ -1771,3 +1771,12 @@ Guards regenerated and reviewed: validate.ts, create-order, address, the two fro
 signatures, the contract fixtures (proofs in the dev log), banned-phrases (two exact strings), `EXEMPT_FILES` (one exact path).
 **The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
 
+
+## [2026-12-12 23:45] build | Store: the demo's header, perk and films line, the site's photo, no pay bar or bubble, a struck later price (D084; committed, not pushed)
+The founder compared the live store (#82) with the PR #81 demo point by point ([D084](decisions/D084-store-demo-header-struck-later-price.md)).
+Demo: the header ("Secure checkout", "Help on WhatsApp"), no fixed pay bar and no bubble, "Free delivery anywhere in India", the films'
+lead and the site's posters, 14 px between the pay button and its fine print. Live: the age line, the questions, the footer without a
+tagline, the company details hidden, no top strip. New: the site's photo of Khelu (`kheelu-1200.webp`), and in token mode "~~₹7,999~~
+₹4,999" (red line; "Later price" for screen readers), without "in total" or the cap line. The struck price goes against PRICE-01's advice;
+the founder accepted the risk, and `no-struck-price` allows exactly the two new hits. Checkout signature of the store page regenerated
+(removals only). Checked locally at 393 px (next dev with the Supabase stub and fake keys; no payment).

@@ -22,23 +22,27 @@ export const storeRedesign = {
     /** Live (kheelona.com home): the H1, with the last word highlighted. */
     title: { lead: "Bring Khelu ", mark: "home." },
     sticker: "First 500",
-    total: "in total",
+    /** D084 (the founder, 12 December 2026): in token mode the later price stands struck through before the price, in the
+     *  DS's later-price style with a red line; this is its name for screen readers (DS 07-selling: "Later price" and the full price).
+     *  No "in total" after the price and no cap line under the split rows. */
+    later: "Later price",
     /** The split rows (live offer card), in token mode only. */
     split: [
       { label: "Today, refundable", price: "token" },
       { label: "Before delivery", price: "balance" },
     ],
-    /** Token mode only (live, kheelona.com home). */
-    cap: "{price:headline} for the first 500 units. {price:full} after that.",
-    /** Live (kheelona.com home and product; the store's own delivery line first, "Delivery included anywhere in India"). */
+    /** Live (kheelona.com home and product); the third is the PR #81 demo's "Free delivery anywhere in India" (D084). */
     perks: [
       "{delivery}. Pre-orders go out first.",
       "In the box: Khelu, a charger and a quick-start card",
-      "Delivery included anywhere in India",
+      "Free delivery anywhere in India",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",
     ],
   },
+  /** The PR #81 demo's header (D084): "Secure checkout" beside the logo (from 600 px) and the "Help on WhatsApp" button,
+   *  in place of the help line, on the store page and /thanks. */
+  header: { secure: "Secure checkout", help: "Help on WhatsApp" },
   /** NEW (✍ rows 16, 17): the step bar; the middle step reads "Pay" and the amount the order is for. */
   steps: { label: "Checkout steps", phone: "Phone", pay: "Pay", delivery: "Delivery" },
   /** NEW (✍ rows 18, 19). */
@@ -58,7 +62,8 @@ export const storeRedesign = {
     /** Live (kheelona.com product; D057). */
     eyebrow: "Seven films",
     heading: { lead: "Real children, ", mark: "real families." },
-    lead: "Press play on any of them.",
+    /** The PR #81 demo's lead (D084). */
+    lead: "Watch the children do the thinking. Then hear from two of their parents.",
     consent: "Shared with each family’s written consent.",
     previous: "Previous film",
     next: "Next film",

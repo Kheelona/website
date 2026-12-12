@@ -1,4 +1,6 @@
-import kheeluFront from "@ds/assets/Kheelu/kheelu-front.webp";
+/* D084: the store shows the site's own photo of Khelu (code/Khelu_By_Kheelona.png, as kheelona.com serves it everywhere:
+   redesign/assets/img/kheelu-*.webp), the largest size, which next/image resizes. */
+import kheeluFront from "../../../../redesign/assets/img/kheelu-1200.webp";
 import type { FaqSectionConfig } from "@/components/sections/FaqSection/faq-section.types";
 import type { FilmsStripConfig } from "@/components/sections/FilmsStrip/films-strip.types";
 import type { PayBesideConfig, StoreDetailsConfig } from "@/components/sections/store/StoreDetails/store-details.types";

@@ -231,21 +231,19 @@ describe("store page: the configured store (token mode)", () => {
     expect(main.querySelector("dialog")).not.toBeNull(); // the viewer: closed until a film is asked for
   });
 
-  it("closes <main> with the payments line (deviations V1); the WhatsApp bubble floats after it", async () => {
+  it("closes <main> with the payments line (deviations V1); nothing floats after it (D084)", async () => {
     const { main } = await renderPage();
     const blocks = Array.from(main.querySelector(".ks-rd")!.children);
-    expect(blocks.at(-1)!.matches("a.ks-wa")).toBe(true);
-    expect(blocks.at(-2)!.matches(".ks-store-payments")).toBe(true);
-    expect(blocks.at(-2)!.textContent).toBe(
+    expect(blocks.at(-1)!.matches(".ks-store-payments")).toBe(true);
+    expect(blocks.at(-1)!.textContent).toBe(
       `${storePage.payments.text} ${storePage.payments.link.label} (opens in a new tab)`,
     );
   });
 
-  it("renders the store's WhatsApp bubble with the store text (D050)", async () => {
+  it("has no WhatsApp bubble and no fixed pay bar (D084: the PR #81 demo's bottom of the screen; help is the header's button)", async () => {
     const { main } = await renderPage();
-    const bubble = main.querySelector("a.ks-wa")!;
-    expect(bubble.getAttribute("href")).toBe(`${seller.support.whatsapp}?text=${encodeURIComponent(seller.chat.texts.store)}`);
-    expect(bubble.classList.contains("ph-no-capture")).toBe(false);
+    expect(main.querySelector("a.ks-wa")).toBeNull();
+    expect(main.querySelector(".ks-paybar, .ks-paybar-slot")).toBeNull();
   });
 
   /* The note is switched off for every browser (C2, D073; it shipped switched on in task 7.1c, D056 item 3). Its gate reads

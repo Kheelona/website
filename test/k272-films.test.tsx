@@ -46,7 +46,8 @@ describe("the seven tiles are films.ts", () => {
     expect(tiles.map((t) => t.querySelector("h3")!.textContent)).toEqual(films.map((f) => f.chip));
     expect(tiles.map((t) => t.querySelector("p")!.textContent)).toEqual(films.map((f) => f.caption));
     expect(tiles.map((t) => t.querySelector(".ks-rd-film__len")!.textContent)).toEqual(films.map((f) => f.duration));
-    expect(tiles.map((t) => t.querySelector("img")!.getAttribute("src"))).toEqual(films.map((f) => f.poster.src));
+    // D084: the site's posters (redesign/assets/img/poster-<id>.webp), not the films' first frames.
+    tiles.forEach((t, i) => expect(t.querySelector("img")!.getAttribute("src")).toMatch(new RegExp(`poster-${films[i]!.id}\\.webp`)));
     expect(container.querySelector("video")).toBeNull();
   });
 
@@ -54,7 +55,7 @@ describe("the seven tiles are films.ts", () => {
     const { container } = render(<StoreFilms offer={offer} checkoutId="checkout" />);
     const slides = Array.from(container.querySelectorAll(".ks-rd-reels__slide"));
     expect(slides.map((s) => s.querySelector("h3")!.textContent)).toEqual(films.map((f) => f.chip));
-    expect(slides.map((s) => s.querySelector("img")!.getAttribute("src"))).toEqual(films.map((f) => f.poster.src));
+    slides.forEach((s, i) => expect(s.querySelector("img")!.getAttribute("src")).toMatch(new RegExp(`poster-${films[i]!.id}\\.webp`)));
   });
 });
 
