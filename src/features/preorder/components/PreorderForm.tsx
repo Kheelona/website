@@ -332,9 +332,11 @@ export function PreorderForm({
       {failure ? (
         /* A DS danger Alert (role=alert) so it is announced, and not only for a
            screen reader: a parent whose payment sheet vanished needs to be told
-           nothing was charged, in those words. */
-        <Alert tone="danger">
-          <p>{failure}</p>
+           nothing was charged, in those words. In the demo's look (D081, round 3): centred in a soft box, the first
+           sentence bold on its own line and the rest under it, no icon (store-redesign.css, `ks-pay-bad`). The words are
+           the live ones, split at the first sentence end. */
+        <Alert tone="danger" className="ks-pay-bad" title={failureParts(failure).head}>
+          {failureParts(failure).rest ? <p>{failureParts(failure).rest}</p> : null}
         </Alert>
       ) : null}
 
@@ -345,6 +347,15 @@ export function PreorderForm({
         disabled={busy}
         className={clsx("kh-btn kh-btn--cta kh-btn--l kh-btn--block", busy && "kh-btn--loading")}
       >
+        {busy ? (
+          /* The DS spinner (its own animation, in design-system/) before the live busy label: the demo's busy cue. Decoration only. */
+          <span className="kh-spinner-wrap" aria-hidden="true">
+            <svg className="kh-spinner" viewBox="0 0 24 24" width={18} height={18} focusable="false">
+              <circle className="kh-spinner__track" cx={12} cy={12} r={9.5} />
+              <circle className="kh-spinner__arc" cx={12} cy={12} r={9.5} />
+            </svg>
+          </span>
+        ) : null}
         <span>
           {state === "idle" ? (
             <>
@@ -376,6 +387,12 @@ export function PreorderForm({
       </div>
     </form>
   );
+}
+
+/** A failure line split at its first sentence end: the bold head and the rest, the same words (the demo's payment-failed box). */
+function failureParts(message: string): { head: string; rest: string } {
+  const end = message.indexOf(". ");
+  return end < 0 ? { head: message, rest: "" } : { head: message.slice(0, end + 1), rest: message.slice(end + 2) };
 }
 
 function PolicyLink({ href, note, children }: { href: string; note: string; children: React.ReactNode }) {

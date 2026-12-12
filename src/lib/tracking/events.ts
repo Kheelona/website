@@ -619,7 +619,7 @@ const EVENT_LIST = [
     params: ["tier", "fields", "email_reason"],
     status: "new",
     firedBy: "PreorderForm, on a submit that fails validation (task 6.2); AddressForm (the details step on /thanks), on a save that fails validation (D081)",
-    when: "the form refuses a submit (the phone and the tick before paying; the email, name, child's age and address after, with tier = the order's tier); fields are the comma-joined field names, never their values; email_reason (D079) is one of four fixed codes and is sent only when the email is among the refused fields, which only the details step can refuse",
+    when: "the form refuses a submit (the phone before paying; the email, name, child's age and address after, with tier = the order's tier); fields are the comma-joined field names, never their values; email_reason (D079) is one of four fixed codes and is sent only when the email is among the refused fields, which only the details step can refuse",
   },
 ] as const satisfies readonly TrackedEvent[];
 
