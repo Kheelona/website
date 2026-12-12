@@ -9,10 +9,15 @@ import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import type { Offer } from "@/content/types";
 
 export interface SiteFooterProps {
-  /** The store's offer: the price line under the button is the offer's own for the live mode. */
-  readonly offer: Offer;
+  /** The store's offer: the price line under the button is the offer's own for the live mode. Needed unless `cta` is false. */
+  readonly offer?: Offer;
   /** What "Pre-order Khelu" scrolls to: the checkout. */
   readonly checkoutId?: string;
+  /** The "Pre-order Khelu" button and the price lines. The store's `/` carries them; /thanks carries the footer WITHOUT them (`cta: false`:
+   *  the founder, 12 December 2026, K-272 round 4): a button there would offer a second purchase to someone who has paid. */
+  readonly cta?: boolean;
+  /** /thanks keeps zero autocapture events (tracking inventory row 18): the footer carries `ph-no-capture` there. */
+  readonly noCapture?: boolean;
 }
 
 /** The footer's logo: the DS file at the redesign footer's 40 px. */
@@ -47,18 +52,19 @@ function priceLines(line: string): readonly string[] {
  * stroked paths, written here at rest), the five soft bubbles, the logo, the "Pre-order Khelu" button, which scrolls to
  * the checkout on this page, and the offer's price line in two lines; the Khelu, Read and Help columns, every link
  * absolute to the marketing site of this build (MARKETING_ORIGIN, so beta links to beta); and the big "kheelona" word in
- * eight letters, decoration only. NO legal row (the © line, the address, "WhatsApp · email · Grievance officer"): the store's
- * own footer below carries those facts once (the founder's Option 1, 12 December).
+ * eight letters, decoration only. NO legal row (the © line, the address, "WhatsApp · email · Grievance officer"). The store layout's
+ * own legal block is not shown below it on `/` and /thanks (round 4, store-redesign.css): the five policies are this footer's Help column.
  * Rendered at PAGE level on the store's first page, above the payments line and the store footer, never in StoreShell:
  * the store layout's rendered contract pins exactly five policy links (checkout-jsx-contract, store-layout.json), and
- * this footer carries six more matching paths. Never on /thanks: its button would offer a second purchase to someone who
- * has paid. No script and no animation: what the site moves is still here (store-redesign.css). Server component.
+ * this footer carries six more matching paths. /thanks carries it WITHOUT the button and the price lines (`cta: false`; K-272
+ * round 4): a button there would offer a second purchase to someone who has paid. No script and no animation: what the site moves is still here (store-redesign.css). Server component.
  */
-export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) {
+export function SiteFooter({ offer, checkoutId = "checkout", cta = true, noCapture = false }: SiteFooterProps) {
+  if (cta && !offer) throw new Error("SiteFooter: the button and the price lines need the store's offer (pass `cta={false}` to leave them out)");
   const copy = storeRedesign.footer;
   const { src, width } = logoImage(logoFile as string | StaticImageData, LOGO_HEIGHT);
   return (
-    <footer className="ks-rd-foot">
+    <footer className={noCapture ? "ks-rd-foot ph-no-capture" : "ks-rd-foot"}>
       <div className="ks-rd-foot__card">
         {/* The wave: six stroked paths drawn at rest by the server (the site's script moves them); no script here. */}
         <svg className="ks-rd-foot__wave" aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none">
@@ -78,27 +84,29 @@ export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) 
             {/* A DS SVG as a plain <img>, as the DS Logo renders it (architecture §10). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="ks-rd-foot__logo" src={src} alt={navigation.labels.logo} width={width} height={LOGO_HEIGHT} loading="lazy" />
-            <div className="ks-rd-foot__cta">
-              <a className="ks-rd-btn" href={`#${checkoutId}`}>
-                {copy.cta}{" "}
-                <span className="ks-rd-foot__arrow" aria-hidden="true">
-                  →
-                </span>
-              </a>
-              <p className="ks-rd-foot__price">
-                {priceLines(offer.priceLine).map((line, i) => (
-                  <Fragment key={line}>
-                    {i > 0 && (
-                      <>
-                        {" "}
-                        <br />
-                      </>
-                    )}
-                    <RichText text={line} offer={offer} />
-                  </Fragment>
-                ))}
-              </p>
-            </div>
+            {cta && offer ? (
+              <div className="ks-rd-foot__cta">
+                <a className="ks-rd-btn" href={`#${checkoutId}`}>
+                  {copy.cta}{" "}
+                  <span className="ks-rd-foot__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+                <p className="ks-rd-foot__price">
+                  {priceLines(offer.priceLine).map((line, i) => (
+                    <Fragment key={line}>
+                      {i > 0 && (
+                        <>
+                          {" "}
+                          <br />
+                        </>
+                      )}
+                      <RichText text={line} offer={offer} />
+                    </Fragment>
+                  ))}
+                </p>
+              </div>
+            ) : null}
           </div>
           <nav className="ks-rd-foot__cols" aria-label={copy.navLabel}>
             {copy.columns.map((column) => (

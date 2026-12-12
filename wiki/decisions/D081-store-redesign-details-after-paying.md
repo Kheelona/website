@@ -68,3 +68,13 @@ phone and no details until the founder calls the number.
 
 **Approved by.** The founder, in chat, 2026-12-11 (direction and build answers). Pending his one-by-one sign-off before merge: the
 checkout code, the new strings listed in the K-272 sign-off sheet, the /privacy sentences and their date.
+
+**Round 4 (the founder on a phone, 12 December 2026).** (A) /thanks below 900 px is at the store card's scale around and under the pre-order card
+(15 px body, section headings at most 20 px; "What happens next" in one screen; a compact "Your order"); the card itself is as it was. (B) /thanks carries the
+kheelona.com footer WITHOUT its Pre-order button and price lines (`SiteFooter` `cta: false`, `ph-no-capture`), before the payments line, in every state.
+(C) The footer's column links are 14 px, regular weight, with a tap target of at least 28 px on phones. (D) **The store legal block (the store footer's five
+policy links, the company name, address, WhatsApp and email line, grievance officer and ©) is not shown on `/` and /thanks**: D032's placement of the
+grievance block on the store footer is superseded on those two pages. It is hidden by CSS scoped to the redesigned pages (`body:has(.ks-rd) .kh-footer`), so
+StoreShell and its five-link contract are untouched, and the event pages and every other store page keep the block. The five policies stay reachable through
+the kheelona.com footer's Help column (the same URLs), and the seller and grievance facts stay on kheelona.com /contact, /privacy, /refund, /shipping and /terms.
+The phone's text inflation is switched off for the store (`text-size-adjust: 100%`).

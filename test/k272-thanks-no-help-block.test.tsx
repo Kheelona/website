@@ -56,7 +56,8 @@ describe("/thanks has no 'Need anything?' block, in any state", () => {
     arrange(over);
     const { container } = render(await ThanksPage());
     expect(container.textContent).not.toMatch(/Need anything\?|Changed your mind\?|Refunds and returns|Until we dispatch your Khelu, message us/);
-    expect(container.querySelector('a[href="/refund"], a[href$="/refund"]')).toBeNull();
+    // the kheelona.com footer's Help column (round 4) links the refund page by its own name, "Refunds"; the block's link is not in the order's container
+    expect(container.querySelector('.ph-no-capture.ph-mask a[href$="/refund"]')).toBeNull();
     expect(container.querySelector(".ks-help-block, [aria-labelledby='help-title'], #help-title")).toBeNull();
   });
 

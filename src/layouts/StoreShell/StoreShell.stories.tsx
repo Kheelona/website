@@ -4,6 +4,7 @@ import { StepsSection } from "@/components/sections/StepsSection/StepsSection";
 import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
@@ -78,6 +79,7 @@ export const ThanksPaid: Story = {
             <StepsSection variant="thanks" heading={confirmation.next.heading} steps={fillSteps(confirmation.next.token, { balance })} />
           </div>
         </div>
+        <SiteFooter cta={false} noCapture />
         <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
         <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="thanks" />
       </div>

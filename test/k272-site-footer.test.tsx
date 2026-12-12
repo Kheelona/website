@@ -96,7 +96,8 @@ describe("the store's first page carries the kheelona.com footer, without the br
     expect(payments.textContent).toMatch(/chargeback/i);
     const css = readRepoFile("src/components/sections/store/StoreRedesign/store-redesign.css");
     expect(css).toContain(".ks-rd-foot ~ .ks-store-payments { background: #f7f3ee; }");
-    expect(css).toContain("body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }");
+    // The store legal block under it is not shown on this page (round 4); the payments line, the card's last colour and its clearance stay.
+    expect(css).toContain("body:has(.ks-rd) .kh-footer { display: none; }");
   });
 
   it("sits in <main> after the questions, before the payments line; the store footer comes after <main>", async () => {
@@ -106,7 +107,7 @@ describe("the store's first page carries the kheelona.com footer, without the br
     expect(doc.querySelector("main .ks-rd-foot")).not.toBeNull();
   });
 
-  it("is page level: the store shell renders no site footer, and the page's source is the only one that imports it", () => {
+it("is page level: the store shell renders no site footer, and only the two pages import it (/thanks without its button, round 4)", () => {
     const { container } = render(
       <StoreShell>
         <p>page</p>
@@ -115,7 +116,7 @@ describe("the store's first page carries the kheelona.com footer, without the br
     expect(container.querySelector(".ks-rd-foot")).toBeNull();
     expect(readRepoFile("src/layouts/StoreShell/StoreShell.tsx")).not.toContain("SiteFooter");
     expect(readRepoFile("src/app/store/page.tsx")).toContain("SiteFooter");
-    expect(readRepoFile("src/app/store/thanks/page.tsx")).not.toContain("SiteFooter");
+    expect(readRepoFile("src/app/store/thanks/page.tsx")).toContain("<SiteFooter cta={false}");
     expect(readRepoFile("src/app/store/_components/TierCheckout.tsx")).not.toContain("SiteFooter");
   });
 
@@ -214,7 +215,7 @@ describe("the footer is the site's, at rest", () => {
   });
 });
 
-describe("/thanks has no site footer, in any state", () => {
+describe("/thanks carries the site footer without its Pre-order button and price lines, in any state (round 4; test/k272-round4.test.tsx holds the rest)", () => {
   const REF = "KH-A2B3-C4D5";
   const live = () => formatThanksSession(REF, signAddressToken(fakeEnv.signingSecret, REF, Date.now() + 3_600_000))!;
   const order = (over: Record<string, unknown> = {}) => {
@@ -233,7 +234,9 @@ describe("/thanks has no site footer, in any state", () => {
     arrange();
     const { default: ThanksPage } = await import("@/app/store/thanks/page");
     const { container } = render(await ThanksPage());
-    expect(container.querySelector(".ks-rd-foot")).toBeNull();
-    expect(container.textContent).not.toMatch(/develop brains|Pre-order Khelu/i);
+    expect(container.querySelector(".ks-rd-foot")).not.toBeNull();
+    expect(container.querySelector(".ks-rd-foot .ks-rd-btn")).toBeNull();
+    expect(container.querySelector(".ks-rd-foot")!.textContent).not.toMatch(/develop brains|Pre-order Khelu|today, refundable/i);
+    expect(container.textContent).not.toMatch(/develop brains/i);
   });
 });

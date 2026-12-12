@@ -688,3 +688,9 @@ returns", "6-month warranty", "UPI, card or net banking". There is no tick box: 
 time of the press. The questions open collapsed, and the "What you are agreeing to" card is not on this page (the event pages keep it).
 The trust row with links, the Razorpay line and the "Rather talk to a person?" line left the card; the payments line and the legal
 block below the footer carry them. The 320 px sideways wobble was the form's implicit grid track (`minmax(0, 1fr)` now).
+
+### Round 4 (K-272, D081, the founder on a phone, 12 December 2026)
+
+The store legal block under the page (the five policy links, company name, address, WhatsApp and email line, grievance officer, ©) is not shown on this
+page; the payments line stays. The five policies are the kheelona.com footer's Help column (the same URLs). The footer's column links are 14 px, regular weight,
+on phones. Text inflation is off (`text-size-adjust: 100%`).

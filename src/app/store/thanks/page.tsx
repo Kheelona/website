@@ -19,6 +19,7 @@ import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep
 import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/ConfirmationHead";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StoreDone, type DoneRow } from "@/components/sections/store/StoreDone/StoreDone";
 import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
@@ -317,6 +318,9 @@ function LinkNeeded() {
 function ThanksClose() {
   return (
     <>
+      {/* The kheelona.com footer, without its Pre-order button and price lines (round 4: a button here would offer a second purchase to
+          someone who has paid); then the payments line. It holds no order data, so it sits outside the privacy container, and carries ph-no-capture itself (zero autocapture here). */}
+      <SiteFooter cta={false} noCapture />
       <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
       <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="thanks" />
     </>

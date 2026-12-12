@@ -379,3 +379,11 @@ to {email}.", the rows Order, Paid today (refundable until dispatch), Before del
 done, confirming); the component (`HelpBlock`) and `confirmation.help` are deleted. Kept: "What happens next", the header's help link, the WhatsApp
 bubble, the payments line and legal block, the /refund page and the confirmation email. The mockup still draws the fold; the comparison sets it aside by
 name (`confirmation.test.tsx`, `approvedMain`), and `test/k272-thanks-no-help-block.test.tsx` holds that no state shows it.
+
+### Round 4 (K-272, D081, the founder on a phone, 12 December 2026)
+
+Below 900 px everything around and under the pre-order card is at the store card's scale: 15 px body; "What happens next" with a heading of at most 20 px,
+28 px numbered circles beside 15 px semibold titles and 13 px text (one screen); a compact "Your order" (14 px label and value rows, thin separators); the
+link-needed and cannot-open heads at most 20 px. The page carries the kheelona.com footer without its Pre-order button and price lines (logo, wave, the three
+columns, the word), then the payments line, in every state. The store legal block is not shown here (see store.md round 4; D032's placement is superseded on
+`/` and /thanks).
