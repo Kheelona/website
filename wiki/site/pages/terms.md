@@ -1,7 +1,7 @@
 ---
 title: "Terms (/terms): page copy, Gate A draft"
 type: page-copy
-updated: 2026-10-16
+updated: 2026-12-12
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../strategy.md (§3, §5 policy-pages row, line 213)
@@ -121,7 +121,8 @@ a cream panel (`kh-body-l`).
 >    included.
 > 4. **After delivery.** 7-day returns, no questions asked, and a 6-month warranty on manufacturing defects.
 > 5. **Paying.** UPI, card or net banking, through Razorpay. No payment fees. Nothing recurring.
-> 6. **Who it's for.** You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7.
+> 6. **Who it's for.** You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7. It's an AI toy:
+>    use it under a parent's supervision.
 > 7. **Our own model.** Kheelona's own model learns from your child's conversations unless you turn it off.
 > 8. **A toy, not a therapy.** Indian law applies, and you can always file a consumer complaint where you live.
 
@@ -376,6 +377,8 @@ Notes:
 > Kheelu is made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up
 > nearby.
 >
+> Kheelu is an AI toy. Children should use it under a parent's or guardian's supervision.
+>
 > When you set Kheelu up, you enter your child's age in the parent app. You can change it later. The AI model
 > that writes Kheelu's replies is given child-safety rules and your child's age on every conversation, with
 > Google's safety filters on top.
@@ -387,6 +390,8 @@ Notes: Home's age answer as approved at Gate A, verbatim ([home.md](home.md) fol
 §2, "Age-graded safety layer" row), and it moves after "You can change it later.", so "it" still means the age.
 Since task 7.1b, Home's FAQ says "If your child is 3, keep a grown-up nearby." (CMO built-page review A, M8). This section keeps its approved words because no fix in task 7.1b names it;
 question 8 asks whether it follows.
+The AI-toy supervision line (short version item 6 and this section's second paragraph) is the founder's instruction of
+12 December 2026 ([D083](../../decisions/D083-ai-toy-parent-supervision.md)).
 
 ### Section 10 · The parent app (`#account`)
 

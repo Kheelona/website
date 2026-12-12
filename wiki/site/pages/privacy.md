@@ -170,8 +170,12 @@ Icon hints (DS `assets/Icons`, all eight files checked to exist on 2026-10-11): 
 > 5th Block Jayanagar, Bengaluru 560041, Karnataka, India`{seller-source}`. You can reach us on WhatsApp or by
 > phone at +91 91875 46483, or at hello@kheelona.com`{support-source}`.
 >
-> Kheelu is made for children aged 3 to 7. This website, our store and the parent app are meant for parents
-> and other adults, not for children.
+> Kheelu is made for children aged 3 to 7. Kheelu is an AI toy: children should use it under a parent's or
+> guardian's supervision. This website, our store and the parent app are meant for parents and other adults, not
+> for children.
+
+Notes: the AI-toy supervision sentence is the founder's instruction of 12 December 2026
+([D083](../../decisions/D083-ai-toy-parent-supervision.md)).
 
 ## Section 2 · Kheelu, the parent app and your child's voice (`#kheelu`)
 
