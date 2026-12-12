@@ -91,7 +91,7 @@ export const termsPage = {
         text: `${RETURN_DAYS}-day returns, no questions asked, and a ${WARRANTY_MONTHS}-month warranty on manufacturing defects.`,
       },
       { lead: "Paying.", text: `${PAYMENT_METHODS}, through Razorpay. No payment fees. Nothing recurring.` },
-      { lead: "Who it’s for.", text: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7." },
+      { lead: "Who it’s for.", text: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7. It’s an AI toy: use it under a parent’s supervision." },
       { lead: "Our own model.", text: "Kheelona’s own model learns from your child’s conversations unless you turn it off." },
       { lead: "A toy, not a therapy.", text: "Indian law applies, and you can always file a consumer complaint where you live." },
     ],
@@ -282,6 +282,11 @@ export const termsPage = {
         {
           kind: "p",
           text: "Kheelu is made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby.",
+        },
+        /* D083 (the founder, 2026-12-12): Kheelu is an AI toy, used under a parent's supervision. */
+        {
+          kind: "p",
+          text: "Kheelu is an AI toy. Children should use it under a parent’s or guardian’s supervision.",
         },
         /* The mechanism in the live team's words (D058 item 1; terms.md section 9), after "You can change it later." so "it"
            still means the age. */

@@ -1771,3 +1771,11 @@ Guards regenerated and reviewed: validate.ts, create-order, address, the two fro
 signatures, the contract fixtures (proofs in the dev log), banned-phrases (two exact strings), `EXEMPT_FILES` (one exact path).
 **The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
 
+
+## [2026-12-12 23:30] build | /terms and /privacy: Khelu is an AI toy, used under a parent's supervision (D083)
+The founder asked, on 12 December, for the privacy policy and the terms to say that Khelu is an AI toy and is to be used under
+a parent's supervision ([D083](decisions/D083-ai-toy-parent-supervision.md)). `/terms`: short version item 6 gains "It's an AI
+toy: use it under a parent's supervision."; section 9 gains the paragraph "Khelu is an AI toy. Children should use it under a
+parent's or guardian's supervision." `/privacy` section 1: the children paragraph gains "Khelu is an AI toy: children should use
+it under a parent's or guardian's supervision." Sources edited in `redesign/pages/`, pages rebuilt with `tools/build-pages.py`;
+the app's mirrors in `src/content/en-IN/legal/` match. Both pages were already dated 12 December 2026, so no date moves.

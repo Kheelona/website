@@ -132,7 +132,7 @@ export const privacyPage = {
         },
         {
           kind: "p",
-          text: "Kheelu is made for children aged 3 to 7. This website, our store and the parent app are meant for parents and other adults, not for children.",
+          text: "Kheelu is made for children aged 3 to 7. Kheelu is an AI toy: children should use it under a parent’s or guardian’s supervision. This website, our store and the parent app are meant for parents and other adults, not for children.",
         },
       ],
     },
