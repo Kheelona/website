@@ -47,8 +47,9 @@ describe("the done screen's summary table, below 900 px", () => {
     expect(declared(".ks-rd .ks-order").margin).toBe("0 0 1.25rem");
   });
 
-  it("round 5b: the \"Your order\" rows share the done table's 5.5rem label column and 0.5rem gap on phones", () => {
-    expect(declared(".ks-rd .ks-thanks .ks-order__rows > div", PHONE)).toMatchObject({ "grid-template-columns": "5.5rem minmax(0, 1fr)", gap: "0.5rem" });
+  it("round 5b: the \"Your order\" rows have a 6rem label column (\"Order number\" needs 92 px and stays on one line) and a 0.5rem gap on phones; the done table keeps 5.5rem", () => {
+    expect(declared(".ks-rd .ks-thanks .ks-order__rows > div", PHONE)).toMatchObject({ "grid-template-columns": "6rem minmax(0, 1fr)", gap: "0.5rem" });
+    expect(declared(".ks-rd-sum div", PHONE)["grid-template-columns"]).toBe("5.5rem minmax(0, 1fr)");
   });
 });
 
