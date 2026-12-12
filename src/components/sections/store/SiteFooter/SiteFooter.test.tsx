@@ -18,7 +18,7 @@ describe("SiteFooter", () => {
     render(<SiteFooter offer={token} />);
     const cta = screen.getByRole("link", { name: /Pre-order Khelu/ });
     expect(cta).toHaveAttribute("href", "#checkout");
-    expect(screen.getByText("₹499 today, refundable. ₹4,999 in total.")).toBeInTheDocument();
+    expect(document.querySelector(".ks-rd-foot__price")!.textContent).toBe("₹499 today, refundable. ₹4,999 in total.");
     expect(render(<SiteFooter offer={buildOffer("full")} />).container.textContent).toContain("₹7,999 in total, paid in full when you order.");
   });
 

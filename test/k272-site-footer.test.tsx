@@ -1,7 +1,9 @@
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
+import postcss from "postcss";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
 import { MARKETING_ORIGIN } from "@/config/env";
 import { StoreShell } from "@/layouts/StoreShell/StoreShell";
 import { buildOffer } from "@/lib/offer/offer";
@@ -99,6 +101,88 @@ describe("the store's first page carries the kheelona.com footer, without the br
     for (const label of ["Pre-order terms", "Refunds and cancellation", "Shipping and delivery", "Privacy", "Contact"]) {
       expect(policy.some((text) => text.startsWith(label)), label).toBe(true);
     }
+  });
+});
+
+/** The site's footer at rest (K-272, betastore step 1: the first port was simplified): the wave, the bubbles, the eight-letter
+ *  word and the two-line price line are the site's (redesign/pages/_shell/footer.html, redesign/assets/css/site.css "16 · Footer"). */
+describe("the footer is the site's, at rest", () => {
+  it("draws the wave as six stroked paths, each with its own path data, in the site's six colours and its viewBox", async () => {
+    const doc = await storeHtml();
+    const wave = doc.querySelector(".ks-rd-foot svg.ks-rd-foot__wave")!;
+    expect(wave.getAttribute("viewBox")).toBe("0 0 1440 60");
+    expect(wave.getAttribute("preserveAspectRatio")).toBe("none");
+    expect(wave.getAttribute("aria-hidden")).toBe("true");
+    const paths = Array.from(wave.querySelectorAll("path"));
+    expect(paths).toHaveLength(6);
+    // The six colours are the stylesheet's (a colour literal is not allowed in a component): the site's, in order.
+    const strokes: string[] = [];
+    postcss.parse(readRepoFile("src/components/sections/store/StoreRedesign/store-redesign.css")).walkRules(/ks-rd-foot__wave path:nth-child/, (rule) => {
+      rule.walkDecls("stroke", (decl) => {
+        strokes.push(decl.value);
+      });
+    });
+    expect(strokes).toEqual(["#f59ab8", "#f7b98b", "#f2cf72", "#8fd3c1", "#8ec5f0", "#b9a6f5"]);
+    for (const path of paths) {
+      const d = path.getAttribute("d")!;
+      expect(d.length).toBeGreaterThan(0);
+      expect(d.startsWith("M0 ")).toBe(true);
+      expect(d.split(" L")).toHaveLength(37); // x = 0 to 1440 in steps of 40
+      expect(d).toMatch(/^M0 \d+\.\d( L\d+ \d+\.\d)+$/);
+    }
+    expect(new Set(paths.map((path) => path.getAttribute("d"))).size).toBe(6);
+    // main.js at t = 0 for the first path: y = 14 + sin(0) * 5 + sin(0) * 1.5 = 14 at x = 0, and 14 + sin(40 / 170) * 5 + sin(40 / 61) * 1.5 at x = 40.
+    expect(paths[0].getAttribute("d")!.startsWith("M0 14.0 L40 ")).toBe(true);
+    expect(paths[0].getAttribute("d")!.split(" L")[1]).toBe(`40 ${(14 + Math.sin(40 / 170) * 5 + Math.sin(40 / 61) * 1.5).toFixed(1)}`);
+  });
+
+  it("has the five soft bubbles and the word in eight letters, both decoration", async () => {
+    const doc = await storeHtml();
+    const bubbles = doc.querySelector(".ks-rd-foot__bubbles")!;
+    expect(bubbles.getAttribute("aria-hidden")).toBe("true");
+    expect(bubbles.querySelectorAll("i")).toHaveLength(5);
+    const word = doc.querySelector(".ks-rd-foot__word")!;
+    expect(word.getAttribute("aria-hidden")).toBe("true");
+    expect(Array.from(word.querySelectorAll("span")).map((letter) => letter.textContent)).toEqual(["k", "h", "e", "e", "l", "o", "n", "a"]);
+    expect(word.textContent).toBe("kheelona");
+  });
+
+  it("prints the price in two lines in token mode, as the site does, and the full price's sentence in one", async () => {
+    const doc = await storeHtml();
+    const price = doc.querySelector(".ks-rd-foot__price")!;
+    expect(price.querySelectorAll("br")).toHaveLength(1);
+    const lines = price.innerHTML.split(/<br\s*\/?>/).map((line) => line.replace(/<[^>]+>/g, "").trim());
+    expect(lines).toEqual(["₹499 today, refundable.", "₹4,999 in total."]);
+    const { container } = render(<SiteFooter offer={buildOffer("full")} />);
+    expect(container.querySelector(".ks-rd-foot__price br")).toBeNull();
+    expect(container.querySelector(".ks-rd-foot__price")!.textContent).toBe("₹7,999 in total, paid in full when you order.");
+  });
+
+  it("the button's arrow is the site's text arrow", async () => {
+    const doc = await storeHtml();
+    const arrow = doc.querySelector(".ks-rd-foot .ks-rd-btn .ks-rd-foot__arrow")!;
+    expect(arrow.textContent).toBe("→");
+    expect(arrow.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  /* The gate's lesson: a CSS filter on a first-screen element delayed the first frame (LCP), and a looping animation breaks the
+     motion guard. The footer is still: no `filter` (the bubbles use a mask, as the site's own touch rule does) and no `animation`. */
+  it("its stylesheet rules carry no filter and no animation, and the bubbles are masked", () => {
+    const root = postcss.parse(readRepoFile("src/components/sections/store/StoreRedesign/store-redesign.css"));
+    const footerRules: string[] = [];
+    let keyframes = 0;
+    root.walkAtRules("keyframes", (rule) => {
+      if (/foot/.test(rule.params)) keyframes += 1;
+    });
+    root.walkRules(/ks-rd-foot/, (rule) => {
+      rule.walkDecls((decl) => {
+        footerRules.push(`${rule.selector} { ${decl.prop}: ${decl.value} }`);
+      });
+    });
+    expect(footerRules.length).toBeGreaterThan(30);
+    expect(keyframes).toBe(0);
+    expect(footerRules.filter((line) => /\{ (?:-webkit-)?(?:backdrop-)?filter:|\{ animation/.test(line))).toEqual([]);
+    expect(footerRules.some((line) => /bubbles i \{ mask-image: radial-gradient\(closest-side, #000 35%, transparent\)/.test(line))).toBe(true);
   });
 });
 

@@ -241,23 +241,54 @@ html.reels-open { overflow: hidden; }
   .ks-rd-reels__cta { left: auto; right: 0; height: auto; padding: 0 1.25rem 1rem; align-items: flex-end; bottom: 0; top: auto; }
 }
 
-/* The kheelona.com footer, without the brain line */
+/* The kheelona.com footer, without the brain line (redesign/assets/css/site.css, "16 · Footer", and the touch override at the foot
+   of the file): the same rules, the same values, at rest. What the site animates is still here: the wave is drawn at t = 0 by the
+   server, the bubbles do not drift, the letters are in place (no entrance). The bubbles use the touch rule everywhere, a radial
+   mask where the site blurs (nothing on this page uses a CSS filter: one delayed the first frame at the gate). Only transform
+   moves, on hover, with the DS tokens; reduced motion switches it off below. */
 .ks-rd-foot { position: relative; padding-top: 1.5rem; background: var(--surface); font-size: 0.875rem; color: var(--text-muted); }
-.ks-rd-foot__card { position: relative; z-index: 2; overflow: hidden; border-radius: 2.5rem 2.5rem 0 0; background: linear-gradient(#fdfbf7, #f7f3ee); box-shadow: 0 -1px 0 var(--rd-line); }
-.ks-rd-foot__wave { position: absolute; left: 0; right: 0; top: 0; height: 0.25rem; background: linear-gradient(90deg, #f59ab8, #f7b98b, #f2cf72, #8fd3c1, #8ec5f0, #b9a6f5); opacity: 0.7; }
-.ks-rd-foot__in { position: relative; display: grid; gap: 2.5rem; padding-top: 2.5rem; }
+.ks-rd-foot__card { position: relative; z-index: 2; overflow: hidden; border-radius: 2.5rem 2.5rem 0 0; background: linear-gradient(#fdfbf7, #f7f3ee); box-shadow: 0 -1px 0 var(--rd-line); padding-top: 4rem; }
+.ks-rd-foot__wave { position: absolute; left: 0; top: 0.75rem; width: 100%; height: 3.75rem; fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; pointer-events: none; }
+.ks-rd-foot__wave path:nth-child(1) { stroke: #f59ab8; }
+.ks-rd-foot__wave path:nth-child(2) { stroke: #f7b98b; }
+.ks-rd-foot__wave path:nth-child(3) { stroke: #f2cf72; }
+.ks-rd-foot__wave path:nth-child(4) { stroke: #8fd3c1; }
+.ks-rd-foot__wave path:nth-child(5) { stroke: #8ec5f0; }
+.ks-rd-foot__wave path:nth-child(6) { stroke: #b9a6f5; }
+.ks-rd-foot__bubbles i { position: absolute; border-radius: 50%; opacity: 0.55; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
+.ks-rd-foot__bubbles i:nth-child(1) { left: 6%; top: 20%; width: 16rem; height: 16rem; background: #fde4ee; }
+.ks-rd-foot__bubbles i:nth-child(2) { right: 8%; top: 8%; width: 18rem; height: 18rem; background: #dcedfc; }
+.ks-rd-foot__bubbles i:nth-child(3) { left: 40%; top: 45%; width: 14rem; height: 14rem; background: #fff1c4; }
+.ks-rd-foot__bubbles i:nth-child(4) { right: 30%; bottom: 0; width: 15rem; height: 15rem; background: #d8f2e7; }
+.ks-rd-foot__bubbles i:nth-child(5) { left: 18%; bottom: -4rem; width: 13rem; height: 13rem; background: #ebe4fd; }
+.ks-rd-foot__in { position: relative; display: grid; gap: 2.5rem; padding-top: 1.5rem; }
 .ks-rd-foot__logo { height: 2.25rem; width: auto; }
 .ks-rd-foot__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; }
-.ks-rd-foot__price { margin: 0; font-size: 0.8125rem; color: var(--text-muted); max-width: 14rem; }
+.ks-rd-foot .ks-rd-btn { white-space: nowrap; cursor: pointer; }
+.ks-rd-foot__arrow { transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot .ks-rd-btn:hover .ks-rd-foot__arrow { transform: translateX(0.25rem); }
+.ks-rd-foot__price { margin: 0; font-size: 0.8125rem; color: var(--text-muted); }
 .ks-rd-foot__cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ks-rd-foot__label { margin: 0 0 0.375rem; font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rd-ink-3); }
 .ks-rd-foot ul { list-style: none; padding: 0; margin: 0; }
-.ks-rd-foot__cols a { display: inline-flex; min-height: 2.375rem; align-items: center; text-decoration: none; color: var(--text); font-size: 0.9375rem; }
-.ks-rd-foot__cols a:hover, .ks-rd-foot__legal a:hover { text-decoration: underline; }
-.ks-rd-foot__legal { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 2.5rem; padding: 1.25rem 0 0; border-top: 1px solid var(--rd-line); }
+.ks-rd-foot__cols a { display: inline-flex; min-height: 2.375rem; align-items: center; text-decoration: none; color: var(--text); font-size: 0.9375rem; background: linear-gradient(90deg, #f59ab8, #f2cf72, #8fd3c1, #8ec5f0) left 82% / 0 2px no-repeat; transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot__cols a:hover { background-size: 100% 2px; transform: translateX(0.25rem); }
+.ks-rd-foot__legal { position: relative; margin-top: 2.5rem; padding: 1.25rem 0 0; border-top: 1px solid var(--rd-line); display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; font-size: 0.8125rem; }
 .ks-rd-foot__legal a { color: inherit; text-decoration: none; }
-.ks-rd-foot__word { margin: 1rem 0 -0.16em; text-align: center; font: 700 clamp(4.5rem, 19vw, 19rem)/0.8 var(--font-display); letter-spacing: -0.02em; color: rgba(0, 0, 0, 0.05); user-select: none; overflow: hidden; }
-@media (min-width: 900px) { .ks-rd-foot__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .ks-rd-foot__legal { margin-top: 3.5rem; } }
+.ks-rd-foot__legal a:hover { color: var(--text); text-decoration: underline; }
+.ks-rd-foot__word { position: relative; display: flex; justify-content: center; margin: 1rem 0 -0.16em; font: 700 clamp(4.5rem, 19vw, 19rem)/0.8 var(--font-display); letter-spacing: -0.019em; user-select: none;
+  background: linear-gradient(100deg, #f59ab8, #f7b98b, #f2cf72, #8fd3c1, #8ec5f0, #b9a6f5, #f59ab8) 0% 50% / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.9; }
+.ks-rd-foot__word span { display: inline-block; transition: transform var(--duration-base) var(--ease-standard); }
+.ks-rd-foot__word span:hover { transform: translateY(-0.08em) rotate(-3deg); }
+@media (min-width: 900px) { .ks-rd-foot__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 4rem; } }
+@media (max-width: 899px) {
+  .ks-rd-foot { padding-top: 1rem; }
+  .ks-rd-foot__card { border-radius: 1.75rem 1.75rem 0 0; padding-top: 3.25rem; }
+  .ks-rd-foot__in { text-align: center; justify-items: center; }
+  .ks-rd-foot__cta { justify-content: center; }
+  .ks-rd-foot__cols { text-align: left; width: 100%; gap: 1rem; }
+  .ks-rd-foot__legal { justify-content: center; text-align: center; }
+}
 
 /* /thanks in the same look: the banner, the step bar at 3, the details and the done state */
 .ks-rd .ks-thanks { padding-block: 1rem 2rem; }
@@ -287,4 +318,5 @@ html.reels-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ks-rd-done__badge { animation: none; }
   .ks-rd-film__play, .ks-rd-film__icon, .ks-rd-rail__btn { transition: none; }
+  .ks-rd-foot__arrow, .ks-rd-foot__cols a, .ks-rd-foot__word span { transition: none; }
 }

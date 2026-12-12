@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
+import { Fragment } from "react";
 import logoFile from "@ds/assets/Logo/kheelona-logo.svg";
-import { ICON_ARROW_RIGHT } from "@/assets/icons.generated";
-import { Glyph } from "@/components/ui/Icon/Glyph";
 import { RichText } from "@/components/ui/RichText/RichText";
 import { logoImage } from "@/components/ui/Logo/Logo";
 import { MARKETING_ORIGIN } from "@/config/env";
@@ -20,16 +19,40 @@ export interface SiteFooterProps {
 /** The footer's logo: the DS file at the redesign footer's 40 px. */
 const LOGO_HEIGHT = 40;
 
+/** The site's wave is six stroked paths, top to bottom (redesign/pages/_shell/footer.html); their six colours are the stylesheet's. */
+const WAVE_PATHS = 6;
+
+/** One wave path as redesign/assets/js/main.js draws it (`draw`), at rest (t = 0): x from 0 to 1440 in steps of 40,
+ *  y to one decimal. The site's script moves it; here it is written by the server and never moves. */
+function wavePath(i: number): string {
+  let d = "";
+  for (let x = 0; x <= 1440; x += 40) {
+    const y = 14 + i * 6 + Math.sin(x / 170 + i * 0.35) * 5 + Math.sin(x / 61) * 1.5;
+    d += `${x ? " L" : "M"}${x} ${y.toFixed(1)}`;
+  }
+  return d;
+}
+
+const WAVES = Array.from({ length: WAVE_PATHS }, (_, i) => wavePath(i));
+
+/** The offer's price line as the site's footer prints it: two lines, split after the first sentence ("₹499 today,
+ *  refundable." / "₹4,999 in total."). The full price's line is one sentence and stays one line. */
+function priceLines(line: string): readonly string[] {
+  const at = line.indexOf(". ");
+  return at < 0 ? [line] : [line.slice(0, at + 1), line.slice(at + 2)];
+}
+
 /**
  * The kheelona.com footer on the store (K-272, D081; spec section 5 rows 42 to 46; redesign/pages/_shell/footer.html),
- * WITHOUT "We make AI toys that develop brains." (the founder, 11 December: removed on the store only). The logo, the
- * "Pre-order Khelu" button, which scrolls to the checkout on this page, and the offer's price line; the Khelu, Read and
- * Help columns, every link absolute to the marketing site of this build (MARKETING_ORIGIN, so beta links to beta); the
- * legal line, the address, WhatsApp, the email and the grievance officer; and the big "kheelona" word, decoration only.
+ * WITHOUT "We make AI toys that develop brains." (the founder, 11 December: removed on the store only). The wave (six
+ * stroked paths, written here at rest), the five soft bubbles, the logo, the "Pre-order Khelu" button, which scrolls to
+ * the checkout on this page, and the offer's price line in two lines; the Khelu, Read and Help columns, every link
+ * absolute to the marketing site of this build (MARKETING_ORIGIN, so beta links to beta); the legal line, the address,
+ * WhatsApp, the email and the grievance officer; and the big "kheelona" word in eight letters, decoration only.
  * Rendered at PAGE level on the store's first page, above the payments line and the store footer, never in StoreShell:
  * the store layout's rendered contract pins exactly five policy links (checkout-jsx-contract, store-layout.json), and
  * this footer carries six more matching paths. Never on /thanks: its button would offer a second purchase to someone who
- * has paid. The wave and the drifting bubbles of the site's footer are a still gradient here (CSS only). Server component.
+ * has paid. No script and no animation: what the site moves is still here (store-redesign.css). Server component.
  */
 export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) {
   const copy = storeRedesign.footer;
@@ -37,7 +60,19 @@ export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) 
   return (
     <footer className="ks-rd-foot">
       <div className="ks-rd-foot__card">
-        <div className="ks-rd-foot__wave" aria-hidden="true" />
+        {/* The wave: six stroked paths drawn at rest by the server (the site's script moves them); no script here. */}
+        <svg className="ks-rd-foot__wave" aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none">
+          {WAVES.map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+        </svg>
+        <div className="ks-rd-foot__bubbles" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
         <div className="ks-rd-wrap ks-rd-foot__in">
           <div className="ks-rd-foot__pitch">
             {/* A DS SVG as a plain <img>, as the DS Logo renders it (architecture §10). */}
@@ -45,9 +80,24 @@ export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) 
             <img className="ks-rd-foot__logo" src={src} alt={navigation.labels.logo} width={width} height={LOGO_HEIGHT} loading="lazy" />
             <div className="ks-rd-foot__cta">
               <a className="ks-rd-btn" href={`#${checkoutId}`}>
-                {copy.cta} <Glyph d={ICON_ARROW_RIGHT} />
+                {copy.cta}{" "}
+                <span className="ks-rd-foot__arrow" aria-hidden="true">
+                  →
+                </span>
               </a>
-              <RichText as="p" className="ks-rd-foot__price" text={offer.priceLine} offer={offer} />
+              <p className="ks-rd-foot__price">
+                {priceLines(offer.priceLine).map((line, i) => (
+                  <Fragment key={line}>
+                    {i > 0 && (
+                      <>
+                        {" "}
+                        <br />
+                      </>
+                    )}
+                    <RichText text={line} offer={offer} />
+                  </Fragment>
+                ))}
+              </p>
             </div>
           </div>
           <nav className="ks-rd-foot__cols" aria-label={copy.navLabel}>
@@ -80,7 +130,9 @@ export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) 
           </span>
         </div>
         <p className="ks-rd-foot__word" aria-hidden="true">
-          {copy.word}
+          {Array.from(copy.word, (letter, i) => (
+            <span key={i}>{letter}</span>
+          ))}
         </p>
       </div>
     </footer>
