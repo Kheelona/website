@@ -42,13 +42,13 @@ describe("SiteFooter", () => {
     expect(Array.from(nav.querySelectorAll(".ks-rd-foot__label")).map((p) => p.textContent)).toEqual(["Khelu", "Read", "Help"]);
   });
 
-  it("the legal line, the address, the reach line and the decorative word", () => {
+  it("has no legal row (the store's own footer carries those facts once), and ends on the decorative word", () => {
     const { container } = render(<SiteFooter offer={token} />);
-    const legal = container.querySelector(".ks-rd-foot__legal")!;
-    expect(legal.textContent).toContain("© 2026 Kheelona Robotics Private Limited · Made in India");
-    expect(legal.textContent).toContain("5th Floor, No 51 (Old Site No 1), Kokarya Business Synergy Center, 5th Main, 5th Block Jayanagar, Bengaluru 560041, Karnataka, India");
-    expect(legal.querySelector('a[href="mailto:hello@kheelona.com"]')).not.toBeNull();
-    expect(legal.querySelector(`a[href="${MARKETING_ORIGIN}/contact#grievance"]`)!.textContent).toBe("Grievance officer");
-    expect(container.querySelector(".ks-rd-foot__word")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".ks-rd-foot__legal")).toBeNull();
+    expect(container.textContent).not.toMatch(/©|Kokarya|Jayanagar|Grievance officer|hello@kheelona\.com/);
+    expect(container.querySelector('a[href^="mailto:"], a[href^="https://wa.me/"]')).toBeNull();
+    const word = container.querySelector(".ks-rd-foot__word")!;
+    expect(word).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".ks-rd-foot__card")!.lastElementChild).toBe(word);
   });
 });

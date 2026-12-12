@@ -4,7 +4,6 @@ import logoFile from "@ds/assets/Logo/kheelona-logo.svg";
 import { RichText } from "@/components/ui/RichText/RichText";
 import { logoImage } from "@/components/ui/Logo/Logo";
 import { MARKETING_ORIGIN } from "@/config/env";
-import { SUPPORT_WHATSAPP_HREF } from "@/config/site";
 import { navigation } from "@/content/en-IN/navigation";
 import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import type { Offer } from "@/content/types";
@@ -47,8 +46,9 @@ function priceLines(line: string): readonly string[] {
  * WITHOUT "We make AI toys that develop brains." (the founder, 11 December: removed on the store only). The wave (six
  * stroked paths, written here at rest), the five soft bubbles, the logo, the "Pre-order Khelu" button, which scrolls to
  * the checkout on this page, and the offer's price line in two lines; the Khelu, Read and Help columns, every link
- * absolute to the marketing site of this build (MARKETING_ORIGIN, so beta links to beta); the legal line, the address,
- * WhatsApp, the email and the grievance officer; and the big "kheelona" word in eight letters, decoration only.
+ * absolute to the marketing site of this build (MARKETING_ORIGIN, so beta links to beta); and the big "kheelona" word in
+ * eight letters, decoration only. NO legal row (the © line, the address, "WhatsApp · email · Grievance officer"): the store's
+ * own footer below carries those facts once (the founder's Option 1, 12 December).
  * Rendered at PAGE level on the store's first page, above the payments line and the store footer, never in StoreShell:
  * the store layout's rendered contract pins exactly five policy links (checkout-jsx-contract, store-layout.json), and
  * this footer carries six more matching paths. Never on /thanks: its button would offer a second purchase to someone who
@@ -114,20 +114,6 @@ export function SiteFooter({ offer, checkoutId = "checkout" }: SiteFooterProps) 
               </div>
             ))}
           </nav>
-        </div>
-        <div className="ks-rd-wrap ks-rd-foot__legal">
-          <span>
-            {copy.legal}
-            <br />
-            <small>{copy.address}</small>
-          </span>
-          <span className="ks-rd-foot__reach">
-            <a href={SUPPORT_WHATSAPP_HREF} rel="noopener">
-              {copy.reach.whatsapp}
-            </a>{" "}
-            · <a href={`mailto:${copy.reach.email}`}>{copy.reach.email}</a> ·{" "}
-            <a href={`${MARKETING_ORIGIN}${copy.reach.grievance.href}`}>{copy.reach.grievance.label}</a>
-          </span>
         </div>
         <p className="ks-rd-foot__word" aria-hidden="true">
           {Array.from(copy.word, (letter, i) => (

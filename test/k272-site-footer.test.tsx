@@ -64,11 +64,39 @@ describe("the store's first page carries the kheelona.com footer, without the br
   it("every link in it is absolute: the marketing site's, WhatsApp's or a mailto", async () => {
     const doc = await storeHtml();
     const links = Array.from(doc.querySelectorAll<HTMLAnchorElement>(".ks-rd-foot a[href]")).filter((a) => !a.getAttribute("href")!.startsWith("#"));
-    expect(links.length).toBe(11 + 3);
+    expect(links.length).toBe(11); // the three columns; the legal row's three links are not here (Option 1)
     for (const a of links) {
       const href = a.getAttribute("href")!;
       expect(href.startsWith(`${MARKETING_ORIGIN}/`) || href.startsWith("https://wa.me/") || href.startsWith("mailto:"), href).toBe(true);
     }
+  });
+
+  /* The founder's Option 1 (12 December): the site footer's last row (the © line, the address, WhatsApp, the email and the grievance
+     officer) is not repeated on the store, whose own footer, below, carries those facts once. The kheelona.com footer is untouched. */
+  it("has no © line, no address and no WhatsApp, email or grievance row, while kheelona.com's footer keeps its legal row", async () => {
+    const doc = await storeHtml();
+    const footer = doc.querySelector(".ks-rd-foot")!;
+    expect(footer.querySelector(".ks-rd-foot__legal")).toBeNull();
+    expect(footer.textContent).not.toMatch(/©|Made in India|Kokarya|Jayanagar|Grievance officer|WhatsApp|hello@kheelona\.com/);
+    expect(footer.querySelector('a[href^="mailto:"], a[href^="https://wa.me/"], a[href*="#grievance"]')).toBeNull();
+    // The site's own footer partial still has the row, with the three items, and is not what this build changed.
+    const site = readRepoFile("redesign/pages/_shell/footer.html");
+    expect(site).toContain("footer__legal");
+    expect(site).toContain("© 2026 Kheelona Robotics Private Limited");
+    expect(site).toContain("Kokarya Business Synergy Center");
+    expect(site).toContain('href="https://wa.me/919187546483"');
+    expect(site).toContain('href="mailto:hello@kheelona.com"');
+    expect(site).toContain('href="/contact#grievance"');
+  });
+
+  it("is followed, unchanged, by the store's payments line, and the page's store footer keeps its five policy links", async () => {
+    const doc = await storeHtml();
+    const payments = doc.querySelector(".ks-rd-foot + .ks-store-payments")!;
+    expect(payments).not.toBeNull();
+    expect(payments.textContent).toMatch(/chargeback/i);
+    const css = readRepoFile("src/components/sections/store/StoreRedesign/store-redesign.css");
+    expect(css).toContain(".ks-rd-foot ~ .ks-store-payments { background: #f7f3ee; }");
+    expect(css).toContain("body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }");
   });
 
   it("sits in <main> after the questions and the agreement card, before the payments line; the store footer comes after <main>", async () => {

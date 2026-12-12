@@ -84,9 +84,6 @@ export const storeRedesign = {
         return { label: column.title, links: column.links };
       }),
     ],
-    legal: "© 2026 Kheelona Robotics Private Limited · Made in India",
-    address: "5th Floor, No 51 (Old Site No 1), Kokarya Business Synergy Center, 5th Main, 5th Block Jayanagar, Bengaluru 560041, Karnataka, India",
-    reach: { whatsapp: "WhatsApp", email: "hello@kheelona.com", grievance: navigation.footer.grievance },
     word: "kheelona",
   },
   /** /thanks, the done state: NEW (✍ row 64), "All set, {first name}."; the lede is live (rows 51 and 65); the address row's
