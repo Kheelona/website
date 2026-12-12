@@ -93,6 +93,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+/* jsdom has no scrollIntoView. The forms take the reader to the first refused field after the errors are drawn (K-272, D081: use-focus-first-invalid),
+   so a refusal in any test would reach it. A test that wants to see the call replaces it with its own spy. */
+if (typeof Element !== "undefined") {
+  const proto = Element.prototype as { scrollIntoView?: () => void };
+  if (typeof proto.scrollIntoView !== "function") proto.scrollIntoView = () => {};
+}
+
 /* Task 6.3 removed the mocks of next/dynamic (its one user, the 3D StageGate, left in Phase 0), three, @react-three/*,
    three-stdlib and motion/react, with the legacy components and the packages they stood in for. The new design has no
    JavaScript motion (test/guards/motion-properties.test.ts). */

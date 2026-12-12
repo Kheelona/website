@@ -20,6 +20,7 @@ import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/C
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StoreDone, type DoneRow } from "@/components/sections/store/StoreDone/StoreDone";
 import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
 import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
@@ -35,6 +36,8 @@ import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import { firstName } from "@/lib/format/name";
 import { addressText } from "@/lib/format/address";
 import { deliveryLine } from "@/lib/offer/delivery-line";
+import { getOffer } from "@/lib/offer/get-offer";
+import { storePage } from "@/content/en-IN/store/store-page";
 import { groupedPhone } from "@/lib/format/phone";
 import { pageMeta } from "@/lib/seo/metadata";
 
@@ -208,6 +211,8 @@ export default async function ThanksPage() {
     />
   );
 
+  const offer = await getOffer();
+
   /* ph-no-capture / ph-mask cover THE WHOLE PAGE, not the individual lines
      that happen to carry a detail today (§8.38).
 
@@ -236,6 +241,9 @@ export default async function ThanksPage() {
       <RedesignFontPreloads />
       <title>{paid ? confirmation.titles.paid : confirmation.titles.other}</title>
       <div className="ph-no-capture ph-mask kh-section ks-thanks">
+        {/* From 900 px the store's own product card sits beside the card, as in the demo (D081, round 3); it holds no order data, and
+            below 900 px it is not shown and its picture is lazy, so a phone never fetches it. The offer is the store's cached read. */}
+        <StoreProduct offer={offer} image={storePage.top.image} aside />
         <div className="ks-thanks__col">
           <div className="ks-rd-co">
             <StoreSteps current={done ? "done" : paid ? 3 : 2} amount={formattedPaid} />
@@ -252,7 +260,7 @@ export default async function ThanksPage() {
                 )}
                 {paid ? null : orderRows()}
                 <AddressStep
-                  copy={paid ? { heading: storeRedesign.details.heading } : complete ? confirmation.address.saved : { heading: confirmation.address.empty.heading }}
+                  copy={complete && !paid ? confirmation.address.saved : { heading: storeRedesign.details.heading }}
                   level={paid ? "h1" : "h2"}
                 >
                   {form}

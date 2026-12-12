@@ -170,7 +170,10 @@ body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }
 .ks-pay-bad .kh-alert__body p { margin: 0; }
 .ks-pay-open { max-width: none; align-items: center; padding: 0.875rem 1rem; border-radius: 1.125rem; background: #ffe6d3; }
 .ks-pay-open .kh-alert__icon { display: grid; place-items: center; box-sizing: border-box; width: 2.25rem; height: 2.25rem; margin: 0; border-radius: 50%; background: #1d1d1f; color: #fff; font-size: 1.125rem; }
-.ks-pay-open .kh-alert__title { font-weight: 700; }
+.ks-pay-open { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.75rem; text-align: left; }
+.ks-pay-open .kh-alert__content { display: contents; }
+.ks-pay-open .kh-alert__title { margin: 0; font-weight: 700; }
+.ks-pay-open .ks-inapp__action { grid-column: 1 / -1; justify-content: flex-start; margin: 0; }
 .ks-rd-checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.125rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--text-muted); }
 .ks-rd-checks li { display: flex; gap: 0.5rem; align-items: center; }
 .ks-rd-checks li::before { content: ""; flex: none; width: 1rem; height: 1rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23167a54' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 1rem no-repeat; }
@@ -306,6 +309,14 @@ html.reels-open { overflow: hidden; }
   .ks-rd-foot__in { text-align: center; justify-items: center; }
   .ks-rd-foot__cta { justify-content: center; }
   .ks-rd-foot__cols { text-align: left; width: 100%; gap: 1rem; }
+}
+
+/* /thanks from 900 px: the product card beside the card, as on the store page (D081, round 3). Below 900 px it is not shown (and its picture is lazy). */
+.ks-rd-prod--aside { display: none; }
+@media (min-width: 900px) {
+  .ks-rd .ks-thanks { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 2.5rem; align-items: start; width: min(100% - 2 * var(--rd-gutter), var(--rd-max)); margin-inline: auto; padding-inline: 0; }
+  .ks-rd .ks-thanks .ks-rd-prod--aside { display: grid; }
+  .ks-rd .ks-thanks .ks-thanks__col { max-width: none; margin-inline: 0; }
 }
 
 /* /thanks in the same look: the banner, the step bar at 3, the details and the done state */

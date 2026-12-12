@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeClient, fakeEnv, type RecordedCall } from "../../../../test/helpers/fake-supabase";
 import { signAddressToken } from "@/lib/store/signing";
@@ -64,7 +64,7 @@ describe("the confirmation page", () => {
     render(await ThanksPage());
 
     expect(screen.getByRole("heading", { name: "Where should we send it?" })).toBeInTheDocument();
-    expect(screen.getByText("₹499")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Your order" })).getByText("₹499")).toBeInTheDocument();
     expect(screen.getByText("₹4,500, of the ₹4,999 price (incl. GST)")).toBeInTheDocument();
     /* The reference the query came from is the one inside the signed cookie,
        never anything a caller could vary. */

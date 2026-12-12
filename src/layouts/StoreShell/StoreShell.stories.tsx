@@ -5,6 +5,7 @@ import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
@@ -12,9 +13,11 @@ import { formatInr, LAUNCH_AMOUNT_PAISE, LAUNCH_PRICE } from "@/config/site";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
 import { confirmation } from "@/content/en-IN/store/confirmation";
+import { storePage } from "@/content/en-IN/store/store-page";
 import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import { AddressForm } from "@/features/preorder";
 import { groupedPhone } from "@/lib/format/phone";
+import { buildOffer } from "@/lib/offer/offer";
 import { THANKS_PAID } from "../../../test/fixtures/store/thanks-paid";
 import { StoreShell } from "./StoreShell";
 
@@ -48,6 +51,7 @@ export const ThanksPaid: Story = {
     <StoreShell>
       <div className="ks-rd">
         <div className="ph-no-capture ph-mask kh-section ks-thanks">
+          <StoreProduct offer={buildOffer("token")} image={storePage.top.image} aside />
           <div className="ks-thanks__col">
             <div className="ks-rd-co">
               <StoreSteps current={3} amount={paid} />

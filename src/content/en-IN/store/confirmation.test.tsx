@@ -330,6 +330,7 @@ function approvedMain(): Element {
 function asMockupLayout(column: Element): Element {
   const built = column.cloneNode(true) as Element;
   built.querySelector("ol.ks-rd-steps")!.remove();
+  built.querySelector("aside.ks-rd-prod")!.remove(); // the product card beside the card from 900 px (round 3): not in the mockup
   built.querySelector(".ks-rd-paid")!.remove();
   built.querySelector("section#address > h1")!.remove();
   for (const wrapper of Array.from(built.querySelectorAll(".ks-rd-co"))) wrapper.replaceWith(...Array.from(wrapper.childNodes));
@@ -404,7 +405,8 @@ describe("/thanks, the page", () => {
     await page();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Thank you. We are confirming it now.");
     expect(screen.getByRole("region", { name: "Your order" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Where should it go?" })).toBeInTheDocument();
+    // Round 3: the demo's heading in every state (the call-back line stays in the form).
+    expect(screen.getByRole("region", { name: "Where should we send it?" })).toBeInTheDocument();
   });
 
   it("an address on the order, with everything else: the done screen, its summary rows, the live delivery line and the two buttons", async () => {

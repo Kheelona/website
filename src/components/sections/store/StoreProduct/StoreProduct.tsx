@@ -8,6 +8,9 @@ export interface StoreProductProps {
   readonly offer: Offer;
   /** The store's own picture of Khelu (store-page.ts `top.image`: the DS front photo and its alt text). */
   readonly image: ImageRef;
+  /** The card beside /thanks' card (K-272, D081, round 3): shown from 900 px only, its title an h2 (the page's h1 is the order's),
+   *  and its picture lazy, so a phone never fetches it. The store page's own card leaves this off (its picture is the LCP). */
+  readonly aside?: boolean;
 }
 
 /** Khelu's picture: a 120 px strip on phones, the card's 240 px from 900 px. */
@@ -22,13 +25,14 @@ const IMAGE_SIZES = "(max-width: 899px) 120px, 240px";
  * so it follows the store's delivery source (D054). The picture is the page's LCP: eager, fetchpriority high, a small
  * `sizes`. Server component.
  */
-export function StoreProduct({ offer, image }: StoreProductProps) {
+export function StoreProduct({ offer, image, aside = false }: StoreProductProps) {
   const copy = storeRedesign.product;
   const token = offer.mode === "token";
+  const Title = aside ? "h2" : "h1";
   return (
-    <aside className="ks-rd-prod" aria-labelledby="ks-rd-prod-title">
+    <aside className={aside ? "ks-rd-prod ks-rd-prod--aside" : "ks-rd-prod"} aria-labelledby="ks-rd-prod-title">
       <div className="ks-rd-prod__pic">
-        <Photo bare lcp image={image} sizes={IMAGE_SIZES} className="ks-rd-prod__img" />
+        <Photo bare lcp={!aside} image={image} sizes={IMAGE_SIZES} className="ks-rd-prod__img" />
         {token ? (
           <span className="ks-rd-sticker" aria-hidden="true">
             {copy.sticker}
@@ -38,10 +42,10 @@ export function StoreProduct({ offer, image }: StoreProductProps) {
       </div>
       <div className="ks-rd-prod__text">
         <p className="ks-rd-eyebrow">{copy.eyebrow}</p>
-        <h1 className="ks-rd-prod__title" id="ks-rd-prod-title">
+        <Title className="ks-rd-prod__title" id="ks-rd-prod-title">
           {copy.title.lead}
           <span className="ks-rd-mark">{copy.title.mark}</span>
-        </h1>
+        </Title>
         <p className="ks-rd-price">
           <b>{offer.prices.headline}</b> <span>{copy.total}</span>
         </p>

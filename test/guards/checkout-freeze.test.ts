@@ -82,6 +82,9 @@ const ADDED: Readonly<Record<string, string>> = {
 const REWORKED: Readonly<Record<string, string>> = {
   "src/features/preorder/components/PreorderForm.test.tsx": "D077",
   "src/features/preorder/components/AddressForm.test.tsx": "D077",
+  /* D081, round 3 of 12 December 2026: /thanks shows the store's product card beside the order card from 900 px, and the card's split row
+     prints "₹499" too, so the frozen page test's one-element lookup of the paid amount is scoped to the order card. */
+  "src/app/store/thanks/page.test.tsx": "D081",
 };
 /** Why a frozen test's reviewed patch is refused, or null: literal-only, unless REWORKED lists the path and the patch's
  *  header cites its decision. */

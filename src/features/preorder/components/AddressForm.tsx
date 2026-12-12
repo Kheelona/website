@@ -22,6 +22,7 @@ import {
 } from "../lib/validate";
 import { preorderAnalytics } from "../lib/analytics";
 import { AgeChoice } from "./AgeChoice";
+import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 import { groupedPhone } from "@/lib/format/phone";
 import { track } from "@/lib/tracking/track";
 
@@ -92,6 +93,7 @@ export function AddressForm({
   const [errors, setErrors] = useState<FieldErrors<AddressInput & DetailsInput>>({});
   const [state, setState] = useState<"idle" | "saving" | "saved">(complete ? "saved" : "idle");
   const [failure, setFailure] = useState<string | null>(null);
+  const focusFirstInvalid = useFocusFirstInvalid();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,9 +120,8 @@ export function AddressForm({
       /* Names only, never what was typed: to GA4 and PostHog through the dispatcher, never Meta (D079). The email's one
          of four fixed codes only when the email is among the refused fields. */
       track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: found.email ? (emailRefusal(typed.email) ?? undefined) : undefined });
-      const first = document.querySelector<HTMLElement>("[aria-invalid='true']");
-      first?.focus({ preventScroll: true });
-      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      /* After the errors are drawn, never before (use-focus-first-invalid.ts). */
+      focusFirstInvalid();
       return;
     }
 

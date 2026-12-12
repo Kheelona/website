@@ -24,6 +24,7 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
 import { track } from "@/lib/tracking/track";
 import { watchPaymentWindow, type PaymentWindowWatch } from "@/lib/tracking/payment-window";
 import { clearFormDraft, useFormDraft } from "./form-draft";
+import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 import {
   clearPending,
   confirmThenGoToThanks,
@@ -102,6 +103,7 @@ export function PreorderForm({
   const [errors, setErrors] = useState<FieldErrors<PhoneStartInput>>({});
   const [state, setState] = useState<"idle" | "working" | "paying">("idle");
   const [failure, setFailure] = useState<string | null>(null);
+  const focusFirstInvalid = useFocusFirstInvalid();
 
   /* The phone stays in THIS tab (sessionStorage, 30 minutes) so a parent who leaves to pay in a UPI app finds it still
      filled in (D070 / B3; ./form-draft.ts). It is the only draftable field the form has now (D081), and the name and
@@ -148,9 +150,7 @@ export function PreorderForm({
       /* Move the reader to the first problem. Without this, an error above the
          fold on a phone is an invisible error, and the parent taps the button
          again wondering why nothing happens. */
-      const first = document.querySelector<HTMLElement>("[aria-invalid='true']");
-      first?.focus({ preventScroll: true });
-      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      focusFirstInvalid();
       /* Which fields sent the parent back, by name only and never what was
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
          task 6.2; architecture §8.2). There is no email field before paying any more (D081), so no

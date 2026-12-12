@@ -14,18 +14,27 @@ confirmation.ts). One string literal; no assertion added, removed or weakened.
 
 D081, round 3 (K-272, 12 December 2026): one string literal changes. The paid page's heading is now the details step's, 'Where should we send it?' (the demo's), because the green banner above it is a status line, not a heading ('₹499 paid. Your Khelu is reserved.'); the first test looks for that heading instead of 'Your Khelu is reserved.'. Every other assertion is the tag's.
 
+D081, round 3 (continued): /thanks now shows the store's product card beside the order card from 900 px, and that card prints the split row's ₹499 too, so the paid-amount lookup is scoped to the order card (within(region 'Your order')); this file is listed in REWORKED (checkout-freeze.test.ts) for that reason. Nothing is removed or weakened.
+
 diff --git a/src/app/store/thanks/page.test.tsx b/src/app/store/thanks/page.test.tsx
-index 1b07ee4..d61797e 100644
+index 1b07ee4..94aeaa7 100644
 --- a/src/app/store/thanks/page.test.tsx
 +++ b/src/app/store/thanks/page.test.tsx
+@@ -1,4 +1,4 @@
+-import { render, screen } from "@testing-library/react";
++import { render, screen, within } from "@testing-library/react";
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ import { fakeClient, fakeEnv, type RecordedCall } from "../../../../test/helpers/fake-supabase";
+ import { signAddressToken } from "@/lib/store/signing";
 @@ -63,9 +63,9 @@ describe("the confirmation page", () => {
      paidOrder();
      render(await ThanksPage());
  
 -    expect(screen.getByRole("heading", { name: "Your Kheelu is reserved." })).toBeInTheDocument();
-+    expect(screen.getByRole("heading", { name: "Where should we send it?" })).toBeInTheDocument();
-     expect(screen.getByText("₹499")).toBeInTheDocument();
+-    expect(screen.getByText("₹499")).toBeInTheDocument();
 -    expect(screen.getByText("₹4,500, of the ₹4,999 price")).toBeInTheDocument();
++    expect(screen.getByRole("heading", { name: "Where should we send it?" })).toBeInTheDocument();
++    expect(within(screen.getByRole("region", { name: "Your order" })).getByText("₹499")).toBeInTheDocument();
 +    expect(screen.getByText("₹4,500, of the ₹4,999 price (incl. GST)")).toBeInTheDocument();
      /* The reference the query came from is the one inside the signed cookie,
         never anything a caller could vary. */
