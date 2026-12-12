@@ -1,5 +1,5 @@
 ---
-title: "D081: store redesign — the PR #81 look on the store, the details after paying on /thanks, the tick kept"
+title: "D081: store redesign — the PR #81 look on the store, the details after paying on /thanks, acceptance by paying (round 3)"
 type: decision
 updated: 2026-12-12
 sources: ["the founder's decision in chat, 2026-12-11 (build the demo store's look and order of steps into store.kheelona.com), and his build answers the same night (Q1 to Q6, Q4a; growth decision 2026-12-11-build-demo-store-into-live-store)", "output/2026-W47/engineering/K272-spec.md (growth workspace)", "D077 (Aman's #67), D078, D079, D072, D070"]
@@ -37,11 +37,25 @@ the two routes that use them, store `/` and `/thanks`, preload both (`RedesignFo
 design-system font preloads are untouched and no other route fetches them. The same round found the product image's CSS
 `drop-shadow` delayed the first painted frame (LCP 0.91 s to 3.60 s in the lab), so the LCP image carries no filter of any kind. The seven silent film loops are copies of `redesign/assets/video/` in `public/video/loops/`.
 
+**Round 3 (the founder, 12 December 2026, reverses two of the 11 December answers).** (1) **No tick box**: the parent accepts the
+pre-order terms and the refund policy by paying, under the line beside the pay button ("By paying you accept the pre-order terms and the
+refund policy."). `validatePhoneStart` checks the phone alone; `create-order` records `terms_accepted_at` at the time of the request
+(the time the parent pressed Pay) and `wa_consent` true (the number was given in the Indian WhatsApp number field, whose hint says it
+is for messages about the order); the legacy full-form body still needs `accepted === true`; no migration, no column renamed; the
+client no longer sends `accepted`. (2) **The child's age is six buttons**, 3 · 4 · 5 · 6 · 7 · 7+, stored as text; `validateDetails`
+refuses any other value with "Please choose your child’s age."; the legacy `validateContact` keeps its free-text rule. Also: every
+pre-order screen follows the demo's layout and words (exceptions: untrue lines, the real Razorpay window, the live validators); no step
+bar on the phone step; the questions open collapsed; the "What you are agreeing to" card is not on `/` (it stays on the event pages);
+the card's trust row with links, the Razorpay line and the help line are replaced by the demo's three-item check-mark row; /thanks
+has the demo's banner, heading "Where should we send it?" (the page's h1), grid and done screen (summary rows, "Change details",
+"Back to kheelona.com →"); the 320 px sideways wobble is fixed at its cause (the form's implicit grid track); and /privacy's checkout
+paragraph and /terms' acceptance sentence say "press Pay", with /terms dated 12 December 2026 (working dates, proposed words).
+
 **Guards changed, each reviewed.** `checkout-freeze` patches regenerated against `archive/pre-reset-2026-10-10` for `validate.ts`,
 `create-order`, `address`, `PreorderForm.test.tsx`, `AddressForm.test.tsx` and the `PreorderForm.tsx` review record (headers cite D077
 and D081; the REWORKED list is unchanged); `checkout-signature` regenerated for PreorderForm, AddressForm and the two store pages;
-`checkout-jsx-contract`: `PreorderForm.json` re-seeded (the main record minus the name, email and age fields, the tick stays),
-`AddressForm.json` re-seeded (the three added fields, the PIN field's `maxLength` 7, the button "Save and finish"); `banned-phrases`
+`checkout-jsx-contract`: `PreorderForm.json` re-seeded (the main record minus the name, email and age fields; round 3 takes the tick out and the label reads "Pay ₹499 →"),
+`AddressForm.json` re-seeded (the three added fields, the PIN field's `maxLength` 7, the button "Save and finish"; round 3: the age is six radios and the label has an arrow); `banned-phrases`
 allows exactly "Khelu is for children aged 3+." and "Khelu by Kheelona · Ages 3+" (the bare "Ages 3+" stays red).
 
 **Unchanged.** The server-decided amount, the Razorpay order and its signature checks, `markPaid`'s atomic paid-once update, refunds,

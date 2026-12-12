@@ -678,3 +678,13 @@ questions, the agreement card, the kheelona.com footer WITHOUT "We make AI toys 
 footer. The form asks the WhatsApp number and the live tick only (Fold 3's name, email and age rows moved to /thanks). The pay bar and the
 WhatsApp bubble stay. New strings (the founder's list): the eyebrow, the step bar, "Pre-order now" and its lead. Everything else is live.
 
+### Round 3 (K-272, D081, the founder, 12 December 2026)
+
+The phone step is the demo's: no step bar, heading "Pre-order now", the number field (label "Indian WhatsApp number", "+91", the live hint),
+the button "Pay ₹499 →" (full mode "Pay ₹7,999 →"), the fine print "₹499 today, refundable until dispatch. ₹4,999 in total (incl. GST). By
+paying you accept the pre-order terms and the refund policy." (full mode: "₹7,999 (incl. GST), paid in full when you order. Until we
+dispatch your Khelu, all of it is refundable. By paying you accept…"), and a check-mark row of three items: "Full refund until dispatch · 7-day
+returns", "6-month warranty", "UPI, card or net banking". There is no tick box: paying is the acceptance, and the server records the
+time of the press. The questions open collapsed, and the "What you are agreeing to" card is not on this page (the event pages keep it).
+The trust row with links, the Razorpay line and the "Rather talk to a person?" line left the card; the payments line and the legal
+block below the footer carry them. The 320 px sideways wobble was the form's implicit grid track (`minmax(0, 1fr)` now).

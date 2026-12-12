@@ -362,3 +362,14 @@ instead"). A successful "Save and finish" shows the saved card at once and asks 
 the step bar, the banner and the done screen follow without a reload; if the re-read never lands the saved card stays. With no email yet the banner's lede stops after its first sentence. No kheelona.com footer here. New strings (the founder's
 list): the no-email reassurance, the read-only email line, the age hint, "Save and finish", "All set, {first name}.".
 
+### Round 3 (K-272, D081, the founder, 12 December 2026)
+
+While the details are asked: the step bar at 3, the green banner "₹499 paid. Your Khelu is reserved." with "Order KH-… · +91 98765 43210"
+under it, the heading "Where should we send it?" (the page's h1) and the one lead (no email: "Your order is already safe. This can wait
+if you’re in the middle of something: we’ll call you on +91 98765 43210 to take these details."; with an email: "… the link in your
+email brings you straight back here."). The fields are the demo's: Your name, Email (read-only with "To change this email, message us on
+WhatsApp." once the order has one), Your child’s age as six buttons (3 4 5 6 7 7+) with "Khelu is for children aged 3+." under them
+and "Please choose your child’s age." when none is chosen, then the address, with PIN code, city and state in one row from 560 px, and
+the button "Save and finish →". The done screen: "All set, {first name}.", "Khelu is reserved for you. Your confirmation is on its way
+to {email}.", the rows Order, Paid today (refundable until dispatch), Before delivery (by a payment link on WhatsApp and by email, or
+"Nothing. You have paid in full"), Delivering to, When, and the buttons "Change details" and "Back to kheelona.com →".
