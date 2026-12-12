@@ -42,8 +42,13 @@ describe("the done screen's summary table, below 900 px", () => {
     expect(declared(".ks-rd-sum dd small")).toEqual({ display: "block", "font-size": "inherit", "font-weight": "400" });
   });
 
-  it("no round 5 rule sits outside the phone media query: the in-card box has no top-level margin rule", () => {
-    expect(declared(".ks-rd .ks-rd-co .ks-order")).toEqual({});
+  it("round 5b: at every width the in-card box has 16 px above it (so it never touches the paragraph above), and keeps its 20 px below from the base rule", () => {
+    expect(declared(".ks-rd .ks-rd-co .ks-order")).toEqual({ "margin-top": "1rem" });
+    expect(declared(".ks-rd .ks-order").margin).toBe("0 0 1.25rem");
+  });
+
+  it("round 5b: the \"Your order\" rows share the done table's 5.5rem label column and 0.5rem gap on phones", () => {
+    expect(declared(".ks-rd .ks-thanks .ks-order__rows > div", PHONE)).toMatchObject({ "grid-template-columns": "5.5rem minmax(0, 1fr)", gap: "0.5rem" });
   });
 });
 
