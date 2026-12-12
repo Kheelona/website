@@ -14,7 +14,7 @@ const meta = {
       { term: "Paid today", value: "₹499", note: "refundable until dispatch" },
       { term: "Before delivery", value: "₹4,500", note: "by a payment link on WhatsApp and by email" },
       { term: "Delivering to", value: "12 Test Road, Bengaluru, Karnataka 560076" },
-      { term: "When", value: "Deliveries start 15 December 2026" },
+      { term: "When", value: "Lot 1 deliveries will start soon" },
     ],
   },
   decorators: [

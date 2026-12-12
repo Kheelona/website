@@ -121,7 +121,7 @@ export const refundFixture = {
         },
         {
           kind: "p",
-          text: "{delivery}. If that date moves, you hear it from us first, and you can cancel for a full refund, even if you were happy to wait before. If we can’t supply your Kheelu for any reason, you get back everything you’ve paid: the money, not a credit or a voucher.",
+          text: "{delivery}. If they are delayed, you hear it from us first, and you can cancel for a full refund, even if you were happy to wait before. If we can’t supply your Kheelu for any reason, you get back everything you’ve paid: the money, not a credit or a voucher.",
         },
       ],
     },

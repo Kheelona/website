@@ -90,7 +90,11 @@ export const MOCKUP_DELIVERY = "Deliveries start mid-November";
  *  `DELIVERY_TEXT`. For the checks that must stay green on approved copy (the banned-phrases rule 3, the content-integrity
  *  calibration); the raw mockup text still carries the old line, and the guard stays red on it. */
 export function withDeliveryDate(text: string): string {
-  return text.replace(/\b([Dd])eliveries start mid-November\b/g, (_whole, first: string) => `${first}${DELIVERY_TEXT.slice(1)}`);
+  /* Since D082 the build's line starts with the name "Lot 1", which keeps its capital in a sentence too, and names no date,
+     so /refund's next sentence says "If they are delayed," where the mockup says "If that date moves,". */
+  return text
+    .replace(/\b[Dd]eliveries start mid-November\b/g, DELIVERY_TEXT)
+    .replace(/(\bLot 1 deliveries will start soon\.\s+)If that date moves,/g, "$1If they are delayed,");
 }
 
 /** The toy's name as the frozen mockups print it (D046, Gate A) and as the store prints it since the founder's decision of
