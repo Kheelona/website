@@ -358,6 +358,7 @@ read-only, "To change this email, message us on WhatsApp.", once the order has o
 aged 3+. Just the number is fine, like 4."), the address, and the button "Save and finish". The order card sits under the card. A paid order
 with all four details and its address: "All set, {first name}.", "Your Khelu is reserved. Your confirmation is on its way to {email}.",
 the order card with "Your delivery address" as its last row, and the live saved card ("That is everything we need…", "Change it here
-instead"). With no email yet the banner's lede stops after its first sentence. No kheelona.com footer here. New strings (the founder's
+instead"). A successful "Save and finish" shows the saved card at once and asks the router to re-read the page (`router.refresh()`, once), so
+the step bar, the banner and the done screen follow without a reload; if the re-read never lands the saved card stays. With no email yet the banner's lede stops after its first sentence. No kheelona.com footer here. New strings (the founder's
 list): the no-email reassurance, the read-only email line, the age hint, "Save and finish", "All set, {first name}.".
 

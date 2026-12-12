@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AddressForm } from "./AddressForm";
 
@@ -116,6 +117,48 @@ describe("AddressForm", () => {
     expect(await screen.findByText("We have your address.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
     expect(screen.getByLabelText(/Flat or house/i)).toBeInTheDocument();
+  });
+
+  /* K-272 (D081; spec S4): once the details are saved the server page is read again, so /thanks shows its done screen without a
+     reload. Never for a save that did not happen, and a refresh that fails leaves the saved card standing. */
+  it("re-reads the page once, after a successful save only", async () => {
+    const refresh = vi.mocked(useRouter().refresh);
+    const user = userEvent.setup();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
+    await completeAddress(user);
+    expect(refresh).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+
+    expect(await screen.findByText("We have your address.")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not re-read the page when the server refuses the save, or when the form is refused before it is sent", async () => {
+    const refresh = vi.mocked(useRouter().refresh);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "forbidden", message: "This link cannot be used any more." }), { status: 403 })));
+    const user = userEvent.setup();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+    expect(fetch).not.toHaveBeenCalled();
+    await completeAddress(user);
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("This link cannot be used any more.");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("keeps the saved card, and no failure message, when the refresh itself throws", async () => {
+    vi.mocked(useRouter().refresh).mockImplementationOnce(() => {
+      throw new Error("offline");
+    });
+    const user = userEvent.setup();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
+    await completeAddress(user);
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+
+    expect(await screen.findByText("We have your address.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("opens in the saved state when an address already exists, prefilled", async () => {

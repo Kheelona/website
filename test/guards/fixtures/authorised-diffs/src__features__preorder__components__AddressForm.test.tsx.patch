@@ -10,11 +10,20 @@ and test/form-rejected-reason-k242.test.tsx (new files).
 
 D081, the look (K-272 stage B): the details form's button reads "Save and finish" (the founder's word, sign-off row 62: the form asks the email, the name and the child's age as well as the address), so the five places that find the button by its name follow it. A literal in each; no assertion is added, removed or weakened, and "Saving…" is the live word. The test's other assertions are the stage A ones above.
 
+D081, the page re-read (K-272, gate round 2; spec S4): after a successful save the form asks the router to re-read the page, so /thanks shows its done screen without a reload. Three tests are ADDED here (re-reads once after a successful save only; no re-read when the server refuses the save or the form is refused before it is sent; the saved card and no failure message stay when the refresh itself throws). They add `useRouter` from next/navigation (mocked globally in test/setup.ts, one shared router with `refresh`). Nothing already here is removed or weakened.
+
 diff --git a/src/features/preorder/components/AddressForm.test.tsx b/src/features/preorder/components/AddressForm.test.tsx
-index 2abdfa7..ddfa35e 100644
+index 2abdfa7..85fc0f5 100644
 --- a/src/features/preorder/components/AddressForm.test.tsx
 +++ b/src/features/preorder/components/AddressForm.test.tsx
-@@ -11,7 +11,13 @@ const existing = {
+@@ -1,5 +1,6 @@
+ import { render, screen, waitFor } from "@testing-library/react";
+ import userEvent from "@testing-library/user-event";
++import { useRouter } from "next/navigation";
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ import { AddressForm } from "./AddressForm";
+ 
+@@ -11,7 +12,13 @@ const existing = {
    pincode: "560041",
  };
  
@@ -28,7 +37,7 @@ index 2abdfa7..ddfa35e 100644
    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
    await user.type(screen.getByLabelText(/City or town/i), existing.city);
-@@ -25,7 +31,7 @@ describe("AddressForm", () => {
+@@ -25,7 +32,7 @@ describe("AddressForm", () => {
    });
  
    it("treats the landmark as optional and everything else as required", () => {
@@ -37,7 +46,7 @@ index 2abdfa7..ddfa35e 100644
      expect(screen.getByLabelText(/Landmark or area/i)).not.toBeRequired();
      for (const label of [/Flat or house/i, /PIN code/i, /City or town/i]) {
        expect(screen.getByLabelText(label)).toBeRequired();
-@@ -33,19 +39,21 @@ describe("AddressForm", () => {
+@@ -33,19 +40,21 @@ describe("AddressForm", () => {
    });
  
    it("offers states as a list, so a courier can read the answer", () => {
@@ -62,7 +71,7 @@ index 2abdfa7..ddfa35e 100644
  
      expect(fetch).not.toHaveBeenCalled();
      expect(screen.getByText(/six digits, and never starts with a zero/i)).toBeInTheDocument();
-@@ -53,9 +61,9 @@ describe("AddressForm", () => {
+@@ -53,9 +62,9 @@ describe("AddressForm", () => {
  
    it("sends the order reference and the token with the address", async () => {
      const user = userEvent.setup();
@@ -74,7 +83,7 @@ index 2abdfa7..ddfa35e 100644
  
      await waitFor(() => expect(fetch).toHaveBeenCalled());
      const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
-@@ -63,16 +71,47 @@ describe("AddressForm", () => {
+@@ -63,25 +72,98 @@ describe("AddressForm", () => {
      expect(body).toMatchObject({
        orderRef: "KH-A2B3-C4D5",
        token: "tok",
@@ -124,8 +133,51 @@ index 2abdfa7..ddfa35e 100644
  
      expect(await screen.findByText("We have your address.")).toBeInTheDocument();
      await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
-@@ -81,7 +120,7 @@ describe("AddressForm", () => {
+     expect(screen.getByLabelText(/Flat or house/i)).toBeInTheDocument();
+   });
  
++  /* K-272 (D081; spec S4): once the details are saved the server page is read again, so /thanks shows its done screen without a
++     reload. Never for a save that did not happen, and a refresh that fails leaves the saved card standing. */
++  it("re-reads the page once, after a successful save only", async () => {
++    const refresh = vi.mocked(useRouter().refresh);
++    const user = userEvent.setup();
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
++    await completeAddress(user);
++    expect(refresh).not.toHaveBeenCalled();
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++
++    expect(await screen.findByText("We have your address.")).toBeInTheDocument();
++    expect(refresh).toHaveBeenCalledTimes(1);
++  });
++
++  it("does not re-read the page when the server refuses the save, or when the form is refused before it is sent", async () => {
++    const refresh = vi.mocked(useRouter().refresh);
++    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "forbidden", message: "This link cannot be used any more." }), { status: 403 })));
++    const user = userEvent.setup();
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++    expect(fetch).not.toHaveBeenCalled();
++    await completeAddress(user);
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++
++    expect((await screen.findByRole("alert")).textContent).toContain("This link cannot be used any more.");
++    expect(fetch).toHaveBeenCalledTimes(1);
++    expect(refresh).not.toHaveBeenCalled();
++  });
++
++  it("keeps the saved card, and no failure message, when the refresh itself throws", async () => {
++    vi.mocked(useRouter().refresh).mockImplementationOnce(() => {
++      throw new Error("offline");
++    });
++    const user = userEvent.setup();
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
++    await completeAddress(user);
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++
++    expect(await screen.findByText("We have your address.")).toBeInTheDocument();
++    expect(screen.queryByRole("alert")).toBeNull();
++  });
++
    it("opens in the saved state when an address already exists, prefilled", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} />);
@@ -133,7 +185,7 @@ index 2abdfa7..ddfa35e 100644
      expect(screen.getByText("We have your address.")).toBeInTheDocument();
      await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
      expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
-@@ -100,17 +139,34 @@ describe("AddressForm", () => {
+@@ -100,17 +182,34 @@ describe("AddressForm", () => {
        ),
      );
      const user = userEvent.setup();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert } from "@/components/ui/Alert/Alert";
 import { Card } from "@/components/ui/Card/Card";
@@ -72,6 +73,7 @@ export function AddressForm({
   /** The order's details as they are now: empty strings until the parent gives them here (D077, D081). */
   details?: DetailsInput;
 }) {
+  const router = useRouter();
   const known = details ?? { parentName: "", childAge: "", email: "" };
   /* The email the order holds: from the page, or the one this form has just saved (the route writes it only where the
      order has none, and from then on it is read-only here too). */
@@ -133,6 +135,14 @@ export function AddressForm({
       preorderAnalytics.addressSaved(orderRef);
       if (typed.email) setOrderEmail(typed.email);
       setState("saved");
+      /* Saved: the server page is read again, so /thanks moves on to its done screen (K-272, D081; spec S4: the step bar
+         done, "All set, {first name}." and the order card) without a reload. The saved card above is the state until that
+         lands, and stays if it never does: a refresh that fails must not read as a failed save. */
+      try {
+        router.refresh();
+      } catch {
+        /* the saved card stays */
+      }
     } catch {
       setState("idle");
       setFailure(
