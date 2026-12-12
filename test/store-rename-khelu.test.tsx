@@ -139,7 +139,9 @@ describe("/thanks, in every state", () => {
     order();
     const { default: ThanksPage } = await import("@/app/store/thanks/page");
     const { container } = render(await ThanksPage());
-    expect(container.querySelector("h1")!.textContent).toBe("Your Khelu is reserved.");
+    // Round 3 of 12 December: the banner says it ("₹499 paid. Your Khelu is reserved."); the page's h1 is the details step's.
+    expect(container.querySelector(".ks-rd-paid b")!.textContent).toBe("₹499 paid. Your Khelu is reserved.");
+    expect(container.querySelector("h1")!.textContent).toBe("Where should we send it?");
     expect(document.head.querySelector("title")!.textContent).toBe("Your Khelu is reserved · Kheelona");
   });
 
@@ -150,7 +152,7 @@ describe("/thanks, in every state", () => {
     const { container } = render(await ThanksPage());
     expect(container.querySelector("h1")!.textContent).toBe("All set, Priya.");
     expect(document.head.querySelector("title")!.textContent).toBe("Your Khelu is reserved · Kheelona");
-    expect(container.textContent).toContain("Your Khelu is reserved. Your confirmation is on its way to parent@example.com.");
+    expect(container.textContent).toContain("Khelu is reserved for you. Your confirmation is on its way to parent@example.com.");
   });
 
   it("an unconfirmed order with its details and address keeps the saved-address step's words, Khelu included", async () => {

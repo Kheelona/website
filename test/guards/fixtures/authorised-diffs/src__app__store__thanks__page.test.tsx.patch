@@ -12,8 +12,10 @@ D070 / C1 (K-176; the founder's approval on 24 Nov 2026 of the store name "Kheel
 confirmation heading's exact-text selector follows the page's new words, "Your Khelu is reserved." (src/content/en-IN/store/
 confirmation.ts). One string literal; no assertion added, removed or weakened.
 
+D081, round 3 (K-272, 12 December 2026): one string literal changes. The paid page's heading is now the details step's, 'Where should we send it?' (the demo's), because the green banner above it is a status line, not a heading ('₹499 paid. Your Khelu is reserved.'); the first test looks for that heading instead of 'Your Khelu is reserved.'. Every other assertion is the tag's.
+
 diff --git a/src/app/store/thanks/page.test.tsx b/src/app/store/thanks/page.test.tsx
-index 1b07ee4..601ab52 100644
+index 1b07ee4..d61797e 100644
 --- a/src/app/store/thanks/page.test.tsx
 +++ b/src/app/store/thanks/page.test.tsx
 @@ -63,9 +63,9 @@ describe("the confirmation page", () => {
@@ -21,7 +23,7 @@ index 1b07ee4..601ab52 100644
      render(await ThanksPage());
  
 -    expect(screen.getByRole("heading", { name: "Your Kheelu is reserved." })).toBeInTheDocument();
-+    expect(screen.getByRole("heading", { name: "Your Khelu is reserved." })).toBeInTheDocument();
++    expect(screen.getByRole("heading", { name: "Where should we send it?" })).toBeInTheDocument();
      expect(screen.getByText("₹499")).toBeInTheDocument();
 -    expect(screen.getByText("₹4,500, of the ₹4,999 price")).toBeInTheDocument();
 +    expect(screen.getByText("₹4,500, of the ₹4,999 price (incl. GST)")).toBeInTheDocument();

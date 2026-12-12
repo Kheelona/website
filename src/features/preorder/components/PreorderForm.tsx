@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Alert } from "@/components/ui/Alert/Alert";
-import { Checkbox } from "@/components/ui/Checkbox/Checkbox";
 import { Field } from "@/components/ui/Field/Field";
 import { checkoutPrices, checkoutWords } from "@/components/sections/store/StoreDetails/checkout-words";
 import type { PreorderFormCopy } from "@/components/sections/store/StoreDetails/store-details.types";
@@ -36,10 +35,11 @@ import { payReturnUrl, prefersRedirectCheckout } from "./redirect-checkout";
 
 /** The pre-order form (§8.25-s).
  *
- *  PHONE FIRST SINCE D077 (founder, 2026-12-02), AS DECIDED ON 11 DECEMBER (D081): one field, the WhatsApp number, the
- *  tick (terms, refunds, order updates on WhatsApp: its live words and its live refusal) and the pay button. Razorpay's
- *  window asks the phone and the payment, never the email; the email, the name and the child's age are asked after
- *  paying, with the address (AddressForm, on /thanks). The rest of this note is the history.
+ *  PHONE FIRST SINCE D077 (founder, 2026-12-02), AS DECIDED ON 12 DECEMBER (D081, round 3): one field, the WhatsApp number,
+ *  and the pay button. There is NO tick: the parent accepts the pre-order terms and the refund policy by paying, as the line
+ *  beside the button says ("By paying you accept the pre-order terms and the refund policy"), and the server records the time
+ *  of the press. Razorpay's window asks the phone and the payment, never the email; the email, the name and the child's age
+ *  are asked after paying, with the address (AddressForm, on /thanks). The rest of this note is the history.
  *
  *  Four fields and one tick, which is the whole of it. The founder's call, and
  *  the right one: every extra field costs completions, and the two things we
@@ -140,7 +140,6 @@ export function PreorderForm({
     const form = new FormData(event.currentTarget);
     const contact: PhoneStartInput = {
       phone: String(form.get("phone") ?? ""),
-      accepted: form.get("accepted") === "on",
     };
 
     const found = validatePhoneStart(contact);
@@ -149,10 +148,9 @@ export function PreorderForm({
       /* Move the reader to the first problem. Without this, an error above the
          fold on a phone is an invisible error, and the parent taps the button
          again wondering why nothing happens. */
-      document.querySelector("[aria-invalid='true']")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      const first = document.querySelector<HTMLElement>("[aria-invalid='true']");
+      first?.focus({ preventScroll: true });
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
       /* Which fields sent the parent back, by name only and never what was
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
          task 6.2; architecture §8.2). There is no email field before paying any more (D081), so no
@@ -330,25 +328,6 @@ export function PreorderForm({
         hint={copy.hints.phone[mode]}
         error={errors.phone}
       />
-      <Checkbox
-        consent
-        name="accepted"
-        error={errors.accepted}
-        label={
-          <>
-            {copy.consent.lead}{" "}
-            <PolicyLink href="/terms" note={copy.newTabNote}>
-              {copy.consent.terms}
-            </PolicyLink>{" "}
-            {copy.consent.join}{" "}
-            <PolicyLink href="/refund" note={copy.newTabNote}>
-              {copy.consent.refund}
-            </PolicyLink>
-            {copy.consent.tail}
-          </>
-        }
-      />
-
       {failure ? (
         /* A DS danger Alert (role=alert) so it is announced, and not only for a
            screen reader: a parent whose payment sheet vanished needs to be told
@@ -366,17 +345,31 @@ export function PreorderForm({
         className={clsx("kh-btn kh-btn--cta kh-btn--l kh-btn--block", busy && "kh-btn--loading")}
       >
         <span>
-          {state === "idle"
-            ? `Pay ${amountLabel} and ${mode === "token" ? "reserve" : "pre-order"}`
-            : null}
+          {state === "idle" ? (
+            <>
+              {`Pay ${amountLabel} `}
+              <span className="ks-pay-arrow" aria-hidden="true">
+                →
+              </span>
+            </>
+          ) : null}
           {state === "working" ? "Setting up your payment…" : null}
           {state === "paying" ? "Opening the payment window…" : null}
         </span>
       </button>
 
       <div className="ks-beside ks-pay-beside">
+        {/* The sentence that carries the refund promise, then the acceptance by paying (D081, round 3: no tick). */}
         <p className="kh-body-s ks-price">
-          {checkoutWords(copy.price[mode], checkoutPrices(mode, amountLabel, balanceLabel))}
+          {checkoutWords(copy.price[mode], checkoutPrices(mode, amountLabel, balanceLabel))} {copy.consent.lead}{" "}
+          <PolicyLink href="/terms" note={copy.newTabNote}>
+            {copy.consent.terms}
+          </PolicyLink>{" "}
+          {copy.consent.join}{" "}
+          <PolicyLink href="/refund" note={copy.newTabNote}>
+            {copy.consent.refund}
+          </PolicyLink>
+          {copy.consent.tail}
         </p>
         {beside}
       </div>

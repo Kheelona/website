@@ -38,6 +38,17 @@ import { ROOT, readRepoFile } from "../e2e/support/repo";
  * the new records were proved from the old ones by script (output/2026-W47/engineering/K272-dev-log.md): the main-branch PreorderForm
  * record minus the name, email and age fields equals the new one; the AddressForm record differs only by the PIN field's maxLength. The
  * drive code below ticks the box again; every assertion is as it was.
+ *
+ * D081, round 3 (the founder, 12 December 2026): the tick is gone again and the child's age is six buttons. The PreorderForm record is
+ * re-seeded (delete, KH_SEED_CONTRACT=1) and proved from the previous one by script (dev log): minus the `accepted` field, with the
+ * label "Pay ₹499 →" and the refund sentence and the two policy links still in the button's block, it equals the new one. The drive code
+ * no longer clicks a tick; every other assertion is as it was.
+ *
+ * D081, round 3 (continued): AddressForm.json is re-seeded too (delete, KH_SEED_CONTRACT=1). The child's age is six radio buttons named
+ * `childAge` (3, 4, 5, 6, 7, 7+) instead of one text input of that name, the name field now comes before the email, the done screen's
+ * buttons ("Change details", "Back to kheelona.com →") replace the saved card when the page gives the form a summary, and the submit
+ * reads "Save and finish →". Proved by script against the previous record (dev log): with the age field, the order of the fields and
+ * the label set aside, the two records are equal field for field.
  */
 
 const FIXTURES = "test/guards/fixtures/checkout-contract";
@@ -140,9 +151,8 @@ const TIERS = {
 const gtag = vi.fn();
 
 async function fillValid(container: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
-  // D077 + D081: the number and the live tick are the whole form.
+  // D077 + D081 (round 3: no tick, acceptance is by paying): the number is the whole form.
   await user.type(container.querySelector('[name="phone"]')!, "9187546483");
-  await user.click(container.querySelector('[name="accepted"]')!);
 }
 
 /** The submit button's block (architecture §16.2: "a refund sentence in the same block as the
@@ -188,9 +198,8 @@ async function preorderState(props: (typeof TIERS)[keyof typeof TIERS], state: "
   const user = userEvent.setup();
   const { container } = render(<PreorderForm {...props} />);
   const typedOnce = async () => {
-    // D077 + D081: two controls, the number and the tick, so the "typed in two fields, counted once" check uses both.
-    await user.type(container.querySelector('[name="phone"]')!, "9");
-    await user.click(container.querySelector('[name="accepted"]')!);
+    // D077 + D081 (round 3: no tick): one control, so "typed twice, counted once" types two characters in the number.
+    await user.type(container.querySelector('[name="phone"]')!, "98");
     return gtag.mock.calls.filter((c) => c[1] === "preorder_form_started").length;
   };
   let formStartedAfterTwoFields: number | null = null;

@@ -7,10 +7,10 @@ import { normalisePhone, validatePhoneStart, validateContact } from "@/features/
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /**
- * K-272 stage A (D081), the phone step before paying: the Indian WhatsApp number and the live tick, nothing else. The live
- * phone field (no maxlength, no truncating formatter, autocomplete "tel"), the live validator and its live line, the live
- * tick with its live refusal, the live submit labels, `preorder_form_rejected` without an `email_reason`, and a draft that
- * holds only the number. Every expectation is a literal written from output/2026-W47/engineering/K272-spec.md (section 5,
+ * K-272 (D081), the phone step before paying: the Indian WhatsApp number, nothing else, and NO tick (round 3 of 12 December: the
+ * parent accepts the terms and the refund policy by paying, as the line under the button says). The live phone field (no
+ * maxlength, no truncating formatter, autocomplete "tel"), the live validator and its live line, the submit labels ("Pay ₹499 →"
+ * and the live busy lines), `preorder_form_rejected` without an `email_reason`, and a draft that holds only the number. Every expectation is a literal written from output/2026-W47/engineering/K272-spec.md (section 5,
  * rows 20-25 and section 9), never computed by the code under test. The real form, a stubbed fetch, a fake Razorpay
  * (`startCheckout` stubbed), spies on window.gtag and the PostHog instance; no network, no payment.
  */
@@ -19,7 +19,6 @@ const startCheckout = vi.hoisted(() => vi.fn());
 vi.mock("@/features/preorder/lib/checkout", () => ({ startCheckout }));
 
 const PHONE_LINE = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
-const TICK_LINE = "Please tick the box to accept the pre-order terms.";
 
 type Emission = { to: "ga4" | "posthog-browser"; name: string; params: Record<string, unknown> };
 const win = window as unknown as { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void };
@@ -66,7 +65,6 @@ afterEach(() => {
 });
 
 const phoneField = () => screen.getByLabelText("Indian WhatsApp number") as HTMLInputElement;
-const tick = () => screen.getByRole("checkbox") as HTMLInputElement;
 const payButton = () => screen.getByRole("button", { name: /^Pay / });
 const rejections = () => emitted.filter((e) => e.name === "preorder_form_rejected");
 const createOrderBody = () => JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string) as Record<string, unknown>;
@@ -107,25 +105,23 @@ describe("the phone field is the live one: nothing truncates, nothing reformats"
     await user.type(phoneField(), "919876543210");
     expect(phoneField().value).toBe("919876543210");
     expect(phoneField().value).not.toBe("91987 65432");
-    await user.click(tick());
     await user.click(payButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(createOrderBody().phone).toBe("919876543210"); // the server normalises it, as it always did
   });
 
   it.each(NUMBERS)("%s is accepted by the live validator", (typed) => {
-    expect(validatePhoneStart({ phone: typed, accepted: true })).toEqual({});
+    expect(validatePhoneStart({ phone: typed })).toEqual({});
   });
 
   it.each([["987654321"], ["5876543210"], ["12345"], [""], ["98765 4321"]])("%j is refused with the live line", (typed) => {
-    expect(validatePhoneStart({ phone: typed, accepted: true })).toEqual({ phone: PHONE_LINE });
+    expect(validatePhoneStart({ phone: typed })).toEqual({ phone: PHONE_LINE });
   });
 
   it("shows the live line under the field for 9 digits, and for a leading 5, and sends nothing", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "987654321");
-    await user.click(tick());
     await user.click(payButton());
     expect(screen.getByText(PHONE_LINE)).toBeInTheDocument();
     await user.clear(phoneField());
@@ -136,54 +132,48 @@ describe("the phone field is the live one: nothing truncates, nothing reformats"
   });
 });
 
-describe("the live tick", () => {
-  it("is one checkbox with the live words, unticked, and the two policy links", () => {
+describe("no tick: acceptance is by paying (D081, round 3)", () => {
+  it("has no checkbox; the line under the button carries the two policy links", () => {
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-    expect(tick().checked).toBe(false);
-    expect(tick()).toHaveAttribute("name", "accepted");
-    expect(container.querySelector(".kh-check__text")!.textContent).toMatch(
-      /^I accept the pre-order terms.* and the refund policy.*, and I am happy to hear about my own order on WhatsApp\.$/,
-    );
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(container.querySelector(".ks-price")!.textContent).toMatch(/ By paying you accept the pre-order terms.* and the refund policy.*\.$/);
     expect(screen.getByRole("link", { name: /pre-order terms/ })).toHaveAttribute("href", "https://kheelona.com/terms");
     expect(screen.getByRole("link", { name: /refund policy/ })).toHaveAttribute("href", "https://kheelona.com/refund");
   });
 
-  it("an unticked box is refused with the live line, and nothing is sent", async () => {
+  it("a valid number pays with no box to tick, and the body carries no `accepted`", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "9876543210");
     await user.click(payButton());
-    expect(screen.getByText(TICK_LINE)).toBeInTheDocument();
-    expect(screen.queryByText(PHONE_LINE)).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(startCheckout).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(createOrderBody()).not.toHaveProperty("accepted");
+    expect(screen.queryByText(/tick the box/)).toBeNull();
   });
 
-  it("the old full form's refusal line for the tick is the same one (validateContact)", () => {
+  it("the validator checks the number alone; the old full form still refuses an unticked box with the live line (validateContact)", () => {
+    expect(validatePhoneStart({ phone: "9876543210" })).toEqual({});
     const refused = validateContact({ parentName: "Priya", phone: "9876543210", email: "p@example.com", childAge: "3", accepted: false });
-    expect(refused.accepted).toBe(TICK_LINE);
-    expect(validatePhoneStart({ phone: "9876543210", accepted: false }).accepted).toBe(TICK_LINE);
+    expect(refused.accepted).toBe("Please tick the box to accept the pre-order terms.");
   });
 });
 
-describe("the step asks the number and the tick, and sends nothing else", () => {
+describe("the step asks the number, and sends nothing else", () => {
   it("has no name, email, age or address field", () => {
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     const names = [...container.querySelectorAll("input[name], select[name], textarea[name]")].map((el) => el.getAttribute("name"));
-    expect(names).toEqual(["phone", "accepted"]);
+    expect(names).toEqual(["phone"]);
   });
 
-  it("sends exactly the number, the tick, the tier and the attribution, never a name, email or age", async () => {
+  it("sends exactly the number, the tier and the attribution, never a tick, a name, an email or an age", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "+91 98765 43210");
-    await user.click(tick());
     await user.click(payButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const body = createOrderBody();
-    expect(Object.keys(body).sort()).toEqual(["accepted", "phDistinctId", "phone", "tier", "utm"]);
-    expect(body).toMatchObject({ phone: "+91 98765 43210", accepted: true, tier: "launch" });
+    expect(Object.keys(body).sort()).toEqual(["phDistinctId", "phone", "tier", "utm"]);
+    expect(body).toMatchObject({ phone: "+91 98765 43210", tier: "launch" });
     expect(fetchMock.mock.calls[0][0]).toBe("/api/preorder/create-order");
   });
 
@@ -191,20 +181,18 @@ describe("the step asks the number and the tick, and sends nothing else", () => 
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "919876543210");
-    await user.click(tick());
     await user.click(payButton());
     await waitFor(() => expect(startCheckout).toHaveBeenCalledTimes(1));
     expect(startCheckout.mock.calls[0][0]).toMatchObject({ amountPaise: 49_900, orderRef: "KH-A2B3-C4D5", prefill: { contact: "9876543210" } });
   });
 
-  it("keeps the live submit labels, word for word", async () => {
+  it("reads Pay with the amount and an arrow, and keeps the live busy lines, word for word", async () => {
     let finish: (r: Response) => void = () => {};
     fetchMock.mockImplementation(() => new Promise<Response>((resolve) => (finish = resolve)));
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    expect(screen.getByRole("button", { name: "Pay ₹499 and reserve" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹499" }).textContent).toBe("Pay ₹499 →");
     await user.type(phoneField(), "9876543210");
-    await user.click(tick());
     await user.click(payButton());
     expect(screen.getByRole("button", { name: "Setting up your payment…" })).toBeDisabled();
     await act(async () =>
@@ -213,31 +201,30 @@ describe("the step asks the number and the tick, and sends nothing else", () => 
     await waitFor(() => expect(startCheckout).toHaveBeenCalled());
   });
 
-  it("the full-mode label is the live one", () => {
+  it("the full-mode label reads Pay with the full price and an arrow", () => {
     render(<PreorderForm tier="full" amountLabel="₹7,999" mode="full" />);
-    expect(screen.getByRole("button", { name: "Pay ₹7,999 and pre-order" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹7,999" }).textContent).toBe("Pay ₹7,999 →");
   });
 
   it("an event page (TierCheckout) gets the same phone-first form with its tier and signature", async () => {
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="blr-aug" signature="sig" amountLabel="₹99" balanceLabel="₹4,900" />);
-    expect([...container.querySelectorAll("input[name]")].map((el) => el.getAttribute("name"))).toEqual(["phone", "accepted"]);
+    expect([...container.querySelectorAll("input[name]")].map((el) => el.getAttribute("name"))).toEqual(["phone"]);
     await user.type(phoneField(), "9876543210");
-    await user.click(tick());
     await user.click(payButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(createOrderBody()).toMatchObject({ tier: "blr-aug", signature: "sig", phone: "9876543210", accepted: true });
+    expect(createOrderBody()).toMatchObject({ tier: "blr-aug", signature: "sig", phone: "9876543210" });
   });
 });
 
 describe("preorder_form_rejected on the phone step: { tier, fields }, never an email_reason", () => {
-  it("an empty submit names the number and the tick, in that order, to GA4 and PostHog", async () => {
+  it("an empty submit names the number alone, to GA4 and PostHog", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.click(payButton());
     expect(rejections().map((e) => [e.to, e.params])).toEqual([
-      ["ga4", { tier: "launch", fields: "phone,accepted" }],
-      ["posthog-browser", { tier: "launch", fields: "phone,accepted" }],
+      ["ga4", { tier: "launch", fields: "phone" }],
+      ["posthog-browser", { tier: "launch", fields: "phone" }],
     ]);
     for (const e of rejections()) expect(Object.keys(e.params)).toEqual(["tier", "fields"]);
     expect(JSON.stringify(emitted)).not.toContain("email_reason");
@@ -248,7 +235,6 @@ describe("preorder_form_rejected on the phone step: { tier, fields }, never an e
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "12345");
-    await user.click(tick());
     await user.click(payButton());
     expect(rejections().map((e) => e.params)).toEqual([
       { tier: "launch", fields: "phone" },
@@ -256,25 +242,13 @@ describe("preorder_form_rejected on the phone step: { tier, fields }, never an e
     ]);
     expect(JSON.stringify(emitted)).not.toContain("12345");
   });
-
-  it("an unticked box alone is named alone", async () => {
-    const user = userEvent.setup();
-    render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    await user.type(phoneField(), "9876543210");
-    await user.click(payButton());
-    expect(rejections().map((e) => e.params)).toEqual([
-      { tier: "launch", fields: "accepted" },
-      { tier: "launch", fields: "accepted" },
-    ]);
-  });
 });
 
 describe("what the phone step keeps in the browser: the number, and nothing else", () => {
-  it("the draft holds only the phone (name and email slots empty), never the tick", async () => {
+  it("the draft holds only the phone (name and email slots empty)", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(phoneField(), "+91 98765 43210");
-    await user.click(tick());
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY)!) as Record<string, unknown>;
     expect(Object.keys(draft).sort()).toEqual(["email", "parentName", "phone", "savedAt", "v"]);
     expect(draft).toMatchObject({ v: 1, parentName: "", phone: "+91 98765 43210", email: "" });

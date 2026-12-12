@@ -2,16 +2,17 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { WhatsAppFloat } from "@/components/chrome/WhatsAppFloat/WhatsAppFloat";
 import { StepsSection } from "@/components/sections/StepsSection/StepsSection";
 import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep";
-import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/ConfirmationHead";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { formatInr, LAUNCH_AMOUNT_PAISE, LAUNCH_PRICE } from "@/config/site";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
 import { confirmation } from "@/content/en-IN/store/confirmation";
+import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import { AddressForm } from "@/features/preorder";
 import { groupedPhone } from "@/lib/format/phone";
 import { THANKS_PAID } from "../../../test/fixtures/store/thanks-paid";
@@ -39,7 +40,7 @@ const paid = formatInr(order.amount_paise);
 const balance = formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise));
 
 /** /thanks, paid, a token order with no address yet (store-confirmation.html as K-272 / D081 redesigned it: the step bar at 3,
- *  the green banner with the order number and the WhatsApp number, the details form with its one lead, the order card under
+ *  the green banner "{amount} paid. Your Khelu is reserved." with the order number and the WhatsApp number, the details form with its one lead, the order card under
  *  the details card), inside the store chrome. */
 export const ThanksPaid: Story = {
   name: "Thanks paid",
@@ -50,15 +51,8 @@ export const ThanksPaid: Story = {
           <div className="ks-thanks__col">
             <div className="ks-rd-co">
               <StoreSteps current={3} amount={paid} />
-              <div className="ks-rd-paid">
-                <ConfirmationHead
-                  copy={confirmation.head.paid}
-                  amount={paid}
-                  email={order.email}
-                  meta={`${confirmation.order.number} ${order.order_ref} · ${groupedPhone(order.phone)}`}
-                />
-              </div>
-              <AddressStep copy={{ heading: confirmation.address.empty.heading }}>
+              <StorePaid amount={paid} orderRef={order.order_ref} phone={groupedPhone(order.phone)} />
+              <AddressStep copy={{ heading: storeRedesign.details.heading }} level="h1">
                 <AddressForm
                   orderRef={order.order_ref}
                   token={token}
@@ -66,6 +60,7 @@ export const ThanksPaid: Story = {
                   phone={order.phone}
                   existing={order.address}
                   details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+                  editHeading={storeRedesign.details.heading}
                 />
               </AddressStep>
             </div>

@@ -20,7 +20,8 @@ import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/C
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
-import { StoreDone } from "@/components/sections/store/StoreDone/StoreDone";
+import { StoreDone, type DoneRow } from "@/components/sections/store/StoreDone/StoreDone";
+import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
 import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
 import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
@@ -33,6 +34,7 @@ import { confirmation } from "@/content/en-IN/store/confirmation";
 import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import { firstName } from "@/lib/format/name";
 import { addressText } from "@/lib/format/address";
+import { deliveryLine } from "@/lib/offer/delivery-line";
 import { groupedPhone } from "@/lib/format/phone";
 import { pageMeta } from "@/lib/seo/metadata";
 
@@ -166,6 +168,18 @@ export default async function ThanksPage() {
   const done = paid && complete;
   const formattedPaid = formatInr(order.amount_paise);
   const balance = order.tier === FULL_TIER ? null : formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise));
+  const doneCopy = storeRedesign.done.rows;
+  /* The summary rows, every value from the order row: the balance is derived from the row, never from the store's mode (§8.26),
+     and a full-payment order says so in the live words. "When" is the delivery line for the order's date. */
+  const doneRows = (): DoneRow[] => [
+    { term: doneCopy.order, value: order.order_ref },
+    { term: doneCopy.paid, value: formattedPaid, note: doneCopy.paidNote },
+    balance === null
+      ? { term: doneCopy.balance, value: confirmation.order.due.nothing }
+      : { term: doneCopy.balance, value: balance, note: doneCopy.balanceNote },
+    { term: doneCopy.address, value: order.address ? addressText(order.address) : "" },
+    { term: doneCopy.when, value: deliveryLine(order.created_at, confirmation.order.delivery).value },
+  ];
   const form = (
     <AddressForm
       orderRef={order.order_ref}
@@ -174,6 +188,9 @@ export default async function ThanksPage() {
       phone={order.phone}
       existing={order.address}
       details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+      /* The done screen's top (D081, round 3), drawn here from the order row and printed by the form with its two buttons. */
+      summary={done ? <StoreDone firstName={firstName(order.parent_name)} email={order.email} rows={doneRows()} /> : undefined}
+      editHeading={storeRedesign.details.heading}
     />
   );
   /* Every line derives from the ORDER ROW, never from the store's current mode: a token holder revisiting after the cap
@@ -223,28 +240,23 @@ export default async function ThanksPage() {
           <div className="ks-rd-co">
             <StoreSteps current={done ? "done" : paid ? 3 : 2} amount={formattedPaid} />
             {done ? (
-              <StoreDone firstName={firstName(order.parent_name)} email={order.email}>
-                {orderRows([{ term: storeRedesign.done.addressRow, value: addressText(order.address!) }])}
-                {form}
-              </StoreDone>
+              form
             ) : (
               <>
-                {/* Phone first (D077, D081): the email is asked on this page, so a paid order often has none yet and its
-                    lede stops after the first sentence: never "on its way to .". */}
-                <div className={paid ? "ks-rd-paid" : undefined}>
-                  <ConfirmationHead
-                    copy={paid ? (order.email ? confirmation.head.paid : confirmation.head.paidNoEmail) : confirmation.head.created}
-                    amount={formattedPaid}
-                    email={order.email}
-                    meta={
-                      paid
-                        ? `${confirmation.order.number} ${order.order_ref} · ${groupedPhone(order.phone)}`
-                        : undefined
-                    }
-                  />
-                </div>
+                {/* Phone first (D077, D081): the banner is the demo's, "{amount} paid. Your Khelu is reserved." and the order
+                    number and the WhatsApp number under it; the email is asked below, so the banner says nothing about one. */}
+                {paid ? (
+                  <StorePaid amount={formattedPaid} orderRef={order.order_ref} phone={groupedPhone(order.phone)} />
+                ) : (
+                  <ConfirmationHead copy={confirmation.head.created} amount={formattedPaid} email={order.email} />
+                )}
                 {paid ? null : orderRows()}
-                <AddressStep copy={complete ? confirmation.address.saved : { heading: confirmation.address.empty.heading }}>{form}</AddressStep>
+                <AddressStep
+                  copy={paid ? { heading: storeRedesign.details.heading } : complete ? confirmation.address.saved : { heading: confirmation.address.empty.heading }}
+                  level={paid ? "h1" : "h2"}
+                >
+                  {form}
+                </AddressStep>
               </>
             )}
           </div>

@@ -5,8 +5,8 @@ import { resetRateLimits } from "@/lib/store/rate-limit";
 import { signAddressToken } from "@/lib/store/signing";
 
 /**
- * PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081), at the routes it touches: create-order takes the
- * number and the tick, the address route takes the email, the name and the child's age after paying (the email checked
+ * PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December: no tick), at the routes it touches: create-order takes the
+ * number alone (acceptance is by paying, recorded with its time; an old page's full body still needs its tick), the address route takes the email, the name and the child's age after paying (the email checked
  * with D078's clean-up and four lines, written only where the order has none), and the browser's confirm and the webhook
  * read an email back from the payment if Razorpay ever collects one.
  */
@@ -65,24 +65,39 @@ beforeEach(() => {
   createRazorpayOrder.mockResolvedValue({ id: "order_abc", amount: TOKEN_AMOUNT_PAISE, currency: "INR", status: "created" });
 });
 
-describe("create-order takes the WhatsApp number and the tick", () => {
-  it("creates the order from the number, the other columns empty, terms recorded with their time", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "+91 91875 46483", accepted: true, tier: "launch" });
+describe("create-order takes the WhatsApp number, and acceptance is by paying (D081, round 3: no tick)", () => {
+  it("creates the order from the number alone, the other columns empty, acceptance recorded with its time (the time of the Pay press)", async () => {
+    const before = Date.now();
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "+91 91875 46483", tier: "launch" });
     expect(response.status).toBe(200);
     const row = firstArg(calls, "preorders", "insert")!;
     expect(row).toMatchObject({ phone: "9187546483", parent_name: "", email: "", child_age: "", wa_consent: true, amount_paise: TOKEN_AMOUNT_PAISE });
     expect(typeof row.terms_accepted_at).toBe("string");
+    const at = Date.parse(row.terms_accepted_at as string);
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("a body with no `accepted` at all is a complete phone-only order, and one with `accepted: false` is too (the tick does not exist any more)", async () => {
+    for (const extra of [{}, { accepted: false }]) {
+      calls = [];
+      resetRateLimits();
+      const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", tier: "launch", ...extra });
+      expect(response.status).toBe(200);
+      expect(firstArg(calls, "preorders", "insert")).toMatchObject({ wa_consent: true });
+      expect(typeof firstArg(calls, "preorders", "insert")!.terms_accepted_at).toBe("string");
+    }
   });
 
   it("prefills Razorpay with the number only", async () => {
-    const body = (await (await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", accepted: true, tier: "launch" })).json()) as {
+    const body = (await (await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", tier: "launch" })).json()) as {
       prefill: Record<string, unknown>;
     };
     expect(body.prefill).toEqual({ contact: "9187546483" });
   });
 
   it("refuses a bad number with the phone message, and creates nothing", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", accepted: true, tier: "launch" });
+    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", tier: "launch" });
     expect(response.status).toBe(422);
     expect(((await response.json()) as { errors: Record<string, string> }).errors).toEqual({
       phone: "We need a 10 digit Indian mobile number, the one you use on WhatsApp.",
@@ -90,8 +105,10 @@ describe("create-order takes the WhatsApp number and the tick", () => {
     expect(calls.some((c) => c.method === "insert")).toBe(false);
   });
 
-  it("refuses an unticked box with the live line, and creates nothing (D081)", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", tier: "launch" });
+  it("an old page's full four-field body still needs its tick: unticked is refused with the live line, and nothing is created", async () => {
+    const response = await post(createOrder, "/api/preorder/create-order", {
+      parentName: "Priya Menon", phone: "9187546483", email: "p@example.com", childAge: "3", tier: "launch",
+    });
     expect(response.status).toBe(422);
     expect(((await response.json()) as { errors: Record<string, string> }).errors).toEqual({
       accepted: "Please tick the box to accept the pre-order terms.",
@@ -99,16 +116,12 @@ describe("create-order takes the WhatsApp number and the tick", () => {
     expect(calls.some((c) => c.method === "insert")).toBe(false);
   });
 
-  it.each([["on"], ["true"], [1], [null]])("the tick must be exactly true: %j is not", async (accepted) => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "9187546483", accepted, tier: "launch" });
+  it.each([["on"], ["true"], [1], [null]])("an old page's tick must be exactly true: %j is not", async (accepted) => {
+    const response = await post(createOrder, "/api/preorder/create-order", {
+      parentName: "Priya Menon", phone: "9187546483", email: "p@example.com", childAge: "3", accepted, tier: "launch",
+    });
     expect(response.status).toBe(422);
     expect(calls.some((c) => c.method === "insert")).toBe(false);
-  });
-
-  it("names both fields when the number and the tick are both refused", async () => {
-    const response = await post(createOrder, "/api/preorder/create-order", { phone: "12345", tier: "launch" });
-    const { errors } = (await response.json()) as { errors: Record<string, string> };
-    expect(Object.keys(errors)).toEqual(["phone", "accepted"]);
   });
 
   it("an old page's full four-field body is still checked as it always was and stored whole", async () => {

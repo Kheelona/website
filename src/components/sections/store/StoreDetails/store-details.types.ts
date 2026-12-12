@@ -22,7 +22,7 @@ export interface PreorderFormCopy {
     readonly email: string;
     readonly childAge: string;
   };
-  /** The consent row, verbatim, around its two policy links: lead, the terms link, the join, the refund link, the tail. */
+  /** The acceptance by paying (no tick box since D081, round 3), around its two policy links: lead, the terms link, the join, the refund link, the tail. */
   readonly consent: {
     readonly lead: string;
     readonly terms: string;

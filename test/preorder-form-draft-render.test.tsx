@@ -9,7 +9,8 @@ import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /**
  * The pre-order form keeps the name, phone and email in this tab (D070 / B3; K-171). Since D077 (phone first,
- * 2026-12-02; D081, 11 December: the live tick stays) the form has one text field, the WhatsApp number, so that is the one the draft fills and saves (the tick is never stored); the stored shape
+ * 2026-12-02; D081, round 3 of 12 December: no tick) the form has one text field, the WhatsApp number, so that is the one the draft
+ * fills and saves; the stored shape
  * (`form-draft.ts`) is unchanged, its name and email simply empty.
  *
  * Drives the real `PreorderForm` with real typing, in jsdom, against jsdom's own `sessionStorage`. The helper's own
@@ -28,7 +29,6 @@ const DRAFT = { v: 1, savedAt: NOW.getTime(), parentName: "Asha Probe", phone: "
 
 const label = (text: string) => screen.getByLabelText(text, { exact: false }) as HTMLInputElement;
 const phoneField = () => label("WhatsApp number");
-const tick = () => screen.getByRole("checkbox") as HTMLInputElement;
 
 const seed = (draft: Record<string, unknown> = DRAFT) => sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 const stored = () => JSON.parse(sessionStorage.getItem(DRAFT_KEY)!) as Record<string, unknown>;
@@ -67,11 +67,11 @@ describe("a stored draft comes back when the form appears", () => {
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
     expect(phoneField().value).toBe("9000000001");
-    expect(container.querySelectorAll("input:not([type=hidden])")).toHaveLength(2); // the number and the tick (D081)
-    expect(tick().checked).toBe(false);
+    expect(container.querySelectorAll("input:not([type=hidden])")).toHaveLength(1); // the number alone (D081, round 3: no tick)
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
-  it("puts nothing anywhere else even if the stored value carries a name, email, age or tick", () => {
+  it("puts nothing anywhere else even if the stored value carries a name, email, age or a tick", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     seed({ ...DRAFT, childAge: "4", accepted: true });
@@ -79,7 +79,7 @@ describe("a stored draft comes back when the form appears", () => {
 
     expect(phoneField().value).toBe("9000000001");
     expect(container.textContent).not.toContain("Asha");
-    expect(tick().checked).toBe(false); // a stored tick is never put back
+    expect(screen.queryByRole("checkbox")).toBeNull(); // there is no tick to put back
   });
 
   it("is not a change by the person: nothing is sent to any tracker, and the first real keystroke still starts the form", async () => {
@@ -247,7 +247,6 @@ function fakePaymentWindow(outcome: "pays" | "is closed") {
 
 async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
   await user.type(phoneField(), "9187546483");
-  await user.click(tick());
   expect(sessionStorage.getItem(DRAFT_KEY)).not.toBeNull(); // there while the parent is paying
   await user.click(screen.getByRole("button", { name: /Pay ₹499/ }));
 }

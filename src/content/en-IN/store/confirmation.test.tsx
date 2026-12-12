@@ -9,6 +9,7 @@ import { signAddressToken } from "@/lib/store/signing";
 import { formatThanksSession } from "@/lib/store/thanks-session";
 import { fakeClient, fakeEnv } from "../../../../test/helpers/fake-supabase";
 import { K272_STORE } from "../../../../test/e2e/support/deviations";
+import { withoutDetailsStep } from "../../../../test/support/thanks-details";
 import { withDeliveryDate, withStoreName } from "../../../../test/e2e/support/mockup-text";
 import { readRepoFile, tagText } from "../../../../test/e2e/support/repo";
 import { withSellerFacts } from "../../../../test/e2e/support/seller-facts";
@@ -152,7 +153,9 @@ describe("fold 3, the address step", () => {
     /* D081 (deviations V74): the button reads "Save and finish" (the founder's word); the mockup's is the old one. */
     expect(text(step, 'button[type="submit"]')).toBe(K272_STORE.thanksFold3.save.mockup);
     expect(addressForm.save).toBe(K272_STORE.thanksFold3.save.build);
-    expect(addressForm.reassurance).toBe(text(step, "form > p"));
+    /* Round 3 (V74): the lead's words are the demo's with our call-back line; the mockup's trailing line is what it was. */
+    expect(text(step, "form > p")).toBe(K272_STORE.thanksFold3.reassurance.mockup);
+    expect(addressForm.reassurance).toBe(K272_STORE.thanksFold3.reassurance.build);
   });
 
   it("keeps the live page's saved state and the form's own live words", () => {
@@ -310,6 +313,10 @@ const SKELETON = { unwrap: "[data-src], .mk-placeholder" };
  *  reads "Save and finish". Nothing else of the mockup is touched, and no money string. */
 function approvedMain(): Element {
   const copy = mockupMain();
+  /* Round 3 (V74): the green banner replaces the mockup's head (its eyebrow, h1 and lede), and the details step's heading is the
+     page's h1, "Where should we send it?"; both are compared on their own below, and the order card keeps its place. */
+  copy.querySelector('section[aria-labelledby="thanks-title"]')?.remove();
+  copy.querySelector("section#address > h2")?.remove();
   copy.querySelector(".mk-thanks__intro")?.remove();
   copy.querySelector("section#address form > p:last-child")?.remove();
   const button = copy.querySelector('section#address button[type="submit"]')!;
@@ -323,9 +330,9 @@ function approvedMain(): Element {
 function asMockupLayout(column: Element): Element {
   const built = column.cloneNode(true) as Element;
   built.querySelector("ol.ks-rd-steps")!.remove();
-  built.querySelector(".ks-rd-paid__meta")!.remove();
-  built.querySelector("form > p.ks-thanks__intro")!.remove();
-  for (const wrapper of Array.from(built.querySelectorAll(".ks-rd-paid, .ks-rd-co"))) wrapper.replaceWith(...Array.from(wrapper.childNodes));
+  built.querySelector(".ks-rd-paid")!.remove();
+  built.querySelector("section#address > h1")!.remove();
+  for (const wrapper of Array.from(built.querySelectorAll(".ks-rd-co"))) wrapper.replaceWith(...Array.from(wrapper.childNodes));
   const card = built.querySelector("section.ks-order")!;
   built.querySelector("section#address")!.before(card);
   return built;
@@ -344,12 +351,9 @@ describe("/thanks, the page", () => {
     const { container } = await page();
     const column = container.querySelector(".ph-no-capture.ph-mask")!;
     expect(column.className).toBe("ph-no-capture ph-mask kh-section ks-thanks");
-    const built = asMockupLayout(column);
-    /* D077: the details fields above the address are not in the mockup (see "labels the form" above); the rest of the
-       column is compared as it always was. */
-    built
-      .querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"], .ks-addr__email')
-      .forEach((field) => (field.closest(".kh-field") ?? field).remove());
+    /* D077, D081: the details fields above the address (and the age buttons, the row, the arrow) are not in the mockup (see
+       "labels the form" above); the rest of the column is compared as it always was. */
+    const built = withoutDetailsStep(asMockupLayout(column));
     built.querySelectorAll("input[id], select[id]").forEach((field) => field.removeAttribute("id"));
     expect(skeleton(built, SKELETON)).toBe(skeleton(approvedMain(), SKELETON));
     expect(words(built, { skip: "option" })).toBe(withDeliveryDate(words(approvedMain(), { skip: "option" })));
@@ -369,7 +373,8 @@ describe("/thanks, the page", () => {
     await page();
     expect(screen.getByText("₹4,900, of the ₹4,999 price (incl. GST)")).toBeInTheDocument();
     expect(screen.getByText(/we send a payment link for the ₹4,900 balance/)).toBeInTheDocument();
-    expect(screen.getByText(/^We have your ₹99, /)).toBeInTheDocument();
+    // the banner states the amount from the order row (round 3: the demo's "₹99 paid. Your Khelu is reserved.")
+    expect(screen.getByText("₹99 paid. Your Khelu is reserved.")).toBeInTheDocument();
   });
 
   it("a full-payment order owes nothing and has nothing more to pay", async () => {
@@ -402,15 +407,16 @@ describe("/thanks, the page", () => {
     expect(screen.getByRole("region", { name: "Where should it go?" })).toBeInTheDocument();
   });
 
-  it("an address on the order, with everything else: the done state, the address as the order card's last row and the saved card", async () => {
+  it("an address on the order, with everything else: the done screen, its summary rows, the live delivery line and the two buttons", async () => {
     order({ address: { line1: "12 Test Road", line2: "", city: "Bengaluru", state: "Karnataka", pincode: "560076" } });
-    await page();
+    const { container } = await page();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("All set, Priya.");
-    const card = screen.getByRole("region", { name: "Your order" });
-    const rows = Array.from(card.querySelectorAll("dl > div")).map((row) => [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent]);
-    expect(rows.at(-1)).toEqual(["Your delivery address", "12 Test Road, Bengaluru, Karnataka 560076"]);
-    expect(screen.getByText("We have your address.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Change it here instead" })).toBeInTheDocument();
+    const rows = Array.from(container.querySelectorAll(".ks-rd-sum > div")).map((row) => [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent]);
+    expect(rows.at(-2)).toEqual(["Delivering to", "12 Test Road, Bengaluru, Karnataka 560076"]);
+    expect(rows.at(-1)).toEqual(["When", DELIVERY_TEXT]);
+    expect(screen.getByRole("button", { name: "Change details" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to kheelona.com" })).toBeInTheDocument();
+    expect(screen.queryByText("We have your address.")).toBeNull();
   });
 
   it("an unconfirmed order with all its details keeps the live saved-address step: its heading and card", async () => {

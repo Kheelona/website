@@ -1869,6 +1869,15 @@ export const K272_STORE = {
   thanksFold3: {
     save: { mockup: "Save my address", build: "Save and finish" },
     reassuranceMovedUp: true,
+    /** The reassurance's words (the founder's round 3 of 12 December 2026, the demo's, with the WhatsApp promise replaced by our
+     *  call-back line): the mockup's trailing line, and the build's lead with an email on the order. With none, the lead names
+     *  the number we call (confirmation, addressForm.reassuranceNoEmail). */
+    reassurance: {
+      mockup: "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.",
+      build: "Your order is already safe. This can wait if you’re in the middle of something: the link in your email brings you straight back here.",
+    },
+    /** The details step's heading is the page's h1 once the order is paid, "Where should we send it?", the demo's. */
+    heading: { mockup: "Where should it go?", build: "Where should we send it?" },
   },
 } as const;
 

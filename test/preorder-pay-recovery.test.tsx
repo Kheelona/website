@@ -73,7 +73,7 @@ afterEach(() => {
 
 const seed = (over: Record<string, unknown> = {}) => sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...PENDING, ...over }));
 const mount = (tier = "launch") => render(<PreorderForm tier={tier} amountLabel="₹499" />);
-const payButton = () => screen.getByRole("button", { name: /^Pay ₹499 and reserve$/ });
+const payButton = () => screen.getByRole("button", { name: /^Pay ₹499$/ });
 
 describe("on arrival with a payment this tab started", () => {
   it("paid: goes to /thanks, clears the entry, and shows nothing", async () => {
@@ -245,7 +245,6 @@ describe("a new payment from the form", () => {
   async function fillAndPay(user: ReturnType<typeof userEvent.setup>, container: HTMLElement) {
     const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
-    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await waitFor(() => expect(FakeRazorpay.instances).toHaveLength(1));
   }
@@ -295,7 +294,6 @@ describe("a new payment from the form", () => {
     const { container } = mount();
     const values: Record<string, string> = { phone: "9187546483" };
     for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
-    await user.click(container.querySelector('[name="accepted"]')!);
     await user.click(container.querySelector('button[type="submit"]')!);
     await screen.findByText(/payment window would not open/i);
     expect(sessionStorage.getItem(PENDING_KEY)).toBeNull();

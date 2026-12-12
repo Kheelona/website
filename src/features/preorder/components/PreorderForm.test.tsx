@@ -11,8 +11,8 @@ vi.mock("../lib/checkout", () => ({ startCheckout }));
  * The form that takes money. Each test below is one way this could quietly cost
  * a real parent something.
  */
-/* Phone first (D077, founder, 2026-12-02; the 11 December flow, D081): the WhatsApp number and the live tick are the
-   whole form. Razorpay's window does not ask the email, and the email, the name and the child's age are asked after
+/* Phone first (D077, founder, 2026-12-02; D081, round 3 of 12 December: no tick, acceptance is by paying): the WhatsApp number
+   is the whole form. Razorpay's window does not ask the email, and the email, the name and the child's age are asked after
    paying (AddressForm). */
 function fill(overrides: Partial<Record<string, string>> = {}) {
   return {
@@ -25,7 +25,6 @@ async function completeForm(user: ReturnType<typeof userEvent.setup>) {
   for (const [label, value] of Object.entries(fill())) {
     await user.type(screen.getByLabelText(label, { exact: false }), value as string);
   }
-  await user.click(screen.getByRole("checkbox"));
 }
 
 describe("PreorderForm", () => {
@@ -50,13 +49,13 @@ describe("PreorderForm", () => {
     );
   });
 
-  it("asks for the WhatsApp number and the one tick, and nothing else (D077, D081)", () => {
+  it("asks for the WhatsApp number and nothing else, no tick (D077, D081)", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     expect(screen.getByLabelText("WhatsApp number", { exact: false })).toBeInTheDocument();
     for (const label of ["Your name", "Email", "Your child’s age"]) {
       expect(screen.queryByLabelText(label, { exact: false })).toBeNull();
     }
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     expect(screen.getAllByRole("textbox").length + screen.queryAllByRole("combobox").length).toBe(1);
     // and nothing else: an address field here would be the flow-order mistake
     expect(screen.queryByLabelText(/PIN code/i)).toBeNull();
@@ -73,7 +72,7 @@ describe("PreorderForm", () => {
 
   it("puts the amount on the button, so nobody taps a number they have not seen", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    expect(screen.getByRole("button", { name: /Pay ₹499 and reserve/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pay ₹499/ })).toBeInTheDocument();
   });
 
   it("refuses to call the server when the form is incomplete", async () => {
@@ -85,10 +84,10 @@ describe("PreorderForm", () => {
     expect(
       screen.getByText("We need a 10 digit Indian mobile number, the one you use on WhatsApp."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Please tick the box to accept the pre-order terms.")).toBeInTheDocument();
+    expect(screen.queryByText(/tick the box/)).toBeNull();
   });
 
-  it("sends the number and the tick, never a name, email or age it did not ask for (D077, D081)", async () => {
+  it("sends the number, never a tick, a name, an email or an age it did not ask for (D077, D081)", async () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await completeForm(user);
@@ -98,8 +97,7 @@ describe("PreorderForm", () => {
     const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
     const body = JSON.parse((init as RequestInit).body as string) as Record<string, unknown>;
     expect(body.phone).toBe("9187546483");
-    expect(body.accepted).toBe(true);
-    for (const key of ["parentName", "email", "childAge"]) expect(body).not.toHaveProperty(key);
+    for (const key of ["accepted", "parentName", "email", "childAge"]) expect(body).not.toHaveProperty(key);
   });
 
   /* THE test in this file. A form that posts its own price is a form that can be
@@ -196,7 +194,7 @@ describe("PreorderForm", () => {
     expect(await screen.findByText("That number is not on WhatsApp.")).toBeInTheDocument();
   });
 
-  it("links the terms and the refund policy where the tick is", () => {
+  it("links the terms and the refund policy in the line that says paying accepts them", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     expect(screen.getByRole("link", { name: "pre-order terms(opens in a new tab)" })).toHaveAttribute(
       "href",
@@ -206,6 +204,19 @@ describe("PreorderForm", () => {
       "href",
       "https://kheelona.com/refund",
     );
+  });
+
+  /* D081, round 3 of 12 December: no tick box. The button reads "Pay {amount} →" (the arrow is decoration) and the sentence under it
+     ends "By paying you accept the pre-order terms and the refund policy." around the two live links. */
+  it("reads Pay with the amount and an arrow, and says under it that paying accepts the terms and the refund policy", () => {
+    const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
+    const button = screen.getByRole("button", { name: "Pay ₹499" });
+    expect(button.textContent).toBe("Pay ₹499 →");
+    expect(button.querySelector('[aria-hidden="true"]')!.textContent).toBe("→");
+    const line = container.querySelector(".ks-price")!.textContent!;
+    expect(line).toContain("refundable until dispatch");
+    expect(line).toMatch(/ By paying you accept the pre-order terms ?\(opens in a new tab\) and the refund policy ?\(opens in a new tab\)\.$/);
+    expect(container.querySelector("input[type='checkbox']")).toBeNull();
   });
 
   it("captions the derived balance when an event page passes one (2026-08-23)", () => {

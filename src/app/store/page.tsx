@@ -3,18 +3,15 @@ import { storeEnv } from "@/lib/store/env";
 import { launchTier, fullTier } from "@/lib/store/tiers";
 import { preorderMode } from "@/lib/store/mode";
 import { PreorderForm } from "@/features/preorder/components/PreorderForm";
-import { OrderSummary } from "@/features/preorder/components/OrderSummary";
 import { WhatsAppFloat } from "@/components/chrome/WhatsAppFloat/WhatsAppFloat";
 import { FaqSection } from "@/components/sections/FaqSection/FaqSection";
 import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
-import { PayBeside } from "@/components/sections/store/StoreDetails/StoreDetails";
-import { StoreAnswerLinks } from "@/components/sections/store/StoreAnswerLinks/StoreAnswerLinks.client";
+import { StoreChecks } from "@/components/sections/store/StoreChecks/StoreChecks";
 import { StoreFilms } from "@/components/sections/store/StoreFilms/StoreFilms";
 import { StorePayBar } from "@/components/sections/store/StorePayBar/StorePayBar.client";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
-import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { formatInr } from "@/config/site";
 import { HOSTS, STORE_ORIGIN } from "@/config/env";
@@ -22,9 +19,9 @@ import { pickFaqs } from "@/content/en-IN/faqs";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
 import { inAppNote } from "@/content/en-IN/store/in-app-note";
+import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import { storePage } from "@/content/en-IN/store/store-page";
 import { storeRedesign } from "@/content/en-IN/store/store-redesign";
-import { trustItems } from "@/content/en-IN/trust";
 import { buildOffer } from "@/lib/offer/offer";
 import { getOffer } from "@/lib/offer/get-offer";
 import { pageMeta } from "@/lib/seo/metadata";
@@ -66,7 +63,13 @@ import { StoreNotConfigured } from "./_components/StoreNotConfigured";
  *  form's button sticky in its column. The small Kheelu opens the first film, and the refund and delivery links open the
  *  store's own answers in place (StoreAnswerLinks). The consent line's legal links stay as they are.
  *  The checkout itself is wired here, as at the tag: the live mode decides the
- *  tier, and PreorderForm and OrderSummary take that tier's amount and label. */
+ *  tier, and PreorderForm takes that tier's amount and label.
+ *
+ *  THE REDESIGN, ROUND 3 (K-272, D081, the founder on 12 December 2026). This page is the PR #81 demo's: the product card, the
+ *  phone step (no step bar, no tick box: acceptance is by paying, under the line beside the button; the demo's fine print and
+ *  check-mark row), the films, the questions collapsed, the kheelona.com footer and the payments line. It has no "What you are
+ *  agreeing to" card (OrderSummary stays on the event pages), and the trust links that opened an answer in place are gone with
+ *  the trust row (StoreAnswerLinks is not used here). */
 
 /** THE STORE'S FIRST SCREEN COMES FROM CACHE (D070 / B5, K-173). It used to be `force-dynamic`: every visit waited for the
  *  paid-count query before a byte was sent (TTFB 1.0 to 2.2 s on production, `x-vercel-cache: MISS` every time). Now the page
@@ -110,11 +113,11 @@ export default async function StorePage() {
   const tier = mode === "token" ? launchTier() : fullTier();
   const offer = buildOffer(mode);
   const newTabNote = navigation.labels.newTabNote;
-  /* The trust links for refund and delivery (in the pay block's trust line) open the store's own question in place
-     (D070 / C1, K-176; content: answers). */
-  const { anchor, open, links } = storePage.answers;
-  const answerRoutes = links.map((link) => ({ href: trustItems[link.trust].href, answer: `${anchor}-${link.faq}` }));
+  /* The questions open collapsed (D081, round 3: none open by default). */
+  const { anchor, open } = storePage.answers;
   const amountLabel = formatInr(tier.amountPaise);
+  /* The fine print under the pay button is the demo's (storeRedesign.phone.fine); the acceptance by paying follows it (preorderFormCopy.consent). */
+  const formCopy = { ...preorderFormCopy, price: storeRedesign.phone.fine };
 
   return (
     <div className="ks-rd">
@@ -123,7 +126,6 @@ export default async function StorePage() {
         <div className="ks-rd-wrap ks-rd-grid">
           <StoreProduct offer={offer} image={storePage.top.image} />
           <section className="ks-rd-co" id={CHECKOUT_ID} tabIndex={-1} aria-labelledby="ks-rd-co-title">
-            <StoreSteps current={1} amount={amountLabel} />
             <InAppBrowserNote content={inAppNote} storeUrl={STORE_ORIGIN} />
             {/* The details container keeps the id the pay bar finds the form by (StorePayBar: `#details form`). */}
             <div className="ks-rd-details" id="details">
@@ -135,7 +137,8 @@ export default async function StorePage() {
                 tier={tier.id}
                 amountLabel={amountLabel}
                 mode={mode}
-                beside={<PayBeside content={storePage.beside} offer={offer} newTabNote={newTabNote} />}
+                copy={formCopy}
+                beside={<StoreChecks />}
               />
               <StorePayBar />
             </div>
@@ -154,11 +157,9 @@ export default async function StorePage() {
           anchor={anchor}
           offer={offer}
         />
-        <OrderSummary amountLabel={amountLabel} tierLabel={tier.label} mode={mode} delivery={offer.delivery} />
       </div>
       <SiteFooter offer={offer} checkoutId={CHECKOUT_ID} />
       <StorePaymentsLine content={storePage.payments} newTabNote={newTabNote} />
-      <StoreAnswerLinks routes={answerRoutes} />
       <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="store" />
     </div>
   );

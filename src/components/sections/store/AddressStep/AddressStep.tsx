@@ -11,6 +11,8 @@ export interface AddressStepProps {
   id?: string;
   /** The h2's id, which names the section. */
   titleId?: string;
+  /** The heading's level: the page's h1 while the details are asked after paying (K-272, D081, round 3), else the h2. */
+  level?: "h1" | "h2";
 }
 
 /**
@@ -20,10 +22,13 @@ export interface AddressStepProps {
  * button full width on phones only); its fields, list and button are the DS Field, Select and primary button.
  * Server component.
  */
-export function AddressStep({ copy, children, id = "address", titleId = "address-title" }: AddressStepProps) {
+export function AddressStep({ copy, children, id = "address", titleId = "address-title", level = "h2" }: AddressStepProps) {
+  const Heading = level;
   return (
     <section id={id} aria-labelledby={titleId}>
-      <RichText as="h2" className="kh-title ks-h2" id={titleId} text={copy.heading} />
+      <Heading className="kh-title ks-h2" id={titleId}>
+        <RichText text={copy.heading} />
+      </Heading>
       {copy.intro !== undefined && <RichText as="p" className="kh-body ks-thanks__intro" text={copy.intro} />}
       {children}
     </section>

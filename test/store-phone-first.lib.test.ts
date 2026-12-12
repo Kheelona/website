@@ -99,9 +99,9 @@ beforeEach(() => {
 });
 
 describe("validation, phone first (D077, D081)", () => {
-  it("asks only for a mobile number and the tick before paying", () => {
-    expect(validatePhoneStart({ phone: "+91 91875 46483", accepted: true })).toEqual({});
-    expect(validatePhoneStart({ phone: "12345", accepted: true }).phone).toMatch(/10 digit Indian mobile number/);
+  it("asks only for a mobile number before paying (no tick since round 3)", () => {
+    expect(validatePhoneStart({ phone: "+91 91875 46483" })).toEqual({});
+    expect(validatePhoneStart({ phone: "12345" }).phone).toMatch(/10 digit Indian mobile number/);
   });
 
   it("asks the name and the age after paying, and the email only when told it is needed", () => {

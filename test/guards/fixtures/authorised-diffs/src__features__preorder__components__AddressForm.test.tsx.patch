@@ -12,8 +12,10 @@ D081, the look (K-272 stage B): the details form's button reads "Save and finish
 
 D081, the page re-read (K-272, gate round 2; spec S4): after a successful save the form asks the router to re-read the page, so /thanks shows its done screen without a reload. Three tests are ADDED here (re-reads once after a successful save only; no re-read when the server refuses the save or the form is refused before it is sent; the saved card and no failure message stay when the refresh itself throws). They add `useRouter` from next/navigation (mocked globally in test/setup.ts, one shared router with `refresh`). Nothing already here is removed or weakened.
 
+D081, round 3 (K-272, 12 December 2026; wiki/decisions/D081-store-redesign-details-after-paying.md): the child's age is six buttons (3, 4, 5, 6, 7, 7+) in a fieldset, so this file chooses the age with the radio named after it instead of typing it, and the empty-save test expects the demo's line 'Please choose your child’s age.'. Two tests are ADDED (the done screen: a given summary is printed with 'Change details' and 'Back to kheelona.com →', and 'Change details' opens the prefilled form under the details heading; the chosen age, 7+ included, is sent as its text and a form with no age is refused). Nothing else here is removed or weakened.
+
 diff --git a/src/features/preorder/components/AddressForm.test.tsx b/src/features/preorder/components/AddressForm.test.tsx
-index 2abdfa7..85fc0f5 100644
+index 2abdfa7..5a2af9c 100644
 --- a/src/features/preorder/components/AddressForm.test.tsx
 +++ b/src/features/preorder/components/AddressForm.test.tsx
 @@ -1,5 +1,6 @@
@@ -33,7 +35,7 @@ index 2abdfa7..85fc0f5 100644
 +
  async function completeAddress(user: ReturnType<typeof userEvent.setup>) {
 +  await user.type(screen.getByLabelText(/Your name/i), details.parentName);
-+  await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
++  await user.click(screen.getByRole("radio", { name: details.childAge }));
    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
    await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -61,7 +63,7 @@ index 2abdfa7..85fc0f5 100644
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" />);
 +    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
 +    await user.type(screen.getByLabelText(/Your name/i), details.parentName);
-+    await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
++    await user.click(screen.getByRole("radio", { name: details.childAge }));
      await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
      await user.type(screen.getByLabelText(/PIN code/i), "56004");
      await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -83,7 +85,7 @@ index 2abdfa7..85fc0f5 100644
  
      await waitFor(() => expect(fetch).toHaveBeenCalled());
      const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
-@@ -63,25 +72,98 @@ describe("AddressForm", () => {
+@@ -63,25 +72,134 @@ describe("AddressForm", () => {
      expect(body).toMatchObject({
        orderRef: "KH-A2B3-C4D5",
        token: "tok",
@@ -97,7 +99,8 @@ index 2abdfa7..85fc0f5 100644
 +  it("asks the name and the child's age, and the email only when the order has none (D077)", async () => {
 +    const { unmount } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "priya@example.com" }} />);
 +    expect(screen.getByLabelText(/Your name/i)).toBeRequired();
-+    expect(screen.getByLabelText(/child’s age/i)).toBeRequired();
++    expect(screen.getByRole("group", { name: "Your child’s age" })).toBeInTheDocument();
++    expect(screen.getAllByRole("radio").map((r) => (r as HTMLInputElement).value)).toEqual(["3", "4", "5", "6", "7", "7+"]);
 +    expect(screen.queryByLabelText(/^Email/i)).toBeNull();
 +    unmount();
 +    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "" }} />);
@@ -120,7 +123,7 @@ index 2abdfa7..85fc0f5 100644
 +    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
 +    expect(fetch).not.toHaveBeenCalled();
 +    expect(screen.getByText("We need a name to put on the order.")).toBeInTheDocument();
-+    expect(screen.getByText("Tell us your child's age, so we send you the right thing.")).toBeInTheDocument();
++    expect(screen.getByText("Please choose your child’s age.")).toBeInTheDocument();
 +  });
 +
    it("confirms, then still lets them change it", async () => {
@@ -178,6 +181,41 @@ index 2abdfa7..85fc0f5 100644
 +    expect(screen.queryByRole("alert")).toBeNull();
 +  });
 +
++  /* D081, round 3 of 12 December: the done screen. Given the server's `summary`, a saved form prints it with the two buttons, and
++     "Change details" opens the form again, prefilled, under the details heading. */
++  it("prints the done screen's summary with its two buttons, and 'Change details' opens the prefilled form", async () => {
++    const user = userEvent.setup();
++    render(
++      <AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" existing={existing} details={{ ...details, childAge: "7+" }} summary={<p>THE SUMMARY</p>} editHeading="Where should we send it?" />,
++    );
++    expect(screen.getByText("THE SUMMARY")).toBeInTheDocument();
++    expect(screen.queryByText("We have your address.")).toBeNull();
++    expect(screen.getByRole("link", { name: "Back to kheelona.com" })).toHaveAttribute("href", "https://kheelona.com");
++    expect(screen.getByRole("link", { name: "Back to kheelona.com" }).textContent).toBe("Back to kheelona.com →");
++    await user.click(screen.getByRole("button", { name: "Change details" }));
++    expect(screen.getByRole("heading", { level: 1, name: "Where should we send it?" })).toBeInTheDocument();
++    expect(screen.queryByText("THE SUMMARY")).toBeNull();
++    expect(screen.getByRole("radio", { name: "7+" })).toBeChecked();
++    expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
++  });
++
++  it("sends the chosen age as its text, 7+ included, and refuses a form with no age chosen", async () => {
++    const user = userEvent.setup();
++    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "x@y.in" }} />);
++    await user.type(screen.getByLabelText(/Your name/i), "Priya Menon");
++    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
++    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
++    await user.type(screen.getByLabelText(/City or town/i), existing.city);
++    await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++    expect(fetch).not.toHaveBeenCalled();
++    await user.click(screen.getByRole("radio", { name: "7+" }));
++    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
++    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
++    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
++    expect(JSON.parse((init as RequestInit).body as string)).toMatchObject({ childAge: "7+", parentName: "Priya Menon" });
++  });
++
    it("opens in the saved state when an address already exists, prefilled", async () => {
      const user = userEvent.setup();
 -    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" existing={existing} />);
@@ -185,7 +223,7 @@ index 2abdfa7..85fc0f5 100644
      expect(screen.getByText("We have your address.")).toBeInTheDocument();
      await user.click(screen.getByRole("button", { name: /Change it here instead/ }));
      expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
-@@ -100,17 +182,34 @@ describe("AddressForm", () => {
+@@ -100,17 +218,34 @@ describe("AddressForm", () => {
        ),
      );
      const user = userEvent.setup();

@@ -18,7 +18,7 @@ import { tagText } from "./e2e/support/repo";
  *   - preorder_payment_window_opened { tier }, right after Razorpay's checkout.open() in checkout.ts;
  *   - preorder_payment_failed { tier, reason_code, reason }, from checkout.on("payment.failed"), registered before open():
  *     Razorpay's error.code and error.reason only, never its description (free text) or its payment and order ids;
- *   - preorder_form_rejected { tier, fields, email_reason? }, from PreorderForm (the phone and the tick, before paying) and
+ *   - preorder_form_rejected { tier, fields, email_reason? }, from PreorderForm (the phone, before paying) and
  *     from AddressForm (the details step on /thanks, D081) on a submit its validation refuses: the comma-joined names of
  *     the refused fields, never what was typed; email_reason (D079, K-242) is one of four fixed codes and appears only
  *     when the email is among them, which only the details step can refuse (test/form-rejected-reason-k242.test.tsx
@@ -301,10 +301,6 @@ async function type(container: HTMLElement, user: ReturnType<typeof userEvent.se
   for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
 }
 
-async function tick(container: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
-  await user.click(container.querySelector('[name="accepted"]')!);
-}
-
 async function submit(container: HTMLElement) {
   await act(async () => {
     container.querySelector("form")!.requestSubmit();
@@ -312,13 +308,13 @@ async function submit(container: HTMLElement) {
 }
 
 describe("PreorderForm reports a refused submit by field name only (B11)", () => {
-  it("an empty submit names the number and the tick (D081), to GA4 and PostHog, and calls no server", async () => {
+  it("an empty submit names the number alone (no tick since D081, round 3), to GA4 and PostHog, and calls no server", async () => {
     const fetchMock = stubCreateOrder();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await submit(container);
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
-      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "phone,accepted" }],
-      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "phone,accepted" }],
+      ["ga4", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
+      ["posthog-browser", "preorder_form_rejected", { tier: "launch", fields: "phone" }],
     ]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -328,7 +324,6 @@ describe("PreorderForm reports a refused submit by field name only (B11)", () =>
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="blr-aug" signature="sig" amountLabel="₹99" />);
     await type(container, user, { phone: "12345" });
-    await tick(container, user);
     emitted = [];
     await submit(container);
     expect(emitted.map((e) => [e.to, e.name, e.params])).toEqual([
@@ -343,7 +338,6 @@ describe("PreorderForm reports a refused submit by field name only (B11)", () =>
     const user = userEvent.setup();
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await type(container, user, { phone: "9187546483" });
-    await tick(container, user);
     await submit(container);
     await waitFor(() => expect(lastRazorpay()?.opened).toBe(1));
     expect(emitted.map((e) => e.name)).not.toContain("preorder_form_rejected");
@@ -391,9 +385,8 @@ describe("tracking parity across a whole pre-order journey (B11; brief §9.4)", 
     const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
 
     await type(container, user, { phone: "91875" }); // preorder_form_started, once
-    await submit(container); // refused: the number is not complete and the box is not ticked (D081)
+    await submit(container); // refused: the number is not complete (no tick since D081, round 3)
     await type(container, user, { phone: "46483" });
-    await tick(container, user);
     await submit(container); // valid: create-order, then the window
     await waitFor(() => expect(lastRazorpay()?.opened).toBe(1));
     act(() => lastRazorpay().fail(RAZORPAY_FAILURE)); // an attempt fails inside the window

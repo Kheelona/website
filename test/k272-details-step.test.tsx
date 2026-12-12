@@ -2,13 +2,13 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddressForm } from "@/features/preorder/components/AddressForm";
-import { CHILD_AGE_MAX } from "@/features/preorder/lib/validate";
+import { CHILD_AGES } from "@/features/preorder/lib/validate";
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 import { fakeClient, fakeEnv, type RecordedCall } from "./helpers/fake-supabase";
 
 /**
- * K-272 stage A (D081), the details step on /thanks: the email (while the order has none), the name, the child's age and the
- * address, with the live validators and messages (K-240 email lines, K-184 PIN and state, K-165/K-182 house number), the
+ * K-272 (D081), the details step on /thanks: the name, the email (while the order has none), the child's age (six buttons,
+ * round 3 of 12 December) and the address, with the live validators and messages (K-240 email lines, K-184 PIN and state, K-165/K-182 house number), the
  * email read-only once the order has one, nothing kept in the browser, and the page's head and reassurance by what the
  * order knows. Every expectation is a literal written from output/2026-W47/engineering/K272-spec.md (section 5, rows 51-62
  * and section 9), never computed by the code under test. The real form and the real page against a stubbed fetch and the
@@ -17,14 +17,14 @@ import { fakeClient, fakeEnv, type RecordedCall } from "./helpers/fake-supabase"
 
 const ref = "KH-A2B3-C4D5";
 const PHONE = "9876543210";
-const AGE_HINT = "Khelu is for children aged 3+. Just the number is fine, like 4.";
+const AGE_HINT = "Khelu is for children aged 3+.";
 const EMAIL_HINT = "We email your confirmation here.";
 const LIVE_REASSURANCE =
-  "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.";
-const NO_EMAIL_REASSURANCE = "Your order is already safe. If you can’t finish this now, we’ll call you on +91 98765 43210 to take these details.";
+  "Your order is already safe. This can wait if you’re in the middle of something: the link in your email brings you straight back here.";
+const NO_EMAIL_REASSURANCE = "Your order is already safe. This can wait if you’re in the middle of something: we’ll call you on +91 98765 43210 to take these details.";
 const READ_ONLY_NOTE = "To change this email, message us on WhatsApp.";
 const D072_LINE = "This PIN code belongs to a different state. Please check your PIN code and state.";
-const AGE_LINE = "Just the age is enough, like 3, or 2 and 5 for two children.";
+const AGE_LINE = "Please choose your child’s age.";
 
 type Emission = { to: "ga4" | "posthog-browser"; name: string; params: Record<string, unknown> };
 const win = window as unknown as { gtag?: (...a: unknown[]) => void };
@@ -68,6 +68,9 @@ function renderForm(details: Details = NONE, existing: typeof SAVED_ADDRESS | nu
   return render(<AddressForm orderRef={ref} token="tok" tier={tier} phone={PHONE} existing={existing} details={details} />).container;
 }
 const field = (container: HTMLElement, name: string) => container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+const ageButtons = (container: HTMLElement) => [...container.querySelectorAll<HTMLInputElement>('input[name="childAge"]')];
+const checkedAge = (container: HTMLElement) => ageButtons(container).find((r) => r.checked)?.value ?? null;
+const chooseAge = (container: HTMLElement, user: User, age: string) => user.click(container.querySelector(`input[name="childAge"][value="${age}"]`)!);
 async function type(container: HTMLElement, user: User, name: string, value: string) {
   await user.clear(field(container, name));
   if (value) await user.type(field(container, name), value);
@@ -82,7 +85,7 @@ async function fillAddress(container: HTMLElement, user: User, over: Partial<typ
 async function fillAll(container: HTMLElement, user: User, over: { email?: string; name?: string; age?: string; address?: Partial<typeof SAVED_ADDRESS> } = {}) {
   if (field(container, "email")) await type(container, user, "email", over.email ?? "priya@example.com");
   await type(container, user, "parentName", over.name ?? "Priya Menon");
-  await type(container, user, "childAge", over.age ?? "4");
+  await chooseAge(container, user, over.age ?? "4");
   await fillAddress(container, user, over.address);
 }
 const save = (container: HTMLElement) => container.querySelector('button[type="submit"]')!;
@@ -90,36 +93,45 @@ const saveCalls = () => fetchMock.mock.calls.filter(([url]) => url === "/api/pre
 const saveBody = () => JSON.parse((saveCalls()[0][1] as RequestInit).body as string) as Record<string, unknown>;
 const rejections = () => emitted.filter((e) => e.name === "preorder_form_rejected");
 const message = (container: HTMLElement, name: string) => {
+  if (name === "childAge") return container.querySelector(".ks-age__error")?.textContent ?? null;
   const input = field(container, name) ?? container.querySelector(`[name="${name}"]`)!;
   return input.getAttribute("aria-invalid") === "true" ? (document.getElementById(input.getAttribute("aria-describedby")!)?.textContent ?? null) : null;
 };
 
 describe("what the form asks, in order, and when", () => {
-  it("an order with nothing yet: email, name, child's age, house and street, landmark, PIN code, city, state", () => {
+  it("an order with nothing yet: name, email, the child's age (six buttons), house and street, landmark, PIN code, city, state (the demo's order)", () => {
     const container = renderForm();
-    expect([...container.querySelectorAll("input[name], select[name]")].map((el) => el.getAttribute("name"))).toEqual([
-      "email", "parentName", "childAge", "line1", "line2", "pincode", "city", "state",
+    expect([...new Set([...container.querySelectorAll("input[name], select[name]")].map((el) => el.getAttribute("name")))]).toEqual([
+      "parentName", "email", "childAge", "line1", "line2", "pincode", "city", "state",
     ]);
     expect([...container.querySelectorAll("label")].map((l) => l.textContent)).toEqual([
-      "Email", "Your name", "Your child’s age", "Flat or house, and street", "Landmark or area (optional)", "PIN code", "City or town", "State",
+      "Your name", "Email", "3", "4", "5", "6", "7", "7+", "Flat or house, and street", "Landmark or area (optional)", "PIN code", "City or town", "State",
     ]);
+    expect(container.querySelector(".ks-age legend")!.textContent).toBe("Your child’s age");
     expect(field(container, "email")).toHaveAttribute("type", "email");
     expect(field(container, "email")).toHaveAttribute("autocomplete", "email");
     expect(field(container, "parentName")).toHaveAttribute("autocomplete", "name");
+    // the name and the email share the demo's two-column row; the PIN code, city and state its three-column row
+    expect(container.querySelector(".ks-rd-grid2 [name='parentName']")).not.toBeNull();
+    expect(container.querySelector(".ks-rd-grid2 [name='email']")).not.toBeNull();
+    expect(["pincode", "city", "state"].every((name) => container.querySelector(`.ks-rd-grid3 [name='${name}']`))).toBe(true);
   });
 
-  it("the live hints: the email line, and the age line with 3+ (never 3 to 7)", () => {
+  it("the live hints: the email line, and under the age buttons the line with 3+ (never 3 to 7)", () => {
     const container = renderForm();
     expect(field(container, "email")).toHaveAccessibleDescription(EMAIL_HINT);
-    expect(field(container, "childAge")).toHaveAccessibleDescription(AGE_HINT);
+    expect(container.querySelector(".ks-age__hint")!.textContent).toBe(AGE_HINT);
+    expect(container.querySelector(".ks-age")).toHaveAccessibleDescription(AGE_HINT);
     expect(container.textContent).not.toContain("3 to 7");
   });
 
-  it("the child's age is free text with the live 20 character limit", () => {
+  it("the child's age is six buttons in a fieldset, 3 4 5 6 7 7+, none chosen yet, no Other and none under three", () => {
     const container = renderForm();
-    expect(field(container, "childAge").type).toBe("text");
-    expect(field(container, "childAge")).toHaveAttribute("maxlength", String(CHILD_AGE_MAX));
-    expect(CHILD_AGE_MAX).toBe(20);
+    expect(container.querySelector("fieldset.ks-age")).not.toBeNull();
+    expect(ageButtons(container).map((r) => [r.type, r.value])).toEqual(CHILD_AGES.map((age) => ["radio", age]));
+    expect(CHILD_AGES).toEqual(["3", "4", "5", "6", "7", "7+"]);
+    expect(checkedAge(container)).toBeNull();
+    expect(container.textContent).not.toMatch(/Other|\b[012]\b/);
   });
 
   it("the PIN field takes 7 characters, so '560 041' fits", () => {
@@ -136,7 +148,7 @@ describe("what the form asks, in order, and when", () => {
     expect(container.querySelector("form")).not.toBeNull();
     expect(container.querySelector('button[type="submit"]')).not.toBeNull();
     if (details.parentName) expect(field(container, "parentName").value).toBe("Priya Menon");
-    if (details.childAge) expect(field(container, "childAge").value).toBe("4");
+    if (details.childAge) expect(checkedAge(container)).toBe("4");
     if (existing) expect(field(container, "line1").value).toBe("12 Test Road");
   });
 
@@ -265,26 +277,34 @@ describe("the live validators and their messages (K-240, K-184, K-165, K-182)", 
     await waitFor(() => expect(saveCalls()).toHaveLength(1));
   });
 
-  it('an age of "2 and a half" is accepted as typed', async () => {
+  it.each(["3", "4", "5", "6", "7", "7+"])("age %s is chosen, sent as that text, and never anything else", async (age) => {
     const user = userEvent.setup();
     const container = renderForm();
-    await fillAll(container, user, { age: "2 and a half" });
+    await fillAll(container, user, { age });
+    expect(checkedAge(container)).toBe(age);
     await user.click(save(container));
     await waitFor(() => expect(saveCalls()).toHaveLength(1));
-    expect(saveBody().childAge).toBe("2 and a half");
+    expect(saveBody().childAge).toBe(age);
   });
 
-  it("an age of 21 characters is refused with the live line (the field also stops at 20, so the validator is the last word)", async () => {
+  it("no choice is refused with the demo's line, under the buttons, nothing sent; choosing one clears it", async () => {
     const user = userEvent.setup();
     const container = renderForm();
-    await fillAll(container, user, { age: "2 and a half and more" });
-    // the field's own limit keeps 20; lift it to prove the validator refuses the 21st
-    field(container, "childAge").removeAttribute("maxlength");
-    await user.type(field(container, "childAge"), "x");
-    expect(field(container, "childAge").value).toHaveLength(21);
+    await fillAll(container, user);
+    ageButtons(container).forEach((r) => (r.checked = false));
     await user.click(save(container));
     expect(message(container, "childAge")).toBe(AGE_LINE);
+    expect(container.querySelector(".ks-age--error")).not.toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(rejections().map((e) => e.params.fields)).toEqual(["childAge", "childAge"]);
+    await chooseAge(container, user, "5");
+    expect(message(container, "childAge")).toBeNull();
+  });
+
+  it("an age the order already has is checked only if it is one of the six", () => {
+    expect(checkedAge(renderForm({ parentName: "Priya Menon", childAge: "7+", email: "p@example.com" }))).toBe("7+");
+    cleanup();
+    expect(checkedAge(renderForm({ parentName: "Priya Menon", childAge: "2 and a half", email: "p@example.com" }))).toBeNull();
   });
 
   it("an empty save names every field with the live lines, and moves nothing to the server", async () => {
@@ -292,7 +312,7 @@ describe("the live validators and their messages (K-240, K-184, K-165, K-182)", 
     const container = renderForm();
     await user.click(save(container));
     expect(message(container, "parentName")).toBe("We need a name to put on the order.");
-    expect(message(container, "childAge")).toBe("Tell us your child's age, so we send you the right thing.");
+    expect(message(container, "childAge")).toBe(AGE_LINE);
     expect(message(container, "line1")).toBe("We need the flat or house and the street.");
     expect(message(container, "city")).toBe("Which city or town?");
     expect(message(container, "state")).toBe("Pick your state from the list.");
@@ -344,7 +364,7 @@ describe("what the details step keeps in the browser and sends to trackers: none
   it("stores nothing in sessionStorage, localStorage or cookies, typed or saved", async () => {
     const user = userEvent.setup();
     const container = renderForm();
-    await fillAll(container, user, { email: "priya@example.com", name: "Priya Menon", age: "AGE_SENTINEL_q7x", address: { line1: "ADDR_SENTINEL_k2m" } });
+    await fillAll(container, user, { email: "priya@example.com", name: "Priya Menon", age: "6", address: { line1: "ADDR_SENTINEL_k2m" } });
     expect(sessionStorage.length).toBe(0);
     expect(localStorage.length).toBe(0);
     await user.click(save(container));
@@ -357,18 +377,18 @@ describe("what the details step keeps in the browser and sends to trackers: none
   it("no tracker call carries the child's age, the address, the name or the email", async () => {
     const user = userEvent.setup();
     const container = renderForm();
-    await fillAll(container, user, { email: "priya@example.com", name: "Priya Menon", age: "AGE_SENTINEL_q7x", address: { line1: "ADDR_SENTINEL_k2m" } });
+    await fillAll(container, user, { email: "priya@example.com", name: "Priya Menon", age: "6", address: { line1: "ADDR_SENTINEL_k2m" } });
     await user.click(save(container));
     await screen.findByText("We have your address.");
     const everything = JSON.stringify(emitted);
-    expect(everything).not.toMatch(/AGE_SENTINEL_q7x|ADDR_SENTINEL_k2m|Priya|priya@example\.com|Bengaluru|560076/);
+    expect(everything).not.toMatch(/ADDR_SENTINEL_k2m|Priya|priya@example\.com|Bengaluru|560076|childAge|child_age/);
   });
 
-  it("the details form does not draft: typing a name and an age writes no key", async () => {
+  it("the details form does not draft: typing a name and choosing an age writes no key", async () => {
     const user = userEvent.setup();
     const container = renderForm();
     await user.type(field(container, "parentName"), "Priya");
-    await user.type(field(container, "childAge"), "4");
+    await chooseAge(container, user, "4");
     expect(sessionStorage.getItem("kh_preorder_draft")).toBeNull();
   });
 });
@@ -402,23 +422,21 @@ function arrange(over: Record<string, unknown>) {
 }
 
 describe("/thanks by what the order knows", () => {
-  it("paid, no email yet: the lede is the first sentence only, never 'on its way to .', and the form asks for the email", async () => {
+  it("paid, no email yet: the banner is the demo's and names no email, and the form asks for the email", async () => {
     arrange({});
     const { container } = render(await ThanksPage());
-    const lede = container.querySelector(".ks-thanks__lede")!.textContent;
-    expect(lede).toBe("We have your ₹499, and your place in the queue is held from the moment you paid.");
+    expect(container.querySelector(".ks-rd-paid b")!.textContent).toBe("₹499 paid. Your Khelu is reserved.");
+    expect(container.querySelector(".ks-thanks__lede")).toBeNull();
     expect(container.textContent).not.toContain("on its way to");
     expect(container.querySelector('[name="email"]')).not.toBeNull();
     expect(container.textContent).toContain(NO_EMAIL_REASSURANCE);
     expect(container.querySelector(".ph-no-capture.ph-mask form")).not.toBeNull(); // the details sit inside the privacy container
   });
 
-  it("paid, email known, nothing else: the full lede, the email shown read-only, the live reassurance", async () => {
+  it("paid, email known, nothing else: the same banner, the email shown read-only, the live reassurance", async () => {
     arrange({ email: "priya@example.com" });
     const { container } = render(await ThanksPage());
-    expect(container.querySelector(".ks-thanks__lede")!.textContent).toBe(
-      "We have your ₹499, and your place in the queue is held from the moment you paid. Your confirmation is on its way to priya@example.com.",
-    );
+    expect(container.querySelector(".ks-rd-paid b")!.textContent).toBe("₹499 paid. Your Khelu is reserved.");
     expect(container.querySelector('[name="email"]')).toBeNull();
     expect(container.textContent).toContain(READ_ONLY_NOTE);
     expect(container.textContent).toContain(LIVE_REASSURANCE);
@@ -436,24 +454,54 @@ describe("/thanks by what the order knows", () => {
     arrange({ parent_name: "Priya Menon", child_age: "4", address: SAVED_ADDRESS });
     const { container } = render(await ThanksPage());
     expect(container.querySelector("form")).not.toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "Where should it go?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Where should we send it?" })).toBeInTheDocument();
   });
 
-  it("an order with all four and its address is the done state: All set, the lede, the saved card, no form", async () => {
+  it("an order with all four and its address is the done state: All set, the lede, the summary rows and the two buttons, no form", async () => {
     arrange({ email: "priya@example.com", parent_name: "Priya Menon", child_age: "4", address: SAVED_ADDRESS });
     const { container } = render(await ThanksPage());
     expect(container.querySelector("form")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("All set, Priya.");
-    expect(container.textContent).toContain("Your Khelu is reserved. Your confirmation is on its way to priya@example.com.");
-    expect(screen.getByText("We have your address.")).toBeInTheDocument();
+    expect(container.querySelector(".ks-rd-done .ks-rd-pane__lead")!.textContent).toBe("Khelu is reserved for you. Your confirmation is on its way to priya@example.com.");
+    expect(container.textContent).not.toMatch(/WhatsApp and email|sent the details to WhatsApp/);
+    expect(Array.from(container.querySelectorAll(".ks-rd-sum > div")).map((row) => [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent])).toEqual([
+      ["Order", ref],
+      ["Paid today", "₹499refundable until dispatch"],
+      ["Before delivery", "₹4,500by a payment link on WhatsApp and by email"],
+      ["Delivering to", "12 Test Road, Near the park, Bengaluru, Karnataka 560076"],
+      ["When", "Deliveries start 15 December 2026"], // the store's live delivery line for this order's date
+    ]);
+    expect(Array.from(container.querySelectorAll(".ks-rd-done__row > *")).map((el) => el.textContent)).toEqual(["Change details", "Back to kheelona.com →"]);
+    expect(container.querySelector(".ks-rd-done__row a")!.getAttribute("href")).toBe("https://kheelona.com");
     expect(container.querySelectorAll(".ks-rd-steps li.is-done")).toHaveLength(3);
+  });
+
+  it("a full-payment order's balance row says so in the live words, with no note", async () => {
+    arrange({ tier: "full", amount_paise: 799_900, email: "priya@example.com", parent_name: "Priya Menon", child_age: "4", address: SAVED_ADDRESS });
+    const { container } = render(await ThanksPage());
+    const balance = Array.from(container.querySelectorAll(".ks-rd-sum > div")).find((row) => row.querySelector("dt")!.textContent === "Before delivery")!;
+    expect(balance.querySelector("dd")!.textContent).toBe("Nothing. You have paid in full");
+    expect(balance.querySelector("small")).toBeNull();
+  });
+
+  it("'Change details' opens the form again, prefilled, under the details heading; saving shows the done screen again", async () => {
+    arrange({ email: "priya@example.com", parent_name: "Priya Menon", child_age: "7+", address: SAVED_ADDRESS });
+    const user = userEvent.setup();
+    const { container } = render(await ThanksPage());
+    await user.click(screen.getByRole("button", { name: "Change details" }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Where should we send it?");
+    expect(field(container, "parentName").value).toBe("Priya Menon");
+    expect(checkedAge(container)).toBe("7+");
+    expect(field(container, "line1").value).toBe("12 Test Road");
+    expect(container.querySelector('[name="email"]')).toBeNull(); // the email is read-only once the order has one
+    expect(container.textContent).toContain(LIVE_REASSURANCE);
   });
 
   it("the details state prints ONE lead under its heading: the reassurance, not the step's old intro", async () => {
     arrange({});
     const { container } = render(await ThanksPage());
     const section = container.querySelector("section#address")!;
-    expect(section.querySelector("h2")!.textContent).toBe("Where should it go?");
+    expect(section.querySelector("h1")!.textContent).toBe("Where should we send it?");
     expect(Array.from(section.querySelectorAll("p.ks-thanks__intro")).map((p) => p.textContent)).toEqual([NO_EMAIL_REASSURANCE]);
     expect(container.textContent).not.toContain("One last thing, and it takes under a minute");
   });
@@ -461,7 +509,7 @@ describe("/thanks by what the order knows", () => {
   it("the banner names the order and the WhatsApp number as the parent reads it, grouped; the step bar is at 3", async () => {
     arrange({});
     const { container } = render(await ThanksPage());
-    expect(container.querySelector(".ks-rd-paid__meta")!.textContent).toBe("Order number KH-A2B3-C4D5 · +91 98765 43210");
+    expect(container.querySelector(".ks-rd-paid__meta")!.textContent).toBe("Order KH-A2B3-C4D5 · +91 98765 43210");
     expect(Array.from(container.querySelectorAll(".ks-rd-steps li")).map((li) => li.className)).toEqual(["is-done", "is-done", "is-now"]);
     expect(container.querySelector(".ks-rd-steps li.is-now")!.textContent).toBe("3Delivery");
   });

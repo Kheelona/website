@@ -29,14 +29,14 @@ export const preorderFormCopy = {
     /* The age-band review, row 9: "made for children aged 3 to 7", and an example inside the band. */
     childAge: "Khelu is made for children aged 3 to 7. Just the number is fine, like 4.",
   },
-  /* The tick box, with its live words (K-272, D081: the founder kept the tick on the 11 December flow, so #67's by-paying
-     sentence is not used). */
+  /* The acceptance by paying (K-272, D081, round 3 of 12 December: no tick box): "By paying you accept the pre-order terms and the
+     refund policy." closes the price sentence beside the pay button, around its two policy links. */
   consent: {
-    lead: "I accept the",
+    lead: "By paying you accept the",
     terms: "pre-order terms",
     join: "and the",
     refund: "refund policy",
-    tail: ", and I am happy to hear about my own order on WhatsApp.",
+    tail: ".",
   },
   newTabNote: navigation.labels.newTabNote,
   price: {

@@ -4,17 +4,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -29,7 +18,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹499 and reserve"
+      "label": "Pay ₹499 →"
     },
     "refundableSentence": true,
     "policyLinks": [
@@ -43,17 +32,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -84,17 +62,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -124,17 +91,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -149,7 +105,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹499 and reserve"
+      "label": "Pay ₹499 →"
     },
     "refundableSentence": true,
     "policyLinks": [
@@ -164,17 +120,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -189,7 +134,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹7,999 and pre-order"
+      "label": "Pay ₹7,999 →"
     },
     "refundableSentence": true,
     "policyLinks": [
@@ -203,17 +148,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -244,17 +178,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -284,17 +207,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -309,7 +221,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹7,999 and pre-order"
+      "label": "Pay ₹7,999 →"
     },
     "refundableSentence": true,
     "policyLinks": [
@@ -324,17 +236,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": false,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -349,7 +250,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹99 and reserve"
+      "label": "Pay ₹99 →"
     },
     "refundableSentence": true,
     "policyLinks": [
@@ -363,17 +264,6 @@
     "forms": 1,
     "noValidate": true,
     "fields": [
-      {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
       {
         "name": "phone",
         "tag": "input",
@@ -404,17 +294,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -444,17 +323,6 @@
     "noValidate": true,
     "fields": [
       {
-        "name": "accepted",
-        "tag": "input",
-        "type": "checkbox",
-        "inputMode": null,
-        "autocomplete": null,
-        "maxLength": null,
-        "required": false,
-        "checked": true,
-        "options": null
-      },
-      {
         "name": "phone",
         "tag": "input",
         "type": "tel",
@@ -469,7 +337,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Pay ₹99 and reserve"
+      "label": "Pay ₹99 →"
     },
     "refundableSentence": true,
     "policyLinks": [

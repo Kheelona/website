@@ -6,11 +6,66 @@
       {
         "name": "childAge",
         "tag": "input",
-        "type": "text",
+        "type": "radio",
         "inputMode": null,
         "autocomplete": null,
-        "maxLength": 20,
+        "maxLength": null,
         "required": true,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "childAge",
+        "tag": "input",
+        "type": "radio",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "childAge",
+        "tag": "input",
+        "type": "radio",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "childAge",
+        "tag": "input",
+        "type": "radio",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "childAge",
+        "tag": "input",
+        "type": "radio",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
+        "checked": null,
+        "options": null
+      },
+      {
+        "name": "childAge",
+        "tag": "input",
+        "type": "radio",
+        "inputMode": null,
+        "autocomplete": null,
+        "maxLength": null,
+        "required": false,
         "checked": null,
         "options": null
       },
@@ -95,7 +150,7 @@
     "submit": {
       "type": "submit",
       "disabled": false,
-      "label": "Save and finish"
+      "label": "Save and finish →"
     }
   },
   "saved": {

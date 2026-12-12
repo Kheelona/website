@@ -72,13 +72,15 @@ export async function POST(request: Request) {
     childAge: str(body.childAge, CHILD_AGE_MAX),
     accepted: body.accepted === true,
   };
-  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081). The store asks only the WhatsApp number and
-     the tick before the payment. The tick (`accepted`, exactly `true`) is required here as validateContact requires
-     it, and is recorded below with its time, as it always was. Razorpay's window is set not to ask the email, so the
-     email, the name and the child's age are asked after paying, with the address, on /thanks (if a payment ever does
-     carry an email, markPaid reads it back and writes it only to an empty email). The three columns are `not null`,
-     so they start empty, not null: no migration. A page from before the switch still sends the full form; that is
-     checked as it always was and stored whole, so a deploy mid-checkout loses nothing. */
+  /* PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December). The store asks only the WhatsApp number before the
+     payment, and there is NO tick: the parent accepts the pre-order terms and the refund policy by paying, under the line
+     beside the button ("By paying you accept…"). So the phone-only body carries no `accepted` and validatePhoneStart checks
+     the phone alone; acceptance is recorded below, at the time of this request, which is the time the parent pressed Pay.
+     Razorpay's window is set not to ask the email, so the email, the name and the child's age are asked after paying, with
+     the address, on /thanks (if a payment ever does carry an email, markPaid reads it back and writes it only to an empty
+     email). The three columns are `not null`, so they start empty, not null: no migration. A page from before the switch
+     still sends the full form (and its tick): that body is checked exactly as it always was, `accepted === true` included
+     (validateContact), and stored whole, so a deploy mid-checkout loses nothing. */
   const full = Boolean(contact.parentName || contact.email || contact.childAge);
   const errors = full ? validateContact(contact) : validatePhoneStart(contact);
   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
@@ -103,9 +105,11 @@ export async function POST(request: Request) {
       phone: normalisePhone(contact.phone)!,
       email: full ? contact.email : "",
       child_age: full ? contact.childAge : "",
-      /* The single tick covers the terms, the refund policy and order updates on
-         WhatsApp. Recording it as a fact WITH A TIME is the difference between
-         "they agreed" and "they agreed, on this date, to this version". */
+      /* Acceptance, as a fact WITH A TIME (the difference between "they agreed" and "they agreed, on this date, to this
+         version"). Phone-only order (D081): `terms_accepted_at` is the time the parent pressed Pay under "By paying you
+         accept…" (this request), and `wa_consent` is true because the number was given in the Indian WhatsApp number field,
+         whose hint says it is for messages about the order. A legacy full-form order recorded the same two fields from its
+         tick (validateContact refused the request without it). No migration and no column renamed. */
       wa_consent: true,
       terms_accepted_at: new Date().toISOString(),
       /* The campaign REMEMBERED AT LANDING wins over whatever the store URL

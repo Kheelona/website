@@ -18,7 +18,7 @@ const details = { parentName: "Priya Menon", childAge: "4", email: "priya@exampl
 
 async function completeAddress(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Your name/i), details.parentName);
-  await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
+  await user.click(screen.getByRole("radio", { name: details.childAge }));
   await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
   await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
   await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -49,7 +49,7 @@ describe("AddressForm", () => {
     const user = userEvent.setup();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ ...details, parentName: "", childAge: "" }} />);
     await user.type(screen.getByLabelText(/Your name/i), details.parentName);
-    await user.type(screen.getByLabelText(/child’s age/i), details.childAge);
+    await user.click(screen.getByRole("radio", { name: details.childAge }));
     await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
     await user.type(screen.getByLabelText(/PIN code/i), "56004");
     await user.type(screen.getByLabelText(/City or town/i), existing.city);
@@ -82,7 +82,8 @@ describe("AddressForm", () => {
   it("asks the name and the child's age, and the email only when the order has none (D077)", async () => {
     const { unmount } = render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "priya@example.com" }} />);
     expect(screen.getByLabelText(/Your name/i)).toBeRequired();
-    expect(screen.getByLabelText(/child’s age/i)).toBeRequired();
+    expect(screen.getByRole("group", { name: "Your child’s age" })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").map((r) => (r as HTMLInputElement).value)).toEqual(["3", "4", "5", "6", "7", "7+"]);
     expect(screen.queryByLabelText(/^Email/i)).toBeNull();
     unmount();
     render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "" }} />);
@@ -105,7 +106,7 @@ describe("AddressForm", () => {
     await user.click(screen.getByRole("button", { name: /Save and finish/ }));
     expect(fetch).not.toHaveBeenCalled();
     expect(screen.getByText("We need a name to put on the order.")).toBeInTheDocument();
-    expect(screen.getByText("Tell us your child's age, so we send you the right thing.")).toBeInTheDocument();
+    expect(screen.getByText("Please choose your child’s age.")).toBeInTheDocument();
   });
 
   it("confirms, then still lets them change it", async () => {
@@ -159,6 +160,41 @@ describe("AddressForm", () => {
 
     expect(await screen.findByText("We have your address.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  /* D081, round 3 of 12 December: the done screen. Given the server's `summary`, a saved form prints it with the two buttons, and
+     "Change details" opens the form again, prefilled, under the details heading. */
+  it("prints the done screen's summary with its two buttons, and 'Change details' opens the prefilled form", async () => {
+    const user = userEvent.setup();
+    render(
+      <AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" existing={existing} details={{ ...details, childAge: "7+" }} summary={<p>THE SUMMARY</p>} editHeading="Where should we send it?" />,
+    );
+    expect(screen.getByText("THE SUMMARY")).toBeInTheDocument();
+    expect(screen.queryByText("We have your address.")).toBeNull();
+    expect(screen.getByRole("link", { name: "Back to kheelona.com" })).toHaveAttribute("href", "https://kheelona.com");
+    expect(screen.getByRole("link", { name: "Back to kheelona.com" }).textContent).toBe("Back to kheelona.com →");
+    await user.click(screen.getByRole("button", { name: "Change details" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Where should we send it?" })).toBeInTheDocument();
+    expect(screen.queryByText("THE SUMMARY")).toBeNull();
+    expect(screen.getByRole("radio", { name: "7+" })).toBeChecked();
+    expect(screen.getByLabelText(/Flat or house/i)).toHaveValue(existing.line1);
+  });
+
+  it("sends the chosen age as its text, 7+ included, and refuses a form with no age chosen", async () => {
+    const user = userEvent.setup();
+    render(<AddressForm orderRef="KH-A2B3-C4D5" token="tok" tier="launch" phone="9876543210" details={{ parentName: "", childAge: "", email: "x@y.in" }} />);
+    await user.type(screen.getByLabelText(/Your name/i), "Priya Menon");
+    await user.type(screen.getByLabelText(/Flat or house/i), existing.line1);
+    await user.type(screen.getByLabelText(/PIN code/i), existing.pincode);
+    await user.type(screen.getByLabelText(/City or town/i), existing.city);
+    await user.selectOptions(screen.getByLabelText("State", { exact: false }), "Karnataka");
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+    expect(fetch).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("radio", { name: "7+" }));
+    await user.click(screen.getByRole("button", { name: /Save and finish/ }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(JSON.parse((init as RequestInit).body as string)).toMatchObject({ childAge: "7+", parentName: "Priya Menon" });
   });
 
   it("opens in the saved state when an address already exists, prefilled", async () => {

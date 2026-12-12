@@ -132,21 +132,26 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput> 
   return errors;
 }
 
-/** PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the store asks for the WhatsApp number and the tick
- *  (terms, refunds, order updates on WhatsApp) and nothing else before the payment. The email, the name, the child's age
- *  and the address come after paying, on /thanks. The two messages are the live ones, word for word. */
-export type PhoneStartInput = Pick<ContactInput, "phone" | "accepted">;
+/** PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December): before the payment the store asks for the WhatsApp
+ *  number and nothing else. There is NO tick: the parent accepts the pre-order terms and the refund policy by paying, as the
+ *  line under the button says ("By paying you accept…"), and the server records the time of that press (create-order). The
+ *  email, the name, the child's age and the address come after paying, on /thanks. The message is the live one, word for word. */
+export type PhoneStartInput = Pick<ContactInput, "phone">;
 
 export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
   const errors: FieldErrors<PhoneStartInput> = {};
   if (!normalisePhone(input.phone)) {
     errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
   }
-  if (!input.accepted) {
-    errors.accepted = "Please tick the box to accept the pre-order terms.";
-  }
   return errors;
 }
+
+/** The six answers to "Your child's age" on /thanks (D081, round 3: buttons, stored as text). 7+ is for a child past seven; there
+ *  is no "Other" and no answer under three (Khelu is for children aged 3+). The legacy full-form `validateContact` keeps its
+ *  free-text rule for the old open pages. */
+export const CHILD_AGES = ["3", "4", "5", "6", "7", "7+"] as const;
+export type ChildAge = (typeof CHILD_AGES)[number];
+export const CHILD_AGE_REFUSAL = "Please choose your child’s age.";
 
 /** The details asked after payment, beside the address (D077, D081): the name and the child's age, and the email while the
  *  order has none. The email is asked once, here, because Razorpay's window does not ask it. The caller runs
@@ -158,9 +163,7 @@ export function validateDetails(input: DetailsInput, needEmail: boolean): FieldE
   const name = input.parentName.trim();
   if (name.length < 2) errors.parentName = "We need a name to put on the order.";
   else if (name.length > 80) errors.parentName = "That is longer than we can fit on a label.";
-  const age = input.childAge.trim();
-  if (age.length < 1) errors.childAge = "Tell us your child's age, so we send you the right thing.";
-  else if (age.length > CHILD_AGE_MAX) errors.childAge = "Just the age is enough, like 3, or 2 and 5 for two children.";
+  if (!(CHILD_AGES as readonly string[]).includes(input.childAge)) errors.childAge = CHILD_AGE_REFUSAL;
   if (needEmail || input.email.trim()) {
     const emailReason = emailRefusal(input.email);
     if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];

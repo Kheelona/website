@@ -136,13 +136,10 @@ describe("store page module: fold 3, the form and what sits beside the pay butto
     expect(preorderFormCopy.hints.phone.full).toBe("For messages about your order.");
   });
 
-  it("the consent row verbatim, around its two links (the tick stays on the 11 December flow, D081)", () => {
+  it("the acceptance by paying, verbatim, around its two links (no tick since D081, round 3 of 12 December)", () => {
     const { lead, terms, join, refund, tail } = preorderFormCopy.consent;
-    const text = the(".kh-check__text > span", form);
-    expect(`${lead} ${terms} ${join} ${refund}${tail}`).toBe(seen(text));
-    expect(Array.from(text.querySelectorAll("a")).map((a) => seen(a))).toEqual([terms, refund]);
+    expect(`${lead} ${terms} ${join} ${refund}${tail}`).toBe("By paying you accept the pre-order terms and the refund policy.");
     expect(preorderFormCopy.newTabNote).toBe(navigation.labels.newTabNote);
-    expect(norm(the(".kh-sr", text).textContent)).toBe(norm(navigation.labels.newTabNote));
   });
 
   it("beside the button, token mode: the D028 sentence from offer.ts, which carries the refund promise", () => {

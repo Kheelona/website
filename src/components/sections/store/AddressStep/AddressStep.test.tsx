@@ -5,6 +5,7 @@ import { AddressForm } from "@/features/preorder";
 import { confirmation } from "@/content/en-IN/store/confirmation";
 import { K272_STORE } from "../../../../../test/e2e/support/deviations";
 import { mockupFold, skeleton, words } from "../../../../../test/support/mockup-compare";
+import { withoutDetailsStep } from "../../../../../test/support/thanks-details";
 import { AddressStep } from "./AddressStep";
 
 /* AddressStep (task 5.16): /thanks fold 3 (store-confirmation.html), the address step around the checkout's own
@@ -23,13 +24,9 @@ const EXISTING = { line1: "12 Test Road", line2: "", city: "Bengaluru", state: "
    address. These tests give it an order that has them, so they stay about fold 3 as the mockup drew it; the details
    fields, and the read-only email an order that has one shows, are stripped before comparing. */
 const DETAILS = { parentName: "Priya Menon", childAge: "4", email: "priya@example.com" };
-const withoutDetails = (root: Element) => {
-  const copy = root.cloneNode(true) as Element;
-  copy.querySelectorAll('input[name="parentName"], input[name="childAge"], input[name="email"], .ks-addr__email').forEach((f) => (f.closest(".kh-field") ?? f).remove());
-  // D081: the build's form opens with its own lead (the reassurance); the mockup ends with it (deviations V74).
-  copy.querySelector("form > p.ks-thanks__intro")?.remove();
-  return copy;
-};
+/* D081, round 3: the age is six buttons and the three address fields share a row; test/support/thanks-details.ts takes those
+   additions away by name (the details, the lead, the arrow, the row) so the rest is compared as it was. */
+const withoutDetails = (root: Element) => withoutDetailsStep(root);
 /** The mockup's fold 3 as the build is allowed to differ from it (V74): the trailing reassurance has moved up (set aside on
  *  both sides) and the button reads "Save and finish". Nothing else is touched. */
 function approvedFold3(): Element {
@@ -80,7 +77,10 @@ describe("AddressStep", () => {
     expect(form.className).toBe("ks-form ks-addr");
     expect(form.noValidate).toBe(true);
     expect(screen.getByLabelText("Landmark or area (optional)")).not.toBeRequired();
-    expect(screen.getByLabelText("PIN code").closest(".ks-addr__pair")).not.toBeNull();
+    // D081, round 3: the PIN code, the city and the state share the demo's three-column row (from 560 px).
+    const row = screen.getByLabelText("PIN code").closest(".ks-rd-grid3")!;
+    expect(row).not.toBeNull();
+    expect(Array.from(row.querySelectorAll("input, select")).map((f) => f.getAttribute("name"))).toEqual(["pincode", "city", "state"]);
     const state = screen.getByLabelText("State") as HTMLSelectElement;
     expect(state.className).toBe("kh-field__input kh-select__input");
     expect(state.options[0]).toHaveTextContent("Choose your state");

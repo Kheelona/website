@@ -91,7 +91,7 @@ describe("StoreDetails", () => {
     const order = Array.from(container.querySelectorAll("h1, h2")).map((h) => h.textContent);
     expect(order).toEqual(["Pre-order Khelu.", "Your details", "What you are agreeing to", "Questions before you pay"]);
     const card = screen.getByRole("region", { name: "What you are agreeing to" });
-    expect(screen.getByRole("button", { name: "Pay ₹499 and reserve" }).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pay ₹499" }).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   // D070 / C1 (K-176): the store page asks for the questions first and hands in its pay bar; an event page asks for neither.
@@ -129,7 +129,7 @@ describe("StoreDetails", () => {
     render(composed());
     const details = screen.getByRole("region", { name: "Your details" });
     expect(details).toHaveAttribute("id", "details");
-    expect(within(details).getByRole("button", { name: "Pay ₹499 and reserve" })).toBeInTheDocument();
+    expect(within(details).getByRole("button", { name: "Pay ₹499" })).toBeInTheDocument();
   });
 
   it("prints nothing for the in-app note outside the in-app browsers (its gate reads the user agent; on since D056 item 3)", () => {

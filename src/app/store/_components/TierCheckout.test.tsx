@@ -52,8 +52,9 @@ describe("TierCheckout: the store page's folds for an event tier", () => {
     const { container } = renderCheckout();
     const sentence = "Reserve yours for ₹99 today, refundable until dispatch, then pay ₹4,900 before delivery: ₹4,999 in total (incl. GST).";
     expect(container.querySelector(".ks-store-top__price")!.textContent).toBe(sentence);
-    expect(container.querySelector("form .ks-price")!.textContent).toBe(sentence);
-    expect(screen.getByRole("button", { name: "Pay ₹99 and reserve" })).toHaveAttribute("type", "submit");
+    // The sentence, then the acceptance by paying (D081, round 3: no tick box).
+    expect(container.querySelector("form .ks-price")!.textContent).toMatch(new RegExp(`^${sentence.replace(/[().]/g, "\\$&")} By paying you accept the pre-order terms`));
+    expect(screen.getByRole("button", { name: "Pay ₹99" })).toHaveAttribute("type", "submit");
   });
 
   it("states the token shape in the agreement card and the questions, with the D023 delivery line, never the old date", () => {
@@ -83,10 +84,9 @@ describe("TierCheckout: the store page's folds for an event tier", () => {
     try {
       const user = userEvent.setup();
       renderCheckout();
-      // Phone first (D077, D081): the number and the tick are the whole form.
+      // Phone first (D077, D081; round 3: no tick, acceptance is by paying): the number is the whole form.
       await user.type(screen.getByLabelText("Indian WhatsApp number", { exact: false }), "9187546483");
-      await user.click(screen.getByRole("checkbox"));
-      await user.click(screen.getByRole("button", { name: "Pay ₹99 and reserve" }));
+      await user.click(screen.getByRole("button", { name: "Pay ₹99" }));
       await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
       const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
       expect(url).toBe("/api/preorder/create-order");

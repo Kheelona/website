@@ -45,6 +45,14 @@ export const storeRedesign = {
   phone: {
     heading: "Pre-order now",
     lead: "That’s all we need to reserve yours. Delivery details come after you pay.",
+    /** NEW (✍, round 3 of 12 December; the demo's words, amounts as tokens): the fine print under the pay button. The acceptance
+     *  sentence ("By paying you accept the pre-order terms and the refund policy.") follows it, from preorder-form.ts. */
+    fine: {
+      token: "{price:token} today, refundable until dispatch. {price:headline} in total (incl. GST).",
+      full: "{price:full} (incl. GST), paid in full when you order. Until we dispatch your Khelu, all of it is refundable.",
+    },
+    /** NEW (✍, round 3): the demo's check-mark row under the fine print; three items, no links. */
+    checks: ["Full refund until dispatch · 7-day returns", "6-month warranty", "UPI, card or net banking"],
   },
   films: {
     /** Live (kheelona.com product; D057). */
@@ -86,11 +94,25 @@ export const storeRedesign = {
     ],
     word: "kheelona",
   },
-  /** /thanks, the done state: NEW (✍ row 64), "All set, {first name}."; the lede is live (rows 51 and 65); the address row's
-   *  term is the live address step's heading. */
+  /** /thanks while the details are asked (✍, round 3 of 12 December; the demo's words): the paid banner and the step's heading. */
+  paid: {
+    head: [{ slot: "amount" }, " paid. Your Khelu is reserved."] as SlotText<"amount">,
+    order: "Order",
+  },
+  details: { heading: "Where should we send it?" },
+  /** /thanks, the done state (✍, round 3; the demo's layout with our true facts): "All set, {first name}.", the lede (the
+   *  confirmation goes by email only), the summary rows and the two buttons. */
   done: {
     heading: { lead: "All set, ", tail: ".", bare: "All set." },
-    lede: ["Your Khelu is reserved. Your confirmation is on its way to ", { slot: "email" }, "."] as SlotText<"email">,
-    addressRow: "Your delivery address",
+    lede: ["Khelu is reserved for you. Your confirmation is on its way to ", { slot: "email" }, "."] as SlotText<"email">,
+    rows: {
+      order: "Order",
+      paid: "Paid today",
+      paidNote: "refundable until dispatch",
+      balance: "Before delivery",
+      balanceNote: "by a payment link on WhatsApp and by email",
+      address: "Delivering to",
+      when: "When",
+    },
   },
 } as const;

@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/Alert/Alert";
 import { Card } from "@/components/ui/Card/Card";
 import { Field } from "@/components/ui/Field/Field";
 import { Select } from "@/components/ui/Select/Select";
+import { MARKETING_ORIGIN } from "@/config/env";
 import { SUPPORT_WHATSAPP_HREF } from "@/config/site";
 import { addressForm as copy } from "@/content/en-IN/store/address-form";
 import { INDIAN_STATES } from "../lib/india";
@@ -15,12 +16,12 @@ import {
   emailRefusal,
   normaliseEmail,
   hasErrors,
-  CHILD_AGE_MAX,
   type AddressInput,
   type DetailsInput,
   type FieldErrors,
 } from "../lib/validate";
 import { preorderAnalytics } from "../lib/analytics";
+import { AgeChoice } from "./AgeChoice";
 import { groupedPhone } from "@/lib/format/phone";
 import { track } from "@/lib/tracking/track";
 
@@ -62,6 +63,8 @@ export function AddressForm({
   phone,
   existing,
   details,
+  summary,
+  editHeading,
 }: {
   orderRef: string;
   token: string;
@@ -72,6 +75,12 @@ export function AddressForm({
   existing?: AddressInput | null;
   /** The order's details as they are now: empty strings until the parent gives them here (D077, D081). */
   details?: DetailsInput;
+  /** The done screen's top, drawn by the server (the tick, "All set, {first name}.", the lede and the summary rows), given only
+   *  when the order is complete (D081, round 3). While the form is saved this prints it with the two buttons under it; "Change
+   *  details" opens the form again, prefilled, under `editHeading`. Without it the saved state is the small card. */
+  summary?: ReactNode;
+  /** The heading over the form when it is opened from the done screen (the details step's own heading). */
+  editHeading?: string;
 }) {
   const router = useRouter();
   const known = details ?? { parentName: "", childAge: "", email: "" };
@@ -109,10 +118,9 @@ export function AddressForm({
       /* Names only, never what was typed: to GA4 and PostHog through the dispatcher, never Meta (D079). The email's one
          of four fixed codes only when the email is among the refused fields. */
       track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: found.email ? (emailRefusal(typed.email) ?? undefined) : undefined });
-      document.querySelector("[aria-invalid='true']")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      const first = document.querySelector<HTMLElement>("[aria-invalid='true']");
+      first?.focus({ preventScroll: true });
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
@@ -151,6 +159,23 @@ export function AddressForm({
     }
   }
 
+  if (state === "saved" && summary) {
+    return (
+      <div className="ks-rd-done">
+        {summary}
+        <div className="ks-rd-done__row">
+          <button type="button" onClick={() => setState("idle")} className="kh-btn kh-btn--secondary">
+            <span>{copy.done.change}</span>
+          </button>
+          <a className="ks-rd-btn" href={MARKETING_ORIGIN}>
+            {copy.done.back}{" "}
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   if (state === "saved") {
     return (
       <Card
@@ -173,120 +198,134 @@ export function AddressForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="ks-form ks-addr">
-      {/* The one lead under the step's heading (D081): the order is safe, and how the details still reach us. With no email
-          yet the founder calls the WhatsApp number, shown grouped; with one, the link in its email brings the parent back. */}
-      <p className="kh-body ks-thanks__intro">
-        {needEmail ? (
-          <>
-            {copy.reassuranceNoEmail.before}
-            {groupedPhone(phone)}
-            {copy.reassuranceNoEmail.after}
-          </>
-        ) : (
-          copy.reassurance
-        )}
-      </p>
-      {needEmail ? (
-        <Field
-          label={copy.labels.email}
-          name="email"
-          type="email"
-          inputMode="email"
-          required
-          autoComplete="email"
-          hint={copy.hints.email}
-          error={errors.email}
-        />
-      ) : (
-        <div className="kh-field ks-addr__email">
-          <p className="kh-field__label">{copy.labels.email}</p>
-          <p className="kh-body">{orderEmail}</p>
-          <p className="kh-body-s ks-muted">
-            {copy.emailKnown.before}
-            <a href={SUPPORT_WHATSAPP_HREF}>{copy.emailKnown.link}</a>
-            {copy.emailKnown.after}
-          </p>
+    <>
+      {summary && editHeading ? <h1 className="ks-rd-pane__title">{editHeading}</h1> : null}
+      <form onSubmit={onSubmit} noValidate className="ks-form ks-addr">
+        {/* The one lead under the step's heading (D081): the order is safe, and how the details still reach us. With no email
+            yet the founder calls the WhatsApp number, shown grouped; with one, the link in its email brings the parent back. */}
+        <p className="kh-body ks-thanks__intro">
+          {needEmail ? (
+            <>
+              {copy.reassuranceNoEmail.before}
+              {groupedPhone(phone)}
+              {copy.reassuranceNoEmail.after}
+            </>
+          ) : (
+            copy.reassurance
+          )}
+        </p>
+        {/* The demo's order and grid (D081, round 3): the name and the email side by side from 560 px, then the child's age, the
+            address, and the PIN, the city and the state in one row from 560 px. */}
+        <div className="ks-rd-grid2">
+          <Field
+            label={copy.labels.parentName}
+            name="parentName"
+            required
+            autoComplete="name"
+            defaultValue={known.parentName}
+            maxLength={80}
+            error={errors.parentName}
+          />
+          {needEmail ? (
+            <Field
+              label={copy.labels.email}
+              name="email"
+              type="email"
+              inputMode="email"
+              required
+              autoComplete="email"
+              hint={copy.hints.email}
+              error={errors.email}
+            />
+          ) : (
+            <div className="kh-field ks-addr__email">
+              <p className="kh-field__label">{copy.labels.email}</p>
+              <p className="kh-body">{orderEmail}</p>
+              <p className="kh-body-s ks-muted">
+                {copy.emailKnown.before}
+                <a href={SUPPORT_WHATSAPP_HREF}>{copy.emailKnown.link}</a>
+                {copy.emailKnown.after}
+              </p>
+            </div>
+          )}
         </div>
-      )}
-      <Field
-        label={copy.labels.parentName}
-        name="parentName"
-        required
-        autoComplete="name"
-        defaultValue={known.parentName}
-        maxLength={80}
-        error={errors.parentName}
-      />
-      <Field
-        label={copy.labels.childAge}
-        name="childAge"
-        required
-        maxLength={CHILD_AGE_MAX}
-        defaultValue={known.childAge}
-        hint={copy.hints.childAge}
-        error={errors.childAge}
-      />
-      <Field
-        label={copy.labels.line1}
-        name="line1"
-        required
-        autoComplete="address-line1"
-        defaultValue={existing?.line1}
-        maxLength={120}
-        error={errors.line1}
-      />
-      <Field
-        label={copy.labels.line2}
-        name="line2"
-        autoComplete="address-line2"
-        defaultValue={existing?.line2}
-        maxLength={120}
-        error={errors.line2}
-      />
-      <div className="ks-addr__pair">
-        <Field
-          label={copy.labels.pincode}
-          name="pincode"
-          inputMode="numeric"
-          required
-          autoComplete="postal-code"
-          defaultValue={existing?.pincode}
-          maxLength={7}
-          error={errors.pincode}
+        <AgeChoice
+          legend={copy.labels.childAge}
+          hint={copy.hints.childAge}
+          error={errors.childAge}
+          defaultValue={known.childAge}
+          onChoose={() => setErrors((now) => ({ ...now, childAge: undefined }))}
         />
         <Field
-          label={copy.labels.city}
-          name="city"
+          label={copy.labels.line1}
+          name="line1"
           required
-          autoComplete="address-level2"
-          defaultValue={existing?.city}
-          maxLength={60}
-          error={errors.city}
+          autoComplete="address-line1"
+          defaultValue={existing?.line1}
+          maxLength={120}
+          error={errors.line1}
         />
-      </div>
-      {/* address-level1 lets iPhone and Android autofill pick the state from a saved address (D077: autofill on every
-          field the store asks; the options are the plain state names autofill matches against). */}
-      <Select
-        label={copy.labels.state}
-        name="state"
-        required
-        autoComplete="address-level1"
-        options={INDIAN_STATES}
-        defaultValue={existing?.state}
-        error={errors.state}
-        placeholder={copy.statePlaceholder}
-      />
+        <Field
+          label={copy.labels.line2}
+          name="line2"
+          autoComplete="address-line2"
+          defaultValue={existing?.line2}
+          maxLength={120}
+          error={errors.line2}
+        />
+        <div className="ks-rd-grid3">
+          <Field
+            label={copy.labels.pincode}
+            name="pincode"
+            inputMode="numeric"
+            required
+            autoComplete="postal-code"
+            defaultValue={existing?.pincode}
+            maxLength={7}
+            error={errors.pincode}
+          />
+          <Field
+            label={copy.labels.city}
+            name="city"
+            required
+            autoComplete="address-level2"
+            defaultValue={existing?.city}
+            maxLength={60}
+            error={errors.city}
+          />
+          {/* address-level1 lets iPhone and Android autofill pick the state from a saved address (D077: autofill on every
+              field the store asks; the options are the plain state names autofill matches against). */}
+          <Select
+            label={copy.labels.state}
+            name="state"
+            required
+            autoComplete="address-level1"
+            options={INDIAN_STATES}
+            defaultValue={existing?.state}
+            error={errors.state}
+            placeholder={copy.statePlaceholder}
+          />
+        </div>
 
-      {failure ? (
-        <Alert tone="danger">
-          <p>{failure}</p>
-        </Alert>
-      ) : null}
+        {failure ? (
+          <Alert tone="danger">
+            <p>{failure}</p>
+          </Alert>
+        ) : null}
 
-      <button type="submit" disabled={state === "saving"} className="kh-btn kh-btn--primary kh-btn--l kh-btn--block">
-        <span>{state === "saving" ? copy.saving : copy.save}</span>
-      </button>
-    </form>
+        <button type="submit" disabled={state === "saving"} className="kh-btn kh-btn--primary kh-btn--l kh-btn--block">
+          <span>
+            {state === "saving" ? (
+              copy.saving
+            ) : (
+              <>
+                {copy.save}{" "}
+                <span aria-hidden="true">→</span>
+              </>
+            )}
+          </span>
+        </button>
+      </form>
+    </>
   );
 }

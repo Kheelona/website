@@ -99,9 +99,9 @@ describe("the store's first page carries the kheelona.com footer, without the br
     expect(css).toContain("body:has(.ks-rd-foot) .kh-footer { background: #f7f3ee; }");
   });
 
-  it("sits in <main> after the questions and the agreement card, before the payments line; the store footer comes after <main>", async () => {
+  it("sits in <main> after the questions, before the payments line; the store footer comes after <main>", async () => {
     const doc = await storeHtml();
-    const order = [".ks-faq", ".ks-agree", ".ks-rd-foot", ".ks-store-payments"].map((selector) => doc.querySelector(selector)!);
+    const order = [".ks-faq", ".ks-rd-foot", ".ks-store-payments"].map((selector) => doc.querySelector(selector)!);
     for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(doc.querySelector("main .ks-rd-foot")).not.toBeNull();
   });

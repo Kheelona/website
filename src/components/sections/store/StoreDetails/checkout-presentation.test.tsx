@@ -45,13 +45,10 @@ function withoutControlIds(source: Element): Element {
   return el;
 }
 
-/** The mockup's form as the build must print it: the consent box unrequired (the rendered contract keeps the tag's
- *  `required: false`; the shared validator asks for the tick), the consent links' live `rel` kept (ADR-013), and the
- *  help line beside the pay button without the call (D063 item 2; task Q2.3). */
+/** The mockup's form as the build must print it: phone first and acceptance by paying instead of the tick (test/support/phone-first-mockup.ts;
+ *  D077, D081), the links' live `rel` kept (ADR-013), and the help line beside the pay button without the call (D063 item 2; task Q2.3). */
 function approvedForm(): Element {
   const form = withoutControlIds(withSellerFacts(mockupFold("store", "form.mk-form")));
-  form.querySelector('input[name="accepted"]')!.removeAttribute("required");
-  form.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
   return phoneFirstMockup(form);
 }
 
@@ -71,10 +68,10 @@ describe("PreorderForm, restyled", () => {
     const phone = screen.getByLabelText("Indian WhatsApp number");
     expect(phone).toHaveAttribute("name", "phone");
     expect(phone).toHaveAccessibleDescription("For messages about your order, including the link to pay the balance before dispatch.");
-    // Phone first (D077, D081): the number and the live tick are the only controls.
+    // Phone first (D077, D081, round 3: no tick): the number is the only control.
     expect(screen.queryByLabelText("Your child’s age")).toBeNull();
     expect(screen.queryByLabelText("Email")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: /I accept the pre-order terms/ })).not.toBeChecked();
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("shows +91 inside the phone field as decoration only (hidden, never part of the value)", () => {
@@ -91,8 +88,8 @@ describe("PreorderForm, restyled", () => {
     expect(screen.getByRole("link", { name: /^pre-order terms\s?\(opens in a new tab\)$/ })).toHaveAttribute("href", `${MARKETING_ORIGIN}/terms`);
     const refund = screen.getByRole("link", { name: /^refund policy\s?\(opens in a new tab\)$/ });
     expect(refund.querySelector(".kh-sr")).toHaveTextContent(NOTE.trim());
-    expect(refund.closest(".kh-check__text")!.textContent).toBe(
-      `I accept the pre-order terms${NOTE} and the refund policy${NOTE}, and I am happy to hear about my own order on WhatsApp.`,
+    expect(refund.closest(".ks-price")!.textContent).toMatch(
+      new RegExp(`By paying you accept the pre-order terms${NOTE.replace(/[()]/g, "\\$&")} and the refund policy${NOTE.replace(/[()]/g, "\\$&")}\\.$`),
     );
     expect(refund).toHaveAttribute("href", `${MARKETING_ORIGIN}/refund`);
     expect(refund).toHaveAttribute("target", "_blank");
@@ -101,22 +98,22 @@ describe("PreorderForm, restyled", () => {
   it("full mode: the full-price sentence, then the refund promise, beside the button; the phone hint without the balance", () => {
     const { container } = render(<PreorderForm tier="full" amountLabel="₹7,999" mode="full" />);
     expect(container.querySelector(".ks-price")).toHaveTextContent(
-      "₹7,999 (incl. GST), paid in full when you order. Until we dispatch your Khelu, all of it is refundable.",
+      /^₹7,999 \(incl\. GST\), paid in full when you order\. Until we dispatch your Khelu, all of it is refundable\. By paying you accept the pre-order terms/,
     );
-    expect(screen.getByRole("button", { name: "Pay ₹7,999 and pre-order" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹7,999" })).toBeInTheDocument();
     expect(screen.getByLabelText("Indian WhatsApp number")).toHaveAccessibleDescription("For messages about your order.");
   });
 
   it("an event token's sentence names its own advance and balance", () => {
     const { container } = render(<PreorderForm tier="ideabaaz" signature="sig" amountLabel="₹99" balanceLabel="₹4,900" />);
     expect(container.querySelector(".ks-price")).toHaveTextContent(
-      "Reserve yours for ₹99 today, refundable until dispatch, then pay ₹4,900 before delivery: ₹4,999 in total (incl. GST).",
+      /^Reserve yours for ₹99 today, refundable until dispatch, then pay ₹4,900 before delivery: ₹4,999 in total \(incl\. GST\)\. By paying you accept/,
     );
   });
 
   it("the pay button is the DS chilli button, full width, with no cta attribute (as live)", () => {
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
-    const pay = screen.getByRole("button", { name: "Pay ₹499 and reserve" });
+    const pay = screen.getByRole("button", { name: "Pay ₹499" });
     expect(pay).toHaveClass("kh-btn", "kh-btn--cta", "kh-btn--l", "kh-btn--block");
     expect(pay).not.toHaveAttribute("data-ph-capture-attribute-cta");
   });
@@ -127,7 +124,6 @@ describe("PreorderForm, restyled", () => {
     const user = userEvent.setup();
     render(<PreorderForm tier="launch" amountLabel="₹499" />);
     await user.type(screen.getByLabelText("Indian WhatsApp number"), "9187546483");
-    await user.click(screen.getByRole("checkbox"));
     await act(async () => screen.getByRole("button").closest("form")!.requestSubmit());
     const busy = screen.getByRole("button", { name: "Setting up your payment…" });
     expect(busy).toBeDisabled();
@@ -137,7 +133,7 @@ describe("PreorderForm, restyled", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveClass("kh-alert", "kh-alert--danger");
     expect(alert).toHaveTextContent("Pre-order pricing has closed.");
-    expect(alert.compareDocumentPosition(screen.getByRole("button", { name: "Pay ₹499 and reserve" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(alert.compareDocumentPosition(screen.getByRole("button", { name: "Pay ₹499" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("without a beside block (event and partner pages until task 6.1) the refund sentence is still in the button's block", () => {

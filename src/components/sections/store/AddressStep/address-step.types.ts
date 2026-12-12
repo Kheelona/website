@@ -33,6 +33,8 @@ export interface AddressFormCopy {
   /** The email, once the order has one, is shown and not asked again (D081): the line under it, with the WhatsApp link
    *  in the middle. */
   readonly emailKnown: { readonly before: string; readonly link: string; readonly after: string };
+  /** The done screen's two buttons (D081, round 3): the form opened again, and the way back to the marketing site. */
+  readonly done: { readonly change: string; readonly back: string };
   readonly saved: {
     readonly title: string;
     /** The words before the WhatsApp link, the link's words, and the words after it. */
