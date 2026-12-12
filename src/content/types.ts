@@ -134,10 +134,9 @@ export interface Offer {
   /** The Kheelona+ line under Home's card (D041 F7), in D058 item 3's words: "Every Kheelu comes with 6
    *  months of Kheelona+, our paid subscription, on top of the free parent app." */
   readonly plus: RichTextString;
-  /** The visible delivery line, `DELIVERY_TEXT` (D023), for `{delivery}`. */
+  /** The visible delivery line, `DELIVERY_TEXT` (D023), for `{delivery}`. No schema date stands behind it since D082
+   *  (12 Dec 2026: "Lot 1 deliveries will start soon", no date anywhere). */
   readonly delivery: string;
-  /** The schema date the delivery line stands for, `DELIVERY_SCHEMA_DATE` (D037). */
-  readonly availabilityStarts: IsoDate;
   /** The share link under the offer cards, for this mode (D061; task 8c.2). Every offer built from the content carries
    *  it (src/lib/offer/offer.ts); a locale without share copy has none. */
   readonly share?: OfferShare;

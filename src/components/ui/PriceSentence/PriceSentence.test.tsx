@@ -18,8 +18,7 @@ const TOKEN: Offer = {
   sticky: { big: "{price:token} today", small: "refundable · {price:headline} in total" },
   card,
   plus: "Every Kheelu comes with 6 months of Kheelona+.",
-  delivery: "Deliveries start 15 December 2026",
-  availabilityStarts: "2026-12-15",
+  delivery: "Lot 1 deliveries will start soon",
 };
 const FULL: Offer = {
   ...TOKEN,
@@ -96,7 +95,7 @@ describe("PriceSentence", () => {
 
 describe("offerWords", () => {
   it("resolves price and delivery tokens to the offer's own strings", () => {
-    expect(offerWords("{price:token} today · {delivery}", TOKEN, "test")).toBe("₹499 today · Deliveries start 15 December 2026");
+    expect(offerWords("{price:token} today · {delivery}", TOKEN, "test")).toBe("₹499 today · Lot 1 deliveries will start soon");
   });
 
   it("names the place that passed it rich text", () => {

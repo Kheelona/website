@@ -5,7 +5,7 @@ import {
   MRP_AMOUNT_PAISE,
   TOKEN_AMOUNT_PAISE,
 } from "@/config/site";
-import { DELIVERY_SCHEMA_DATE, DELIVERY_TEXT } from "@/content/en-IN/delivery";
+import { DELIVERY_TEXT } from "@/content/en-IN/delivery";
 import { offerCopy } from "@/content/en-IN/offer";
 import type { Offer, OfferCard, OfferCopy, OfferMode, OfferShare, PriceKey } from "@/content/types";
 import { toPlainText } from "@/lib/content/plain-text";
@@ -71,7 +71,6 @@ export function buildOffer(mode: OfferMode, copy: OfferCopy = offerCopy): Offer 
     card: offerCard(mode, copy),
     plus: copy.plus,
     delivery: DELIVERY_TEXT,
-    availabilityStarts: DELIVERY_SCHEMA_DATE,
   };
   const share = offerShare(copy, offer);
   return share === undefined ? offer : { ...offer, share };

@@ -1,11 +1,8 @@
-import type { IsoDate } from "@/content/types";
-
 /**
  * The one delivery value for new orders (D023), rendered wherever a delivery line appears: the
  * `{delivery}` token, trust items, the offer card and the sticky bar. Never an arrival date or a
- * transit time (D022's guardrail). Production keeps "20 October 2026" until Gate B (D011).
+ * transit time (D022's guardrail). Since the founder's instruction of 12 December 2026 (D082) it
+ * names no date at all: the 15 December 2026 start date of D068 is retired, and no schema date
+ * (Product `availabilityStarts`, the feed's `availability_date`) stands behind it any more.
  */
-export const DELIVERY_TEXT = "Deliveries start 15 December 2026";
-
-/** The exact date the delivery line stands for, in schema only: Product `availabilityStarts` (D037). */
-export const DELIVERY_SCHEMA_DATE = "2026-12-15" satisfies IsoDate;
+export const DELIVERY_TEXT = "Lot 1 deliveries will start soon";
