@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sign } from "@/lib/store/signing";
 import { pageMeta } from "@/lib/seo/metadata";
@@ -48,6 +49,15 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("event page: a signed, live tier", () => {
+  /* The redesign's fonts belong to the store and /thanks (K-272, D081); the event page is not redesigned, so it fetches none. */
+  it("preloads no font of its own: the redesign's two are the store's and /thanks' only", async () => {
+    expoRow();
+    const html = renderToStaticMarkup(await EventPage({ params: Promise.resolve({ event: "bangalore-expo" }), searchParams: Promise.resolve({ sig: SIG }) }));
+    expect(html).toContain("Pay ₹99 and reserve");
+    expect(html.match(/<link rel="preload"[^>]*as="font"[^>]*>/g) ?? []).toEqual([]);
+    expect(html).not.toContain("redesign-fonts");
+  });
+
   it("resolves the tier from the link and sells it in the token shape, its price name in the first screen's heading", async () => {
     expoRow();
     const { container } = await visit("bangalore-expo", SIG);

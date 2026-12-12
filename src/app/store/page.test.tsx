@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { REDESIGN_FONT_FILES } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { STORE_ORIGIN } from "@/config/env";
 import { seller } from "@/content/en-IN/seller";
@@ -97,6 +98,21 @@ async function renderPage() {
 }
 
 describe("store page: the configured store (token mode)", () => {
+  /* The CLS fix (K-272, D081): the redesign's body font is Instrument Sans, so both faces are preloaded here and on /thanks
+     only; the root layout keeps the design system's three. Rendered as an element tree, so React's preload() reaches the render. */
+  it("preloads the redesign's two fonts, each once, as fonts from this site (K-272, D081)", async () => {
+    const { default: StorePage } = await import("./page");
+    const html = renderToStaticMarkup((await StorePage()) as ReactElement);
+    const fonts = html.match(/<link rel="preload"[^>]*as="font"[^>]*>/g) ?? [];
+    expect(fonts).toHaveLength(REDESIGN_FONT_FILES.length);
+    for (const href of REDESIGN_FONT_FILES) {
+      const link = fonts.filter((tag) => tag.includes(`href="${href}"`));
+      expect(link, href).toHaveLength(1);
+      expect(link[0]).toContain('type="font/woff2"');
+      expect(link[0]).toContain('crossorigin=""');
+    }
+  });
+
   it("composes the product card, the phone step, the films, the questions, then the agreement card (K-272, D081; the PR #81 order)", async () => {
     const { main } = await renderPage();
     expect(Array.from(main.querySelectorAll("h1, h2")).map((h) => h.textContent)).toEqual([

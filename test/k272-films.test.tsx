@@ -98,7 +98,7 @@ describe("the files the page can ask for exist, at the size the budget assumed",
     expect(total).toBeLessThan(1_300_000);
   });
 
-  it("the two redesign fonts are in public/redesign-fonts and the stylesheet swaps them in (font-display: swap), never preloads them", () => {
+  it("the two redesign fonts are in public/redesign-fonts and the stylesheet swaps them in (font-display: swap), and only the two redesigned routes preload them", () => {
     for (const name of ["glory-var-latin.woff2", "instrument-sans-var-latin.woff2"]) {
       expect(statSync(file(`public/redesign-fonts/${name}`)).size, name).toBeGreaterThan(20_000);
       expect(readFileSync(file(`public/redesign-fonts/${name}`)).equals(readFileSync(file(`redesign/assets/fonts/${name}`))), name).toBe(true);
@@ -112,5 +112,14 @@ describe("the files the page can ask for exist, at the size the budget assumed",
       expect(face).toMatch(/url\("\/redesign-fonts\//);
     }
     expect(readRepoFile("src/app/layout.tsx")).not.toContain("redesign-fonts");
+    /* The preloads (K-272, D081; the gate's CLS fix; each page's test holds that it emits them) are the two pages' own, never the root layout's: store `/` and /thanks render
+       <RedesignFontPreloads />, no other route file does, and the component names exactly the two files the stylesheet declares. */
+    const preloader = readRepoFile("src/components/sections/store/StoreRedesign/RedesignFontPreloads.tsx");
+    for (const name of ["glory-var-latin.woff2", "instrument-sans-var-latin.woff2"]) expect(preloader, name).toContain(`/redesign-fonts/${name}`);
+    expect(readRepoFile("src/app/store/page.tsx")).toContain("<RedesignFontPreloads />");
+    expect(readRepoFile("src/app/store/thanks/page.tsx")).toContain("<RedesignFontPreloads />");
+    for (const other of ["src/app/layout.tsx", "src/app/store/layout.tsx", "src/app/store/e/[event]/page.tsx"]) {
+      expect(readRepoFile(other), other).not.toMatch(/RedesignFontPreloads|redesign-fonts/);
+    }
   });
 });

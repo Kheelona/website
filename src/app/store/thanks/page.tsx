@@ -21,6 +21,7 @@ import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-tex
 import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
 import { StoreDone } from "@/components/sections/store/StoreDone/StoreDone";
+import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
 import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { Button } from "@/components/ui/Button/Button";
@@ -215,6 +216,7 @@ export default async function ThanksPage() {
      second purchase to someone who has paid. */
   return (
     <div className="ks-rd">
+      <RedesignFontPreloads />
       <title>{paid ? confirmation.titles.paid : confirmation.titles.other}</title>
       <div className="ph-no-capture ph-mask kh-section ks-thanks">
         <div className="ks-thanks__col">

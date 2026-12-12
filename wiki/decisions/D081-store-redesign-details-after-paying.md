@@ -32,8 +32,10 @@ paying" but let Razorpay ask the email, took the tick away and kept the old look
 tokens, so `src/components/sections/store/StoreRedesign/store-redesign.css` is exempt from `no-off-token` by ONE exact-path entry in
 `test/guards/token-exceptions.ts` (`EXEMPT_FILES`). It is still held by the motion guard (transform and opacity only, DS duration
 and easing tokens, no loops, reduced motion honoured). The two fonts are served from `public/redesign-fonts/` with
-`font-display: swap`, and are not preloaded (the root layout's design-system font preloads are untouched; the fonts are extra bytes
-until that is decided). The seven silent film loops are copies of `redesign/assets/video/` in `public/video/loops/`.
+`font-display: swap`. Gate round 1 (12 December) found that the swap from the fallback reflowed the consent label (CLS 0.028), so
+the two routes that use them, store `/` and `/thanks`, preload both (`RedesignFontPreloads`, React's `preload()`); the root layout's
+design-system font preloads are untouched and no other route fetches them. The same round found the product image's CSS
+`drop-shadow` delayed the first painted frame (LCP 0.91 s to 3.60 s in the lab), so the LCP image carries no filter of any kind. The seven silent film loops are copies of `redesign/assets/video/` in `public/video/loops/`.
 
 **Guards changed, each reviewed.** `checkout-freeze` patches regenerated against `archive/pre-reset-2026-10-10` for `validate.ts`,
 `create-order`, `address`, `PreorderForm.test.tsx`, `AddressForm.test.tsx` and the `PreorderForm.tsx` review record (headers cite D077

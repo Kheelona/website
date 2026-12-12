@@ -17,6 +17,7 @@
     "import { StorePayBar } from \"@/components/sections/store/StorePayBar/StorePayBar.client\";",
     "import { StorePaymentsLine } from \"@/components/sections/store/StorePaymentsLine/StorePaymentsLine\";",
     "import { StoreProduct } from \"@/components/sections/store/StoreProduct/StoreProduct\";",
+    "import { RedesignFontPreloads } from \"@/components/sections/store/StoreRedesign/RedesignFontPreloads\";",
     "import { StoreSteps } from \"@/components/sections/store/StoreSteps/StoreSteps\";",
     "import { InAppBrowserNote } from \"@/components/ui/InAppBrowserNote/InAppBrowserNote\";",
     "import { formatInr } from \"@/config/site\";",

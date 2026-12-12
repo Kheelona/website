@@ -13,6 +13,7 @@ import { StoreFilms } from "@/components/sections/store/StoreFilms/StoreFilms";
 import { StorePayBar } from "@/components/sections/store/StorePayBar/StorePayBar.client";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
+import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
 import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { formatInr } from "@/config/site";
@@ -117,6 +118,7 @@ export default async function StorePage() {
 
   return (
     <div className="ks-rd">
+      <RedesignFontPreloads />
       <div className="ks-rd-main">
         <div className="ks-rd-wrap ks-rd-grid">
           <StoreProduct offer={offer} image={storePage.top.image} />
