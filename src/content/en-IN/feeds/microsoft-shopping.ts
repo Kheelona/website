@@ -8,8 +8,8 @@
  *   2026-12-08-weekly-round-followups). Each text cell below is copied from that file byte for byte, never retyped, and
  *   test/fixtures/feeds/microsoft-shopping-approved.tsv is the same file: the test fails if a word here drifts from it.
  * - Two cells are not words and are not here: `price` (the live headline amount, as the Product schema's Offer carries it,
- *   so it follows the offer mode: src/lib/offer/offer.ts `headlinePaise`) and `availability_date` (the delivery date the
- *   Product schema's availabilityStarts carries, DELIVERY_SCHEMA_DATE). The builder computes both from the offer.
+ *   so it follows the offer mode: src/lib/offer/offer.ts `headlinePaise`) and `availability_date` (empty since D082: no
+ *   delivery date is promised, "Lot 1 deliveries will start soon"). The builder writes both.
  * - A copy change is an edit here and in the fixture together, after the growth team's approval (D080). No cell may hold a
  *   tab, a line break or a double quote (the builder throws), so a later edit can never break the TSV.
  */
