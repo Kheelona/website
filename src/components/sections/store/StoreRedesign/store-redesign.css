@@ -78,7 +78,15 @@ body:has(.ks-rd) .ks-store-head__wa:hover { background: rgba(0, 0, 0, 0.09); }
    and /terms. Hidden here and only here: StoreShell and its contract (store-layout.json, five links) are untouched, and the event pages and every other
    store page, which carry no `.ks-rd`, keep the block. The payments line is not part of it and stays (the page's last line, above the bubble's clearance). */
 body:has(.ks-rd) .kh-footer { display: none; }
-body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+/* D084: on the store page the bubble is small (44 px, the tap minimum) and thinks "Have questions?" in a cloud to its left,
+   with two small puffs trailing to it. The laptop label gives way to the cloud. Nothing here moves. */
+.ks-rd .ks-wa { width: 2.75rem; height: 2.75rem; min-width: 0; min-height: 0; padding: 0; }
+.ks-rd .ks-wa .ks-wa__label { display: none; }
+.ks-wa__think { position: absolute; right: calc(100% + 0.875rem); bottom: 70%; padding: 0.4375rem 0.875rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px var(--rd-line), 0 0.5rem 1.25rem -0.5rem rgba(0, 0, 0, 0.25); color: var(--text); font: 600 0.8125rem/1.2 var(--font-body); white-space: nowrap; pointer-events: none; }
+.ks-wa__think::before, .ks-wa__think::after { content: ""; position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--rd-line); }
+.ks-wa__think::before { width: 0.625rem; height: 0.625rem; right: -0.5rem; bottom: -0.375rem; }
+.ks-wa__think::after { width: 0.375rem; height: 0.375rem; right: -0.9375rem; bottom: -0.8125rem; }
 /* Where the kheelona.com footer card ends (on `/` and on /thanks), the payments line carries on in the card's last colour, so the card runs
    into it with no band between. Its markup, content and order are untouched. */
 .ks-rd-foot ~ .ks-store-payments { background: #f7f3ee; }

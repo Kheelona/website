@@ -7,6 +7,7 @@
     "import { launchTier, fullTier } from \"@/lib/store/tiers\";",
     "import { preorderMode } from \"@/lib/store/mode\";",
     "import { PreorderForm } from \"@/features/preorder/components/PreorderForm\";",
+    "import { WhatsAppFloat } from \"@/components/chrome/WhatsAppFloat/WhatsAppFloat\";",
     "import { FaqSection } from \"@/components/sections/FaqSection/FaqSection\";",
     "import { SiteFooter } from \"@/components/sections/store/SiteFooter/SiteFooter\";",
     "import { StoreChecks } from \"@/components/sections/store/StoreChecks/StoreChecks\";",
@@ -18,6 +19,7 @@
     "import { formatInr } from \"@/config/site\";",
     "import { HOSTS, STORE_ORIGIN } from \"@/config/env\";",
     "import { pickFaqs } from \"@/content/en-IN/faqs\";",
+    "import { seller } from \"@/content/en-IN/seller\";",
     "import { navigation } from \"@/content/en-IN/navigation\";",
     "import { inAppNote } from \"@/content/en-IN/store/in-app-note\";",
     "import { preorderFormCopy } from \"@/content/en-IN/store/preorder-form\";",
@@ -70,6 +72,10 @@
     "@SiteFooter offer={offer}",
     "@SiteFooter checkoutId={CHECKOUT_ID}",
     "@StorePaymentsLine content={storePage.payments}",
-    "@StorePaymentsLine newTabNote={newTabNote}"
+    "@StorePaymentsLine newTabNote={newTabNote}",
+    "@WhatsAppFloat href={seller.support.whatsapp}",
+    "@WhatsAppFloat chat={seller.chat}",
+    "@WhatsAppFloat context=\"store\"",
+    "@WhatsAppFloat think={storeRedesign.bubble.think}"
   ]
 }

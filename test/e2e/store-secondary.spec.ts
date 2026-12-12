@@ -106,12 +106,16 @@ async function storePageChecks(page: Page, h1: readonly string[], label: string)
   const headings = await page.locator("main h1").allTextContents();
   expect(headings, `${label}: one h1`).toHaveLength(1);
   expect(h1, `${label}: the h1 "${headings[0]}"`).toContain(headings[0]);
-  /* D084: the redesigned store page (`.ks-rd`) has no bubble: its last block is the payments line, and help is the header's
-     "Help on WhatsApp" button. Every other store page keeps the bubble. */
+  /* D084: the redesigned store page (`.ks-rd`) closes on "Payments by Razorpay." and the small bubble with its thought cloud;
+     help is also the header's "Help on WhatsApp" button. */
   if ((await page.locator("main .ks-rd").count()) > 0) {
-    const last = await page.evaluate(() => document.querySelector("main .ks-rd")!.lastElementChild?.className ?? "");
-    expect(last, `${label}: the payments line closes the page`).toContain("ks-store-payments");
-    await expect(page.locator("main a.ks-wa")).toHaveCount(0);
+    const last = await page.evaluate(() => {
+      const rd = document.querySelector("main .ks-rd")!;
+      return { last: rd.lastElementChild?.className ?? "", beforeLast: rd.lastElementChild?.previousElementSibling?.textContent?.trim() ?? "" };
+    });
+    expect(last.last, `${label}: the bubble closes the page`).toContain("ks-wa");
+    expect(last.beforeLast, `${label}: the short payments line`).toBe("Payments by Razorpay.");
+    await expect(page.locator("main a.ks-wa .ks-wa__think")).toHaveText("Have questions?");
     await expect(page.locator("header.ks-store-head a.ks-store-head__wa")).toBeVisible();
     await expect(page.locator("header.ks-store-head")).toHaveCount(1);
     await expect(page.locator("nav.kh-nav, .kh-buybar")).toHaveCount(0);

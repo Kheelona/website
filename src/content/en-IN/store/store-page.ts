@@ -11,7 +11,7 @@ import type { FaqId } from "../faqs";
 import { DEFAULT_OG } from "../organization";
 import { seller } from "../seller";
 import { TRUST_COMPACT, TRUST_FULL, trustItems } from "../trust";
-import { paymentsLine } from "./payments-line";
+import { redesignPaymentsLine } from "./payments-line";
 
 /**
  * The store page, store.kheelona.com (task 5.15; structure §5 row store.html; wiki/site/pages/store.md). Token-mode
@@ -95,7 +95,7 @@ export const storePage = {
     link: { label: "Back to your details", href: "#details", iconEnd: "caret-up" },
   },
   /* D042's store-footer line, shared with /thanks (payments-line.ts). */
-  payments: paymentsLine,
+  payments: redesignPaymentsLine,
   notConfigured: {
     title: "Pre-orders open here shortly.",
     body: "Our store is not switched on yet. Nothing is wrong at your end, and nothing has been charged.",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
 import { mockupPage, mockupRoute } from "../../../../test/support/mockup-compare";
 import { confirmation } from "./confirmation";
-import { paymentsLine } from "./payments-line";
+import { paymentsLine, redesignPaymentsLine } from "./payments-line";
 import { storePage } from "./store-page";
 
 /* The payments line (task 4.8 item 2; store.md fold 7, D042; wiki/qa/deviations.md V1): written once, read by the store
@@ -26,8 +26,10 @@ describe("the payments line", () => {
   });
 
   it("is the one value both pages read: no copy", () => {
-    expect(storePage.payments).toBe(paymentsLine);
-    expect(confirmation.payments).toBe(paymentsLine);
+    // D084: the redesigned store page and /thanks read the short line; the event pages keep paymentsLine (TierCheckout).
+    expect(redesignPaymentsLine).toEqual({ text: "Payments by Razorpay." });
+    expect(storePage.payments).toBe(redesignPaymentsLine);
+    expect(confirmation.payments).toBe(redesignPaymentsLine);
   });
 
   it("is typed once, in this module", () => {

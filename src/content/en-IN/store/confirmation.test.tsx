@@ -509,8 +509,8 @@ describe("/thanks, the page", () => {
     expect(blocks.at(-1)!.matches("a.ks-wa")).toBe(true);
     const line = blocks.at(-2)!;
     expect(line.className).toBe("ks-store-payments ph-no-capture");
-    expect(line.textContent).toBe(`${confirmation.payments.text} ${confirmation.payments.link.label}${navigation.labels.newTabNote}`);
-    expect(line.querySelector("a")!.getAttribute("href")).toBe(`${MARKETING_ORIGIN}${confirmation.payments.link.href}`);
+    expect(line.textContent).toBe("Payments by Razorpay."); // D084: the short line, no chargeback link
+    expect(line.querySelector("a")).toBeNull();
     expect(line.closest(".ph-mask")).toBeNull();
   });
 

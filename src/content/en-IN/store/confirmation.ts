@@ -9,7 +9,7 @@ import { DELIVERY_TEXT } from "../delivery";
 import { DEFAULT_OG } from "../organization";
 import { seller } from "../seller";
 import { storeNotFound } from "./event-page";
-import { paymentsLine } from "./payments-line";
+import { redesignPaymentsLine } from "./payments-line";
 
 /**
  * The store confirmation, `store.kheelona.com/thanks` (task 5.16; structure §3.3, §5; ADR-013). Words as the approved
@@ -171,5 +171,5 @@ export const confirmation = {
       trackDelivery,
     ],
   },
-  payments: paymentsLine,
+  payments: redesignPaymentsLine,
 } as const satisfies ConfirmationContent;

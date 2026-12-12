@@ -11,3 +11,10 @@ export const paymentsLine = {
   text: "No payment fees. Nothing recurring. Payments by Razorpay.",
   link: { label: "How to raise a chargeback with your bank", href: "/refund#chargeback" },
 } as const satisfies PaymentsLineConfig;
+
+/** D084 (the founder, 12 December 2026): the redesigned store page and /thanks close on "Payments by Razorpay." alone, without
+ *  "No payment fees. Nothing recurring." or the chargeback link (the chargeback steps stay on /refund#chargeback, which the
+ *  footer's Refunds link opens). The event pages keep `paymentsLine`. */
+export const redesignPaymentsLine = {
+  text: "Payments by Razorpay.",
+} as const satisfies PaymentsLineConfig;

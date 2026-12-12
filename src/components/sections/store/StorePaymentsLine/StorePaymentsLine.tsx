@@ -25,11 +25,16 @@ export function StorePaymentsLine({ content, newTabNote, noCapture = false }: St
     <div className={clsx("ks-store-payments", noCapture && "ph-no-capture")}>
       <div className="kh-container">
         <p className="kh-body-s ks-muted">
-          {content.text}{" "}
-          <a href={`${MARKETING_ORIGIN}${content.link.href}`} target="_blank" rel="noopener">
-            {content.link.label}
-            <span className="kh-sr">{newTabNote}</span>
-          </a>
+          {content.text}
+          {content.link ? (
+            <>
+              {" "}
+              <a href={`${MARKETING_ORIGIN}${content.link.href}`} target="_blank" rel="noopener">
+                {content.link.label}
+                <span className="kh-sr">{newTabNote}</span>
+              </a>
+            </>
+          ) : null}
         </p>
       </div>
     </div>

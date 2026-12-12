@@ -3,6 +3,7 @@ import { storeEnv } from "@/lib/store/env";
 import { launchTier, fullTier } from "@/lib/store/tiers";
 import { preorderMode } from "@/lib/store/mode";
 import { PreorderForm } from "@/features/preorder/components/PreorderForm";
+import { WhatsAppFloat } from "@/components/chrome/WhatsAppFloat/WhatsAppFloat";
 import { FaqSection } from "@/components/sections/FaqSection/FaqSection";
 import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
 import { StoreChecks } from "@/components/sections/store/StoreChecks/StoreChecks";
@@ -14,6 +15,7 @@ import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserN
 import { formatInr } from "@/config/site";
 import { HOSTS, STORE_ORIGIN } from "@/config/env";
 import { pickFaqs } from "@/content/en-IN/faqs";
+import { seller } from "@/content/en-IN/seller";
 import { navigation } from "@/content/en-IN/navigation";
 import { inAppNote } from "@/content/en-IN/store/in-app-note";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
@@ -56,8 +58,8 @@ import { StoreNotConfigured } from "./_components/StoreNotConfigured";
  *  THE RESERVATION LAYOUT (D070 / C1, K-176: Pay always on screen, the answers beside it; UI/UX only, no new words).
  *  On a phone the order is the first screen, the form, the questions (the three money answers open), then the
  *  agreement card, then the films: the questions follow the pay block directly (`questionsFirst`). The pay bar (StorePayBar)
- *  and the WhatsApp bubble left this page with D084 (the founder, 12 December 2026: the PR #81 demo's bottom of the screen,
- *  nothing fixed). The small Kheelu opens the first film, and the refund and delivery links open the
+ *  left this page with D084 (the founder, 12 December 2026: the PR #81 demo's bottom of the screen); the WhatsApp bubble
+ *  stays, small, with a thought cloud ("Have questions?"). The small Kheelu opens the first film, and the refund and delivery links open the
  *  store's own answers in place (StoreAnswerLinks). The consent line's legal links stay as they are.
  *  The checkout itself is wired here, as at the tag: the live mode decides the
  *  tier, and PreorderForm takes that tier's amount and label.
@@ -125,8 +127,8 @@ export default async function StorePage() {
           <section className="ks-rd-co" id={CHECKOUT_ID} tabIndex={-1} aria-labelledby="ks-rd-co-title">
             <InAppBrowserNote content={inAppNote} storeUrl={STORE_ORIGIN} />
             {/* The details container keeps its id (`#details`), the anchor the films viewer and the answers link to. Since D084 the
-                page has no fixed pay bar and no WhatsApp bubble (the PR #81 demo's bottom of the screen): help is the header's
-                "Help on WhatsApp" button. */}
+                page has no fixed pay bar (the PR #81 demo's bottom of the screen); help is the header's "Help on WhatsApp" button
+                and the small bubble below. */}
             <div className="ks-rd-details" id="details">
               <h2 className="ks-rd-pane__title" id="ks-rd-co-title">
                 {storeRedesign.phone.heading}
@@ -158,6 +160,8 @@ export default async function StorePage() {
       </div>
       <SiteFooter offer={offer} checkoutId={CHECKOUT_ID} />
       <StorePaymentsLine content={storePage.payments} newTabNote={newTabNote} />
+      {/* D084: a small bubble with a thought cloud, "Have questions?" (the founder's second round of 12 December). */}
+      <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="store" think={storeRedesign.bubble.think} />
     </div>
   );
 }

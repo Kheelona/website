@@ -43,6 +43,8 @@ export const storeRedesign = {
   /** The PR #81 demo's header (D084): "Secure checkout" beside the logo (from 600 px) and the "Help on WhatsApp" button,
    *  in place of the help line, on the store page and /thanks. */
   header: { secure: "Secure checkout", help: "Help on WhatsApp" },
+  /** D084: the small WhatsApp bubble's thought cloud, on the store page. */
+  bubble: { think: "Have questions?" },
   /** NEW (✍ rows 16, 17): the step bar; the middle step reads "Pay" and the amount the order is for. */
   steps: { label: "Checkout steps", phone: "Phone", pay: "Pay", delivery: "Delivery" },
   /** NEW (✍ rows 18, 19). */

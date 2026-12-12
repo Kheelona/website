@@ -1780,3 +1780,10 @@ tagline, the company details hidden, no top strip. New: the site's photo of Khel
 ₹4,999" (red line; "Later price" for screen readers), without "in total" or the cap line. The struck price goes against PRICE-01's advice;
 the founder accepted the risk, and `no-struck-price` allows exactly the two new hits. Checkout signature of the store page regenerated
 (removals only). Checked locally at 393 px (next dev with the Supabase stub and fake keys; no payment).
+
+## [2026-12-13 00:10] build | Store, second round: "Payments by Razorpay." alone, a small bubble thinking "Have questions?" (D084; committed, not pushed)
+The founder's second round of 12 December ([D084](decisions/D084-store-demo-header-struck-later-price.md)): the store page and /thanks
+close on "Payments by Razorpay." alone (the event pages keep the full line with the chargeback link); the WhatsApp bubble is back on the
+store page, small (44 px), with a thought cloud "Have questions?" (`WhatsAppFloat` `think`, aria-hidden; `whatsapp-float` tracking kept).
+The store page's signature regenerated (the bubble and a content read). PR #84's branch merged in locally so the delivery line reads
+"Lot 1 deliveries will start soon".

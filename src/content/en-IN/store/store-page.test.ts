@@ -20,7 +20,7 @@ import { DEFAULT_OG } from "../organization";
 import { seller } from "../seller";
 import { TRUST_COMPACT, TRUST_FULL, trustItems } from "../trust";
 import { orderSummaryCopy } from "./order-summary";
-import { paymentsLine } from "./payments-line";
+import { redesignPaymentsLine } from "./payments-line";
 import { preorderFormCopy } from "./preorder-form";
 import { storePage } from "./store-page";
 
@@ -262,7 +262,7 @@ describe("store page module: fold 6, films", () => {
 
 describe("store page module: the payments line (store.md fold 7; deviations V1)", () => {
   it("is the shared line /thanks prints too (payments-line.ts, task 4.8; its words are checked there)", () => {
-    expect(storePage.payments).toBe(paymentsLine);
+    expect(storePage.payments).toBe(redesignPaymentsLine); // D084: "Payments by Razorpay." alone
   });
 });
 

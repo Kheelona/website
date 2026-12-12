@@ -19,7 +19,8 @@ which side each point takes.
 | Point | Takes | On the store |
 |---|---|---|
 | Header | Demo | The logo, "Secure checkout" with a lock (from 600 px) and a "Help on WhatsApp" button (click-to-chat with the store text), in place of "Questions? Message us on WhatsApp."; on the store page and /thanks only (`body:has(.ks-rd)`); event pages keep the help line |
-| Bottom of the screen | Demo | No fixed pay bar (`StorePayBar`) and no WhatsApp bubble on the store page |
+| Bottom of the screen | Demo, then the founder's second round | No fixed pay bar (`StorePayBar`); the WhatsApp bubble stays, small (44 px), with a thought cloud "Have questions?" to its left |
+| Payments line | Second round | "Payments by Razorpay." alone on the store page and /thanks (no "No payment fees. Nothing recurring.", no chargeback link; /refund#chargeback keeps the steps). The event pages keep the full line |
 | Age line | Live | "Khelu by Kheelona · Ages 3+" (unchanged) |
 | Perk | Demo | "Free delivery anywhere in India" |
 | Films | Demo | Lead "Watch the children do the thinking. Then hear from two of their parents."; the posters kheelona.com's product page shows (`redesign/assets/img/poster-*.webp`) |
@@ -37,5 +38,8 @@ which side each point takes.
 been sold at ₹7,999. The founder chose the strike anyway. `test/guards/no-struck-price.test.ts` allows exactly two hits (the `<s>` in
 `StoreProduct.tsx` and the `line-through` in `store-redesign.css`) and stays red on any other strike in `src/`.
 
-**Tracking.** No event, parameter or ID changes. The store page no longer renders the bubble, so `whatsapp-float` clicks are no longer
-counted there; the header button carries no CTA id, as the help line it replaces did not.
+**Tracking.** No event, parameter or ID changes. The bubble keeps `whatsapp-float`; the header button carries no CTA id, as the help
+line it replaces did not.
+
+**Delivery date.** The branch also takes PR #84 ([D082](D082-delivery-lot-1-soon.md)), so the preview shows "Lot 1 deliveries will
+start soon" everywhere.
