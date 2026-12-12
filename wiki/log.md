@@ -1816,3 +1816,9 @@ toy: use it under a parent's supervision."; section 9 gains the paragraph "Khelu
 parent's or guardian's supervision." `/privacy` section 1: the children paragraph gains "Khelu is an AI toy: children should use
 it under a parent's or guardian's supervision." Sources edited in `redesign/pages/`, pages rebuilt with `tools/build-pages.py`;
 the app's mirrors in `src/content/en-IN/legal/` match. Both pages were already dated 12 December 2026, so no date moves.
+## [2026-12-12 23:55] build | kheelona.com footer: "We make AI toys that support brain development." (D085; committed, not pushed)
+The founder asked for the footer line on the whole website to read "We make AI toys that support brain development.", with "brain
+development." highlighted ([D085](decisions/D085-footer-support-brain-development.md)). Changed in the shared footer
+(`redesign/pages/_shell/footer.html`, rebuilt into 40 pages and the 404) and in the home page's `redesign/index.html`. The store's
+footer keeps no tagline. banned-phrases, rejected-wording-built, site-pages and the store footer tests pass; check-seo passes.
+Checked at 393 px and 1440 px.
