@@ -406,6 +406,20 @@ html.reels-open { overflow: hidden; }
   .ks-rd-foot__cols a { min-height: 0; padding-block: 0.25rem; font: 400 0.875rem/1.25rem var(--font-body); }
 }
 
+/* ROUND 5 (K-272, D081; the founder: "your order details as well is way too big", 12 December 2026), below 900 px only; the desktop rules above are unchanged.
+   1. The done screen's summary table at the "Your order" box's scale: 14 px labels and values, 13 px grey notes under the value, a narrower label column
+      (5.5rem; "Before delivery" may take two lines), tighter rows, the thin separators and the rounded grey box kept.
+   2. The "Your order" box inside the card (the confirming state) has about 16 px above and below it again: round 4's `margin: 0` for the box under the card
+      left it touching the paragraph above and the heading below; the card's blocks carry no margins of their own, so these are the visible gaps. */
+@media (max-width: 899px) {
+  .ks-rd-sum { margin-bottom: 1.25rem; font-size: 0.875rem; line-height: 1.35; }
+  .ks-rd-sum div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.4375rem 0.875rem; }
+  .ks-rd-sum dt { font-size: 0.875rem; }
+  .ks-rd-sum dd { font-size: 0.875rem; font-weight: 600; }
+  .ks-rd-sum dd small { font-size: 0.8125rem; line-height: 1.3; font-weight: 400; color: var(--text-muted); }
+  .ks-rd .ks-rd-co .ks-order { margin-block: 1rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ks-rd-done__badge { animation: none; }
   .ks-rd-film__play, .ks-rd-film__icon, .ks-rd-rail__btn { transition: none; }
