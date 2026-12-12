@@ -380,7 +380,7 @@ describe("the D061 entries: the advisor's stale facts, the idea not one phrasing
     "We don’t offer cash on delivery.",
     "Cash on delivery isn’t available.",
     "Can I pay cash on delivery?",
-    "Deliveries start 15 December 2026.",
+    "Lot 1 deliveries will start soon.",
     "Last updated: 14 October 2026",
     "Ships from",
     "Kheelu is made for children aged 3 to 7.",
@@ -570,7 +570,8 @@ describe("the expert-clip entries: never a doctor, an endorsement or the video's
   });
 });
 
-/* The D068 entry (the founder's decision of 2026-11-10; F1): deliveries start 15 December 2026, so "mid-November" and its
+/* The D068 entry (the founder's decision of 2026-11-10; F1): deliveries moved to 15 December 2026 (and since D082 the line
+ * names no date: "Lot 1 deliveries will start soon"), so "mid-November" and its
  * schema date 2026-11-15 are retired as the delivery date. The entry is scoped to delivery wording, never every
  * "mid-November": the journal sync runs findBanned over every dashboard post and stops the production build on a hit, so
  * a post that says "mid-November" about the weather or a festival must pass. The frozen mockups (D046) still print the old
@@ -609,13 +610,13 @@ describe("the D068 entry: the retired delivery date, in delivery wording only (F
   /* Lines that share the entry's words without the delivery date: the new date, a parent's own mid-November (a post the
    * journal sync would otherwise stop), and llms.txt's correction, which names the old date only to say it is out of date. */
   const NEAR_MISSES = [
-    "Deliveries start 15 December 2026.",
-    "deliveries start 15 December 2026, delivery is included anywhere in India.",
+    "Lot 1 deliveries will start soon.",
+    "Lot 1 deliveries will start soon, delivery is included anywhere in India.",
     "Our winter break starts in mid-November, so plan the holiday early.",
     "Diwali falls in mid-November this year, and the children stay up late.",
     "Screen time creeps up in mid-November, when the evenings darken.",
     "The weather turns cold in mid-November. Delivering a bedtime story helps.",
-    "**Deliveries start 15 December 2026.** Earlier dates (20 October 2026, mid-November 2026) are out of date. Pre-orders are served first, in the order they were placed.",
+    "**Lot 1 deliveries will start soon.** Earlier dates (20 October 2026, mid-November 2026) are out of date. Pre-orders are served first, in the order they were placed.",
   ];
   it.each(NEAR_MISSES)("passes “%s”", (line) => {
     expect(findBanned(line)).toEqual([]);
@@ -635,6 +636,55 @@ describe("the D068 entry: the retired delivery date, in delivery wording only (F
 
   it("leaves no mid-November in any mockup once the date fact is applied", () => {
     for (const slug of MOCKUP_SLUGS) expect(withDeliveryDate(approvedMockupText(slug)), slug).not.toMatch(/mid[- ]Nov/i);
+  });
+});
+
+/* The D082 entry (the founder, 2026-12-12): no delivery date anywhere, "Lot 1 deliveries will start soon"; the 15 December
+ * 2026 date of D068 and its schema date 2026-12-15 are retired. Scoped to delivery wording like the D068 entry, so a post
+ * that names 15 December for anything else passes the journal sync. */
+describe("the D082 entry: the retired 15 December delivery date, in delivery wording only", () => {
+  const ID = "delivery-15-december";
+
+  it("reads its row from claims.md §4, a row of its own", () => {
+    const md = readRepoFile("wiki/product/claims.md");
+    const table = md.slice(md.indexOf("## 4. Retired or banned wording"), md.indexOf("### 4.1"));
+    const rows = table
+      .split("\n")
+      .filter((l) => l.startsWith("| ") && /\| BANNED 2026-12-12 \(D082\)/.test(l))
+      .map((l) => l.split(" | ")[0].replace(/^\|\s*/, ""));
+    expect(rows).toHaveLength(1);
+    expect(BANNED_PHRASES.filter((e) => rows.some((r) => r.startsWith(e.claimsRow))).map((e) => e.id)).toEqual([ID]);
+    expect(BANNED_PHRASES.find((e) => e.id === ID)?.kind).toBe("offer");
+  });
+
+  const VARIANTS = [
+    "Deliveries start 15 December 2026.",
+    "Kheelu delivery and shipping in India: deliveries start 15 December 2026, delivery is included anywhere in India.",
+    "Delivery from 15th December, anywhere in India.",
+    "Your Khelu arrives on December 15.",
+    "We ship from 15 Dec.",
+    "15 December dispatch for every pre-order.",
+    '"availabilityStarts": "2026-12-15"',
+    "Pre-orders are delivered from 2026-12-15.",
+  ];
+  it.each(VARIANTS)("is red on “%s”", (line) => {
+    expect(findBanned(line).map((h) => h.id)).toContain(ID);
+  });
+
+  const NEAR_MISSES = [
+    "Lot 1 deliveries will start soon.",
+    "Lot 1 deliveries will start soon. Pre-orders go out first, in the order they were placed.",
+    "The school's annual day is on 15 December, so practise the song early.",
+    "- **Lot 1 deliveries will start soon.** Any earlier delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
+    "Last updated: 12 December 2026",
+  ];
+  it.each(NEAR_MISSES)("passes “%s”", (line) => {
+    expect(findBanned(line)).toEqual([]);
+  });
+
+  it("the delivery line itself names no date", () => {
+    expect(DELIVERY_TEXT).toBe("Lot 1 deliveries will start soon");
+    expect(findBanned(DELIVERY_TEXT)).toEqual([]);
   });
 });
 

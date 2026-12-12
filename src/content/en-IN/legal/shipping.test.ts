@@ -63,7 +63,7 @@ describe("the shipping page: the route and its head", () => {
     const description = toPlainText(shippingPage.meta.description);
     expect(title).toBe("Kheelu shipping and delivery in India · Kheelona");
     expect(description).toBe(
-      "Kheelu delivery and shipping in India: deliveries start 15 December 2026, delivery is included anywhere in India, and you get tracking at dispatch.",
+      "Kheelu delivery and shipping in India: Lot 1 deliveries will start soon, delivery is included anywhere in India, and you get tracking at dispatch.",
     );
     expect(title.length).toBeLessThanOrEqual(60);
     expect(description.length).toBeLessThanOrEqual(155);
@@ -71,8 +71,8 @@ describe("the shipping page: the route and its head", () => {
   });
 
   it("renders the meta description's delivery words from the one delivery value, never typed (D023; shipping.md build notes)", () => {
-    const words = `${DELIVERY_TEXT.charAt(0).toLowerCase()}${DELIVERY_TEXT.slice(1)}`;
-    expect(toPlainText(shippingPage.meta.description)).toContain(`India: ${words},`);
+    /* D082: "Lot 1" is a name, so the line keeps its capital inside the sentence. */
+    expect(toPlainText(shippingPage.meta.description)).toContain(`India: ${DELIVERY_TEXT},`);
     expect(CODE).toMatch(/\bDELIVERY_TEXT\b/);
     expect(CODE).not.toMatch(/mid-November/i);
   });

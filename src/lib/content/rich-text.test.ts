@@ -16,8 +16,7 @@ const offer: Offer = {
   sticky: { big: "{price:token} today", small: "refundable" },
   card: { product: "Kheelu", perks: { home: [], product: [] } },
   plus: "Every Kheelu comes with 6 months of Kheelona+.",
-  delivery: "Deliveries start 15 December 2026",
-  availabilityStarts: "2026-12-15",
+  delivery: "Lot 1 deliveries will start soon",
 };
 
 const text = (value: string) => ({ kind: "text", text: value });
@@ -221,7 +220,7 @@ describe("leafText: the visible text of each leaf", () => {
   });
 
   it("is the offer's delivery line for {delivery}", () => {
-    expect(leafText({ kind: "delivery" }, offer)).toBe("Deliveries start 15 December 2026");
+    expect(leafText({ kind: "delivery" }, offer)).toBe("Lot 1 deliveries will start soon");
   });
 
   it("is the bracketed number for a source marker", () => {

@@ -2,9 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE } from "@/config/site";
-import { DELIVERY_SCHEMA_DATE } from "@/content/en-IN/delivery";
 import { MICROSOFT_SHOPPING_COLUMNS, microsoftShoppingCells } from "@/content/en-IN/feeds/microsoft-shopping";
-import type { IsoDate, OfferMode } from "@/content/types";
+import type { OfferMode } from "@/content/types";
 import { microsoftShoppingFeed } from "@/lib/feeds/microsoft-shopping";
 import { buildOffer } from "@/lib/offer/offer";
 
@@ -12,7 +11,8 @@ import { buildOffer } from "@/lib/offer/offer";
  * The Microsoft Merchant Center feed at /feeds/microsoft-shopping.tsv (D080, growth team card K-248; spec
  * output/2026-W47/engineering/K248-spec.md acceptance 1 to 7). In token mode the body is the approved file byte for byte (the
  * fixture is a copy of it); in full mode only the price cell differs. The offer is the real `buildOffer`; only the route test
- * mocks `getOffer`.
+ * mocks `getOffer`. Since D082 (the founder, 12 Dec 2026: no delivery date anywhere, "Lot 1 deliveries will start soon") the
+ * availability_date cell is empty in the fixture and the feed alike; the fixture lost the date's 21 bytes and nothing else.
  */
 
 const ROOT = join(__dirname, "..");
@@ -87,8 +87,8 @@ describe("the feed body (a to d)", () => {
     }
   });
 
-  it("the fixture itself is what the spec says: 1,218 bytes, two LF-ended lines", () => {
-    expect(FIXTURE.length).toBe(1218);
+  it("the fixture itself is what the spec says, less the retired date (D082): 1,197 bytes, two LF-ended lines", () => {
+    expect(FIXTURE.length).toBe(1197);
     expect(FIXTURE_TEXT.split("\n").length).toBe(3);
   });
 });
@@ -112,15 +112,13 @@ describe("the two computed cells (e, f)", () => {
     }
   });
 
-  it("(f) availability_date is the delivery schema date at midnight India time; availability stays preorder", () => {
+  it("(f) availability_date is empty: no delivery date is promised (D082); availability stays preorder", () => {
     const column = HEADER.indexOf("availability_date");
     for (const mode of ["token", "full"] as const) {
       const row = rowsOf(feedFor(mode))[1];
-      expect(row[column]).toBe(`${DELIVERY_SCHEMA_DATE}T00:00+0530`);
+      expect(row[column]).toBe("");
       expect(row[HEADER.indexOf("availability")]).toBe("preorder");
     }
-    const offer = { ...buildOffer("token"), availabilityStarts: "2027-01-05" as IsoDate };
-    expect(rowsOf(microsoftShoppingFeed(offer))[1][column]).toBe("2027-01-05T00:00+0530");
   });
 });
 
@@ -145,9 +143,13 @@ describe("the builder refuses a cell that would break the TSV (g)", () => {
     expect(() => build(buildOffer("token"))).toThrow(/title cell/);
   });
 
-  it("throws when a computed cell would break it", () => {
-    const offer = { ...buildOffer("token"), availabilityStarts: "2026-12-15\t" as IsoDate };
-    expect(() => microsoftShoppingFeed(offer)).toThrow(/availability_date cell/);
+  /* The computed cells can no longer carry a tab since D082: the price is digits and the availability date is empty. */
+  it("the computed cells are clean in both modes", () => {
+    for (const mode of ["token", "full"] as const) {
+      const row = rowsOf(feedFor(mode))[1];
+      expect(row[PRICE]).toMatch(/^\d+\.\d\d INR$/);
+      expect(row[HEADER.indexOf("availability_date")]).toBe("");
+    }
   });
 
   it("the shipped cells are clean (nothing to throw on)", () => {
