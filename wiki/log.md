@@ -1848,3 +1848,9 @@ The founder asked for every committed change on production. Each open PR appends
 after each merge. #85's branch now carries main (#84), #83 (D083, the AI-toy notice), #86 (D085, the footer line) and #81 (the demo
 store, never served); the conflicts were wiki-only, kept on both sides. The demo store's own files take "Lot 1 deliveries will start soon"
 and the new footer line too, so no "15 December" or "develop brains" is left in a served or reference page. Merging #85 lands all of them.
+
+## [2026-12-13 02:40] build | /products/khelu: gallery + buy box at the top; every buy button chilli with bold white text (D086)
+Branch `growth/2026-W50/meet-khelu-page-redesign` (from main 2cfdbb37), local only. After a competitor audit, the founder asked for the
+benchmark pages' sales set-up at the top of Meet Khelu, phone first, and the buy button in the brand orange everywhere. Checked at 393px
+and 1440px in Chrome; site-pages test and check-seo pass; Lighthouse mobile 95-97 (live build 97), accessibility 97 (white-on-chilli
+contrast, the DS exception). Not pushed.

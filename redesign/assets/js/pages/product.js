@@ -79,6 +79,44 @@
     }
   }
 
+  /* ---------- Gallery (D086): a native swipe row; the counter, dots, arrows and thumbnails follow the photo in view ----------
+     Works without motion and without GSAP. A film slide plays its silent 6 s loop only while it is the photo in view (never
+     with reduced motion); "Watch the film" opens that film in the page's own viewer by pressing its card in #films, so the
+     viewer's list, order and titles stay the films section's. */
+  const gal = $("[data-gal]");
+  if (gal) {
+    const track = $("[data-gal-track]", gal), slides = $$(".pdp-gal__slide", track);
+    const count = $("[data-gal-count]", gal), dots = $$(".pdp-gal__dots i", gal), thumbs = $$("[data-gal-to]", gal);
+    const [prev, next] = $$("[data-gal-step]", gal);
+    let cur = 0, inView = false;
+    const stepW = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
+    const go = (i) => { i = Math.max(0, Math.min(slides.length - 1, i)); track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: reduced ? "auto" : "smooth" }); };
+    const play = () => slides.forEach((s, i) => {
+      const v = $("video", s); if (!v) return;
+      if (i === cur && inView && !reduced) { if (!v.src) v.src = v.dataset.galLoop; v.play().then(() => v.classList.add("is-on")).catch(() => {}); }
+      else if (v.src) { v.pause(); v.classList.remove("is-on"); }
+    });
+    const upd = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const i = max > 4 && track.scrollLeft >= max - 4 ? slides.length - 1 : Math.round(track.scrollLeft / stepW());
+      if (prev) { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft > max - 4; }
+      if (i === cur && count.dataset.ready) return;
+      cur = i; count.dataset.ready = "1"; count.textContent = `${i + 1} / ${slides.length}`;
+      dots.forEach((d, j) => d.classList.toggle("is-on", j === i));
+      thumbs.forEach((t, j) => (j === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")));
+      play();
+    };
+    track.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+    $$("[data-gal-step]", gal).forEach((b) => b.addEventListener("click", () => go(cur + +b.dataset.galStep)));
+    thumbs.forEach((t) => t.addEventListener("click", () => go(+t.dataset.galTo)));
+    track.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(cur + d); } });
+    $$("[data-gal-film]", gal).forEach((b) => b.addEventListener("click", () => { const f = document.querySelector(`#${b.dataset.galFilm} [data-video]`); if (f) f.click(); }));
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; play(); }, { threshold: 0.5 }).observe(track);
+    upd();
+    const cta = $(".pdp-bb__cta");
+    if (cta && "IntersectionObserver" in window) new IntersectionObserver(([e]) => document.documentElement.classList.toggle("pdp-cta-in", e.isIntersecting), { rootMargin: "0px 0px -4% 0px" }).observe(cta);
+  }
+
   if (reduced) return;
 
   /* ---------- Headings with [data-psplit]: words rise in as the heading scrolls into view ---------- */
@@ -90,11 +128,6 @@
     walk(h);
     gsap.to($$(".psw", h), { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 88%", once: true } });
   });
-
-  /* ---------- Hero: the sun sticker pops on, Khelu drifts up a little as you leave ---------- */
-  gsap.from(".pdp-sun", { scale: 0, rotation: -40, duration: 0.9, ease: "back.out(1.8)", delay: 0.7 });
-  gsap.to("[data-hero-visual]", { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".pdp-hero", start: "top top", end: "bottom top", scrub: 0.5 } });
-  gsap.to(".pdp-sun", { y: -50, rotation: 6, ease: "none", scrollTrigger: { trigger: ".pdp-hero", start: "top top", end: "bottom top", scrub: 0.5 } });
 
   /* ---------- Photos drift inside their frames; the privacy centre rises into its card ---------- */
   $$("[data-parallax]").forEach((img) => gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 0.5 } }));

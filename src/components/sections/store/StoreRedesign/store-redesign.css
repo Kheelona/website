@@ -33,7 +33,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   --text-muted: #5c5c62;
   --border: rgba(0, 0, 0, 0.09);
   --border-strong: rgba(0, 0, 0, 0.5);
-  --cta: #1d1d1f;
+  --cta: var(--chilli-500); /* the buy button: Kheelona chilli, bold white text (owner, 13 Dec 2026, wiki D086) */
   --on-cta: #fff;
   --primary: #1d1d1f;
   --on-primary: #fff;
@@ -101,6 +101,9 @@ body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(5rem + env(safe-area-
 .ks-rd-mark--mint { --mk: #cdeedd; }
 .ks-rd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 3.25rem; padding: 0 1.625rem; border: 0; border-radius: 999px; background: var(--text); color: #fff; font: 600 1rem/1 var(--font-body); text-decoration: none; box-shadow: var(--shadow-press); }
 .ks-rd-btn:hover { background: #000; }
+/* The store's own buy buttons (the footer's Pre-order and the films viewer's) in the buy colour (owner, 13 Dec 2026, wiki D086). */
+.ks-rd-foot__cta .ks-rd-btn, .ks-rd-reels__order, .ks-rd-reels.is-end .ks-rd-reels__order { background: var(--cta); color: var(--on-cta); font-weight: 700; }
+.ks-rd-foot__cta .ks-rd-btn:hover, .ks-rd-reels__order:hover, .ks-rd-reels.is-end .ks-rd-reels__order:hover { background: var(--cta); color: var(--on-cta); filter: brightness(0.93); }
 .ks-rd .kh-icon { font-size: 1em; }
 
 /* Layout of the first screen: on a phone the product is a compact strip above the checkout; from 900 px it sits beside it
@@ -181,7 +184,9 @@ body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(5rem + env(safe-area-
 .ks-rd .kh-check__label a { color: var(--link); }
 .ks-rd .kh-check__box { border-radius: 0.375rem; }
 .ks-rd .kh-btn { min-height: 3.5rem; margin-bottom: 0; border-width: 0; font: 600 1.0625rem/1 var(--font-body); }
-.ks-rd .kh-btn--cta:hover, .ks-rd .kh-btn--primary:hover { filter: none; background: #000; }
+.ks-rd .kh-btn--primary:hover { filter: none; background: #000; }
+.ks-rd .kh-btn--cta { font-weight: 700; }
+.ks-rd .kh-btn--cta:hover { background: var(--cta); filter: brightness(0.93); }
 .ks-rd .kh-btn--cta:active, .ks-rd .kh-btn--primary:active { transform: scale(0.99); box-shadow: var(--shadow-press); }
 .ks-rd .kh-btn--secondary { border: 1px solid rgba(0, 0, 0, 0.16); box-shadow: none; margin-bottom: 0; }
 .ks-rd .kh-btn--ghost { color: var(--link); }

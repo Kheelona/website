@@ -7,6 +7,8 @@ sources: [log.md, open-questions.md, decisions/D070-conversion-bug-fixes-2026-11
 
 # Status (2026-11-26 19:40 IST)
 
+**13 Dec 2026 (local, not pushed):** Meet Khelu redesign started on `growth/2026-W50/meet-khelu-page-redesign`: gallery + buy box at the top and chilli buy buttons everywhere ([D086](decisions/D086-meet-khelu-gallery-and-chilli-buy-buttons.md)); waiting on the founder's review.
+
 **NOW: conversion is the priority this week (the founder, 24 Nov).** Every change is its own pull request; the founder
 merges, and a merge to `main` is live on Vercel. **Live since 24 Nov:** the bug fixes B1-B7 and the UI/UX changes C1-C6
 and C3b, #29-#44 ([D070](decisions/D070-conversion-bug-fixes-2026-11-24.md) and its addenda); the product page is
