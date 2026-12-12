@@ -17,7 +17,6 @@ import { readNameAsBuilt, skeleton, words } from "../../../../test/support/mocku
 import { DELIVERY_TEXT } from "../delivery";
 import { navigation } from "../navigation";
 import { DEFAULT_OG } from "../organization";
-import { RETURN_DAYS } from "../policies";
 import { seller } from "../seller";
 import { addressForm } from "./address-form";
 import { confirmation } from "./confirmation";
@@ -192,23 +191,9 @@ describe("fold 4, what happens next", () => {
   });
 });
 
-describe("fold 5, help and changing your mind", () => {
-  const help = fold("help-title");
-
-  it("has the mockup's heading, help line (the call off, D063 item 2), undo paragraph and refund link words", () => {
-    expect(confirmation.help.heading).toBe(text(help, "h2"));
-    expect(toPlainText(confirmation.help.contact)).toBe(text(withSellerFacts(help), ".mk-help"));
-    expect(confirmation.help.undo).toBe(text(help, "p.kh-body.mk-muted"));
-    expect(confirmation.help.refund.label).toBe(text(help, ".kh-btn--ghost"));
-    expect(confirmation.help.refund.href).toBe("/refund");
-  });
-
-  it("builds the help line on the support line and the return window on the policy, never retyped", () => {
-    expect(confirmation.help.contact.startsWith(seller.support.message)).toBe(true);
-    expect(confirmation.help.contact).toContain(`(mailto:${seller.support.email})`);
-    expect(confirmation.help.undo).toContain(`within ${RETURN_DAYS} days`);
-  });
-});
+/* Fold 5 of the mockup, "Need anything?" (the help line, the undo paragraph and the "Refunds and returns" link), is not on the page: the founder removed it
+   on 12 December 2026 (K-272, D081, deviations V74; test/k272-thanks-no-help-block.test.tsx). The mockup keeps it; the comparison of the column
+   below sets that fold aside by name. The refund page, the header's help link, the WhatsApp bubble and the confirmation email are untouched. */
 
 describe("the other states, in the live page's words", () => {
   it("confirming: the eyebrow, h1 and lede of a payment not yet confirmed", () => {
@@ -316,6 +301,8 @@ function approvedMain(): Element {
   /* Round 3 (V74): the green banner replaces the mockup's head (its eyebrow, h1 and lede), and the details step's heading is the
      page's h1, "Where should we send it?"; both are compared on their own below, and the order card keeps its place. */
   copy.querySelector('section[aria-labelledby="thanks-title"]')?.remove();
+  /* The founder removed the "Need anything?" fold on 12 December 2026 (K-272, D081; V74): the build has no help block. */
+  copy.querySelector('[aria-labelledby="help-title"]')?.remove();
   copy.querySelector("section#address > h2")?.remove();
   copy.querySelector(".mk-thanks__intro")?.remove();
   copy.querySelector("section#address form > p:last-child")?.remove();

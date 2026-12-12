@@ -373,3 +373,9 @@ and "Please choose your child’s age." when none is chosen, then the address, w
 the button "Save and finish →". The done screen: "All set, {first name}.", "Khelu is reserved for you. Your confirmation is on its way
 to {email}.", the rows Order, Paid today (refundable until dispatch), Before delivery (by a payment link on WhatsApp and by email, or
 "Nothing. You have paid in full"), Delivering to, When, and the buttons "Change details" and "Back to kheelona.com →".
+
+**Removed on 12 December 2026 (the founder, K-272 / D081): the "Need anything?" block** (fold 5: the heading, the WhatsApp and email line, the
+"Changed your mind? Until we dispatch your Khelu…" paragraph and the "Refunds and returns →" link). It is gone from every /thanks state (details,
+done, confirming); the component (`HelpBlock`) and `confirmation.help` are deleted. Kept: "What happens next", the header's help link, the WhatsApp
+bubble, the payments line and legal block, the /refund page and the confirmation email. The mockup still draws the fold; the comparison sets it aside by
+name (`confirmation.test.tsx`, `approvedMain`), and `test/k272-thanks-no-help-block.test.tsx` holds that no state shows it.

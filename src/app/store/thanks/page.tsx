@@ -18,7 +18,6 @@ import { StepsSection } from "@/components/sections/StepsSection/StepsSection";
 import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep";
 import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/ConfirmationHead";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
-import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StoreDone, type DoneRow } from "@/components/sections/store/StoreDone/StoreDone";
@@ -84,7 +83,7 @@ import { pageMeta } from "@/lib/seo/metadata";
  *  RESTYLED IN TASK 5.16 (ADR-013: markup, classes, copy and presentation
  *  imports only). The approved mockup (mockup/pages/store-confirmation.html)
  *  in five folds, each a section: ConfirmationHead, OrderRows, AddressStep
- *  around the AddressForm, StepsSection (what happens next) and HelpBlock,
+ *  around the AddressForm and StepsSection (what happens next; the "Need anything?" block was removed by the founder, 12 December 2026),
  *  then the store footer's payments line as the last line of main, as on the
  *  store page (task 4.8; deviations V1), and the /thanks WhatsApp bubble (D050,
  *  with ph-no-capture). The words are
@@ -284,7 +283,6 @@ export default async function ThanksPage() {
             }
           />
 
-          <HelpBlock copy={confirmation.help} />
         </div>
       </div>
       <ThanksClose />

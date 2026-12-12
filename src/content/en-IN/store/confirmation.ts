@@ -1,14 +1,12 @@
 import type { AddressStepCopy } from "@/components/sections/store/AddressStep/address-step.types";
 import type { ConfirmationHeadCopy } from "@/components/sections/store/ConfirmationHead/confirmation-head.types";
 import type { ThanksStepCopy } from "@/components/sections/store/ConfirmationHead/slot-text";
-import type { HelpBlockCopy } from "@/components/sections/store/HelpBlock/help-block.types";
 import type { OrderRowsCopy } from "@/components/sections/store/OrderRows/order-rows.types";
 import type { PaymentsLineConfig } from "@/components/sections/store/StorePaymentsLine/store-payments-line.types";
 import { SHIP_DATE_TEXT } from "@/config/site";
 import type { HelpLineCopy, Meta, RichTextString } from "@/content/types";
 import { DELIVERY_TEXT } from "../delivery";
 import { DEFAULT_OG } from "../organization";
-import { RETURN_DAYS } from "../policies";
 import { seller } from "../seller";
 import { storeNotFound } from "./event-page";
 import { paymentsLine } from "./payments-line";
@@ -54,7 +52,6 @@ export interface ConfirmationContent {
     readonly token: readonly ThanksStepCopy[];
     readonly full: readonly ThanksStepCopy[];
   };
-  readonly help: HelpBlockCopy;
   /** The store footer's payments line, the last line of main in every state (wiki/qa/deviations.md V1; task 4.8): the
    *  store page's own, read from payments-line.ts. */
   readonly payments: PaymentsLineConfig;
@@ -173,12 +170,6 @@ export const confirmation = {
       { tone: "blue", title: "Nothing more to pay", body: ["You have paid in full, so there is no balance link to wait for."] },
       trackDelivery,
     ],
-  },
-  help: {
-    heading: "Need anything?",
-    contact: `${seller.support.message}, quoting your order number, or email [${email}](mailto:${email}).`,
-    undo: `Changed your mind? Until we dispatch your Khelu, message us with your order number and we refund everything you paid, with no fee and no reason needed. After delivery, you can still return it within ${RETURN_DAYS} days, no questions asked. Nothing is ever charged automatically.`,
-    refund: { label: "Refunds and returns", href: "/refund" },
   },
   payments: paymentsLine,
 } as const satisfies ConfirmationContent;

@@ -3,7 +3,6 @@ import { WhatsAppFloat } from "@/components/chrome/WhatsAppFloat/WhatsAppFloat";
 import { StepsSection } from "@/components/sections/StepsSection/StepsSection";
 import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
-import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
@@ -77,7 +76,6 @@ export const ThanksPaid: Story = {
               createdAt={order.created_at}
             />
             <StepsSection variant="thanks" heading={confirmation.next.heading} steps={fillSteps(confirmation.next.token, { balance })} />
-            <HelpBlock copy={confirmation.help} />
           </div>
         </div>
         <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
