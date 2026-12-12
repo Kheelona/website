@@ -1858,3 +1858,7 @@ contrast, the DS exception). Not pushed.
 ## [2026-12-13 03:05] build | Meet Khelu title: "Khelu - AI rabbit", then "A toy that supports brain development." (D087)
 The founder's wording for the buy box's H1 and the line under it. check-seo, site-pages and the banned-phrase tests pass; checked at
 393px and 1440px on the local site. Not pushed.
+
+## [2026-12-13 03:40] build | Meet Khelu: "Age 3+", icon features, "37% off" + "First 500 units", reviews section with placeholders (D088)
+The founder's notes on the buy box. Review boxes carry [PLACEHOLDER] markers, so the production build stops until real reviews replace them.
+site-pages, banned-phrase and rejected-wording tests pass; check-seo passes; checked at 393px and 1440px. Not pushed.
