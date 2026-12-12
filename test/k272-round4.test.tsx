@@ -143,6 +143,13 @@ describe("D: the store legal block is not shown on `/` and /thanks; the policies
 });
 
 describe("A: /thanks below 900 px is at the store card's scale (the stylesheet)", () => {
+  it("the order box's heading element is the one the rules name: h2.kh-card__title inside section.kh-card.ks-order", async () => {
+    arrange({ status: "created" });
+    const { container } = render(await ThanksPage());
+    const title = container.querySelector("section.kh-card.ks-order h2")!;
+    expect(title.classList.contains("kh-card__title")).toBe(true);
+  });
+
   const phone = "(max-width: 899px)";
   it("What happens next: a heading of at most 20 px, a 28 px circle beside a 15 px semibold title, 13 px text under it", () => {
     expect(declared('.ks-rd .ks-thanks__col > section[aria-labelledby="next-title"] .ks-h2', phone).font).toBe("650 1.125rem/1.25 var(--font-display)");
@@ -155,7 +162,9 @@ describe("A: /thanks below 900 px is at the store card's scale (the stylesheet)"
 
   it("Your order: small padding, a heading of at most 18 px, 14 px label and value rows with thin separators", () => {
     expect(declared(".ks-rd .ks-thanks .ks-order", phone).padding).toBe("0.75rem 0.875rem");
-    expect(declared(".ks-rd .ks-thanks .ks-order .kh-title", phone).font).toBe("650 1.125rem/1.25 var(--font-display)");
+    // The heading is the DS card's `h2.kh-card__title` (24 px in the DS), so the rule names it as well as `.kh-title`.
+    expect(declared(".ks-rd .ks-thanks .ks-order :is(.kh-title, .kh-card__title)", phone).font).toBe("650 1.125rem/1.25 var(--font-display)");
+    expect(declared(".ks-rd .ks-order :is(.kh-title, .kh-card__title)").font).toBe("600 1rem/1.3 var(--font-display)");
     expect(declared(".ks-rd .ks-thanks .ks-order__rows > div", phone)).toMatchObject({ display: "grid", "grid-template-columns": "7.5rem minmax(0, 1fr)", "font-size": "0.875rem" });
     expect(declared(".ks-rd .ks-thanks .ks-order__rows dd", phone)).toMatchObject({ "font-size": "0.875rem", "font-weight": "600" });
   });
