@@ -1842,3 +1842,9 @@ checkout). The founder approved it on a phone-width check in Chrome. **Kept off 
 every `<dir>/index.html`, so `store-demo` is added to `optimize.mjs` `EXCLUDE_TOP` and `check-seo.py` `SKIP`; the build makes
 the same 41 pages without it and check-seo passes. Still a demo: dummy payment, no Razorpay, no analytics; the real store and
 checkout are untouched. Branch `growth/2026-W50/store-demo-films` from `main` `f6c189b0`.
+
+## [2026-12-13 01:00] build | One merge for everything: #83, #86 and #81 merged into #85's branch (D082-D085)
+The founder asked for every committed change on production. Each open PR appends to wiki/log.md, so merging them one by one re-conflicts
+after each merge. #85's branch now carries main (#84), #83 (D083, the AI-toy notice), #86 (D085, the footer line) and #81 (the demo
+store, never served); the conflicts were wiki-only, kept on both sides. The demo store's own files take "Lot 1 deliveries will start soon"
+and the new footer line too, so no "15 December" or "develop brains" is left in a served or reference page. Merging #85 lands all of them.
