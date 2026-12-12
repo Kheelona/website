@@ -1854,3 +1854,7 @@ Branch `growth/2026-W50/meet-khelu-page-redesign` (from main 2cfdbb37), local on
 benchmark pages' sales set-up at the top of Meet Khelu, phone first, and the buy button in the brand orange everywhere. Checked at 393px
 and 1440px in Chrome; site-pages test and check-seo pass; Lighthouse mobile 95-97 (live build 97), accessibility 97 (white-on-chilli
 contrast, the DS exception). Not pushed.
+
+## [2026-12-13 03:05] build | Meet Khelu title: "Khelu - AI rabbit", then "A toy that supports brain development." (D087)
+The founder's wording for the buy box's H1 and the line under it. check-seo, site-pages and the banned-phrase tests pass; checked at
+393px and 1440px on the local site. Not pushed.
