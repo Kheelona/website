@@ -68,6 +68,7 @@ describe("PreorderForm", () => {
     expect(phone).toHaveAttribute("autocomplete", "tel");
     expect(phone).toHaveAttribute("type", "tel");
     expect(phone).toHaveAttribute("name", "phone");
+    expect(phone).toHaveAttribute("placeholder", "98765 43210"); // the demo's example (D081, round 3)
   });
 
   it("puts the amount on the button, so nobody taps a number they have not seen", () => {

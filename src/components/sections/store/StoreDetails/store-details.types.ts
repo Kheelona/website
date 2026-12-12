@@ -16,6 +16,8 @@ export interface PreorderFormCopy {
     readonly email: string;
     readonly childAge: string;
   };
+  /** The example shown in an empty number field (the demo's, D081 round 3): a hint, never the label. */
+  readonly placeholders: { readonly phone: string };
   readonly hints: {
     /** The phone hint claims only what the consent row and the balance step say (store.md question 2). */
     readonly phone: ModeVariant<string>;

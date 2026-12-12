@@ -8,6 +8,8 @@ export function phoneFirstMockup<T extends Element>(root: T): T {
     .querySelectorAll('input[name="parentName"], input[name="email"], input[name="childAge"]')
     .forEach((field) => field.closest(".kh-field")!.remove());
   root.querySelector(".kh-check.mk-consent")?.remove();
+  // The demo's example in the empty number field (round 3): "98765 43210".
+  root.querySelector('input[name="phone"]')?.setAttribute("placeholder", "98765 43210");
   const label = root.querySelector('button[type="submit"] > span');
   if (label) label.innerHTML = 'Pay <span data-src="TOKEN_PRICE">₹499</span> <span class="ks-pay-arrow" aria-hidden="true">→</span>';
   const sentence = root.querySelector(".mk-price");

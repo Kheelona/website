@@ -229,6 +229,7 @@
     "@Field inputMode=\"tel\"",
     "@Field required",
     "@Field autoComplete=\"tel\"",
+    "@Field placeholder={copy.placeholders.phone}",
     "@Field error={errors.phone}",
     "{failure ? (__JSX_Alert__) : null}",
     "{failure}",

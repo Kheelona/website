@@ -325,6 +325,7 @@ export function PreorderForm({
         inputMode="tel"
         required
         autoComplete="tel"
+        placeholder={copy.placeholders.phone}
         hint={copy.hints.phone[mode]}
         error={errors.phone}
       />

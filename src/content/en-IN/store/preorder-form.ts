@@ -19,6 +19,8 @@ export const preorderFormCopy = {
     email: "Email",
     childAge: "Your child’s age",
   },
+  /* The demo's example in the empty number field (K-272, D081, round 3). */
+  placeholders: { phone: "98765 43210" },
   hints: {
     /* Question 2, option (a): the hint claims only the consent row and the published balance step. */
     phone: {

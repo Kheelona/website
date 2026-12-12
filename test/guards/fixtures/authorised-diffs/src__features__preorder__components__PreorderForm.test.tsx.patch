@@ -20,10 +20,10 @@ the tick. The tests follow: `completeForm` ticks the box again; the first test e
 line; the request-body test expects `accepted: true` beside the number (still no name, email or age); the consent-link test is the tick's again ("where the tick is"), without
 D077's "By paying" sentence assertion. Every other assertion is D077's.
 
-D081, round 3 (K-272, 12 December 2026; wiki/decisions/D081-store-redesign-details-after-paying.md): the tick is gone again (acceptance is by paying), so this file no longer ticks or finds a checkbox: completeForm types the number only, the empty-submit test no longer expects the tick's refusal line, the body test asserts `accepted` is not sent, and the labels read 'Pay ₹499' (the button is 'Pay ₹499 →'). One test is ADDED (the arrow is decoration; the sentence under the button ends 'By paying you accept the pre-order terms and the refund policy.' around the two live links; no checkbox). Nothing else here is removed or weakened.
+D081, round 3 (K-272, 12 December 2026; wiki/decisions/D081-store-redesign-details-after-paying.md): the tick is gone again (acceptance is by paying), so this file no longer ticks or finds a checkbox: completeForm types the number only, the empty-submit test no longer expects the tick's refusal line, the body test asserts `accepted` is not sent, and the labels read 'Pay ₹499' (the button is 'Pay ₹499 →'). One test is ADDED (the arrow is decoration; the sentence under the button ends 'By paying you accept the pre-order terms and the refund policy.' around the two live links; no checkbox). One assertion is ADDED to the autofill test: the number field carries the demo's example, placeholder '98765 43210'. Nothing else here is removed or weakened.
 
 diff --git a/src/features/preorder/components/PreorderForm.test.tsx b/src/features/preorder/components/PreorderForm.test.tsx
-index a7928d3..840d714 100644
+index a7928d3..ddf99c3 100644
 --- a/src/features/preorder/components/PreorderForm.test.tsx
 +++ b/src/features/preorder/components/PreorderForm.test.tsx
 @@ -11,13 +11,12 @@ vi.mock("../lib/checkout", () => ({ startCheckout }));
@@ -51,7 +51,7 @@ index a7928d3..840d714 100644
  }
  
  describe("PreorderForm", () => {
-@@ -51,20 +49,30 @@ describe("PreorderForm", () => {
+@@ -51,20 +49,31 @@ describe("PreorderForm", () => {
      );
    });
  
@@ -78,6 +78,7 @@ index a7928d3..840d714 100644
 +    expect(phone).toHaveAttribute("autocomplete", "tel");
 +    expect(phone).toHaveAttribute("type", "tel");
 +    expect(phone).toHaveAttribute("name", "phone");
++    expect(phone).toHaveAttribute("placeholder", "98765 43210"); // the demo's example (D081, round 3)
 +  });
 +
    it("puts the amount on the button, so nobody taps a number they have not seen", () => {
@@ -87,7 +88,7 @@ index a7928d3..840d714 100644
    });
  
    it("refuses to call the server when the form is incomplete", async () => {
-@@ -73,10 +81,23 @@ describe("PreorderForm", () => {
+@@ -73,10 +82,23 @@ describe("PreorderForm", () => {
      await user.click(screen.getByRole("button", { name: /Pay/ }));
  
      expect(fetch).not.toHaveBeenCalled();
@@ -113,7 +114,7 @@ index a7928d3..840d714 100644
    });
  
    /* THE test in this file. A form that posts its own price is a form that can be
-@@ -160,7 +181,7 @@ describe("PreorderForm", () => {
+@@ -160,7 +182,7 @@ describe("PreorderForm", () => {
        "fetch",
        vi.fn(async () =>
          new Response(
@@ -122,7 +123,7 @@ index a7928d3..840d714 100644
            { status: 422 },
          ),
        ),
-@@ -170,21 +191,34 @@ describe("PreorderForm", () => {
+@@ -170,21 +192,34 @@ describe("PreorderForm", () => {
      await completeForm(user);
      await user.click(screen.getByRole("button", { name: /Pay/ }));
  
@@ -161,7 +162,7 @@ index a7928d3..840d714 100644
    it("captions the derived balance when an event page passes one (2026-08-23)", () => {
      /* A ₹99 Ideabaaz booking owes ₹4,900, and the caption under the pay button
         is one of the places a parent reads that promise. The caption text spans
-@@ -192,13 +226,13 @@ describe("PreorderForm", () => {
+@@ -192,13 +227,13 @@ describe("PreorderForm", () => {
      const { container } = render(
        <PreorderForm tier="ideabaaz" signature="sig" amountLabel="₹99" balanceLabel="₹4,900" />,
      );
@@ -177,7 +178,7 @@ index a7928d3..840d714 100644
    });
  });
  
-@@ -222,7 +256,7 @@ describe("the form reports that somebody started filling it in", () => {
+@@ -222,7 +257,7 @@ describe("the form reports that somebody started filling it in", () => {
      render(<PreorderForm tier="launch" />);
  
      expect(gtag.mock.calls.map((c) => c[1])).not.toContain("preorder_form_started");
@@ -186,7 +187,7 @@ index a7928d3..840d714 100644
      expect(gtag.mock.calls.map((c) => c[1])).toContain("preorder_form_started");
    });
  
-@@ -235,9 +269,9 @@ describe("the form reports that somebody started filling it in", () => {
+@@ -235,9 +270,9 @@ describe("the form reports that somebody started filling it in", () => {
      const user = userEvent.setup();
      render(<PreorderForm tier="launch" />);
  
@@ -199,7 +200,7 @@ index a7928d3..840d714 100644
  
      const started = gtag.mock.calls.filter((c) => c[1] === "preorder_form_started");
      expect(started).toHaveLength(1);
-@@ -245,14 +279,15 @@ describe("the form reports that somebody started filling it in", () => {
+@@ -245,14 +280,15 @@ describe("the form reports that somebody started filling it in", () => {
    });
  
    /* The listener sits on the <form>, so it covers every field that exists now
