@@ -65,8 +65,12 @@ const cut = (at: string, was: string): FactEdit => ({ at, was, now: null });
 
 const F4 = (note: string) => `[PLACEHOLDER F4: ${note}]`;
 
-/** "Last updated" on terms, refund and shipping (D055 item 8). */
+/** "Last updated" on refund and shipping (D055 item 8). */
 const UPDATED = "14 October 2026";
+/** "Last updated" on /terms: 14 October 2026 (D055 item 8), moved to 12 December 2026 for the one sentence that says how the terms
+ *  are accepted, by paying and not by a tick box (D081, K-272, the founder's round 3); the words and the date are PROPOSED,
+ *  pending the founder's sign-off. */
+const UPDATED_TERMS = "12 December 2026";
 /** "Last updated" on /privacy: 13 November 2026, the day the founder approved the OpenAI wording (D069), moved to
  *  8 December 2026 for the email refusal code sentence (D079, K-242) and 12 December 2026 for the store redesign's
  *  sentences (D081, K-272); the words and the date are PROPOSED, pending the founder's sign-off. */
@@ -193,6 +197,12 @@ export const PAGE_FACTS = {
   privacy: {
     edits: [
       fill("[PLACEHOLDER: the date the founder approves this text]", UPDATED_PRIVACY),
+      /* The checkout paragraph (D081, K-272, round 3): paying, not a tick box, accepts the terms and the refund policy. */
+      reword(
+        "p",
+        "When you tick the box at checkout, you accept the pre-order terms and the refund policy, and agree to hear about your own order on WhatsApp. The box is never ticked for you, and we store the time you ticked it.",
+        "When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we store the time you pressed it. We use the WhatsApp number you give us only to message you about your own order, as the line under the number says.",
+      ),
       /* The short version, item 4 (item 12). */
       fill("[PLACEHOLDER: how a parent turns it off]", "You can turn it off with a switch in the parent app."),
       /* Section 2 (items 13-16; B34, final by D054 item 23: no alerts in v1). */
@@ -270,6 +280,8 @@ export const PAGE_FACTS = {
       "You can turn it off at any time: [PLACEHOLDER: how a parent turns training off, for example a setting in the parent app].",
       "[PLACEHOLDER: what happens to recordings and transcripts already used before you turned it off]",
       "[PLACEHOLDER: confirm that turning it off changes nothing else about how Kheelu or the parent app works]",
+      "When you tick the box at checkout, you accept the pre-order terms and the refund policy, and agree to hear about your own order on WhatsApp.",
+      "The box is never ticked for you, and we store the time you ticked it.",
       "[PLACEHOLDER: how long we keep unpaid orders]",
       "Two things blocking can’t stop.",
       "Speech and AI providers [PLACEHOLDER: names, or “on request”]",
@@ -318,6 +330,8 @@ export const PAGE_FACTS = {
       "We take them out of our training data.",
       "A model already trained keeps what it learned, but they are never used again.",
       "Turning it off changes nothing else about how Kheelu or the parent app works.",
+      "When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we store the time you pressed it.",
+      "We use the WhatsApp number you give us only to message you about your own order, as the line under the number says.",
       "We keep them until you ask us to delete them.",
       "What blocking can’t stop.",
       "Speech and AI providers",
@@ -503,7 +517,13 @@ export const PAGE_FACTS = {
   },
   terms: {
     edits: [
-      fill("[PLACEHOLDER: the date the founder approves this text]", UPDATED),
+      fill("[PLACEHOLDER: the date the founder approves this text]", UPDATED_TERMS),
+      /* Section 1 (D081, K-272, round 3): acceptance is by paying, not by a tick box. */
+      reword(
+        "p",
+        "When you tick the box at checkout, you accept these terms and our refund policy.",
+        "When you press Pay at checkout, you accept these terms and our refund policy.",
+      ),
       /* Section 4 (item 10): only what D024 confirms. */
       fill(
         "[PLACEHOLDER: which GST documents you get and when, for example a receipt voucher for the advance and a tax invoice at dispatch, as our CA sets them up]",
@@ -521,13 +541,15 @@ export const PAGE_FACTS = {
     ],
     mockup: [
       "Last updated: [PLACEHOLDER: the date the founder approves this text]",
+      "When you tick the box at checkout, you accept these terms and our refund policy.",
       "[PLACEHOLDER: which GST documents you get and when, for example a receipt voucher for the advance and a tax invoice at dispatch, as our CA sets them up]",
       "[PLACEHOLDER: the price breakup (taxable value, GST rate and amount, delivery ₹0), once our CA confirms the HSN code and the GST rate]",
       "This is on by default, and you can turn it off at any time: [PLACEHOLDER: how a parent turns training off, for example a setting in the parent app].",
       "[PLACEHOLDER: how you get a complaint reference to track your complaint; not set up yet]",
     ],
     build: [
-      "Last updated: 14 October 2026",
+      "Last updated: 12 December 2026",
+      "When you press Pay at checkout, you accept these terms and our refund policy.",
       "This is on by default, and you can turn it off at any time with a switch in the parent app.",
     ],
     hidden: {

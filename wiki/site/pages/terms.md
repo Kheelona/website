@@ -179,6 +179,8 @@ required; items 3 and 4 carry the same facts.
 > too.
 >
 > When you tick the box at checkout, you accept these terms and our refund policy.
+> *(Changed on the founder's round 3 of 12 December 2026, K-272 / D081: "When you press Pay at checkout, you accept these terms and
+> our refund policy." See "Changes after approval (K-272)" below.)*
 
 ### Section 2 · Who can pre-order (`#who-can`)
 
@@ -895,3 +897,10 @@ deviations.md row). The page stays a draft until the founder signs the legal pag
 | # | Where | What changed | Why |
 |---|---|---|---|
 | 1 | Section 12 ("A toy, not a therapy."), its second paragraph (`legal/terms.ts`) | "We test it before launch by trying to make it say unsafe things, and when it isn't sure, it says it doesn't know rather than guess." becomes "When it isn't sure, it says it doesn't know rather than guess." The rest of the paragraph is unchanged | D066 item 6: G29's other half is not true, so it comes off everywhere (the plan v2 §13 item 3 (b)); the not-knowing half stays ([D065](../../decisions/D065-selling-site-founder-answers-2026-10-15.md) item 8) |
+
+## Changes after approval (K-272, D081, the founder's round 3, 12 December 2026)
+
+The store has no tick box: the parent accepts the terms and the refund policy by paying, under the line beside the pay button. So
+section 1's last sentence reads "When you press Pay at checkout, you accept these terms and our refund policy." and "Last updated"
+moves from 14 October to **12 December 2026**, a working date. PROPOSED words, pending the founder's word-for-word sign-off. The
+mockup and its fixture still say "tick the box"; the Playwright text comparison excuses the sentence by name (`PAGE_FACTS.terms`).

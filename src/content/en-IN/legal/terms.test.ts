@@ -115,6 +115,13 @@ const CLAIMS: readonly { readonly part: string; readonly was: string; readonly n
 /** The fixture body with the founder's page facts applied: the date (item 8), "Every order gets a GST invoice." alone
  *  and no price breakup (item 10), "with a switch in the parent app" (item 11); section 8's refund timing as task 7.1b
  *  changed it; section 9's age-3 sentence (D057 item 3); and D058's claim fixes (task 8b.1). */
+/** The sentence that says how the terms are accepted (K-272, D081, the founder's round 3 of 12 December 2026): paying, not a tick box.
+ *  The mockup (the fixture) says "tick the box"; the page says "press Pay", and its date is the working 12 December 2026. */
+const ACCEPTANCE = {
+  mockup: "When you tick the box at checkout, you accept these terms and our refund policy.",
+  now: "When you press Pay at checkout, you accept these terms and our refund policy.",
+} as const;
+
 function withTermsFacts(doc: LegalPage): LegalPage {
   const claimed = doc.parts.map((p) => ({
     ...p,
@@ -124,6 +131,9 @@ function withTermsFacts(doc: LegalPage): LegalPage {
     }),
   })) as LegalPart[];
   const parts = claimed.map((p) => {
+    if (p.blocks.some((b) => b.kind === "p" && b.text === ACCEPTANCE.mockup)) {
+      return { ...p, blocks: p.blocks.map((b) => (b.kind === "p" && b.text === ACCEPTANCE.mockup ? { ...b, text: ACCEPTANCE.now } : b)) };
+    }
     if (p.id === "ages") {
       return {
         ...p,
@@ -172,7 +182,7 @@ function withTermsFacts(doc: LegalPage): LegalPage {
     return p;
   });
   /* The fixture is the mockup, a draft; the page is approved as final (D067), so no draft note. */
-  return { ...doc, status: "approved", approvedOn: "2026-10-14", parts } as LegalPage;
+  return { ...doc, status: "approved", approvedOn: "2026-12-12", parts } as LegalPage;
 }
 const FACTS_FIXTURE = withTermsFacts(body(termsFixture) as unknown as LegalPage);
 
@@ -320,8 +330,8 @@ describe("the terms page: approved as final by the founder (D067, after D029)", 
     expect(termsPage.status).toBe("approved");
   });
 
-  it("is last updated on the founder's date, 14 October 2026 (D055 item 8; terms.md fold 1)", () => {
-    expect(termsPage.approvedOn).toBe("2026-10-14");
+  it("is last updated on 12 December 2026, the working date of the acceptance sentence (K-272, D081, proposed; earlier 14 October 2026, D055 item 8; terms.md fold 1)", () => {
+    expect(termsPage.approvedOn).toBe("2026-12-12");
   });
 
   it("carries no placeholder: every slot filled or ruled off by the founder (D055 items 10 and 11)", () => {

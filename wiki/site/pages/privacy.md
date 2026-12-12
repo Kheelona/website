@@ -1278,7 +1278,22 @@ with it, and nothing else on the page: the store paragraph ("Before you pay, we 
 we ask for your email address, your name, your child's age and your delivery address. If you don't give them on our page, we may
 call you on your WhatsApp number to ask for them."); the Meta Conversions API sentence ("one-way codes of your phone number, and of
 your email and first name if you have given them by then, together with"); the OpenAI Conversions API sentence ("one-way codes of
-your phone number, and of your email if you have given it by then, together with"). The paragraph about the tick box at checkout is
-unchanged: the founder kept the tick. "Last updated" moves from 8 to **12 December 2026**, a working date, the founder's to confirm
+your phone number, and of your email if you have given it by then, together with"). The paragraph about the tick box at checkout
+changed on the founder's round 3 (12 December, below). "Last updated" moves from 8 to **12 December 2026**, a working date, the founder's to confirm
 ([D055](../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md) item 8). Not final until the founder signs the three
 sentences and the date.
+
+### Round 3 (K-272, D081, the founder, 12 December 2026): paying accepts, there is no tick box
+
+The tick box is gone from the store (acceptance is by paying), so the checkout paragraph changes. PROPOSED words, pending the
+founder's word-for-word sign-off; "Last updated" stays the working date **12 December 2026**.
+
+> When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we
+> store the time you pressed it. We use the WhatsApp number you give us only to message you about your own order, as the line under the
+> number says.
+
+The two lines it points to are on the store page: under the pay button, "By paying you accept the pre-order terms and the refund
+policy."; under the number, "For messages about your order, including the link to pay the balance before dispatch.". The server
+records the time of the press as `terms_accepted_at`, and `wa_consent` is true because the number was given in that field. The
+mockup (and its fixture) still say "tick the box": the Playwright text comparison excuses the two sentences by name
+(`PAGE_FACTS.privacy`).

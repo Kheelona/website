@@ -617,11 +617,11 @@ describe("OpenAI Ads measurement stays on the narrow path it was approved for (D
   /* "Last updated" is the founder's date (D055 item 8, D067). It moved to the day he approved this wording (13 November
      2026, D069) and to 8 December 2026 for the email refusal code sentence (D079, K-242: proposed, pending his sign-off);
      the other three legal pages keep the date they were approved on. */
-  it("is last updated on 12 December 2026 (K-272, D081, proposed), and the other three legal pages still say 14 October 2026", () => {
+  it("is last updated on 12 December 2026 (K-272, D081, proposed), as is /terms (its acceptance sentence), and the other two legal pages still say 14 October 2026", () => {
     const updated = (page: string) =>
       /<p class="updated reveal">([^<]*)<\/p>/.exec(readFileSync(join(ROOT, `redesign/${page}/index.html`), "utf8"))?.[1];
-    expect(updated("privacy")).toBe("Last updated: 12 December 2026");
-    for (const page of ["terms", "refund", "shipping"]) expect(updated(page), page).toBe("Last updated: 14 October 2026");
+    for (const page of ["privacy", "terms"]) expect(updated(page), page).toBe("Last updated: 12 December 2026");
+    for (const page of ["refund", "shipping"]) expect(updated(page), page).toBe("Last updated: 14 October 2026");
   });
 
   /* The founder's three follow-up fixes (D069, 2026-11-13): the summary card, the retention list's cookie item and its

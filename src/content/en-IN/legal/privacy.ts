@@ -59,7 +59,9 @@ export const privacyPage = {
    * sentence that names the email refusal code (D079, K-242): PROPOSED words, pending the founder's word-for-word sign-off,
    * and the date is his to confirm; and to 12 December 2026 for the store redesign's sentences (K-272, D081: before paying the
    * store asks only the WhatsApp number, the rest after; the Meta and OpenAI server reports say the email and first name
-   * are included only if given by then): PROPOSED words, and the date a working value, pending the founder's sign-off. */
+   * are included only if given by then; and, from the founder's round 3 of 12 December, paying (not a tick box) is how the
+   * terms and the refund policy are accepted, and the WhatsApp number is used only for messages about the order): PROPOSED
+   * words, and the date a working value, pending the founder's sign-off. */
   approvedOn: "2026-12-12",
   hero: {
     eyebrow: "Privacy policy",
@@ -250,7 +252,7 @@ export const privacyPage = {
         },
         {
           kind: "p",
-          text: "When you tick the box at checkout, you accept the pre-order terms and the refund policy, and agree to hear about your own order on WhatsApp. The box is never ticked for you, and we store the time you ticked it.",
+          text: "When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we store the time you pressed it. We use the WhatsApp number you give us only to message you about your own order, as the line under the number says.",
         },
         {
           kind: "p",
