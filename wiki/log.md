@@ -1772,6 +1772,19 @@ signatures, the contract fixtures (proofs in the dev log), banned-phrases (two e
 **The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
 
 
+## [2026-12-12 23:30] decision | D082: no delivery date anywhere, "Lot 1 deliveries will start soon" (branch growth/2026-W50/delivery-lot1-soon)
+The founder asked on 12 December to take the delivery date off every page: no "15 December" any more, only "Lot 1
+deliveries will start soon" ([D082](decisions/D082-delivery-lot-1-soon.md), superseding D068's date). `DELIVERY_TEXT` is the
+new line and `DELIVERY_SCHEMA_DATE` is gone, so the store, /thanks, the receipt email, the offer card, the buy bars, the
+FAQs and the legal content follow it; the Product schema drops `availabilityStarts`; the Microsoft feed's
+`availability_date` is empty (fixture -21 bytes). The redesign's sources, `seo.json`, the story generator, `llms.txt` and
+`pricing.md` carry the same words, and `tools/build-pages.py` rebuilt the 40 pages (no other change). /refund's next
+sentence says "If they are delayed,". The copy pages in `wiki/site/pages/`, `product/facts.md` and `product/claims.md`
+follow. New banned-phrases entry `delivery-15-december` (scoped to delivery wording). Legal "Last updated" dates kept.
+Phone check (mobile first), Chrome at 375 and 393 px: 8 static pages (home, product, shipping, refund, terms, contact,
+safety, a story) and 13 store stories (order summary, offer card, trust line, /thanks order rows and done card, store
+details): no sideways scroll, no overflow; every chip, row and card line on one line; the store's perk list is hidden
+on phones by design. Pull request open; the founder merges.
 ## [2026-12-12 23:30] build | /terms and /privacy: Khelu is an AI toy, used under a parent's supervision (D083)
 The founder asked, on 12 December, for the privacy policy and the terms to say that Khelu is an AI toy and is to be used under
 a parent's supervision ([D083](decisions/D083-ai-toy-parent-supervision.md)). `/terms`: short version item 6 gains "It's an AI

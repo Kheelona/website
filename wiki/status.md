@@ -41,4 +41,5 @@ the older items in [open questions](open-questions.md).
 the backup sheet's id or any secret here; push only with an explicit destination; only the founder merges; pay only on
 the test store; frozen files change only by reviewed patches; a migration runs by hand (test, then production) BEFORE
 its code merges; the Lighthouse gate holds, apart from the one-time exceptions B5b and C3 (see the [log](log.md)).
-**Due:** the holds are rediscussed on 30 November 2026; deliveries start 15 December 2026 (D068).
+**Due:** the holds are rediscussed on 30 November 2026. No delivery date is published since 12 Dec: "Lot 1 deliveries
+will start soon" ([D082](decisions/D082-delivery-lot-1-soon.md); pull request open, not merged).

@@ -21,7 +21,7 @@ import { countryNode, definedOnly, requireText, type CountryCode } from "./share
  */
 
 /** The parts of the offer view model the schema reads. */
-export type SchemaOffer = Pick<Offer, "headlinePaise" | "availabilityStarts" | "prices">;
+export type SchemaOffer = Pick<Offer, "headlinePaise" | "prices">;
 
 export interface ProductFacts {
   /** An absolute URL with a fragment; Kheelu's is `KHEELU_PRODUCT_ID` and never changes. */
@@ -130,7 +130,6 @@ export function productNode(facts: ProductFacts, offer: SchemaOffer) {
       price,
       priceCurrency: "INR",
       availability: "https://schema.org/PreOrder",
-      availabilityStarts: offer.availabilityStarts,
       eligibleRegion: countryNode(facts.eligibleRegion),
       description: leadWithHeadline(facts.offerDescription, headline, "Offer description"),
       hasMerchantReturnPolicy: definedOnly({
