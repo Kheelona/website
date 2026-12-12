@@ -1,7 +1,7 @@
 ---
 title: "Privacy (/privacy): page copy, Gate A draft"
 type: page-copy
-updated: 2026-12-08
+updated: 2026-12-12
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md (items 7, 8 and 12-24: the page facts that fill or rule off every placeholder, task 6.7)
@@ -98,7 +98,7 @@ Quiet, small type, above the H1. Not an `Alert` with an icon: a plain `kh-body-s
 > What we collect on kheelona.com, in our store, through Kheelu and in its parent app; why; who else
 > handles it; and what you can do about it.
 >
-> Last updated: 8 December 2026
+> Last updated: 12 December 2026
 
 ## Fold 2 · The short version
 
@@ -340,8 +340,9 @@ Notes:
 
 > ## When you pre-order on our store.
 >
-> Before you pay, we ask for four things: your name, your WhatsApp number, your email address and your child's
-> age. After you pay, we ask for your delivery address.
+> Before you pay, we ask for one thing: your WhatsApp number. After you pay, we ask for your email address, your
+> name, your child's age and your delivery address. If you don't give them on our page, we may call you on your
+> WhatsApp number to ask for them.
 >
 > We use your WhatsApp number and email to tell you about your own order: the confirmation, the balance
 > payment link and any change to the delivery date. Your address is how your Kheelu reaches you. We ask your
@@ -410,8 +411,8 @@ keeps all of them on the new site.
 > in readable form.
 >
 > ### Meta Conversions API
-> When a pre-order is paid, our own server reports it to Meta: one-way codes of your email, phone number and
-> first name, together with your network address, your browser, the identifiers in Meta's cookie on your
+> When a pre-order is paid, our own server reports it to Meta: one-way codes of your phone number, and of
+> your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta's cookie on your
 > device, the amount and the order number. A one-way code lets Meta check whether you match an account it
 > already knows; it is not your details themselves.
 >
@@ -428,8 +429,8 @@ keeps all of them on the new site.
 >
 > ### OpenAI Conversions API
 > When a pre-order is paid and you reached us through a ChatGPT advertisement or OpenAI's pixel, our own server
-> reports it to OpenAI: one-way codes of your email and phone number, together with your network address, your
-> browser, the codes in OpenAI's cookies on your device, the amount and the order number.
+> reports it to OpenAI: one-way codes of your phone number, and of your email if you have given it by then,
+> together with your network address, your browser, the codes in OpenAI's cookies on your device, the amount and the order number.
 >
 > ### PostHog
 > Records which buttons and links you tap, and a replay of your screen as you move through the site, so we can
@@ -1268,3 +1269,31 @@ when it is the email address, never what you typed)"; the PostHog block is uncha
 as Google Analytics."). "Last updated" moves from 13 November to **8 December 2026**, proposed as the day of the change (the
 founder's date, [D055](../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md) item 8); if the words are approved on
 another day, that day is used. Not final until the founder signs the sentence and the date.
+
+## Changes after approval (K-272, D081, 2026-12-12): PROPOSED words, pending the founder's word-for-word sign-off
+
+The store now asks only the WhatsApp number (and the tick) before the payment; the email, the name, the child's age and the
+address are asked after, on `/thanks` ([D081](../../decisions/D081-store-redesign-details-after-paying.md)). Three sentences change
+with it, and nothing else on the page: the store paragraph ("Before you pay, we ask for one thing: your WhatsApp number. After you pay,
+we ask for your email address, your name, your child's age and your delivery address. If you don't give them on our page, we may
+call you on your WhatsApp number to ask for them."); the Meta Conversions API sentence ("one-way codes of your phone number, and of
+your email and first name if you have given them by then, together with"); the OpenAI Conversions API sentence ("one-way codes of
+your phone number, and of your email if you have given it by then, together with"). The paragraph about the tick box at checkout
+changed on the founder's round 3 (12 December, below). "Last updated" moves from 8 to **12 December 2026**, a working date, the founder's to confirm
+([D055](../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md) item 8). Not final until the founder signs the three
+sentences and the date.
+
+### Round 3 (K-272, D081, the founder, 12 December 2026): paying accepts, there is no tick box
+
+The tick box is gone from the store (acceptance is by paying), so the checkout paragraph changes. PROPOSED words, pending the
+founder's word-for-word sign-off; "Last updated" stays the working date **12 December 2026**.
+
+> When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we
+> store the time you pressed it. We use the WhatsApp number you give us only to message you about your own order, as the line under the
+> number says.
+
+The two lines it points to are on the store page: under the pay button, "By paying you accept the pre-order terms and the refund
+policy."; under the number, "For messages about your order, including the link to pay the balance before dispatch.". The server
+records the time of the press as `terms_accepted_at`, and `wa_consent` is true because the number was given in that field. The
+mockup (and its fixture) still say "tick the box": the Playwright text comparison excuses the two sentences by name
+(`PAGE_FACTS.privacy`).

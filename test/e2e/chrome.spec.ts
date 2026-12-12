@@ -411,12 +411,16 @@ const bubbleGap = (page: Page) => page.locator(".ks-wa").evaluate((el) => innerH
 /** What the bubble must never cover (D050, architecture §5.3): the bar, a price, a form field, the pay button. On
  *  Home the bar and the hero's price sentence match (5.1); the store's form and pay button join with 5.15; the offer
  *  card's split and fine print, which print prices too, with 4.9; the store's agreement card and an open answer of the
- *  store's questions, which print the price and what is paid today, with 7.1a (CMO built-page review C, B1). */
+ *  store's questions, which print the price and what is paid today, with 7.1a (CMO built-page review C, B1); the redesigned
+ *  store's product card, which prints the price, the split rows and the cap line (K-272, D081). */
 const NEVER_COVERED = [
   ".kh-buybar",
   ".kh-buybar__price",
   ".ks-price",
   ".ks-store-top__price",
+  ".ks-rd-price",
+  ".ks-rd-split",
+  ".ks-rd-later",
   ".kh-offer__prices",
   ".kh-offer__split",
   ".kh-offer__fine",

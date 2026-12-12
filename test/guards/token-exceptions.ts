@@ -200,5 +200,14 @@ export const INLINE_STYLE_TEMPLATE: Record<string, RegExp> = {
  *  untouched (never as pixels) and the DS reads in one place only (rotate(), aspect-ratio). */
 export const INLINE_STYLE_TYPED_KEYS: readonly string[] = ["--kh-tilt", "--kh-ratio"];
 
-/** Generated files are exempt: their drift tests compare them with the DS (structure §8). */
-export const EXEMPT_FILES: readonly RegExp[] = [/^src\/styles\/generated\//, /\.generated\./];
+/** Generated files are exempt: their drift tests compare them with the DS (structure §8). ONE more file is exempt, by its
+ *  exact path: the store redesign's single stylesheet (K-272, D081, the founder's 11 December 2026 decision to build the
+ *  PR #81 demo's look into store.kheelona.com). The demo's look (the Glory and Instrument Sans faces, its colours, radii
+ *  and shadows) is not in the DS tokens, so its stylesheet holds literals; everything in it is scoped under `.ks-rd`, the
+ *  root class only the store's first page and /thanks carry, so the DS's own look stays what it is everywhere else. No
+ *  other file, folder or pattern is exempted by this entry. */
+export const EXEMPT_FILES: readonly RegExp[] = [
+  /^src\/styles\/generated\//,
+  /\.generated\./,
+  /^src\/components\/sections\/store\/StoreRedesign\/store-redesign\.css$/,
+];

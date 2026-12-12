@@ -18,8 +18,13 @@ import { StepsSection } from "@/components/sections/StepsSection/StepsSection";
 import { AddressStep } from "@/components/sections/store/AddressStep/AddressStep";
 import { ConfirmationHead } from "@/components/sections/store/ConfirmationHead/ConfirmationHead";
 import { fillSteps } from "@/components/sections/store/ConfirmationHead/slot-text";
-import { HelpBlock } from "@/components/sections/store/HelpBlock/HelpBlock";
 import { OrderRows } from "@/components/sections/store/OrderRows/OrderRows";
+import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
+import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
+import { StoreDone, type DoneRow } from "@/components/sections/store/StoreDone/StoreDone";
+import { StorePaid } from "@/components/sections/store/StorePaid/StorePaid";
+import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
+import { StoreSteps } from "@/components/sections/store/StoreSteps/StoreSteps";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { Button } from "@/components/ui/Button/Button";
 import { RichText } from "@/components/ui/RichText/RichText";
@@ -27,6 +32,13 @@ import { STORE_ORIGIN } from "@/config/env";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
 import { confirmation } from "@/content/en-IN/store/confirmation";
+import { storeRedesign } from "@/content/en-IN/store/store-redesign";
+import { firstName } from "@/lib/format/name";
+import { addressText } from "@/lib/format/address";
+import { deliveryLine } from "@/lib/offer/delivery-line";
+import { getOffer } from "@/lib/offer/get-offer";
+import { storePage } from "@/content/en-IN/store/store-page";
+import { groupedPhone } from "@/lib/format/phone";
 import { pageMeta } from "@/lib/seo/metadata";
 
 /** The confirmation, and the address step (§8.25-x).
@@ -72,7 +84,7 @@ import { pageMeta } from "@/lib/seo/metadata";
  *  RESTYLED IN TASK 5.16 (ADR-013: markup, classes, copy and presentation
  *  imports only). The approved mockup (mockup/pages/store-confirmation.html)
  *  in five folds, each a section: ConfirmationHead, OrderRows, AddressStep
- *  around the AddressForm, StepsSection (what happens next) and HelpBlock,
+ *  around the AddressForm and StepsSection (what happens next; the "Need anything?" block was removed by the founder, 12 December 2026),
  *  then the store footer's payments line as the last line of main, as on the
  *  store page (task 4.8; deviations V1), and the /thanks WhatsApp bubble (D050,
  *  with ph-no-capture). The words are
@@ -134,7 +146,7 @@ export default async function ThanksPage() {
      ph-no-capture, since it sits outside the order's container. */
   if (!data) {
     return (
-      <>
+      <div className="ks-rd">
         <title>{confirmation.titles.other}</title>
         <NotFoundPanel
           title={confirmation.cannotOpen.title}
@@ -149,11 +161,57 @@ export default async function ThanksPage() {
           noCapture
         />
         <ThanksClose />
-      </>
+      </div>
     );
   }
   const order = data as PreorderRow;
   const paid = order.status === "paid";
+  /* The four details the parent gives here (D077, D081) and the address: with all of them the step reads "saved". */
+  const complete = Boolean(order.address && order.parent_name && order.child_age && order.email);
+  const done = paid && complete;
+  const formattedPaid = formatInr(order.amount_paise);
+  const balance = order.tier === FULL_TIER ? null : formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise));
+  const doneCopy = storeRedesign.done.rows;
+  /* The summary rows, every value from the order row: the balance is derived from the row, never from the store's mode (§8.26),
+     and a full-payment order says so in the live words. "When" is the delivery line for the order's date. */
+  const doneRows = (): DoneRow[] => [
+    { term: doneCopy.order, value: order.order_ref },
+    { term: doneCopy.paid, value: formattedPaid, note: doneCopy.paidNote },
+    balance === null
+      ? { term: doneCopy.balance, value: confirmation.order.due.nothing }
+      : { term: doneCopy.balance, value: balance, note: doneCopy.balanceNote },
+    { term: doneCopy.address, value: order.address ? addressText(order.address) : "" },
+    { term: doneCopy.when, value: deliveryLine(order.created_at, confirmation.order.delivery).value },
+  ];
+  const form = (
+    <AddressForm
+      orderRef={order.order_ref}
+      token={session.token}
+      tier={order.tier}
+      phone={order.phone}
+      existing={order.address}
+      details={{ parentName: order.parent_name, childAge: order.child_age, email: order.email }}
+      /* The done screen's top (D081, round 3), drawn here from the order row and printed by the form with its two buttons. */
+      summary={done ? <StoreDone firstName={firstName(order.parent_name)} email={order.email} rows={doneRows()} /> : undefined}
+      editHeading={storeRedesign.details.heading}
+    />
+  );
+  /* Every line derives from the ORDER ROW, never from the store's current mode: a token holder revisiting after the cap
+     flips must still read exactly what they agreed to (§8.26). The balance is derived from the row, not the public
+     constant: a ₹99 event token owes ₹4,900, and a ₹499 token keeps reading ₹4,500 to the byte. */
+  const orderRows = (extraRows?: { term: string; value: string }[]) => (
+    <OrderRows
+      copy={confirmation.order}
+      orderRef={order.order_ref}
+      paid={formattedPaid}
+      balance={balance}
+      price={LAUNCH_PRICE}
+      createdAt={order.created_at}
+      extraRows={extraRows}
+    />
+  );
+
+  const offer = await getOffer();
 
   /* ph-no-capture / ph-mask cover THE WHOLE PAGE, not the individual lines
      that happen to carry a detail today (§8.38).
@@ -169,35 +227,51 @@ export default async function ThanksPage() {
      element's ancestors looking for `ph-no-capture` (verified in the SDK's own
      `io()`), so everything inside is covered — including the next row somebody
      adds to the summary without thinking about analytics. A per-field list
-     would be correct today and quietly wrong at the next edit. */
+     would be correct today and quietly wrong at the next edit.
+
+     THE LOOK (K-272, D081; the PR #81 demo's /thanks): one white card under the `ks-rd` root class, the step bar on
+     top (at 3 while the details are asked, all done once they are in, at 2 while the payment is still being
+     confirmed). A paid order that lacks something reads as the green banner (the live head words, the order number and
+     the WhatsApp number) with the details form under it; a paid, complete order reads "All set, {first name}." with
+     the live order card, the delivery address as its last row and the saved card; an order the webhook has not
+     confirmed yet keeps the live "confirming" head and its order card. No site footer here: its button would offer a
+     second purchase to someone who has paid. */
   return (
-    <>
+    <div className="ks-rd">
+      <RedesignFontPreloads />
       <title>{paid ? confirmation.titles.paid : confirmation.titles.other}</title>
       <div className="ph-no-capture ph-mask kh-section ks-thanks">
+        {/* From 900 px the store's own product card sits beside the card, as in the demo (D081, round 3); it holds no order data, and
+            below 900 px it is not shown and its picture is lazy, so a phone never fetches it. The offer is the store's cached read. */}
+        <StoreProduct offer={offer} image={storePage.top.image} aside />
         <div className="ks-thanks__col">
-          <ConfirmationHead
-            copy={paid ? confirmation.head.paid : confirmation.head.created}
-            amount={formatInr(order.amount_paise)}
-            email={order.email}
-          />
+          <div className="ks-rd-co">
+            <StoreSteps current={done ? "done" : paid ? 3 : 2} amount={formattedPaid} />
+            {done ? (
+              form
+            ) : (
+              <>
+                {/* Phone first (D077, D081): the banner is the demo's, "{amount} paid. Your Khelu is reserved." and the order
+                    number and the WhatsApp number under it; the email is asked below, so the banner says nothing about one. */}
+                {paid ? (
+                  <StorePaid amount={formattedPaid} orderRef={order.order_ref} phone={groupedPhone(order.phone)} />
+                ) : (
+                  <ConfirmationHead copy={confirmation.head.created} amount={formattedPaid} email={order.email} />
+                )}
+                {paid ? null : orderRows()}
+                <AddressStep
+                  copy={complete && !paid ? confirmation.address.saved : { heading: storeRedesign.details.heading }}
+                  level={paid ? "h1" : "h2"}
+                >
+                  {form}
+                </AddressStep>
+              </>
+            )}
+          </div>
 
-          {/* Every line derives from the ORDER ROW, never from the store's current
-              mode: a token holder revisiting after the cap flips must still read
-              exactly what they agreed to (§8.26). The balance is derived from the
-              row, not the public constant: a ₹99 event token owes ₹4,900, and a
-              ₹499 token keeps reading ₹4,500 to the byte. */}
-          <OrderRows
-            copy={confirmation.order}
-            orderRef={order.order_ref}
-            paid={formatInr(order.amount_paise)}
-            balance={order.tier === FULL_TIER ? null : formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise))}
-            price={LAUNCH_PRICE}
-            createdAt={order.created_at}
-          />
-
-          <AddressStep copy={order.address ? confirmation.address.saved : confirmation.address.empty}>
-            <AddressForm orderRef={order.order_ref} token={session.token} existing={order.address} />
-          </AddressStep>
+          {/* A paid order that still lacks details keeps its order card under the details card: the parent sees what
+              was paid and what is due without it pushing the form down the screen. */}
+          {paid && !done ? orderRows() : null}
 
           {/* Step 2 names the same balance as the order card, from the same row. */}
           <StepsSection
@@ -210,11 +284,10 @@ export default async function ThanksPage() {
             }
           />
 
-          <HelpBlock copy={confirmation.help} />
         </div>
       </div>
       <ThanksClose />
-    </>
+    </div>
   );
 }
 
@@ -223,7 +296,7 @@ export default async function ThanksPage() {
  *  any order exists, and it always offers a human. */
 function LinkNeeded() {
   return (
-    <>
+    <div className="ks-rd">
       <title>{confirmation.titles.other}</title>
       <div className="kh-section ks-thanks">
         <div className="ks-thanks__col">
@@ -231,7 +304,7 @@ function LinkNeeded() {
         </div>
       </div>
       <ThanksClose />
-    </>
+    </div>
   );
 }
 
@@ -245,6 +318,9 @@ function LinkNeeded() {
 function ThanksClose() {
   return (
     <>
+      {/* The kheelona.com footer, without its Pre-order button and price lines (round 4: a button here would offer a second purchase to
+          someone who has paid); then the payments line. It holds no order data, so it sits outside the privacy container, and carries ph-no-capture itself (zero autocapture here). */}
+      <SiteFooter cta={false} noCapture />
       <StorePaymentsLine content={confirmation.payments} newTabNote={navigation.labels.newTabNote} noCapture />
       <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="thanks" />
     </>

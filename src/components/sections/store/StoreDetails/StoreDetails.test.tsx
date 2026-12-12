@@ -17,6 +17,7 @@ import { readRepoFile } from "../../../../../test/e2e/support/repo";
 import { withSellerFacts } from "../../../../../test/e2e/support/seller-facts";
 import { mockupDiff, mockupFold, mockupRoute } from "../../../../../test/support/mockup-compare";
 import { withFacts } from "../../../../../test/support/mockup-facts";
+import { phoneFirstMockup } from "../../../../../test/support/phone-first-mockup";
 import { PayBeside, StoreDetails } from "./StoreDetails";
 
 /* StoreDetails (task 5.15; components §2; store.md folds 1-5 and 7): the store's two columns, compared element by
@@ -76,7 +77,7 @@ function approved(): Element {
   el.querySelector('input[name="accepted"]')!.removeAttribute("required");
   el.querySelectorAll(".kh-check__text a").forEach((a) => a.setAttribute("rel", "noopener noreferrer"));
   el.querySelectorAll(".mk-agree .mk-nowrap").forEach((n) => n.replaceWith(...Array.from(n.childNodes)));
-  return el;
+  return phoneFirstMockup(el); // D077, D081: the form asks the number and the tick
 }
 
 describe("StoreDetails", () => {
@@ -90,7 +91,7 @@ describe("StoreDetails", () => {
     const order = Array.from(container.querySelectorAll("h1, h2")).map((h) => h.textContent);
     expect(order).toEqual(["Pre-order Khelu.", "Your details", "What you are agreeing to", "Questions before you pay"]);
     const card = screen.getByRole("region", { name: "What you are agreeing to" });
-    expect(screen.getByRole("button", { name: "Pay ₹499 and reserve" }).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pay ₹499" }).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   // D070 / C1 (K-176): the store page asks for the questions first and hands in its pay bar; an event page asks for neither.
@@ -128,7 +129,7 @@ describe("StoreDetails", () => {
     render(composed());
     const details = screen.getByRole("region", { name: "Your details" });
     expect(details).toHaveAttribute("id", "details");
-    expect(within(details).getByRole("button", { name: "Pay ₹499 and reserve" })).toBeInTheDocument();
+    expect(within(details).getByRole("button", { name: "Pay ₹499" })).toBeInTheDocument();
   });
 
   it("prints nothing for the in-app note outside the in-app browsers (its gate reads the user agent; on since D056 item 3)", () => {

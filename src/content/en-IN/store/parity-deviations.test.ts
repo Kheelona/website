@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { HOSTS } from "@/config/env";
-import { CLAIM_FIXES, PARITY_ELSEWHERE, SELLING_CLOSES, TEXT_DEVIATIONS, VISUAL_HIDDEN, hiddenCss, parityElsewhere } from "../../../../test/e2e/support/deviations";
+import { CLAIM_FIXES, K272_STORE, PARITY_ELSEWHERE, SELLING_CLOSES, TEXT_DEVIATIONS, VISUAL_HIDDEN, hiddenCss, parityElsewhere } from "../../../../test/e2e/support/deviations";
 import { htmlToText } from "../../../../test/e2e/support/mockup-text";
 import { sentences } from "../../../../test/e2e/support/parity";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
@@ -150,15 +150,26 @@ describe("store parity deviations: the text pass (D073, V1)", () => {
   });
 });
 
-describe("store parity deviations: a route proved elsewhere (V5)", () => {
-  it("only /thanks skips its route parity runs, and the spec that proves its paid state exists and compares that mockup", () => {
-    expect(Object.keys(PARITY_ELSEWHERE)).toEqual(["store-confirmation"]);
-    const rule = PARITY_ELSEWHERE["store-confirmation"];
-    const spec = /^(test\/e2e\/[\w-]+\.spec\.ts) /.exec(rule.provedBy)?.[1];
-    expect(spec).toBe("test/e2e/thanks-paid.spec.ts");
-    expect(readRepoFile(spec!)).toMatch(/const SLUG = "store-confirmation";/);
-    expect(rule.approvedBy).toMatch(/V5/);
-    expect(parityElsewhere("store-confirmation", "text-parity")).toMatch(/^text-parity: store-confirmation is proved by test\/e2e\/thanks-paid\.spec\.ts/);
-    expect(parityElsewhere("store", "text-parity")).toBeUndefined();
+describe("store parity deviations: a route proved elsewhere (V5, V74)", () => {
+  it("the store and /thanks skip their route parity runs for the redesign (K-272, D081), and the suites that prove them exist", () => {
+    expect(Object.keys(PARITY_ELSEWHERE)).toEqual(["store", "store-confirmation"]);
+    for (const slug of ["store", "store-confirmation"]) {
+      const rule = PARITY_ELSEWHERE[slug];
+      expect(rule.approvedBy).toMatch(/V74/);
+      for (const file of rule.provedBy.match(/(?:src|test)\/[\w./-]+\.test\.tsx?/g) ?? []) expect(readRepoFile(file).length, file).toBeGreaterThan(0);
+      expect(rule.provedBy.match(/(?:src|test)\/[\w./-]+\.test\.tsx?/g)?.length).toBeGreaterThanOrEqual(2);
+      expect(parityElsewhere(slug, "text-parity")).toMatch(new RegExp(`^text-parity: ${slug} is proved by `));
+    }
+    expect(PARITY_ELSEWHERE["store-confirmation"].approvedBy).toMatch(/V5/);
+    expect(parityElsewhere("e2e-nothing-else", "text-parity")).toBeUndefined();
+  });
+
+  it("the paid-state spec is retired for the redesign and says why; the V74 row names what the tests set aside", () => {
+    expect(readRepoFile("test/e2e/thanks-paid.spec.ts")).toMatch(/test\.skip\(true, "retired for the K-272 redesign \(deviations V74\)/);
+    const row = /^\| V74 \|.*$/m.exec(readRepoFile("wiki/qa/deviations.md"))?.[0] ?? "";
+    expect(row).toContain("Save and finish");
+    expect(row).toContain("K272_STORE");
+    expect(K272_STORE.thanksFold3.save).toEqual({ mockup: "Save my address", build: "Save and finish" });
   });
 });
+

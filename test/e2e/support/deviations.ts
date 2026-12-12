@@ -1427,11 +1427,22 @@ export type ParityElsewhere = {
 };
 
 export const PARITY_ELSEWHERE: Readonly<Record<string, ParityElsewhere>> = {
+  /* The redesigned store (K-272, D081, deviations V74): the page was redesigned on purpose, so its pixel comparison with the
+     Gate A mockup is retired for the build run (the mockup's own calibration run still passes). What it proved is proved in
+     vitest, on the page the route renders: the structure, every word, and every money string against the mockup's. */
+  store: {
+    reason:
+      "K-272 redesigned the store page on purpose (the PR #81 demo's look and the 11 December flow), so its pixels no longer follow mockup/store.html; its structure, words and money strings are held by the vitest suites named here",
+    provedBy:
+      "src/app/store/page.test.tsx, src/components/sections/store/StoreProduct/StoreProduct.test.tsx, src/content/en-IN/store/store-page.test.ts and test/k272-phone-step.test.tsx (the store page and its words, amounts and refund promise, the form against the mockup's)",
+    approvedBy: "deviations.md V74 (founder, 2026-12-11; D081, K-272)",
+  },
   "store-confirmation": {
     reason:
-      "the route opens /thanks with no order, which shows the link-needed state; the mockup is the paid state, which needs a real order (never placed; checkout logic frozen, ADR-013)",
-    provedBy: "test/e2e/thanks-paid.spec.ts (the paid-state story in the store chrome against store-confirmation.html at 360, 390 and 1440; task 4.8 item 3)",
-    approvedBy: "deviations.md V5 (main session, 2026-10-14; the route's parity runs ruled skipped at the wave 5 part C merge)",
+      "the route opens /thanks with no order, which shows the link-needed state, and the paid state is now the redesigned one (K-272, D081): the story and the page no longer follow the mockup's pixels; the words and the order card are still compared with the mockup's in vitest, with only V74's items set aside",
+    provedBy:
+      "src/content/en-IN/store/confirmation.test.tsx (the redesigned column put back into the mockup's layout and compared with it, word for word) and test/k272-details-step.test.tsx (the details and done states); test/e2e/thanks-paid.spec.ts is retired for the redesign",
+    approvedBy: "deviations.md V5 (main session, 2026-10-14) and V74 (founder, 2026-12-11; D081, K-272)",
   },
 };
 
@@ -1841,6 +1852,33 @@ export const STORE_WORDS = {
   },
   filmsTitle: { mockup: "See Kheelu ask, in real homes.", build: "See Khelu ask.", markup: 'See Khelu <span class="kh-hand">ask.</span>' },
   filmsLead: { mockup: "Real children in real homes. Press play on any of them.", build: "Real children, real families. Press play on any of them." },
+} as const;
+
+/** The store redesign (K-272, D081; wiki/qa/deviations.md V74): the PR #81 demo's look and the 11 December flow built into
+ *  the store, so the store page and /thanks differ from mockup/store.html and mockup/pages/store-confirmation.html in their
+ *  structure (the product card, the step bar, the films before the questions, the kheelona.com footer; the /thanks banner, the
+ *  one lead under the details step's heading, the done state). Every comparison of a money string stays exactly as it was:
+ *  the amounts, the balance, the refund promise, the delivery line and the agreement card are compared with the mockup's
+ *  words unchanged; only the items below are set aside, each by its own name and never by a pattern. */
+export const K272_STORE = {
+  decision: "D081",
+  /** Fold 3 of /thanks: the details step. The mockup asks the address alone, in a form that ends with a muted reassurance
+   *  line and a button "Save my address". The build's form also asks the email, the name and the child's age, opens with ONE
+   *  lead under the heading (the reassurance, so the mockup's trailing one goes), and its button reads "Save and finish" (the
+   *  founder's word, sign-off row 62). */
+  thanksFold3: {
+    save: { mockup: "Save my address", build: "Save and finish" },
+    reassuranceMovedUp: true,
+    /** The reassurance's words (the founder's round 3 of 12 December 2026, the demo's, with the WhatsApp promise replaced by our
+     *  call-back line): the mockup's trailing line, and the build's lead with an email on the order. With none, the lead names
+     *  the number we call (confirmation, addressForm.reassuranceNoEmail). */
+    reassurance: {
+      mockup: "Your order is already safe. This can wait if you are in the middle of something, and the link in your email brings you straight back here.",
+      build: "Your order is already safe. This can wait if you’re in the middle of something: the link in your email brings you straight back here.",
+    },
+    /** The details step's heading is the page's h1 once the order is paid, "Where should we send it?", the demo's. */
+    heading: { mockup: "Where should it go?", build: "Where should we send it?" },
+  },
 } as const;
 
 /** Fold 3 of the guide and the FAQ's fifth item, by what both pages share (the build's CTA block by its place after the

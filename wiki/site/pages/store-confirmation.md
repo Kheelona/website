@@ -1,7 +1,7 @@
 ---
 title: "Store confirmation (store.kheelona.com/thanks): page copy for the Gate A mockup"
 type: page-copy
-updated: 2026-10-14
+updated: 2026-12-12
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../qa/cmo-review-built-c-2026-10-14.md (m4, m5), task 7.1c (see "Changes after approval (task 7.1c)")
@@ -347,3 +347,43 @@ placeholder or keyword placement changed.
 | Other states, "We cannot open that order right now." | After the unchanged body: a secondary button "Message us on WhatsApp", then "Or [call +91 91875 46483] with your order number and a person will find it." It replaces the muted line "Message us on WhatsApp with your order number and a person will find it." | m4: a parent who has paid and cannot see their order got only a small muted WhatsApp link and no call option, while the link-needed state offers "WhatsApp or call" ([D032](../../decisions/D032-grievance-block-and-call-line.md)). Words from approved lines only: the store's not-switched-on button, the D032 help line's "call +91 91875 46483", and this state's live tail |
 | At a glance (title rows, orange buttons); Other states (tab title note); Keyword placements | The title is per state: "Your Kheelu is reserved · Kheelona" (34) for the paid state only; "Your Kheelu pre-order · Kheelona" (32) for the confirming, link-needed and cannot-open states | m5: the tab said "reserved" on "We need your link again." and "We cannot open that order right now." too, so a parent whose payment failed could read "reserved". The confirming state is included because its payment is not yet confirmed (question 2) |
 | Front matter, Sources, Questions, Notes for the builder | The review, D046 and the code read added; source rows for both changes; question 2; a builder note | So every new line has its source |
+
+## Changes after approval (K-272, D081, 2026-12-12): the details step and the done state, pending the founder's word-for-word sign-off
+
+[D081](../../decisions/D081-store-redesign-details-after-paying.md), deviations V74. One white card under the step bar (Phone, Pay, Delivery at
+3; at 2 while the payment is being confirmed). A paid order that lacks details: the green banner (the live head words, then "Order number
+{ref} · +91 98765 43210"), the heading "Where should it go?" with ONE lead under it (while the order has no email: "Your order is already
+safe. If you can’t finish this now, we’ll call you on {phone} to take these details."; with one: the live reassurance), then Email (shown
+read-only, "To change this email, message us on WhatsApp.", once the order has one), Your name, Your child’s age ("Khelu is for children
+aged 3+. Just the number is fine, like 4."), the address, and the button "Save and finish". The order card sits under the card. A paid order
+with all four details and its address: "All set, {first name}.", "Your Khelu is reserved. Your confirmation is on its way to {email}.",
+the order card with "Your delivery address" as its last row, and the live saved card ("That is everything we need…", "Change it here
+instead"). A successful "Save and finish" shows the saved card at once and asks the router to re-read the page (`router.refresh()`, once), so
+the step bar, the banner and the done screen follow without a reload; if the re-read never lands the saved card stays. With no email yet the banner's lede stops after its first sentence. No kheelona.com footer here. New strings (the founder's
+list): the no-email reassurance, the read-only email line, the age hint, "Save and finish", "All set, {first name}.".
+
+### Round 3 (K-272, D081, the founder, 12 December 2026)
+
+While the details are asked: the step bar at 3, the green banner "₹499 paid. Your Khelu is reserved." with "Order KH-… · +91 98765 43210"
+under it, the heading "Where should we send it?" (the page's h1) and the one lead (no email: "Your order is already safe. This can wait
+if you’re in the middle of something: we’ll call you on +91 98765 43210 to take these details."; with an email: "… the link in your
+email brings you straight back here."). The fields are the demo's: Your name, Email (read-only with "To change this email, message us on
+WhatsApp." once the order has one), Your child’s age as six buttons (3 4 5 6 7 7+) with "Khelu is for children aged 3+." under them
+and "Please choose your child’s age." when none is chosen, then the address, with PIN code, city and state in one row from 560 px, and
+the button "Save and finish →". The done screen: "All set, {first name}.", "Khelu is reserved for you. Your confirmation is on its way
+to {email}.", the rows Order, Paid today (refundable until dispatch), Before delivery (by a payment link on WhatsApp and by email, or
+"Nothing. You have paid in full"), Delivering to, When, and the buttons "Change details" and "Back to kheelona.com →".
+
+**Removed on 12 December 2026 (the founder, K-272 / D081): the "Need anything?" block** (fold 5: the heading, the WhatsApp and email line, the
+"Changed your mind? Until we dispatch your Khelu…" paragraph and the "Refunds and returns →" link). It is gone from every /thanks state (details,
+done, confirming); the component (`HelpBlock`) and `confirmation.help` are deleted. Kept: "What happens next", the header's help link, the WhatsApp
+bubble, the payments line and legal block, the /refund page and the confirmation email. The mockup still draws the fold; the comparison sets it aside by
+name (`confirmation.test.tsx`, `approvedMain`), and `test/k272-thanks-no-help-block.test.tsx` holds that no state shows it.
+
+### Round 4 (K-272, D081, the founder on a phone, 12 December 2026)
+
+Below 900 px everything around and under the pre-order card is at the store card's scale: 15 px body; "What happens next" with a heading of at most 20 px,
+28 px numbered circles beside 15 px semibold titles and 13 px text (one screen); a compact "Your order" (14 px label and value rows, thin separators); the
+link-needed and cannot-open heads at most 20 px. The page carries the kheelona.com footer without its Pre-order button and price lines (logo, wave, the three
+columns, the word), then the payments line, in every state. The store legal block is not shown here (see store.md round 4; D032's placement is superseded on
+`/` and /thanks).

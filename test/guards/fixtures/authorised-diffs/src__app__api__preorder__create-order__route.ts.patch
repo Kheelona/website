@@ -21,10 +21,22 @@ from supabase/migrations/0005_ph_session_id.sql, applied by hand BEFORE this dep
 ahead of the migration would answer every pre-order with a 500. The amount, the tier, the validation, the order of operations,
 the rate limit, the Razorpay call and every response are unchanged.
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): an order starts from the WhatsApp number alone (validatePhoneStart). `parent_name`, `email` and `child_age` are stored as empty strings (the columns stay `not null`: no migration), the terms are recorded with their time as the tick's were, and Razorpay is prefilled with the number only so its window asks the email. A body that still carries the full form (a page from before the switch) is checked by validateContact and stored whole, exactly as before. The tier, the server-side amount, the row-first order of operations, the attribution columns and every response field are unchanged.
+
+D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat; wiki/decisions/D081-store-redesign-details-after-paying.md): the store asks the number AND the
+tick before paying (the founder kept the live tick box and its live words). The phone-only branch above already builds `contact` with `accepted: body.accepted === true`
+and runs `validatePhoneStart(contact)`; that function now also checks the tick (exactly `true`, as `validateContact` does), so an order from the number alone is refused with
+the live line "Please tick the box to accept the pre-order terms." unless the tick came with it, and `wa_consent` and `terms_accepted_at` are recorded as they always were. In
+this file only two comments change (D077's note and the prefill note: Razorpay's window is set not to ask the email, so the email is asked on /thanks); no logic line moves.
+The full four-field body of a page that predates the switch is still checked by `validateContact` and stored whole. Proof: test/store-phone-first.routes.test.ts.
+
+D081 (K-272, round 3 of 12 December 2026): acceptance by paying, no tick. The phone-only body carries no `accepted`; validatePhoneStart checks the phone alone. The two recorded fields are unchanged in value and now documented: terms_accepted_at is the time the parent pressed Pay under 'By paying you accept…' (this request), wa_consent is true because the number was given in the Indian WhatsApp number field, whose hint says it is for messages about the order. The legacy full-form body keeps requiring accepted === true (validateContact). Comments only apart from that: no migration, no column renamed, no change to the amount, the tier, the order of operations, the rate limit, the Razorpay call or any response.
+
 diff --git a/src/app/api/preorder/create-order/route.ts b/src/app/api/preorder/create-order/route.ts
+index 14d3836..9e118b8 100644
 --- a/src/app/api/preorder/create-order/route.ts
 +++ b/src/app/api/preorder/create-order/route.ts
-@@ -8,6 +8,8 @@ import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "@/lib/store/signing";
+@@ -8,8 +8,11 @@ import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "@/lib/store/signing";
  import { rateLimit, clientKey } from "@/lib/store/rate-limit";
  import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
  import { readFbAttrib } from "@/lib/store/meta-capi";
@@ -32,8 +44,63 @@ diff --git a/src/app/api/preorder/create-order/route.ts b/src/app/api/preorder/c
 +import { readPhSessionId } from "@/lib/tracking/ph-session-id";
  import {
    validateContact,
++  validatePhoneStart,
    normalisePhone,
-@@ -110,13 +112,20 @@ export async function POST(request: Request) {
+   hasErrors,
+   CHILD_AGE_MAX,
+@@ -24,7 +27,7 @@ import {
+  *
+  *  Order of operations, which matters more than it looks:
+  *    1. resolve the tier (server-side price, cap and expiry checked)
+- *    2. validate the parent's details
++ *    2. validate the parent's details (since D077 only the phone: the store asks nothing else before paying)
+  *    3. insert OUR row first, status 'created'
+  *    4. then create the gateway order and attach its id
+  *
+@@ -69,7 +72,17 @@ export async function POST(request: Request) {
+     childAge: str(body.childAge, CHILD_AGE_MAX),
+     accepted: body.accepted === true,
+   };
+-  const errors = validateContact(contact);
++  /* PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December). The store asks only the WhatsApp number before the
++     payment, and there is NO tick: the parent accepts the pre-order terms and the refund policy by paying, under the line
++     beside the button ("By paying you accept…"). So the phone-only body carries no `accepted` and validatePhoneStart checks
++     the phone alone; acceptance is recorded below, at the time of this request, which is the time the parent pressed Pay.
++     Razorpay's window is set not to ask the email, so the email, the name and the child's age are asked after paying, with
++     the address, on /thanks (if a payment ever does carry an email, markPaid reads it back and writes it only to an empty
++     email). The three columns are `not null`, so they start empty, not null: no migration. A page from before the switch
++     still sends the full form (and its tick): that body is checked exactly as it always was, `accepted === true` included
++     (validateContact), and stored whole, so a deploy mid-checkout loses nothing. */
++  const full = Boolean(contact.parentName || contact.email || contact.childAge);
++  const errors = full ? validateContact(contact) : validatePhoneStart(contact);
+   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
+ 
+   const client = db(env);
+@@ -86,15 +99,17 @@ export async function POST(request: Request) {
+          to filter (§8.26). Token and event orders keep the due→link_sent→paid
+          lifecycle. */
+       balance_status: tierResult.tier.id === FULL_TIER ? "none" : "due",
+-      parent_name: contact.parentName,
++      parent_name: full ? contact.parentName : "",
+       // stored normalised: one shape in the table means one shape in a WhatsApp
+       // export, and a support search that actually finds people
+       phone: normalisePhone(contact.phone)!,
+-      email: contact.email,
+-      child_age: contact.childAge,
+-      /* The single tick covers the terms, the refund policy and order updates on
+-         WhatsApp. Recording it as a fact WITH A TIME is the difference between
+-         "they agreed" and "they agreed, on this date, to this version". */
++      email: full ? contact.email : "",
++      child_age: full ? contact.childAge : "",
++      /* Acceptance, as a fact WITH A TIME (the difference between "they agreed" and "they agreed, on this date, to this
++         version"). Phone-only order (D081): `terms_accepted_at` is the time the parent pressed Pay under "By paying you
++         accept…" (this request), and `wa_consent` is true because the number was given in the Indian WhatsApp number field,
++         whose hint says it is for messages about the order. A legacy full-form order recorded the same two fields from its
++         tick (validateContact refused the request without it). No migration and no column renamed. */
+       wa_consent: true,
+       terms_accepted_at: new Date().toISOString(),
+       /* The campaign REMEMBERED AT LANDING wins over whatever the store URL
+@@ -110,13 +125,20 @@ export async function POST(request: Request) {
           Razorpay webhook that later reports the purchase server-side is called
           by Razorpay, so it has none of this. Read entirely from the request the
           browser already sent, so the client gained no new say in it. */
@@ -55,3 +122,19 @@ diff --git a/src/app/api/preorder/create-order/route.ts b/src/app/api/preorder/c
      })
      .select("id, order_ref")
      .single();
+@@ -156,11 +178,10 @@ export async function POST(request: Request) {
+         orderRef,
+         Date.now() + ADDRESS_TOKEN_TTL_MS,
+       ),
+-      prefill: {
+-        name: contact.parentName,
+-        email: contact.email,
+-        contact: normalisePhone(contact.phone),
+-      },
++      /* Phone first (D077, D081): only the number. */
++      prefill: full
++        ? { name: contact.parentName, email: contact.email, contact: normalisePhone(contact.phone) }
++        : { contact: normalisePhone(contact.phone) },
+     });
+   } catch (error) {
+     /* The row stays 'created'. That is not a wasted write: it is a parent who

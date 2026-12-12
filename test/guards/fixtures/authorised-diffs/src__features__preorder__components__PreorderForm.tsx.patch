@@ -126,8 +126,22 @@ D079 (K-242, the reason on `preorder_form_rejected`; proposed, pending the found
     `{ tier, fields, email_reason }`; no `email_reason` when the email is fine; never the typed value; Meta receives nothing), a new
     file because the frozen checkout tests take literal-only patches.
 
+D077 + D081 (K-272, the founder's 11 December 2026 flow; wiki/decisions/D077-phone-first-checkout.md, wiki/decisions/D081-store-redesign-details-after-paying.md): the form asks the WhatsApp
+  number and the live tick, nothing else. Diffed against the same tree as the blocks above (25ccba5), so the changes show beside D078's and D079's. Checkout code, signed off one by one.
+  - Removed: the name, email and child's age fields; `validateContact`, `normaliseEmail`, `emailRefusal` and `CHILD_AGE_MAX` from the `../lib/validate` import; the prefill of name and email
+    in `onContinue` (it is `{ contact }` now). Added: `validatePhoneStart` and `PhoneStartInput`. The tick (`<Checkbox consent name="accepted" ...>`, its live words and its two links) STAYS, and
+    `accepted` stays in the object that is validated and posted; `validatePhoneStart` refuses it unticked with the live line. Create-order still takes the full four-field body of an older page.
+  - `preorder_form_rejected` through `track()` is one line, `{ tier, fields: Object.keys(found).join(",") }`: D079's `email_reason` moved to AddressForm, because the form that can refuse an email
+    is now the details step on /thanks (a phone-only form has no email field, so it can never send one).
+  - The saved draft (D070 / B3) holds the number alone: the form has one draftable field; `DRAFT_FIELDS` and `form-draft.ts` are unchanged and the name and email slots stay empty.
+  - The submit labels, the failure lines (including "Your details are still here when you want to finish."), the price sentence and every other handler are as they were.
+  - The logic signature (checkout-signatures/...PreorderForm.tsx.json) changes in the import line, the `PhoneStartInput` types, the `contact` object, the validate call, the `track` line and the `onContinue`
+    prefill; its `jsx` loses the three field blocks and keeps the tick. The JSX contract record `PreorderForm.json` is re-seeded: the old record minus the three removed fields equals the new one (proof in
+    output/2026-W47/engineering/K272-dev-log.md).
+  - Proof: src/features/preorder/components/PreorderForm.test.tsx (reworked, D077/D081), test/k272-phone-step.test.tsx, test/checkout-events.test.tsx, test/store-phone-first.*.test.ts.
+
 diff --git a/src/features/preorder/components/PreorderForm.tsx b/src/features/preorder/components/PreorderForm.tsx
-index 987fcc37..356b598b 100644
+index 987fcc3..a761c1d 100644
 --- a/src/features/preorder/components/PreorderForm.tsx
 +++ b/src/features/preorder/components/PreorderForm.tsx
 @@ -1,6 +1,6 @@
@@ -138,17 +152,20 @@ index 987fcc37..356b598b 100644
  import Link from "next/link";
  import { clsx } from "clsx";
  import { Alert } from "@/components/ui/Alert/Alert";
-@@ -13,6 +13,9 @@ import { MARKETING_ORIGIN } from "@/config/env";
+@@ -12,18 +12,34 @@ import { BALANCE_PRICE } from "@/config/site";
+ import { MARKETING_ORIGIN } from "@/config/env";
  import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
  import {
-   validateContact,
-+  emailRefusal,
-+  normaliseEmail,
+-  validateContact,
++  validatePhoneStart,
 +  normalisePhone,
    hasErrors,
-   CHILD_AGE_MAX,
-   type ContactInput,
-@@ -22,6 +25,17 @@ import { startCheckout } from "../lib/checkout";
+-  CHILD_AGE_MAX,
+-  type ContactInput,
++  type PhoneStartInput,
+   type FieldErrors,
+ } from "../lib/validate";
+ import { startCheckout } from "../lib/checkout";
  import { preorderAnalytics } from "../lib/analytics";
  import { phDistinctId } from "@/lib/posthog";
  import { CAMPAIGN_KEYS } from "@/lib/campaign";
@@ -165,8 +182,15 @@ index 987fcc37..356b598b 100644
 +import { payReturnUrl, prefersRedirectCheckout } from "./redirect-checkout";
  
  /** The pre-order form (§8.25-s).
++ *
++ *  PHONE FIRST SINCE D077 (founder, 2026-12-02), AS DECIDED ON 11 DECEMBER (D081): one field, the WhatsApp number, the
++ *  tick (terms, refunds, order updates on WhatsApp: its live words and its live refusal) and the pay button. Razorpay's
++ *  window asks the phone and the payment, never the email; the email, the name and the child's age are asked after
++ *  paying, with the address (AddressForm, on /thanks). The rest of this note is the history.
   *
-@@ -49,7 +63,9 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
+  *  Four fields and one tick, which is the whole of it. The founder's call, and
+  *  the right one: every extra field costs completions, and the two things we
+@@ -49,7 +65,9 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
   *  the store page hands in the rest (`beside`: the trust row, the payment window
   *  line, a person to reach), which a client island cannot draw itself. Every
   *  handler, field attribute and request below is the tag's
@@ -177,12 +201,18 @@ index 987fcc37..356b598b 100644
  export function PreorderForm({
    tier,
    signature,
-@@ -85,6 +101,20 @@ export function PreorderForm({
+@@ -81,10 +99,25 @@ export function PreorderForm({
+    *  the store's trust row, payment window line and help line (PayBeside). */
+   beside?: ReactNode;
+ }) {
+-  const [errors, setErrors] = useState<FieldErrors<ContactInput>>({});
++  const [errors, setErrors] = useState<FieldErrors<PhoneStartInput>>({});
    const [state, setState] = useState<"idle" | "working" | "paying">("idle");
    const [failure, setFailure] = useState<string | null>(null);
  
-+  /* The name, phone and email stay in THIS tab (sessionStorage, 30 minutes, never the child's age) so a parent who
-+     leaves to pay in a UPI app finds them still filled in (D070 / B3; ./form-draft.ts). */
++  /* The phone stays in THIS tab (sessionStorage, 30 minutes) so a parent who leaves to pay in a UPI app finds it still
++     filled in (D070 / B3; ./form-draft.ts). It is the only draftable field the form has now (D081), and the name and
++     email slots of the draft stay empty. */
 +  const draftRef = useFormDraft();
 +
 +  /* A payment this tab started and left (an in-app browser, a UPI app) is asked after once, on arrival: paid goes to the
@@ -198,24 +228,33 @@ index 987fcc37..356b598b 100644
    /* Fired once per mount, on the first change to any field (§8.40). A ref
       rather than state on purpose: this must not re-render the form a parent is
       typing into, and it must survive StrictMode's double-invoke in development
-@@ -108,7 +138,7 @@ export function PreorderForm({
-     const contact: ContactInput = {
-       parentName: String(form.get("parentName") ?? ""),
+@@ -105,15 +138,12 @@ export function PreorderForm({
+     setFailure(null);
+ 
+     const form = new FormData(event.currentTarget);
+-    const contact: ContactInput = {
+-      parentName: String(form.get("parentName") ?? ""),
++    const contact: PhoneStartInput = {
        phone: String(form.get("phone") ?? ""),
 -      email: String(form.get("email") ?? ""),
-+      email: normaliseEmail(String(form.get("email") ?? "")),
-       childAge: String(form.get("childAge") ?? ""),
+-      childAge: String(form.get("childAge") ?? ""),
        accepted: form.get("accepted") === "on",
      };
+ 
+-    const found = validateContact(contact);
++    const found = validatePhoneStart(contact);
+     setErrors(found);
+     if (hasErrors(found)) {
+       /* Move the reader to the first problem. Without this, an error above the
 @@ -123,6 +153,11 @@ export function PreorderForm({
          behavior: "smooth",
          block: "center",
        });
 +      /* Which fields sent the parent back, by name only and never what was
 +         typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
-+         task 6.2; architecture §8.2). When the email is among them, one of four
-+         fixed codes says why (D079), never the address; undefined is dropped. */
-+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: emailRefusal(contact.email) ?? undefined });
++         task 6.2; architecture §8.2). There is no email field before paying any more (D081), so no
++         email_reason here: it is sent where an email can be refused, by AddressForm on /thanks (D079). */
++      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
        return;
      }
  
@@ -251,7 +290,7 @@ index 987fcc37..356b598b 100644
          onPaid: (paid) => {
 +          sheet.close();
            preorderAnalytics.purchase(data.orderRef!, data.amountPaise!, tier);
-+          /* Paid: the saved name, phone and email have done their job (D070 / B3), and so has the saved payment (B2). */
++          /* Paid: the saved phone has done its job (D070 / B3), and so has the saved payment (B2). */
 +          clearFormDraft();
 +          clearPending();
            /* Confirm in the background and move on. The parent should not wait on
@@ -284,12 +323,12 @@ index 987fcc37..356b598b 100644
        setState("idle");
        setFailure(
          "We could not reach our payment provider. Nothing was charged. Please try again in a moment.",
-@@ -206,10 +263,63 @@ export function PreorderForm({
+@@ -206,19 +263,60 @@ export function PreorderForm({
      }
    }
  
-+  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The name,
-+     phone and email come from the form's own fields (B3 put them back), and the events are those of a normal open, bar
++  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The phone
++     comes from the form's own field (B3 puts it back), and the events are those of a normal open, bar
 +     the start of a checkout, which already happened. The notice is only hidden while the window is up (the form is
 +     busy), so a window that will not open, or one that is closed again, leaves the parent with the same choice: the
 +     order is still open. It goes when the payment is made or the parent starts again. */
@@ -308,11 +347,8 @@ index 987fcc37..356b598b 100644
 +        razorpayOrderId: resume.rzpOrderId,
 +        amountPaise: resume.amountPaise,
 +        orderRef: resume.orderRef,
-+        prefill: {
-+          name: String(typed.get("parentName") ?? "").trim() || undefined,
-+          email: normaliseEmail(String(typed.get("email") ?? "")) || undefined,
-+          contact: normalisePhone(String(typed.get("phone") ?? "")),
-+        },
++        /* Phone first (D077, D081): only the number. Razorpay's window is set not to ask the email; it is asked on /thanks. */
++        prefill: { contact: normalisePhone(String(typed.get("phone") ?? "")) },
 +        tier,
 +        callbackUrl: prefersRedirectCheckout(navigator.userAgent) ? payReturnUrl(window.location.origin) : undefined,
 +        onDismiss: () => {
@@ -345,11 +381,48 @@ index 987fcc37..356b598b 100644
  
    return (
 -    <form onSubmit={onSubmit} onChange={onFirstChange} noValidate className="ks-form">
+-      <Field
+-        label={copy.labels.parentName}
+-        name="parentName"
+-        type="text"
+-        required
+-        autoComplete="name"
+-        maxLength={80}
+-        error={errors.parentName}
+-      />
 +    <form ref={draftRef} onSubmit={onSubmit} onChange={onFirstChange} noValidate className="ks-form">
+       {/* The +91 is decoration (the tel-in variant): the value is what the parent
+           types, and the shared validator still accepts +91, 0 and spaces. */}
        <Field
-         label={copy.labels.parentName}
-         name="parentName"
-@@ -281,6 +391,8 @@ export function PreorderForm({
+@@ -232,27 +330,6 @@ export function PreorderForm({
+         hint={copy.hints.phone[mode]}
+         error={errors.phone}
+       />
+-      <Field
+-        label={copy.labels.email}
+-        name="email"
+-        type="email"
+-        inputMode="email"
+-        required
+-        autoComplete="email"
+-        hint={copy.hints.email}
+-        error={errors.email}
+-      />
+-      {/* A blank, not a picker, since 2026-08-23 (founder call). */}
+-      <Field
+-        label={copy.labels.childAge}
+-        name="childAge"
+-        type="text"
+-        required
+-        maxLength={CHILD_AGE_MAX}
+-        hint={copy.hints.childAge}
+-        error={errors.childAge}
+-      />
+-
+       <Checkbox
+         consent
+         name="accepted"
+@@ -281,6 +358,8 @@ export function PreorderForm({
          </Alert>
        ) : null}
  
@@ -358,3 +431,12 @@ index 987fcc37..356b598b 100644
        <button
          type="submit"
          disabled={busy}
+@@ -331,7 +410,7 @@ type CreateOrderResponse = {
+   addressToken?: string;
+   prefill?: { name?: string; email?: string; contact?: string | null };
+   message?: string;
+-  errors?: FieldErrors<ContactInput>;
++  errors?: FieldErrors<PhoneStartInput>;
+ };
+ 
+ /** The campaign carried by the store URL, which on most real journeys is

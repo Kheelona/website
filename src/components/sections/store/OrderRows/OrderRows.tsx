@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card/Card";
 import { DefinitionList } from "@/components/ui/DefinitionList/DefinitionList";
 import { RichText } from "@/components/ui/RichText/RichText";
@@ -20,6 +21,8 @@ export interface OrderRowsProps {
   createdAt: string | null | undefined;
   /** The h2's id, which names the card. */
   id?: string;
+  /** Rows after the delivery row (K-272, D081: the done state's "Your delivery address"). */
+  extraRows?: readonly { term: ReactNode; value: ReactNode }[];
 }
 
 /**
@@ -29,7 +32,7 @@ export interface OrderRowsProps {
  * The delivery row is chosen by the order's date (lib/offer/delivery-line.ts; N9, F12). Values print as plain text.
  * Server component.
  */
-export function OrderRows({ copy, orderRef, paid, balance, price, createdAt, id = "order-title" }: OrderRowsProps) {
+export function OrderRows({ copy, orderRef, paid, balance, price, createdAt, id = "order-title", extraRows = [] }: OrderRowsProps) {
   const delivery = deliveryLine(createdAt, copy.delivery);
   return (
     <Card as="section" className="ks-order" labelledBy={id} title={<RichText text={copy.heading} />} titleAs="h2" titleId={id}>
@@ -40,6 +43,7 @@ export function OrderRows({ copy, orderRef, paid, balance, price, createdAt, id 
           { term: copy.paid, value: paid },
           { term: copy.due.term, value: balance === null ? copy.due.nothing : fillSlots(copy.due.balance, { balance, price }) },
           { term: delivery.term, value: delivery.value },
+          ...extraRows,
         ]}
       />
     </Card>

@@ -60,8 +60,23 @@ D079 (K-242; proposed, pending the founder's one-by-one sign-off before merge; t
   never the typed value or any part of it; Meta receives nothing), a new file because the frozen validate.test.ts takes literal-only
   patches and is untouched.
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): adds `validatePhoneStart` (the number only) and `validateDetails` (name and age, the email when needed) beside the existing functions, which are unchanged.
+
+D081 (K-272, the founder's 11 December 2026 flow, his build answers in chat; wiki/decisions/D081-store-redesign-details-after-paying.md): the store asks the
+  WhatsApp number AND the tick before paying, and the email, the name, the child's age and the address after, on /thanks. D077's two functions change, and
+  nothing else in the file does:
+    validatePhoneStart  now takes { phone, accepted } (PhoneStartInput = Pick<ContactInput, "phone" | "accepted">): the phone exactly as before (the same
+            `normalisePhone`, the same message) and the tick with the LIVE refusal "Please tick the box to accept the pre-order terms." (validateContact's own
+            line, word for word). The phone key comes first, so the refused fields read "phone,accepted" in that order.
+    validateDetails     its email branch is `emailRefusal` + D078's four EMAIL_MESSAGES, replacing D077's single generic line, so the K-240 reasons and the K-242 codes
+            carry over to the details step (the email is typed there now). It checks when the order needs an email, or when one was typed (as D077 did).
+  normaliseEmail, emailRefusal, looksLikeEmail, validateContact, validateAddress, hasErrors and the types are unchanged. Proof: test/store-phone-first.lib.test.ts,
+  test/form-rejected-reason-k242.test.tsx (the pure halves for validateDetails), test/k272-phone-step.test.tsx, test/k272-details-step.test.tsx.
+
+D081 (K-272, round 3 of 12 December 2026; wiki/decisions/D081-store-redesign-details-after-paying.md): the founder reversed two answers of the 11 December flow. (1) There is NO tick box: PhoneStartInput is the phone alone and validatePhoneStart refuses only a bad phone (the live message, unchanged); acceptance is by paying, recorded by create-order at the time of the request. validateContact, the legacy full-form check, still requires accepted === true. (2) The child's age on /thanks is one of six buttons: the new exports CHILD_AGES (3, 4, 5, 6, 7, 7+), ChildAge and CHILD_AGE_REFUSAL ("Please choose your child’s age.", the demo's line) and validateDetails refuses any other value; validateContact keeps its free-text age rule. Nothing else in the file changes.
+
 diff --git a/src/features/preorder/lib/validate.ts b/src/features/preorder/lib/validate.ts
-index a032bbc..9f7b877 100644
+index a032bbc..45bb042 100644
 --- a/src/features/preorder/lib/validate.ts
 +++ b/src/features/preorder/lib/validate.ts
 @@ -1,3 +1,4 @@
@@ -129,7 +144,49 @@ index a032bbc..9f7b877 100644
  
    /* Free text since 2026-08-23 (founder call). This was a six-option dropdown,
       and a dropdown was the wrong control for it: a parent whose child is two and
-@@ -94,14 +135,19 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+@@ -91,17 +132,61 @@ export function validateContact(input: ContactInput): FieldErrors<ContactInput>
+   return errors;
+ }
+ 
++/** PHONE FIRST (D077, founder, 2026-12-02; D081, round 3 of 12 December): before the payment the store asks for the WhatsApp
++ *  number and nothing else. There is NO tick: the parent accepts the pre-order terms and the refund policy by paying, as the
++ *  line under the button says ("By paying you accept…"), and the server records the time of that press (create-order). The
++ *  email, the name, the child's age and the address come after paying, on /thanks. The message is the live one, word for word. */
++export type PhoneStartInput = Pick<ContactInput, "phone">;
++
++export function validatePhoneStart(input: PhoneStartInput): FieldErrors<PhoneStartInput> {
++  const errors: FieldErrors<PhoneStartInput> = {};
++  if (!normalisePhone(input.phone)) {
++    errors.phone = "We need a 10 digit Indian mobile number, the one you use on WhatsApp.";
++  }
++  return errors;
++}
++
++/** The six answers to "Your child's age" on /thanks (D081, round 3: buttons, stored as text). 7+ is for a child past seven; there
++ *  is no "Other" and no answer under three (Khelu is for children aged 3+). The legacy full-form `validateContact` keeps its
++ *  free-text rule for the old open pages. */
++export const CHILD_AGES = ["3", "4", "5", "6", "7", "7+"] as const;
++export type ChildAge = (typeof CHILD_AGES)[number];
++export const CHILD_AGE_REFUSAL = "Please choose your child’s age.";
++
++/** The details asked after payment, beside the address (D077, D081): the name and the child's age, and the email while the
++ *  order has none. The email is asked once, here, because Razorpay's window does not ask it. The caller runs
++ *  `normaliseEmail` first (D078), and the reasons and their lines are the store's own four (D078, D079). */
++export type DetailsInput = { parentName: string; childAge: string; email: string };
++
++export function validateDetails(input: DetailsInput, needEmail: boolean): FieldErrors<DetailsInput> {
++  const errors: FieldErrors<DetailsInput> = {};
++  const name = input.parentName.trim();
++  if (name.length < 2) errors.parentName = "We need a name to put on the order.";
++  else if (name.length > 80) errors.parentName = "That is longer than we can fit on a label.";
++  if (!(CHILD_AGES as readonly string[]).includes(input.childAge)) errors.childAge = CHILD_AGE_REFUSAL;
++  if (needEmail || input.email.trim()) {
++    const emailReason = emailRefusal(input.email);
++    if (emailReason) errors.email = EMAIL_MESSAGES[emailReason];
++  }
++  return errors;
++}
++
  export function validateAddress(input: AddressInput): FieldErrors<AddressInput> {
    const errors: FieldErrors<AddressInput> = {};
  
@@ -151,7 +208,7 @@ index a032bbc..9f7b877 100644
    else if (city.length > 60) errors.city = "Please shorten this a little.";
  
    if (!(INDIAN_STATES as readonly string[]).includes(input.state)) {
-@@ -112,6 +158,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
+@@ -112,6 +197,16 @@ export function validateAddress(input: AddressInput): FieldErrors<AddressInput>
       here saves a parcel from going to a sorting office that does not exist. */
    if (!/^[1-9]\d{5}$/.test(input.pincode.trim())) {
      errors.pincode = "A PIN code is six digits, and never starts with a zero.";

@@ -8,7 +8,7 @@ import type { Meta } from "@/content/types";
 import type { FaqId } from "../faqs";
 import { DEFAULT_OG } from "../organization";
 import { seller } from "../seller";
-import { TRUST_COMPACT, TRUST_FULL, trustItems, type TrustId } from "../trust";
+import { TRUST_COMPACT, TRUST_FULL, trustItems } from "../trust";
 import { paymentsLine } from "./payments-line";
 
 /**
@@ -37,14 +37,12 @@ export interface StorePageContent {
   readonly details: StoreDetailsConfig;
   readonly beside: PayBesideConfig;
   readonly questions: { readonly heading: Extract<FaqSectionConfig, { variant: "store" }>["heading"]; readonly items: readonly FaqId[] };
-  /** How the page lays its answers out (D070 / C1, K-176; no words, only which existing question does what): the
-   *  fragment prefix that makes each question linkable, the questions open at load (the three money answers: what is paid
-   *  today, the refund, the delivery date), and which trust links (trust.ts) open which question in place instead of
-   *  leaving for the marketing site. The warranty and payment-methods links have no question here and keep leaving. */
+  /** How the page lays its answers out (D070 / C1, K-176; no words): the fragment prefix that makes each question linkable, and
+   *  the questions open at load. Since D081 (round 3 of 12 December) none is open by default and the pay block's trust links
+   *  that opened a question in place are gone from the store's card. */
   readonly answers: {
     readonly anchor: string;
     readonly open: readonly FaqId[];
-    readonly links: readonly { readonly trust: TrustId; readonly faq: FaqId }[];
   };
   readonly films: Omit<FilmsStripConfig, "films" | "labels">;
   readonly payments: PaymentsLineConfig;
@@ -84,13 +82,7 @@ export const storePage = {
   },
   answers: {
     anchor: "faq",
-    open: ["paying-today", "change-my-mind", "store-arrival"],
-    links: [
-      { trust: "risk-reversal", faq: "change-my-mind" },
-      { trust: "returns-7-days", faq: "change-my-mind" },
-      { trust: "deliveries-start", faq: "store-arrival" },
-      { trust: "delivery-included", faq: "store-arrival" },
-    ],
+    open: [],
   },
   films: {
     /* D040: claim only what the films show; the live heading is banned, claims §4. Not every film was shot at home, so

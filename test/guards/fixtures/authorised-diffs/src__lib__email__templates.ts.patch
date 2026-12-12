@@ -46,8 +46,10 @@ D070 / C1 (K-176; output/2026-W48/engineering/C1a-rename-spec.md; the founder's 
   Seven string and template literals (HTML and plain text), a like-for-like word swap: no branch, label, amount, row or
   link changes. Proof: test/store-rename-khelu.test.tsx (both renderings, every tier and address branch).
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): a paid order may not have a name yet, so the acknowledgement greets "Thank you." instead of "Thank you, .", and the team alert names the order by its WhatsApp number and prints "not given yet" for a blank name, email or age. Every other word, amount and branch is unchanged.
+
 diff --git a/src/lib/email/templates.ts b/src/lib/email/templates.ts
-index 5a0c7db..f0fad28 100644
+index 5a0c7dbd..7c161357 100644
 --- a/src/lib/email/templates.ts
 +++ b/src/lib/email/templates.ts
 @@ -14,6 +14,8 @@ import {
@@ -70,16 +72,23 @@ index 5a0c7db..f0fad28 100644
      </p>
    </div>
  </div>`;
-@@ -88,7 +89,7 @@ function greetingName(fullName: string): string {
+@@ -87,8 +88,14 @@ function greetingName(fullName: string): string {
+   return first.charAt(0).toUpperCase() + first.slice(1);
  }
  
++/** Phone first (D077): a paid order may not have a name yet (it is asked after paying), so the greeting has a nameless
++ *  form rather than "Thank you, ." */
++function thanks(firstName: string): string {
++  return firstName ? `Thank you, ${firstName}.` : "Thank you.";
++}
++
  export type AckInput = {
 -  order: Pick<PreorderRow, "order_ref" | "parent_name" | "amount_paise" | "address" | "tier">;
 +  order: Pick<PreorderRow, "order_ref" | "parent_name" | "amount_paise" | "address" | "tier" | "created_at">;
    /** Present when the order still has no delivery address. */
    addressUrl?: string;
  };
-@@ -114,6 +115,12 @@ export function preorderAckEmail(input: AckInput): Email {
+@@ -114,6 +121,12 @@ export function preorderAckEmail(input: AckInput): Email {
       and a ₹99 event token honestly reads ₹4,900 rather than parroting the
       public figure (2026-08-23, the Ideabaaz page). */
    const balanceDue = formatInr(Math.max(0, LAUNCH_AMOUNT_PAISE - order.amount_paise));
@@ -92,13 +101,14 @@ index 5a0c7db..f0fad28 100644
  
    const addressBlock = needsAddress
      ? p(
-@@ -127,13 +134,13 @@ export function preorderAckEmail(input: AckInput): Email {
+@@ -127,13 +140,13 @@ export function preorderAckEmail(input: AckInput): Email {
  
    const html = layout(
      `<p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b54a0d;font-weight:700">Pre-order confirmed</p>
 -     <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">Your Kheelu is reserved.</h1>
+-     ${p(`Thank you, ${esc(firstName)}. We have your ${paid}, and your place in the queue is held from the moment you paid.`)}
 +     <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">Your Khelu is reserved.</h1>
-      ${p(`Thank you, ${esc(firstName)}. We have your ${paid}, and your place in the queue is held from the moment you paid.`)}
++     ${p(`${thanks(esc(firstName))} We have your ${paid}, and your place in the queue is held from the moment you paid.`)}
       <div style="border:1px solid ${RULE};border-radius:12px;padding:16px;margin:0 0 18px">
 -       <p style="margin:0 0 8px;font-size:15px"><strong>Order</strong> ${order.order_ref}</p>
 +       <p style="margin:0 0 8px;font-size:15px"><strong>Order number</strong> ${order.order_ref}</p>
@@ -110,7 +120,7 @@ index 5a0c7db..f0fad28 100644
       </div>
       ${addressBlock}
       ${
-@@ -142,24 +149,24 @@ export function preorderAckEmail(input: AckInput): Email {
+@@ -142,24 +155,24 @@ export function preorderAckEmail(input: AckInput): Email {
               `That was the whole price. There is nothing more to pay and no link to wait for, nothing is charged automatically, and we do not keep your card.`,
             )
           : p(
@@ -127,7 +137,8 @@ index 5a0c7db..f0fad28 100644
 -    "Your Kheelu is reserved.",
 +    "Your Khelu is reserved.",
      "",
-     `Thank you, ${firstName}. We have your ${paid}, and your place in the queue is held from the moment you paid.`,
+-    `Thank you, ${firstName}. We have your ${paid}, and your place in the queue is held from the moment you paid.`,
++    `${thanks(firstName)} We have your ${paid}, and your place in the queue is held from the moment you paid.`,
      "",
 -    `Order: ${order.order_ref}`,
 +    `Order number: ${order.order_ref}`,
@@ -142,7 +153,7 @@ index 5a0c7db..f0fad28 100644
      "",
      needsAddress
        ? `One thing left: we do not have your delivery address yet. Add it here: ${input.addressUrl}`
-@@ -167,17 +174,17 @@ export function preorderAckEmail(input: AckInput): Email {
+@@ -167,17 +180,17 @@ export function preorderAckEmail(input: AckInput): Email {
      "",
      paidInFull
        ? "That was the whole price. There is nothing more to pay and no link to wait for, and nothing is charged automatically."
@@ -164,3 +175,44 @@ index 5a0c7db..f0fad28 100644
      html,
      text,
      replyTo: CONTACT_EMAIL ?? undefined,
+@@ -187,14 +200,19 @@ export function preorderAckEmail(input: AckInput): Email {
+ /** The internal alert. Written for a phone lock screen: everything needed to
+  *  know whether to act is in the subject line. */
+ export function internalAlertEmail(order: PreorderRow): Email {
++  /* Phone first (D077): at the moment of payment the name, the child's age and sometimes the email are not asked yet
++     (they come after paying, on /thanks), so the alert says so instead of printing blanks, and names the order by its
++     WhatsApp number. */
++  const later = "not given yet";
++  const who = order.parent_name || order.phone;
+   const rows: [string, string][] = [
+     ["Order", order.order_ref],
+     ["Tier", order.tier],
+     ["Paid", formatInr(order.amount_paise)],
+-    ["Parent", order.parent_name],
++    ["Parent", order.parent_name || later],
+     ["WhatsApp", order.phone],
+-    ["Email", order.email],
+-    ["Child's age", order.child_age],
++    ["Email", order.email || later],
++    ["Child's age", order.child_age || later],
+     [
+       "Address",
+       order.address
+@@ -205,7 +223,7 @@ export function internalAlertEmail(order: PreorderRow): Email {
+   ];
+ 
+   const html = layout(
+-    `<h1 style="margin:0 0 18px;font-size:22px">New pre-order: ${esc(order.parent_name)}</h1>
++    `<h1 style="margin:0 0 18px;font-size:22px">New pre-order: ${esc(who)}</h1>
+      ${rows
+        .map(
+          ([k, v]) =>
+@@ -217,7 +235,7 @@ export function internalAlertEmail(order: PreorderRow): Email {
+ 
+   return {
+     to: "",
+-    subject: `New pre-order ${order.order_ref}: ${order.parent_name}, ${formatInr(order.amount_paise)}`,
++    subject: `New pre-order ${order.order_ref}: ${who}, ${formatInr(order.amount_paise)}`,
+     html,
+     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
+   };

@@ -7,7 +7,7 @@ import { AddressForm } from "./AddressForm";
 const meta = {
   title: "Features/Preorder/AddressForm",
   component: AddressForm,
-  args: { orderRef: "KH-A2B3-C4D5", token: "signed-token" },
+  args: { orderRef: "KH-A2B3-C4D5", token: "signed-token", tier: "launch", phone: "9876543210" },
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (

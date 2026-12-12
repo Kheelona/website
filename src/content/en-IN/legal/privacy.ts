@@ -57,8 +57,12 @@ export const privacyPage = {
   /* "Last updated", the founder's date (D055 item 8). Approved as final on 2026-10-22 (D067); moved from 14 October to
    * 13 November 2026 when the founder approved the OpenAI wording (D069), and to 8 December 2026 for the Google Analytics
    * sentence that names the email refusal code (D079, K-242): PROPOSED words, pending the founder's word-for-word sign-off,
-   * and the date is his to confirm. */
-  approvedOn: "2026-12-08",
+   * and the date is his to confirm; and to 12 December 2026 for the store redesign's sentences (K-272, D081: before paying the
+   * store asks only the WhatsApp number, the rest after; the Meta and OpenAI server reports say the email and first name
+   * are included only if given by then; and, from the founder's round 3 of 12 December, paying (not a tick box) is how the
+   * terms and the refund policy are accepted, and the WhatsApp number is used only for messages about the order): PROPOSED
+   * words, and the date a working value, pending the founder's sign-off. */
+  approvedOn: "2026-12-12",
   hero: {
     eyebrow: "Privacy policy",
     title: "Privacy, in {hand:plain words.}",
@@ -240,7 +244,7 @@ export const privacyPage = {
       blocks: [
         {
           kind: "p",
-          text: "Before you pay, we ask for four things: your name, your WhatsApp number, your email address and your child’s age. After you pay, we ask for your delivery address.",
+          text: "Before you pay, we ask for one thing: your WhatsApp number. After you pay, we ask for your email address, your name, your child’s age and your delivery address. If you don’t give them on our page, we may call you on your WhatsApp number to ask for them.",
         },
         {
           kind: "p",
@@ -248,7 +252,7 @@ export const privacyPage = {
         },
         {
           kind: "p",
-          text: "When you tick the box at checkout, you accept the pre-order terms and the refund policy, and agree to hear about your own order on WhatsApp. The box is never ticked for you, and we store the time you ticked it.",
+          text: "When you press Pay at checkout, you accept the pre-order terms and the refund policy, as the line beside the button says, and we store the time you pressed it. We use the WhatsApp number you give us only to message you about your own order, as the line under the number says.",
         },
         {
           kind: "p",
@@ -310,7 +314,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "When a pre-order is paid, our own server reports it to Meta: one-way codes of your email, phone number and first name, together with your network address, your browser, the identifiers in Meta’s cookie on your device, the amount and the order number. A one-way code lets Meta check whether you match an account it already knows; it is not your details themselves.",
+                  text: "When a pre-order is paid, our own server reports it to Meta: one-way codes of your phone number, and of your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta’s cookie on your device, the amount and the order number. A one-way code lets Meta check whether you match an account it already knows; it is not your details themselves.",
                 },
               ],
             },
@@ -328,7 +332,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "When a pre-order is paid and you reached us through a ChatGPT advertisement or OpenAI’s pixel, our own server reports it to OpenAI: one-way codes of your email and phone number, together with your network address, your browser, the codes in OpenAI’s cookies on your device, the amount and the order number.",
+                  text: "When a pre-order is paid and you reached us through a ChatGPT advertisement or OpenAI’s pixel, our own server reports it to OpenAI: one-way codes of your phone number, and of your email if you have given it by then, together with your network address, your browser, the codes in OpenAI’s cookies on your device, the amount and the order number.",
                 },
               ],
             },

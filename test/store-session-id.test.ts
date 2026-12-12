@@ -23,7 +23,7 @@ const captured: { distinctId: string; event: string; properties: Record<string, 
 const storeEnv = vi.hoisted(() => vi.fn());
 const createRazorpayOrder = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/store/env", () => ({ storeEnv, storeReady: () => Boolean(storeEnv()) }));
-vi.mock("@/lib/store/razorpay", () => ({ createRazorpayOrder }));
+vi.mock("@/lib/store/razorpay", async (real) => ({ ...(await real<typeof import("@/lib/store/razorpay")>()), createRazorpayOrder }));
 vi.mock("@/lib/store/db", () => ({ db: () => fakeClient(results, calls) }));
 vi.mock("@/lib/email/send", () => ({ sendEmail: vi.fn() }));
 vi.mock("@/lib/store/meta-capi", async (importOriginal) => ({

@@ -79,12 +79,7 @@ afterEach(() => {
 async function payThroughTheForm() {
   const user = userEvent.setup();
   const { container } = render(<PreorderForm tier="launch" amountLabel="₹499" />);
-  const values: Record<string, string> = {
-    parentName: "QA Test Parent",
-    phone: "9187546483",
-    email: "qa@example.com",
-    childAge: "2.5",
-  };
+  const values: Record<string, string> = { phone: "9187546483" }; // phone first (D077): the number and the tick (D081)
   for (const [name, value] of Object.entries(values)) await user.type(container.querySelector(`[name="${name}"]`)!, value);
   await user.click(container.querySelector('[name="accepted"]')!);
   await user.click(container.querySelector('button[type="submit"]')!);

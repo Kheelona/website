@@ -22,20 +22,110 @@ values and its status update, the webhook route, `markPaid`, `notifyPaid`, the e
 are unchanged. Nothing goes to Meta, GA4 or OpenAI, and no name, phone, email, address, child age, payment id or refund id
 is sent.
 
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): `markPaid` takes the payment's raw `email` and writes it only to an order whose email is `''` (`withPaymentEmail`, never throws). On an already-paid order with no email it fills it once and returns `late`. `notifyPaid` skips the acknowledgement when there is no email yet (the alert and the Meta, PostHog and OpenAI reports still go, once), and `sendLateAck` sends the acknowledgement alone. The atomic paid-once UPDATE, the amount guard, not-payable, orphan recovery, refunds and failures are unchanged.
+
 diff --git a/src/lib/store/fulfil.ts b/src/lib/store/fulfil.ts
+index 2e30ad6c..7deb22d0 100644
 --- a/src/lib/store/fulfil.ts
 +++ b/src/lib/store/fulfil.ts
-@@ -5,7 +5,8 @@ import { preorderAckEmail, internalAlertEmail } from "@/lib/email/templates";
+@@ -5,7 +5,9 @@ import { preorderAckEmail, internalAlertEmail } from "@/lib/email/templates";
  import { STORE_URL } from "@/config/site";
  import type { StoreEnv } from "./env";
  import { reportPurchaseToMeta } from "./meta-capi";
 -import { reportPurchaseToPostHog } from "./posthog-server";
 +import { reportPurchaseToPostHog, reportRefundToPostHog } from "./posthog-server";
 +import { reportOrderToOpenAi } from "@/lib/ads/openai-capi";
++import { paymentEmail } from "./razorpay";
  
  /** Marking a pre-order paid, once (§8.25-p).
   *
-@@ -257,7 +258,7 @@ export async function markRefunded(
+@@ -46,7 +48,9 @@ const PAYABLE_STATUSES = ["created", "failed"] as const;
+ 
+ export type MarkPaidResult =
+   | { outcome: "paid"; order: PreorderRow }
+-  | { outcome: "already" }
++  /** `late`: the order was already paid with no email, and this call just gave it the one Razorpay holds (D077), so
++   *  its confirmation email, skipped then, is owed now (`sendLateAck`). */
++  | { outcome: "already"; late?: PreorderRow }
+   /** The gateway captured less than the order asked for. Not marked paid, and
+    *  loud in the log, because there is no honest automatic answer (F-06). */
+   | { outcome: "short-paid" }
+@@ -64,6 +68,9 @@ export async function markPaid(
+     /** What the gateway says it captured, when the event carries it. Null from
+      *  the browser callback, which is told nothing about amounts. */
+     paidPaise?: number | null;
++    /** The email the buyer typed in Razorpay's window (D077, phone first), raw: the webhook's payment entity, or the
++     *  payment read back by the browser paths. Written only to an order that has no email yet. */
++    email?: unknown;
+   },
+ ): Promise<MarkPaidResult> {
+   /* F-06. An order cannot be paid by less than its own amount. Today nothing
+@@ -90,7 +97,7 @@ export async function markPaid(
+   const { data, error } = await update.select("*").maybeSingle();
+ 
+   if (error) throw error;
+-  if (data) return { outcome: "paid", order: data as PreorderRow };
++  if (data) return { outcome: "paid", order: await withPaymentEmail(env, data as PreorderRow, input.email) };
+ 
+   /* No row updated means one of three very different things, and the difference
+      matters: already paid (fine, the other path won), short paid (never, but if
+@@ -112,7 +119,24 @@ export async function markPaid(
+        PAYABLE_STATUSES, so every healthy order would log an error and return
+        the alarm outcome — and the one case worth alarming about would be
+        invisible inside a stream of false ones. */
+-    if (row.status === "paid") return { outcome: "already" };
++    if (row.status === "paid") {
++      /* Phone first (D077): the path that won may have had no email (a browser read that timed out), so its
++         confirmation email was skipped. If this path carries one and the order still has none, it is written here,
++         once (the empty-email condition makes it win exactly once), and the caller sends the confirmation late. */
++      const email = paymentEmail(input.email);
++      if (email) {
++        const { data: late } = await db(env)
++          .from("preorders")
++          .update({ email })
++          .eq("rzp_order_id", input.rzpOrderId)
++          .eq("status", "paid")
++          .eq("email", "")
++          .select("*")
++          .maybeSingle();
++        if (late) return { outcome: "already", late: late as PreorderRow };
++      }
++      return { outcome: "already" };
++    }
+ 
+     if (!(PAYABLE_STATUSES as readonly string[]).includes(row.status)) {
+       console.error(
+@@ -188,13 +212,28 @@ export async function markPaid(
+       console.warn(
+         `[fulfil] recovered ${input.orderRef} by its reference: the gateway order id was never attached to the row`,
+       );
+-      return { outcome: "paid", order: byRef as PreorderRow };
++      return { outcome: "paid", order: await withPaymentEmail(env, byRef as PreorderRow, input.email) };
+     }
+   }
+ 
+   return { outcome: "unknown" };
+ }
+ 
++/** Phone first (D077): give a just-paid order the email from its payment when it has none. Never throws: an order
++ *  without an email is still a paid order, and the confirmation simply waits for the webhook's copy. */
++async function withPaymentEmail(env: StoreEnv, order: PreorderRow, raw: unknown): Promise<PreorderRow> {
++  const email = paymentEmail(raw);
++  if (!email || order.email) return order;
++  try {
++    const { error } = await db(env).from("preorders").update({ email }).eq("order_ref", order.order_ref).eq("email", "");
++    if (error) throw error;
++    return { ...order, email };
++  } catch (error) {
++    console.error(`[fulfil] could not save the payment's email on ${order.order_ref}`, error);
++    return order;
++  }
++}
++
+ /** Tell a human that real money arrived for an order somebody already took out
+  *  of the queue (§8.30-s).
+  *
+@@ -257,7 +296,7 @@ export async function markRefunded(
    const client = db(env);
    const { data: order } = await client
      .from("preorders")
@@ -44,7 +134,7 @@ diff --git a/src/lib/store/fulfil.ts b/src/lib/store/fulfil.ts
      .eq("rzp_payment_id", input.paymentId)
      .maybeSingle();
  
-@@ -270,6 +271,7 @@ export async function markRefunded(
+@@ -270,6 +309,7 @@ export async function markRefunded(
      console.warn(
        `[refund] PARTIAL refund on ${order.order_ref}: ${input.refundedPaise} of ${order.amount_paise} paise. Left as ${order.status} for a human to decide.`,
      );
@@ -52,7 +142,7 @@ diff --git a/src/lib/store/fulfil.ts b/src/lib/store/fulfil.ts
      return "partial";
    }
  
-@@ -279,9 +281,27 @@ export async function markRefunded(
+@@ -279,9 +319,27 @@ export async function markRefunded(
      .eq("order_ref", order.order_ref);
  
    console.warn(`[refund] ${order.order_ref} refunded in full and removed from the dispatch queue`);
@@ -80,7 +170,36 @@ diff --git a/src/lib/store/fulfil.ts b/src/lib/store/fulfil.ts
  /** A payment attempt failed. Worth recording: it separates "tried to pay us and
   *  the card was declined" from "filled the form and never came back", and those
   *  are two different follow-up conversations. Only ever moves a row that is still
-@@ -348,6 +368,10 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
+@@ -304,6 +362,18 @@ export function addressUrlFor(env: StoreEnv, order: PreorderRow): string {
+   return `${STORE_URL}/thanks?ref=${order.order_ref}&t=${token}`;
+ }
+ 
++/** The confirmation email alone, for a paid order whose email arrived after it was paid (D077; markPaid's `late`). The
++ *  team alert and the purchase reports went when it was paid and are not repeated. Never throws. */
++export async function sendLateAck(env: StoreEnv, order: PreorderRow): Promise<void> {
++  try {
++    if (!order.email) return;
++    const ack = preorderAckEmail({ order, addressUrl: order.address ? undefined : addressUrlFor(env, order) });
++    await sendEmail(env, { ...ack, to: order.email });
++  } catch (error) {
++    console.error(`[fulfil] sendLateAck failed for ${order.order_ref}`, error);
++  }
++}
++
+ /** Everything that happens once, off the critical path, when an order becomes
+  *  paid: both emails, and the server-side Purchase to Meta.
+  *
+@@ -336,7 +406,8 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
+     const alert = internalAlertEmail(order);
+ 
+     await Promise.allSettled([
+-      sendEmail(env, { ...ack, to: order.email }),
++      /* Phone first (D077): no email yet means no confirmation yet; it goes when the email arrives (sendLateAck). */
++      order.email ? sendEmail(env, { ...ack, to: order.email }) : Promise.resolve(),
+       sendEmail(env, { ...alert, to: env.alertEmail }),
+       reportPurchaseToMeta(env, order),
+       /* PostHog, from the SERVER (§8.40, 2026-09-20). The browser sends
+@@ -348,6 +419,10 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
           knows a payment is real, and a second call site would mean earning the
           never-throw rule twice and forgetting it once. */
        reportPurchaseToPostHog(order),

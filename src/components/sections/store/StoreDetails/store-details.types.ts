@@ -16,13 +16,15 @@ export interface PreorderFormCopy {
     readonly email: string;
     readonly childAge: string;
   };
+  /** The example shown in an empty number field (the demo's, D081 round 3): a hint, never the label. */
+  readonly placeholders: { readonly phone: string };
   readonly hints: {
     /** The phone hint claims only what the consent row and the balance step say (store.md question 2). */
     readonly phone: ModeVariant<string>;
     readonly email: string;
     readonly childAge: string;
   };
-  /** The consent row, verbatim, around its two policy links: lead, the terms link, the join, the refund link, the tail. */
+  /** The acceptance by paying (no tick box since D081, round 3), around its two policy links: lead, the terms link, the join, the refund link, the tail. */
   readonly consent: {
     readonly lead: string;
     readonly terms: string;

@@ -1,0 +1,49 @@
+Reviewed diff of src/app/api/razorpay/webhook/route.ts against archive/pre-reset-2026-10-10 (checkout-freeze, ADR-013 class 1).
+Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/app/api/razorpay/webhook/route.ts (keep this header above it).
+
+D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): the payment entity's `email` is passed to `markPaid`, and an `already` outcome carrying `late` sends the skipped confirmation (`sendLateAck`). Signature verification, the event claim, refunds, failures, not-payable and short-payment handling are unchanged.
+
+diff --git a/src/app/api/razorpay/webhook/route.ts b/src/app/api/razorpay/webhook/route.ts
+index 99e81d3b..1398b367 100644
+--- a/src/app/api/razorpay/webhook/route.ts
++++ b/src/app/api/razorpay/webhook/route.ts
+@@ -1,7 +1,7 @@
+ import { storeEnv } from "@/lib/store/env";
+ import { db } from "@/lib/store/db";
+ import { verifyWebhookSignature } from "@/lib/store/razorpay";
+-import { markPaid, notifyPaid, markRefunded, markFailed, alertNotPayable } from "@/lib/store/fulfil";
++import { markPaid, notifyPaid, markRefunded, markFailed, alertNotPayable, sendLateAck } from "@/lib/store/fulfil";
+ import { json } from "@/lib/store/http";
+ 
+ /** The Razorpay webhook: the guaranteed path to a paid order (§8.25-m).
+@@ -128,6 +128,8 @@ export async function POST(request: Request) {
+         event.payload?.order?.entity?.receipt ??
+         event.payload?.payment?.entity?.notes?.order_ref ??
+         null,
++      /* Phone first (D077): the email the buyer typed in Razorpay's window, for an order that has none yet. */
++      email: event.payload?.payment?.entity?.email ?? null,
+     });
+ 
+     if (result.outcome === "paid") {
+@@ -135,6 +137,12 @@ export async function POST(request: Request) {
+       return json(200, { ok: true });
+     }
+ 
++    if (result.outcome === "already" && result.late) {
++      /* Paid by the browser path before any email was known: this event brought it, so the confirmation goes now. */
++      await sendLateAck(env, result.late);
++      return json(200, { ok: true });
++    }
++
+     if (result.outcome === "unknown") {
+       /* Money for an order we have no record of. Nothing to retry, everything
+          to investigate: this is the one line in the store worth an alert. */
+@@ -174,7 +182,7 @@ type RazorpayWebhook = {
+   event: string;
+   payload?: {
+     payment?: {
+-      entity?: { id?: string; order_id?: string; amount?: number; notes?: { order_ref?: string } };
++      entity?: { id?: string; order_id?: string; amount?: number; email?: string; notes?: { order_ref?: string } };
+     };
+     order?: {
+       entity?: {

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Alert } from "@/components/ui/Alert/Alert";
-import { Checkbox } from "@/components/ui/Checkbox/Checkbox";
 import { Field } from "@/components/ui/Field/Field";
 import { checkoutPrices, checkoutWords } from "@/components/sections/store/StoreDetails/checkout-words";
 import type { PreorderFormCopy } from "@/components/sections/store/StoreDetails/store-details.types";
@@ -12,13 +11,10 @@ import { BALANCE_PRICE } from "@/config/site";
 import { MARKETING_ORIGIN } from "@/config/env";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import {
-  validateContact,
-  emailRefusal,
-  normaliseEmail,
+  validatePhoneStart,
   normalisePhone,
   hasErrors,
-  CHILD_AGE_MAX,
-  type ContactInput,
+  type PhoneStartInput,
   type FieldErrors,
 } from "../lib/validate";
 import { startCheckout } from "../lib/checkout";
@@ -28,6 +24,7 @@ import { CAMPAIGN_KEYS } from "@/lib/campaign";
 import { track } from "@/lib/tracking/track";
 import { watchPaymentWindow, type PaymentWindowWatch } from "@/lib/tracking/payment-window";
 import { clearFormDraft, useFormDraft } from "./form-draft";
+import { useFocusFirstInvalid } from "./use-focus-first-invalid";
 import {
   clearPending,
   confirmThenGoToThanks,
@@ -38,6 +35,12 @@ import { PayRecoveryNotice } from "./PayRecoveryNotice";
 import { payReturnUrl, prefersRedirectCheckout } from "./redirect-checkout";
 
 /** The pre-order form (§8.25-s).
+ *
+ *  PHONE FIRST SINCE D077 (founder, 2026-12-02), AS DECIDED ON 12 DECEMBER (D081, round 3): one field, the WhatsApp number,
+ *  and the pay button. There is NO tick: the parent accepts the pre-order terms and the refund policy by paying, as the line
+ *  beside the button says ("By paying you accept the pre-order terms and the refund policy"), and the server records the time
+ *  of the press. Razorpay's window asks the phone and the payment, never the email; the email, the name and the child's age
+ *  are asked after paying, with the address (AddressForm, on /thanks). The rest of this note is the history.
  *
  *  Four fields and one tick, which is the whole of it. The founder's call, and
  *  the right one: every extra field costs completions, and the two things we
@@ -97,12 +100,14 @@ export function PreorderForm({
    *  the store's trust row, payment window line and help line (PayBeside). */
   beside?: ReactNode;
 }) {
-  const [errors, setErrors] = useState<FieldErrors<ContactInput>>({});
+  const [errors, setErrors] = useState<FieldErrors<PhoneStartInput>>({});
   const [state, setState] = useState<"idle" | "working" | "paying">("idle");
   const [failure, setFailure] = useState<string | null>(null);
+  const focusFirstInvalid = useFocusFirstInvalid();
 
-  /* The name, phone and email stay in THIS tab (sessionStorage, 30 minutes, never the child's age) so a parent who
-     leaves to pay in a UPI app finds them still filled in (D070 / B3; ./form-draft.ts). */
+  /* The phone stays in THIS tab (sessionStorage, 30 minutes) so a parent who leaves to pay in a UPI app finds it still
+     filled in (D070 / B3; ./form-draft.ts). It is the only draftable field the form has now (D081), and the name and
+     email slots of the draft stay empty. */
   const draftRef = useFormDraft();
 
   /* A payment this tab started and left (an in-app browser, a UPI app) is asked after once, on arrival: paid goes to the
@@ -135,29 +140,22 @@ export function PreorderForm({
     setFailure(null);
 
     const form = new FormData(event.currentTarget);
-    const contact: ContactInput = {
-      parentName: String(form.get("parentName") ?? ""),
+    const contact: PhoneStartInput = {
       phone: String(form.get("phone") ?? ""),
-      email: normaliseEmail(String(form.get("email") ?? "")),
-      childAge: String(form.get("childAge") ?? ""),
-      accepted: form.get("accepted") === "on",
     };
 
-    const found = validateContact(contact);
+    const found = validatePhoneStart(contact);
     setErrors(found);
     if (hasErrors(found)) {
       /* Move the reader to the first problem. Without this, an error above the
          fold on a phone is an invisible error, and the parent taps the button
          again wondering why nothing happens. */
-      document.querySelector("[aria-invalid='true']")?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      focusFirstInvalid();
       /* Which fields sent the parent back, by name only and never what was
          typed: to GA4 and PostHog through the dispatcher, never Meta (B11,
-         task 6.2; architecture §8.2). When the email is among them, one of four
-         fixed codes says why (D079), never the address; undefined is dropped. */
-      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(","), email_reason: emailRefusal(contact.email) ?? undefined });
+         task 6.2; architecture §8.2). There is no email field before paying any more (D081), so no
+         email_reason here: it is sent where an email can be refused, by AddressForm on /thanks (D079). */
+      track("preorder_form_rejected", { tier, fields: Object.keys(found).join(",") });
       return;
     }
 
@@ -219,7 +217,7 @@ export function PreorderForm({
         onPaid: (paid) => {
           sheet.close();
           preorderAnalytics.purchase(data.orderRef!, data.amountPaise!, tier);
-          /* Paid: the saved name, phone and email have done their job (D070 / B3), and so has the saved payment (B2). */
+          /* Paid: the saved phone has done its job (D070 / B3), and so has the saved payment (B2). */
           clearFormDraft();
           clearPending();
           /* Confirm in the background and move on. The parent should not wait on
@@ -263,8 +261,8 @@ export function PreorderForm({
     }
   }
 
-  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The name,
-     phone and email come from the form's own fields (B3 put them back), and the events are those of a normal open, bar
+  /* Continue paying (D070 / B2): open Razorpay again for the order this tab already started, never a new one. The phone
+     comes from the form's own field (B3 puts it back), and the events are those of a normal open, bar
      the start of a checkout, which already happened. The notice is only hidden while the window is up (the form is
      busy), so a window that will not open, or one that is closed again, leaves the parent with the same choice: the
      order is still open. It goes when the payment is made or the parent starts again. */
@@ -283,11 +281,8 @@ export function PreorderForm({
         razorpayOrderId: resume.rzpOrderId,
         amountPaise: resume.amountPaise,
         orderRef: resume.orderRef,
-        prefill: {
-          name: String(typed.get("parentName") ?? "").trim() || undefined,
-          email: normaliseEmail(String(typed.get("email") ?? "")) || undefined,
-          contact: normalisePhone(String(typed.get("phone") ?? "")),
-        },
+        /* Phone first (D077, D081): only the number. Razorpay's window is set not to ask the email; it is asked on /thanks. */
+        prefill: { contact: normalisePhone(String(typed.get("phone") ?? "")) },
         tier,
         callbackUrl: prefersRedirectCheckout(navigator.userAgent) ? payReturnUrl(window.location.origin) : undefined,
         onDismiss: () => {
@@ -320,15 +315,6 @@ export function PreorderForm({
 
   return (
     <form ref={draftRef} onSubmit={onSubmit} onChange={onFirstChange} noValidate className="ks-form">
-      <Field
-        label={copy.labels.parentName}
-        name="parentName"
-        type="text"
-        required
-        autoComplete="name"
-        maxLength={80}
-        error={errors.parentName}
-      />
       {/* The +91 is decoration (the tel-in variant): the value is what the parent
           types, and the shared validator still accepts +91, 0 and spaces. */}
       <Field
@@ -339,55 +325,18 @@ export function PreorderForm({
         inputMode="tel"
         required
         autoComplete="tel"
+        placeholder={copy.placeholders.phone}
         hint={copy.hints.phone[mode]}
         error={errors.phone}
       />
-      <Field
-        label={copy.labels.email}
-        name="email"
-        type="email"
-        inputMode="email"
-        required
-        autoComplete="email"
-        hint={copy.hints.email}
-        error={errors.email}
-      />
-      {/* A blank, not a picker, since 2026-08-23 (founder call). */}
-      <Field
-        label={copy.labels.childAge}
-        name="childAge"
-        type="text"
-        required
-        maxLength={CHILD_AGE_MAX}
-        hint={copy.hints.childAge}
-        error={errors.childAge}
-      />
-
-      <Checkbox
-        consent
-        name="accepted"
-        error={errors.accepted}
-        label={
-          <>
-            {copy.consent.lead}{" "}
-            <PolicyLink href="/terms" note={copy.newTabNote}>
-              {copy.consent.terms}
-            </PolicyLink>{" "}
-            {copy.consent.join}{" "}
-            <PolicyLink href="/refund" note={copy.newTabNote}>
-              {copy.consent.refund}
-            </PolicyLink>
-            {copy.consent.tail}
-          </>
-        }
-      />
-
       {failure ? (
         /* A DS danger Alert (role=alert) so it is announced, and not only for a
            screen reader: a parent whose payment sheet vanished needs to be told
-           nothing was charged, in those words. */
-        <Alert tone="danger">
-          <p>{failure}</p>
+           nothing was charged, in those words. In the demo's look (D081, round 3): centred in a soft box, the first
+           sentence bold on its own line and the rest under it, no icon (store-redesign.css, `ks-pay-bad`). The words are
+           the live ones, split at the first sentence end. */
+        <Alert tone="danger" className="ks-pay-bad" title={failureParts(failure).head}>
+          {failureParts(failure).rest ? <p>{failureParts(failure).rest}</p> : null}
         </Alert>
       ) : null}
 
@@ -398,23 +347,52 @@ export function PreorderForm({
         disabled={busy}
         className={clsx("kh-btn kh-btn--cta kh-btn--l kh-btn--block", busy && "kh-btn--loading")}
       >
+        {busy ? (
+          /* The DS spinner (its own animation, in design-system/) before the live busy label: the demo's busy cue. Decoration only. */
+          <span className="kh-spinner-wrap" aria-hidden="true">
+            <svg className="kh-spinner" viewBox="0 0 24 24" width={18} height={18} focusable="false">
+              <circle className="kh-spinner__track" cx={12} cy={12} r={9.5} />
+              <circle className="kh-spinner__arc" cx={12} cy={12} r={9.5} />
+            </svg>
+          </span>
+        ) : null}
         <span>
-          {state === "idle"
-            ? `Pay ${amountLabel} and ${mode === "token" ? "reserve" : "pre-order"}`
-            : null}
+          {state === "idle" ? (
+            <>
+              {`Pay ${amountLabel} `}
+              <span className="ks-pay-arrow" aria-hidden="true">
+                →
+              </span>
+            </>
+          ) : null}
           {state === "working" ? "Setting up your payment…" : null}
           {state === "paying" ? "Opening the payment window…" : null}
         </span>
       </button>
 
       <div className="ks-beside ks-pay-beside">
+        {/* The sentence that carries the refund promise, then the acceptance by paying (D081, round 3: no tick). */}
         <p className="kh-body-s ks-price">
-          {checkoutWords(copy.price[mode], checkoutPrices(mode, amountLabel, balanceLabel))}
+          {checkoutWords(copy.price[mode], checkoutPrices(mode, amountLabel, balanceLabel))} {copy.consent.lead}{" "}
+          <PolicyLink href="/terms" note={copy.newTabNote}>
+            {copy.consent.terms}
+          </PolicyLink>{" "}
+          {copy.consent.join}{" "}
+          <PolicyLink href="/refund" note={copy.newTabNote}>
+            {copy.consent.refund}
+          </PolicyLink>
+          {copy.consent.tail}
         </p>
         {beside}
       </div>
     </form>
   );
+}
+
+/** A failure line split at its first sentence end: the bold head and the rest, the same words (the demo's payment-failed box). */
+function failureParts(message: string): { head: string; rest: string } {
+  const end = message.indexOf(". ");
+  return end < 0 ? { head: message, rest: "" } : { head: message.slice(0, end + 1), rest: message.slice(end + 2) };
 }
 
 function PolicyLink({ href, note, children }: { href: string; note: string; children: React.ReactNode }) {
@@ -443,7 +421,7 @@ type CreateOrderResponse = {
   addressToken?: string;
   prefill?: { name?: string; email?: string; contact?: string | null };
   message?: string;
-  errors?: FieldErrors<ContactInput>;
+  errors?: FieldErrors<PhoneStartInput>;
 };
 
 /** The campaign carried by the store URL, which on most real journeys is

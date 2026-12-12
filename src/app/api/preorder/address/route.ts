@@ -1,10 +1,11 @@
 import { storeEnv } from "@/lib/store/env";
-import { db } from "@/lib/store/db";
+import { db, type PreorderRow } from "@/lib/store/db";
 import { verifyAddressToken } from "@/lib/store/signing";
 import { isOrderRef } from "@/lib/store/order-ref";
 import { rateLimit, clientKey } from "@/lib/store/rate-limit";
 import { json, str, NOT_CONFIGURED } from "@/lib/store/http";
-import { validateAddress, hasErrors } from "@/features/preorder/lib/validate";
+import { validateAddress, validateDetails, normaliseEmail, hasErrors } from "@/features/preorder/lib/validate";
+import { sendLateAck } from "@/lib/store/fulfil";
 
 /** Attach or change a delivery address (§8.25-n).
  *
@@ -54,7 +55,31 @@ export async function POST(request: Request) {
     pincode: str(body.pincode, 10).trim(),
   };
 
-  const errors = validateAddress(address);
+  /* PHONE FIRST (D077, founder, 2026-12-02; the 11 December flow, D081): the name and the child's age are asked here,
+     after paying, with the address, and so is the email (Razorpay's window does not ask it). Sent together by the
+     /thanks form; a request without them (an older page) is an address alone, exactly as before. The email is asked
+     while the order has none, so it is checked then, with the store's own clean-up and four reasons (D078); it is
+     written only to an order that has none, so this link can never move a confirmation to a different inbox. */
+  const withDetails = typeof body.parentName === "string";
+  const details = {
+    parentName: str(body.parentName, 80).trim(),
+    childAge: str(body.childAge, 20).trim(),
+    email: normaliseEmail(str(body.email, 160)),
+  };
+  let needEmail = false;
+  if (withDetails) {
+    const { data: held } = await db(env)
+      .from("preorders")
+      .select("email")
+      .eq("order_ref", orderRef)
+      .in("status", ["created", "paid"])
+      .maybeSingle();
+    needEmail = !!held && !(held as Pick<PreorderRow, "email">).email;
+  }
+  const errors = {
+    ...(withDetails ? validateDetails(details, needEmail) : {}),
+    ...validateAddress(address),
+  };
   if (hasErrors(errors)) return json(422, { error: "invalid", errors });
 
   /* Allowed while 'created' as well as 'paid': a parent can reach /thanks
@@ -62,11 +87,24 @@ export async function POST(request: Request) {
      see would be a strange thing to do to someone who has just paid us. */
   const { data, error } = await db(env)
     .from("preorders")
-    .update({ address })
+    .update(withDetails ? { address, parent_name: details.parentName, child_age: details.childAge } : { address })
     .eq("order_ref", orderRef)
     .in("status", ["created", "paid"])
     .select("order_ref")
     .maybeSingle();
+
+  if (data && withDetails && details.email) {
+    const { data: emailed, error: emailError } = await db(env)
+      .from("preorders")
+      .update({ email: details.email })
+      .eq("order_ref", orderRef)
+      .eq("email", "")
+      .select("*")
+      .maybeSingle();
+    if (emailError) console.error("[address] email update failed", emailError);
+    /* A paid order that only now has an email never had its confirmation: it goes now, once. */
+    else if (emailed && (emailed as PreorderRow).status === "paid") await sendLateAck(env, emailed as PreorderRow);
+  }
 
   if (error) {
     console.error("[address] update failed", error);

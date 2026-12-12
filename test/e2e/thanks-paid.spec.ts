@@ -84,6 +84,12 @@ async function plant(page: Page): Promise<void> {
   await page.evaluate(PLANTS[name]);
 }
 
+/* RETIRED for the redesign (K-272, D081; deviations V74): the story is the redesigned /thanks (one card, the step bar, the green
+ * banner, one lead under the heading), which differs from store-confirmation.html on purpose, so its pixel and typeset
+ * comparison with the mockup no longer holds. The words, the order card's rows and every money string are compared with the
+ * mockup's in src/content/en-IN/store/confirmation.test.tsx, with only V74's items set aside. The spec stays for the record. */
+test.skip(true, "retired for the K-272 redesign (deviations V74): proved in src/content/en-IN/store/confirmation.test.tsx");
+
 test.describe("/thanks paid-state parity: the ThanksPaid story against store-confirmation.html", () => {
   for (const vp of APPROVED_WIDTHS) {
     test(vp.name, async ({ harness }, testInfo) => {

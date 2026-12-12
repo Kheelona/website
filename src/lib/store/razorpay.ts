@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Razorpay, over fetch (§8.25).
  *
- *  No SDK on purpose. We use two endpoints and two HMAC checks, all of which
+ *  No SDK on purpose. We use three endpoints and two HMAC checks, all of which
  *  are a few lines each, and a payment path is the last place to add a
  *  dependency whose release notes nobody reads.
  *
@@ -53,6 +53,37 @@ export async function createRazorpayOrder(
     throw new Error(`razorpay order create failed (${response.status}): ${body}`);
   }
   return (await response.json()) as RazorpayOrder;
+}
+
+/** The email the buyer typed in Razorpay's own window, read back from the payment (D077, phone first): the store asks
+ *  only the phone, so this is where the confirmation email's address comes from. GET /payments/:id, a read with the
+ *  same key. Never throws and never blocks a payment for long: a slow or failed read is null after four seconds, and
+ *  the webhook, which carries the same email in its payload, fills it in instead. */
+export async function fetchPaymentEmail(
+  env: { razorpayKeyId: string; razorpayKeySecret: string },
+  paymentId: string,
+): Promise<string | null> {
+  if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return null;
+  try {
+    const response = await fetch(`${API}/payments/${paymentId}`, {
+      headers: { authorization: authHeader(env.razorpayKeyId, env.razorpayKeySecret) },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return null;
+    const payment = (await response.json()) as { email?: unknown };
+    return typeof payment.email === "string" ? payment.email : null;
+  } catch {
+    return null;
+  }
+}
+
+/** An email Razorpay hands back with a payment, cleaned, or null (D077). Razorpay fills `void@razorpay.com` when a
+ *  buyer gave none, and that is not an address to write to. */
+export function paymentEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (!email || email.length > 160 || email === "void@razorpay.com") return null;
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email) ? email : null;
 }
 
 /** Verify the signature Razorpay's own checkout handler returns in the browser.
