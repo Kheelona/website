@@ -1805,3 +1805,7 @@ on phones by design. Pull request open; the founder merges.
 The founder asked for ₹4,999 before the struck ₹7,999. `StoreProduct` prints the price, then the struck later price ("Later price" for
 screen readers); the test pins the order. The dev overlay's hydration warning on the local preview comes from a browser extension
 (`bis_skin_checked`, `bis_register` attributes added in the browser; the server's HTML has none): no effect on visitors.
+
+## [2026-12-13 00:40] build | /thanks: more room under "What happens next" (D084; committed, not pushed)
+The founder asked for space between the "What happens next" heading and its steps: 20 px on phones (was 10), 24 px from 900 px (was 8),
+in store-redesign.css. Checked at 393 px and 1440 px on the local /thanks preview.

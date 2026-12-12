@@ -398,6 +398,9 @@ html.reels-open { overflow: hidden; }
 .ks-rd .ks-addr__email .kh-field__label { font: 600 0.9375rem/1.3 var(--font-body); }
 .ks-rd .ks-addr__saved { border-radius: 1.125rem; box-shadow: none; background: var(--surface); border-color: transparent; }
 
+/* D084 (the founder, 13 December 2026): more room between "What happens next" and its steps: 24 px from 900 px (was 8), 20 px on phones (below). */
+.ks-rd .ks-thanks__col > section[aria-labelledby="next-title"] .ks-h2 { margin-bottom: 1.5rem; }
+
 /* ROUND 4 (K-272, the founder on a phone, 12 December 2026): below 900 px everything around and under the card on /thanks is at the store card's
    scale (body 15 px, secondary text 13 to 14 px, section headings at most 20 px, tighter spacing); the pre-order card itself is as it was.
    A: "What happens next", "Your order" and the link-needed and cannot-open heads. C: the kheelona.com footer's column links on both pages. */
@@ -406,7 +409,7 @@ html.reels-open { overflow: hidden; }
   .ks-rd .ks-thanks__col { gap: 1rem; }
   .ks-rd .ks-thanks { padding-block: 0.5rem 1rem; }
   /* What happens next: heading, then three rows of a small numbered circle beside the title with the text under it */
-  .ks-rd .ks-thanks__col > section[aria-labelledby="next-title"] .ks-h2 { margin: 0 0 0.625rem; font: 650 1.125rem/1.25 var(--font-display); }
+  .ks-rd .ks-thanks__col > section[aria-labelledby="next-title"] .ks-h2 { margin: 0 0 1.25rem; font: 650 1.125rem/1.25 var(--font-display); } /* D084: 20 px under the heading (was 10) */
   .ks-rd .ks-thanks__steps { gap: 0.75rem; }
   .ks-rd .ks-thanks__steps .kh-step { grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.625rem; row-gap: 0.125rem; align-items: center; }
   .ks-rd .ks-thanks__steps .kh-step__num { grid-row: 1 / span 2; align-self: start; width: 1.75rem; height: 1.75rem; margin: 0; font-size: 1.125rem; }
