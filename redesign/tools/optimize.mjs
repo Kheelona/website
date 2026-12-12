@@ -255,7 +255,8 @@ const inCtx = (stack, c) => stack.some((s) => s.cls.includes(c));
 
 /* ---------- Pages ---------- */
 // video/ is a link to the Next app's public/video (the full films, served by the app at /video/…; never copied twice).
-const EXCLUDE_TOP = new Set(["assets", "tools", "pages", "seo", "dist", "node_modules", ".cache", ".git", "video"]);
+// store-demo/ is the local-only demo checkout (dummy payment): a design reference for the store, never a page of the site.
+const EXCLUDE_TOP = new Set(["assets", "tools", "pages", "seo", "dist", "node_modules", ".cache", ".git", "video", "store-demo"]);
 function findPages() {
   const out = [];
   for (const f of fs.readdirSync(ROOT)) if (f.endsWith(".html")) out.push(f);

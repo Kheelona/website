@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-IN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre-order Khelu · Kheelona store (demo)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Demo of the Kheelona store: phone number first, then payment, then delivery details. No real payment is taken.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/glory-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.min.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/pages/product.css">
+<link rel="stylesheet" href="store.css">
+<!-- DEMO: no analytics, no Razorpay. Nothing on this page leaves the browser (the films load from this same server). -->
+</head>
+<body class="store-body">
+<a class="skip" href="#checkout">Skip to checkout</a>
+
+<div class="demo-ribbon" role="note">
+  <b>Demo store.</b> Runs on this computer only. No real payment is taken.
+  <button type="button" class="demo-ribbon__reset" data-reset>Start over</button>
+</div>
+
+<header class="snav">
+  <div class="snav__bar">
+    <a class="nav__logo" href="/" aria-label="Kheelona home"><img src="../assets/img/kheelona-logo.svg" alt="Kheelona" width="104" height="35"></a>
+    <span class="snav__secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="11" rx="2.5"/></svg>Secure checkout</span>
+    <a class="snav__help" href="https://wa.me/919187546483?text=Hi%20Kheelona!%20I%20have%20a%20question%20about%20Khelu." rel="noopener">Help on WhatsApp</a>
+  </div>
+</header>
+
+<main class="store">
+  <div class="wrap store__grid">
+
+    <!-- What you are buying -->
+    <aside class="prod" aria-labelledby="prod-title">
+      <div class="prod__pic">
+        <img src="../assets/img/kheelu-800.webp" srcset="../assets/img/kheelu-480.webp 480w, ../assets/img/kheelu-800.webp 800w" sizes="(max-width: 899px) 7.5rem, 15rem" width="800" height="976" alt="Khelu by Kheelona, the cream plush rabbit with rainbow ears." fetchpriority="high">
+        <span class="sticker prod__sticker" aria-hidden="true">First 500<b>₹4,999</b></span>
+      </div>
+      <div class="prod__text">
+        <p class="eyebrow prod__eyebrow">Khelu by Kheelona · ages 3 to 7</p>
+        <h1 class="prod__title" id="prod-title">Bring Khelu <span class="mark mark--butter">home.</span></h1>
+        <div class="buy__price prod__price"><b>₹4,999</b><span class="small">in total</span></div>
+        <ul class="splitrows">
+          <li><span>Today, refundable</span><b>₹499</b></li>
+          <li><span>Before delivery</span><b>₹4,500</b></li>
+        </ul>
+        <p class="later">₹4,999 for the first 500 units. ₹7,999 after that.</p>
+      </div>
+      <ul class="perks prod__perks">
+        <li>Deliveries start 15 December 2026. Pre-orders go out first.</li>
+        <li>In the box: Khelu, a charger and a quick-start card</li>
+        <li>Free delivery anywhere in India</li>
+        <li>6 months of Kheelona+ included. Nothing renews without you.</li>
+        <li>Made in India</li>
+      </ul>
+    </aside>
+
+    <!-- The checkout: phone → pay → details -->
+    <section class="co" id="checkout" aria-labelledby="co-title" tabindex="-1">
+      <h2 class="sr-only" id="co-title">Checkout</h2>
+      <ol class="costeps" aria-label="Checkout steps" hidden>
+        <li data-step-dot="phone"><i aria-hidden="true">1</i><span>Phone</span></li>
+        <li data-step-dot="pay"><i aria-hidden="true">2</i><span>Pay ₹499</span></li>
+        <li data-step-dot="details"><i aria-hidden="true">3</i><span>Delivery</span></li>
+      </ol>
+
+      <!-- 1 · Phone -->
+      <form class="pane" data-pane="phone" novalidate>
+        <h3 class="pane__title">Pre-order now</h3>
+        <p class="pane__lead">That’s all we need to reserve yours. Delivery details come after you pay.</p>
+        <div class="field">
+          <label for="phone">Indian WhatsApp number</label>
+          <div class="telbox">
+            <span class="telbox__cc" aria-hidden="true">+91</span>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="14" aria-describedby="phone-hint phone-err" required>
+          </div>
+          <p class="hint" id="phone-hint">For messages about your order, including the link to pay the balance before dispatch.</p>
+          <p class="err" id="phone-err" aria-live="polite"></p>
+        </div>
+        <button class="btn btn--primary co__cta" type="submit">Pay ₹499 <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="fine">₹499 today, refundable until dispatch. ₹4,999 in total (incl. GST). By paying you accept the <a href="/terms">pre-order terms</a> and the <a href="/refund">refund policy</a>.</p>
+        <ul class="trust"><li>Full refund until dispatch · 7-day returns</li><li>6-month warranty</li><li>UPI, card or net banking</li></ul>
+      </form>
+
+      <!-- 3 · Details, after payment -->
+      <form class="pane" data-pane="details" novalidate hidden>
+        <div class="paid" role="status">
+          <span class="paid__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <div><b>₹499 paid. Your Khelu is reserved.</b><span class="paid__meta">Order <span data-order></span> · <span data-phone-show></span></span></div>
+        </div>
+        <h3 class="pane__title">Where should we send it?</h3>
+        <p class="pane__lead">Your order is already safe. This can wait if you’re in the middle of something: the link we send on WhatsApp brings you straight back here.</p>
+
+        <div class="grid2">
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required><p class="err" aria-live="polite"></p></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required><p class="hint">We email your confirmation here.</p><p class="err" aria-live="polite"></p></div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Your child’s age</legend>
+          <div class="agechips" data-age>
+            <label><input type="radio" name="age" value="3" required><span>3</span></label>
+            <label><input type="radio" name="age" value="4"><span>4</span></label>
+            <label><input type="radio" name="age" value="5"><span>5</span></label>
+            <label><input type="radio" name="age" value="6"><span>6</span></label>
+            <label><input type="radio" name="age" value="7"><span>7</span></label>
+            <label><input type="radio" name="age" value="other"><span>Other</span></label>
+          </div>
+          <p class="hint">Khelu is made for children aged 3 to 7.</p>
+          <p class="err" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field"><label for="line1">Flat or house, and street</label><input id="line1" name="line1" autocomplete="address-line1" required><p class="err" aria-live="polite"></p></div>
+        <div class="field"><label for="line2">Landmark or area <span class="opt">(optional)</span></label><input id="line2" name="line2" autocomplete="address-line2"></div>
+        <div class="grid3">
+          <div class="field"><label for="pin">PIN code</label><input id="pin" name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" required><p class="err" aria-live="polite"></p></div>
+          <div class="field"><label for="city">City or town</label><input id="city" name="city" autocomplete="address-level2" required><p class="err" aria-live="polite"></p></div>
+          <div class="field"><label for="state">State</label>
+            <select id="state" name="state" autocomplete="address-level1" required><option value="">Choose your state</option></select>
+            <p class="err" aria-live="polite"></p></div>
+        </div>
+        <button class="btn btn--primary co__cta" type="submit">Save and finish <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+
+      <!-- 4 · Done -->
+      <div class="pane done" data-pane="done" hidden>
+        <span class="done__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h3 class="pane__title" tabindex="-1">All set, <span data-first-name></span>.</h3>
+        <p class="pane__lead">Khelu is reserved for you. We’ve sent the details to WhatsApp and email.</p>
+        <dl class="sum">
+          <div><dt>Order</dt><dd data-order></dd></div>
+          <div><dt>Paid today</dt><dd>₹499 <span class="small">refundable until dispatch</span></dd></div>
+          <div><dt>Before delivery</dt><dd>₹4,500 <span class="small">by a payment link on WhatsApp</span></dd></div>
+          <div><dt>Delivering to</dt><dd data-address></dd></div>
+          <div><dt>When</dt><dd>Deliveries start 15 December 2026. Pre-orders go out first, in the order they were placed.</dd></div>
+        </dl>
+        <div class="done__row">
+          <button class="btn btn--ghost" type="button" data-edit>Change details</button>
+          <a class="btn btn--primary" href="/">Back to kheelona.com <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Films: the same seven as the Meet Khelu page (products/khelu), same markup and styles -->
+  <section class="pdp-sec pdp-films store-films" id="films" aria-labelledby="films-title">
+    <div class="wrap">
+      <div class="pdp-films__head">
+        <div class="shead">
+          <p class="eyebrow reveal">Seven films</p>
+          <h2 class="h2" id="films-title" data-psplit>Real children, <span class="mark mark--mint">real families.</span></h2>
+          <p class="lead reveal">Watch the children do the thinking. Then hear from two of their parents.</p>
+        </div>
+        <div class="pdp-rail__nav reveal">
+          <span class="pdp-rail__count" data-rail-count aria-live="polite">1 of 7</span>
+          <button class="pdp-rail__btn" type="button" data-rail="-1" aria-label="Previous film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="pdp-rail__btn" type="button" data-rail="1" aria-label="Next film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </div>
+      <div class="films__rail pdp-rail" data-rail-track data-drag data-stagger>
+        <div class="film" id="learning-by-asking"><button class="film__play" type="button" data-video="/video/moments/learning-by-asking.mp4" aria-label="Play film: Learning by asking, 0:30"><img src="/assets/img/poster-learning-by-asking.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/learning-by-asking-loop.mp4"></video><span class="film__len" aria-hidden="true">0:30</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>Learning by asking</h3><p>Khelu asks her to explain carrom, and thanks her for the reminder.</p></div>
+        <div class="film" id="first-conversations"><button class="film__play" type="button" data-video="/video/moments/first-conversations.mp4" aria-label="Play film: Real families, 0:38"><img src="/assets/img/poster-first-conversations.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/first-conversations-loop.mp4"></video><span class="film__len" aria-hidden="true">0:38</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>Real families</h3><p>Children asking Khelu their own questions, in their own languages.</p></div>
+        <div class="film" id="a-parent-speaks"><button class="film__play" type="button" data-video="/video/moments/a-parent-speaks.mp4" aria-label="Play film: In a parent’s words, 0:46"><img src="/assets/img/poster-a-parent-speaks.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/a-parent-speaks-loop.mp4"></video><span class="film__len" aria-hidden="true">0:46</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>In a parent’s words</h3><p>Nikita on what changed when the toy spoke back.</p></div>
+        <div class="film" id="a-mother-joins-in"><button class="film__play" type="button" data-video="/video/moments/a-mother-joins-in.mp4" aria-label="Play film: A mother joins in, 0:28"><img src="/assets/img/poster-a-mother-joins-in.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/a-mother-joins-in-loop.mp4"></video><span class="film__len" aria-hidden="true">0:28</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>A mother joins in</h3><p>Arha’s mother asks the questions, and Khelu answers her by name.</p></div>
+        <div class="film" id="counting-out-loud"><button class="film__play" type="button" data-video="/video/moments/counting-out-loud.mp4" aria-label="Play film: Counting out loud, 0:31"><img src="/assets/img/poster-counting-out-loud.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/counting-out-loud-loop.mp4"></video><span class="film__len" aria-hidden="true">0:31</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>Counting out loud</h3><p>Three bricks and two more, worked out on the floor with Khelu.</p></div>
+        <div class="film" id="a-story-in-two-languages"><button class="film__play" type="button" data-video="/video/moments/a-story-in-two-languages.mp4" aria-label="Play film: Two languages, 0:31"><img src="/assets/img/poster-a-story-in-two-languages.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/a-story-in-two-languages-loop.mp4"></video><span class="film__len" aria-hidden="true">0:31</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>Two languages</h3><p>In AI mode, Arha switches to English, and Khelu switches with her.</p></div>
+        <div class="film" id="a-father-speaks"><button class="film__play" type="button" data-video="/video/moments/a-father-speaks.mp4" aria-label="Play film: A father’s view, 0:30"><img src="/assets/img/poster-a-father-speaks.webp" alt="" loading="lazy" width="432" height="768"><video muted playsinline loop preload="none" data-loop="/assets/video/a-father-speaks-loop.mp4"></video><span class="film__len" aria-hidden="true">0:30</span><span class="film__icon" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></button><h3>A father’s view</h3><p>Siddhant’s father on what play away from a screen looks like.</p></div>
+      </div>
+      <p class="small pdp-films__consent">Shared with each family’s written consent.</p>
+    </div>
+  </section>
+
+  <section class="wrap sfaq" aria-labelledby="sfaq-title">
+    <h2 class="h3" id="sfaq-title">Before you pay</h2>
+    <div class="faq">
+      <details name="sfaq"><summary>How does the ₹499 advance work?</summary><p>Khelu is ₹4,999 in total, with delivery anywhere in India included. A refundable ₹499 reserves yours today, and the rest is due before delivery, by a payment link we send you. You can pay by UPI, card or net banking.</p></details>
+      <details name="sfaq"><summary>What if my child doesn’t like it?</summary><p>Return it within 7 days of delivery, no questions asked. Opened is fine: just send back everything that came in the box, undamaged. We arrange the pickup, free. Until we dispatch it, everything you’ve paid is refundable in full.</p></details>
+      <details name="sfaq"><summary>When will my Khelu arrive?</summary><p>Deliveries start 15 December 2026. Pre-orders are served first, in the order they were placed, and you get a tracking link when it leaves us. We don’t ship outside India.</p></details>
+    </div>
+  </section>
+</main>
+
+<!-- Footer: the main site's, as on every kheelona.com page -->
+<footer class="footer" data-footer>
+  <div class="footer__card">
+    <svg class="footer__wave" aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" data-footer-wave><path stroke="#f59ab8"/><path stroke="#f7b98b"/><path stroke="#f2cf72"/><path stroke="#8fd3c1"/><path stroke="#8ec5f0"/><path stroke="#b9a6f5"/></svg>
+    <div class="footer__bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap footer__in">
+      <div class="footer__pitch">
+        <img src="/assets/img/kheelona-logo.svg" alt="Kheelona" width="120" height="40" loading="lazy" class="footer__logo">
+        <p class="footer__line">We make AI toys that <span class="mark mark--sky">develop brains.</span></p>
+        <div class="footer__cta"><!-- Other pages end with their own "finale" button; the footer one stays untagged so each page reports one finale. -->
+        <a class="btn btn--primary" href="#checkout">Pre-order Khelu <span class="arrow" aria-hidden="true">→</span></a><p class="price-line">₹499 today, refundable.<br>₹4,999 in total.</p></div>
+      </div>
+      <nav class="footer__cols" aria-label="Footer">
+                <div><p class="label">Khelu</p><ul><li><a href="/products/khelu">Meet Khelu</a></li><li><a href="/safety">Safety</a></li><li><a href="/setup">Setup</a></li></ul></div>
+        <div><p class="label">Read</p><ul><li><a href="/stories">Stories</a></li><li><a href="/ai-toys-for-kids-in-india">Choosing an AI toy</a></li><li><a href="/team">Team</a></li></ul></div>
+        <div><p class="label">Help</p><ul><li><a href="/contact">Contact</a></li><li><a href="/shipping">Shipping</a></li><li><a href="/refund">Refunds</a></li><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
+      </nav>
+    </div>
+    <div class="wrap footer__legal"><span>© 2026 Kheelona Robotics Private Limited · Made in India<br><small>5th Floor, No 51 (Old Site No 1), Kokarya Business Synergy Center, 5th Main, 5th Block Jayanagar, Bengaluru 560041, Karnataka, India</small></span><span class="footer__reach"><a href="https://wa.me/919187546483" rel="noopener">WhatsApp</a> · <a href="mailto:hello@kheelona.com">hello@kheelona.com</a> · <a href="/contact#grievance">Grievance officer</a></span></div>
+    <p class="footer__word" aria-hidden="true" data-footer-word><span>k</span><span>h</span><span>e</span><span>e</span><span>l</span><span>o</span><span>n</span><span>a</span></p>
+  </div>
+</footer>
+
+<!-- Films viewer: same as the Meet Khelu page -->
+<dialog class="reels" id="modal" aria-label="Films">
+  <div class="reels__track" data-reels-track data-lenis-prevent></div>
+  <div class="reels__top">
+    <span class="reels__count" data-reels-count></span>
+    <button class="reels__btn" type="button" data-reels-mute aria-pressed="false" aria-label="Mute"><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5m0-5l-5 5" fill="none"/></svg></button>
+    <button class="reels__btn" type="button" aria-label="Close films" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
+  </div>
+  <div class="reels__nav"><button class="reels__btn" type="button" data-reels-step="-1" aria-label="Previous film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none"/></svg></button><button class="reels__btn" type="button" data-reels-step="1" aria-label="Next film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none"/></svg></button></div>
+  <p class="reels__hint" data-reels-hint aria-hidden="true"><span>↑</span> Swipe up for the next film</p>
+</dialog>
+
+<!-- 2 · Dummy payment (stands in for Razorpay; takes no card or bank details) -->
+<dialog class="pay" aria-labelledby="pay-title">
+  <div class="pay__head">
+    <div><p class="pay__tag">Demo payment</p><h2 class="pay__title" id="pay-title">Pay ₹499</h2><p class="pay__to">to Kheelona · <span data-phone-show></span></p></div>
+    <button type="button" class="pay__x" data-pay-close aria-label="Cancel payment"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="pay__body" data-pay-state="choose">
+    <fieldset class="methods">
+      <legend class="sr-only">How would you like to pay?</legend>
+      <label class="method"><input type="radio" name="method" value="UPI" checked><span class="method__ic">UPI</span><span><b>UPI</b><small>Any UPI app</small></span></label>
+      <label class="method"><input type="radio" name="method" value="Card"><span class="method__ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg></span><span><b>Card</b><small>Debit or credit</small></span></label>
+      <label class="method"><input type="radio" name="method" value="Net banking"><span class="method__ic"><svg viewBox="0 0 24 24"><path d="M4 10h16M6 10v7M10 10v7M14 10v7M18 10v7M3 20h18M12 3l9 5H3z"/></svg></span><span><b>Net banking</b><small>All major banks</small></span></label>
+    </fieldset>
+    <button class="btn btn--primary pay__go" type="button" data-pay-go>Pay ₹499</button>
+    <button class="pay__fail" type="button" data-pay-fail>Demo: make this payment fail</button>
+    <p class="pay__note">This is a stand-in for the real payment page. No money moves and nothing you type here is sent anywhere.</p>
+  </div>
+  <div class="pay__body pay__busy" data-pay-state="busy" hidden><span class="spin" aria-hidden="true"></span><p role="status">Confirming your payment…</p></div>
+  <div class="pay__body pay__ok" data-pay-state="ok" hidden><span class="done__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><p role="status"><b>Payment received</b></p></div>
+  <div class="pay__body pay__bad" data-pay-state="bad" hidden>
+    <p role="alert"><b>The payment didn’t go through.</b><br>No money was taken. You can try again.</p>
+    <button class="btn btn--primary pay__go" type="button" data-pay-retry>Try again</button>
+  </div>
+</dialog>
+
+<script src="store.js"></script>
+<script src="store-films.js"></script>
+</body>
+</html>
