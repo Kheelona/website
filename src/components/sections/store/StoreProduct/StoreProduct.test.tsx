@@ -14,12 +14,13 @@ const full = buildOffer("full");
 const image = { src: "/media/kheelu-front.webp", width: 1080, height: 1324, alt: storePage.top.image.alt } as const;
 
 describe("StoreProduct, token mode", () => {
-  it("the eyebrow with Ages 3+, the page's one h1, the later price struck through, then the price (D084)", () => {
+  it("the eyebrow with Ages 3+, the page's one h1, the price, then the later price struck through (D084)", () => {
     const { container } = render(<StoreProduct offer={token} image={image} />);
     expect(container.querySelector(".ks-rd-eyebrow")!.textContent).toBe("Khelu by Kheelona · Ages 3+");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Bring Khelu home.");
     const price = container.querySelector(".ks-rd-price")!;
-    expect(price.textContent).toBe("Later price ₹7,999 ₹4,999");
+    expect(price.textContent).toBe("₹4,999 Later price ₹7,999");
+    expect(price.firstElementChild!.tagName).toBe("B"); // the price first, the struck later price after it
     const was = price.querySelector("s.ks-rd-was")!;
     expect(was.textContent).toBe("Later price ₹7,999");
     expect(was.querySelector(".kh-sr")!.textContent).toBe("Later price ");

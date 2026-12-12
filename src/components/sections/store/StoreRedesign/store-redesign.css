@@ -123,7 +123,7 @@ body:has(.ks-rd) .ks-store-payments { padding-bottom: calc(5rem + env(safe-area-
 .ks-rd-prod__title { margin: 0 0 0.375rem; font: 650 1.5rem/1.05 var(--font-display); letter-spacing: -0.01em; }
 .ks-rd-price { display: flex; align-items: baseline; gap: 0.625rem; margin: 0; }
 .ks-rd-price b { font: 650 1.75rem/1 var(--font-display); letter-spacing: -0.014em; }
-/* D084: the later price, struck through, before the price (token mode only): the DS later price's look (kh-offer__was: the
+/* D084: the later price, struck through, after the price (token mode only): the DS later price's look (kh-offer__was: the
    display face, bold, muted, a 2 px line) with the line in the DS's danger red, sized against the price beside it. */
 .ks-rd-was { font: 700 1.125rem/1 var(--font-display); color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--danger); }
 .ks-rd-split, .ks-rd-perks { display: none; }

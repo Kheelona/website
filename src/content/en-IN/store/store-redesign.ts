@@ -22,7 +22,7 @@ export const storeRedesign = {
     /** Live (kheelona.com home): the H1, with the last word highlighted. */
     title: { lead: "Bring Khelu ", mark: "home." },
     sticker: "First 500",
-    /** D084 (the founder, 12 December 2026): in token mode the later price stands struck through before the price, in the
+    /** D084 (the founder, 12 December 2026): in token mode the later price stands struck through after the price, in the
      *  DS's later-price style with a red line; this is its name for screen readers (DS 07-selling: "Later price" and the full price).
      *  No "in total" after the price and no cap line under the split rows. */
     later: "Later price",

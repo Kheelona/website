@@ -19,7 +19,7 @@ const IMAGE_SIZES = "(max-width: 899px) 120px, 240px";
 /**
  * What you are buying (K-272, D081; spec section 1 S0, section 5 rows 4 to 15; the PR #81 demo's `.prod` card): the picture,
  * the eyebrow, the page's one h1, the price and, in token mode, the split rows; in full mode the full price's own sentence
- * instead; then the perks. In token mode the later price stands struck through before the price (D084, the founder on
+ * instead; then the perks. In token mode the later price stands struck through after the price (D084, the founder on
  * 12 December 2026: the DS later-price style with a red line, named "Later price" for screen readers; no "in total" and no
  * cap line). In full mode the price stands alone: there is nothing to strike. On a phone the card is a compact strip above the checkout (picture,
  * eyebrow, h1 and the price; the rows and the perks wait for 900 px); from 900 px it is the sticky left column.
@@ -49,15 +49,16 @@ export function StoreProduct({ offer, image, aside = false }: StoreProductProps)
           <span className="ks-rd-mark">{copy.title.mark}</span>
         </Title>
         <p className="ks-rd-price">
+          <b>{offer.prices.headline}</b>
           {token ? (
             <>
+              {" "}
               <s className="ks-rd-was">
                 <span className="kh-sr">{copy.later} </span>
                 {offer.prices.full}
-              </s>{" "}
+              </s>
             </>
           ) : null}
-          <b>{offer.prices.headline}</b>
         </p>
         {token ? (
           <ul className="ks-rd-split">

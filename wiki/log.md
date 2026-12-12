@@ -1800,3 +1800,8 @@ Phone check (mobile first), Chrome at 375 and 393 px: 8 static pages (home, prod
 safety, a story) and 13 store stories (order summary, offer card, trust line, /thanks order rows and done card, store
 details): no sideways scroll, no overflow; every chip, row and card line on one line; the store's perk list is hidden
 on phones by design. Pull request open; the founder merges.
+
+## [2026-12-13 00:15] build | Store price order: "₹4,999 ~~₹7,999~~", the price first (D084; committed, not pushed)
+The founder asked for ₹4,999 before the struck ₹7,999. `StoreProduct` prints the price, then the struck later price ("Later price" for
+screen readers); the test pins the order. The dev overlay's hydration warning on the local preview comes from a browser extension
+(`bis_skin_checked`, `bis_register` attributes added in the browser; the server's HTML has none): no effect on visitors.

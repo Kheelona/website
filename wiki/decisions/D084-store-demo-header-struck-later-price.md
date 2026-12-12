@@ -30,7 +30,7 @@ which side each point takes.
 | Top strip | Live | None |
 | Pay button to fine print | Demo | 14 px (was 4 px) |
 | Photo | The site's | `redesign/assets/img/kheelu-1200.webp` (code/Khelu_By_Kheelona.png, as kheelona.com shows it), in place of the DS `kheelu-front.webp` |
-| Price | New | Token mode: the later price struck through with a red line (DS danger), then the price: "~~₹7,999~~ ₹4,999", the struck one named "Later price" for screen readers; no "in total", and the line "₹4,999 for the first 500 units. ₹7,999 after that." removed. Full mode: "₹7,999" alone |
+| Price | New | Token mode: the price, then the later price struck through with a red line (DS danger): "₹4,999 ~~₹7,999~~" (the founder, 13 December: the price first), the struck one named "Later price" for screen readers; no "in total", and the line "₹4,999 for the first 500 units. ₹7,999 after that." removed. Full mode: "₹7,999" alone |
 
 **The risk the founder accepted.** [legal-requirements.md](../product/legal-requirements.md) PRICE-01 and D061 item 3 held that a struck
 ₹7,999 is a bargain claim that is not lawful until ₹7,999 has actually been charged (Consumer Protection Act s.2(47); E-commerce Rules
