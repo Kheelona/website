@@ -1772,6 +1772,21 @@ signatures, the contract fixtures (proofs in the dev log), banned-phrases (two e
 **The new strings, the /privacy sentences, the date and the checkout code are PENDING the founder's one-by-one sign-off.**
 
 
+## [2026-12-12 23:45] build | Store: the demo's header, perk and films line, the site's photo, no pay bar or bubble, a struck later price (D084; committed, not pushed)
+The founder compared the live store (#82) with the PR #81 demo point by point ([D084](decisions/D084-store-demo-header-struck-later-price.md)).
+Demo: the header ("Secure checkout", "Help on WhatsApp"), no fixed pay bar and no bubble, "Free delivery anywhere in India", the films'
+lead and the site's posters, 14 px between the pay button and its fine print. Live: the age line, the questions, the footer without a
+tagline, the company details hidden, no top strip. New: the site's photo of Khelu (`kheelu-1200.webp`), and in token mode "~~₹7,999~~
+₹4,999" (red line; "Later price" for screen readers), without "in total" or the cap line. The struck price goes against PRICE-01's advice;
+the founder accepted the risk, and `no-struck-price` allows exactly the two new hits. Checkout signature of the store page regenerated
+(removals only). Checked locally at 393 px (next dev with the Supabase stub and fake keys; no payment).
+
+## [2026-12-13 00:10] build | Store, second round: "Payments by Razorpay." alone, a small bubble thinking "Have questions?" (D084; committed, not pushed)
+The founder's second round of 12 December ([D084](decisions/D084-store-demo-header-struck-later-price.md)): the store page and /thanks
+close on "Payments by Razorpay." alone (the event pages keep the full line with the chargeback link); the WhatsApp bubble is back on the
+store page, small (44 px), with a thought cloud "Have questions?" (`WhatsAppFloat` `think`, aria-hidden; `whatsapp-float` tracking kept).
+The store page's signature regenerated (the bubble and a content read). PR #84's branch merged in locally so the delivery line reads
+"Lot 1 deliveries will start soon".
 ## [2026-12-12 23:30] decision | D082: no delivery date anywhere, "Lot 1 deliveries will start soon" (branch growth/2026-W50/delivery-lot1-soon)
 The founder asked on 12 December to take the delivery date off every page: no "15 December" any more, only "Lot 1
 deliveries will start soon" ([D082](decisions/D082-delivery-lot-1-soon.md), superseding D068's date). `DELIVERY_TEXT` is the
@@ -1785,3 +1800,51 @@ Phone check (mobile first), Chrome at 375 and 393 px: 8 static pages (home, prod
 safety, a story) and 13 store stories (order summary, offer card, trust line, /thanks order rows and done card, store
 details): no sideways scroll, no overflow; every chip, row and card line on one line; the store's perk list is hidden
 on phones by design. Pull request open; the founder merges.
+
+## [2026-12-13 00:15] build | Store price order: "₹4,999 ~~₹7,999~~", the price first (D084; committed, not pushed)
+The founder asked for ₹4,999 before the struck ₹7,999. `StoreProduct` prints the price, then the struck later price ("Later price" for
+screen readers); the test pins the order. The dev overlay's hydration warning on the local preview comes from a browser extension
+(`bis_skin_checked`, `bis_register` attributes added in the browser; the server's HTML has none): no effect on visitors.
+
+## [2026-12-13 00:40] build | /thanks: more room under "What happens next" (D084; committed, not pushed)
+The founder asked for space between the "What happens next" heading and its steps: 20 px on phones (was 10), 24 px from 900 px (was 8),
+in store-redesign.css. Checked at 393 px and 1440 px on the local /thanks preview.
+## [2026-12-12 23:30] build | /terms and /privacy: Khelu is an AI toy, used under a parent's supervision (D083)
+The founder asked, on 12 December, for the privacy policy and the terms to say that Khelu is an AI toy and is to be used under
+a parent's supervision ([D083](decisions/D083-ai-toy-parent-supervision.md)). `/terms`: short version item 6 gains "It's an AI
+toy: use it under a parent's supervision."; section 9 gains the paragraph "Khelu is an AI toy. Children should use it under a
+parent's or guardian's supervision." `/privacy` section 1: the children paragraph gains "Khelu is an AI toy: children should use
+it under a parent's or guardian's supervision." Sources edited in `redesign/pages/`, pages rebuilt with `tools/build-pages.py`;
+the app's mirrors in `src/content/en-IN/legal/` match. Both pages were already dated 12 December 2026, so no date moves.
+## [2026-12-12 23:55] build | kheelona.com footer: "We make AI toys that support brain development." (D085; committed, not pushed)
+The founder asked for the footer line on the whole website to read "We make AI toys that support brain development.", with "brain
+development." highlighted ([D085](decisions/D085-footer-support-brain-development.md)). Changed in the shared footer
+(`redesign/pages/_shell/footer.html`, rebuilt into 40 pages and the 404) and in the home page's `redesign/index.html`. The store's
+footer keeps no tagline. banned-phrases, rejected-wording-built, site-pages and the store footer tests pass; check-seo passes.
+Checked at 393 px and 1440 px.
+## [2026-12-02 09:54] build | Demo store (local only): phone first, then a dummy payment, then delivery details
+The founder asked for a local demo of store.kheelona.com in the site's own look, with a new order of steps: phone number only,
+then payment, then the rest of the details after paying; a dummy payment, no Razorpay. Built as a static page on the site's
+`site.min.css` in `redesign/store-demo/` (index.html, store.css, store.js) on branch `growth/2026-W49/store-demo`
+(worktree `.wt-store-demo`): **not committed, not pushed, and the real store and checkout are untouched**. No analytics
+and no network calls; the order lives in the browser's storage so a reload after paying comes back to the details step.
+Prices, delivery date, perks and FAQ copy are taken from the live home page. Served with `python3 -m http.server 5180` from
+`redesign/`, at http://store.kheelona.localhost:5180/store-demo/. Checked in Chrome (iPhone 13 and 1440x900): phone
+validation, a failed and a successful payment, reload after paying, details validation, done screen; no script errors.
+
+## [2026-12-11 15:41] build | Demo store: the Meet Khelu films and the site's footer; committed for review, kept off the live site
+The founder asked to add the films from the Meet Khelu page to the demo store, below the checkout and before the questions, and
+to use the main site's footer. `redesign/store-demo/index.html` now carries the product page's films section (the same seven
+films, words and markup, from `products/khelu`), its films viewer and the site footer (`pages/_shell/footer.html`'s output).
+One difference: in the footer and the viewer, Pre-order Khelu scrolls to this page's checkout instead of opening the store.
+`store-films.js` runs the rail, the viewer and the footer wave without `main.min.js` (no smooth scroll, cursor or page code on a
+checkout). The founder approved it on a phone-width check in Chrome. **Kept off the live site:** the redesign build publishes
+every `<dir>/index.html`, so `store-demo` is added to `optimize.mjs` `EXCLUDE_TOP` and `check-seo.py` `SKIP`; the build makes
+the same 41 pages without it and check-seo passes. Still a demo: dummy payment, no Razorpay, no analytics; the real store and
+checkout are untouched. Branch `growth/2026-W50/store-demo-films` from `main` `f6c189b0`.
+
+## [2026-12-13 01:00] build | One merge for everything: #83, #86 and #81 merged into #85's branch (D082-D085)
+The founder asked for every committed change on production. Each open PR appends to wiki/log.md, so merging them one by one re-conflicts
+after each merge. #85's branch now carries main (#84), #83 (D083, the AI-toy notice), #86 (D085, the footer line) and #81 (the demo
+store, never served); the conflicts were wiki-only, kept on both sides. The demo store's own files take "Lot 1 deliveries will start soon"
+and the new footer line too, so no "15 December" or "develop brains" is left in a served or reference page. Merging #85 lands all of them.

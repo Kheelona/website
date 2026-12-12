@@ -27,7 +27,8 @@ function builtPages(): { path: string; html: string }[] {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) {
-        if (!["pages", "tools", "dist", "assets", "seo", ".cache", "node_modules"].includes(name)) walk(full);
+        // store-demo: the local-only demo checkout (PR #81), never a page of the site (optimize.mjs EXCLUDE_TOP, check-seo SKIP).
+        if (!["pages", "tools", "dist", "assets", "seo", ".cache", "node_modules", "store-demo"].includes(name)) walk(full);
       } else if (name === "index.html") {
         out.push({ path: routeOf(relative(REDESIGN, full)), html: readFileSync(full, "utf8") });
       }

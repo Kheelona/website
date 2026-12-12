@@ -420,7 +420,6 @@ const NEVER_COVERED = [
   ".ks-store-top__price",
   ".ks-rd-price",
   ".ks-rd-split",
-  ".ks-rd-later",
   ".kh-offer__prices",
   ".kh-offer__split",
   ".kh-offer__fine",

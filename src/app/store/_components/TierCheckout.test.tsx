@@ -1,4 +1,5 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { paymentsLine } from "@/content/en-IN/store/payments-line";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -131,8 +132,9 @@ describe("StoreClose: what ends every store page but /thanks", () => {
     const { container } = render(<StoreClose />);
     const [line, bubble] = Array.from(container.children);
     expect(line.className).toBe("ks-store-payments");
-    expect(line.textContent).toBe(`${storePage.payments.text} ${storePage.payments.link.label}${navigation.labels.newTabNote}`);
-    expect(line.querySelector("a")!.getAttribute("href")).toBe(`${MARKETING_ORIGIN}${storePage.payments.link.href}`);
+    // The event pages keep the full line (paymentsLine); the redesigned store page and /thanks print the short one (D084).
+    expect(line.textContent).toBe(`${paymentsLine.text} ${paymentsLine.link.label}${navigation.labels.newTabNote}`);
+    expect(line.querySelector("a")!.getAttribute("href")).toBe(`${MARKETING_ORIGIN}${paymentsLine.link.href}`);
     expect(bubble.matches("a.ks-wa")).toBe(true);
     expect(bubble.getAttribute("aria-label")).toBe(seller.chat.label);
     expect(bubble.classList.contains("ph-no-capture")).toBe(false);

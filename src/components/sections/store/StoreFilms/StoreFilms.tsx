@@ -1,3 +1,11 @@
+import type { StaticImageData } from "next/image";
+import posterFirstConversations from "../../../../../redesign/assets/img/poster-first-conversations.webp";
+import posterLearningByAsking from "../../../../../redesign/assets/img/poster-learning-by-asking.webp";
+import posterAFatherSpeaks from "../../../../../redesign/assets/img/poster-a-father-speaks.webp";
+import posterAMotherJoinsIn from "../../../../../redesign/assets/img/poster-a-mother-joins-in.webp";
+import posterAParentSpeaks from "../../../../../redesign/assets/img/poster-a-parent-speaks.webp";
+import posterAStoryInTwoLanguages from "../../../../../redesign/assets/img/poster-a-story-in-two-languages.webp";
+import posterCountingOutLoud from "../../../../../redesign/assets/img/poster-counting-out-loud.webp";
 import { films } from "@/content/en-IN/films";
 import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import type { Offer } from "@/content/types";
@@ -16,11 +24,25 @@ const LOOPS = "/video/loops";
 
 /** The seven films as the island takes them: titles, captions and lengths exactly as live (films.ts), the posters and the
  *  films at their live addresses under /video/moments/. */
+/** D084: the store's films show the posters kheelona.com's product page shows (the PR #81 demo's: redesign/assets/img/
+ *  poster-*.webp, 432 x 768), not the films' first frames. Imported, so each is a hashed path with its size. */
+const POSTERS: Readonly<Record<string, StaticImageData>> = {
+  "learning-by-asking": posterLearningByAsking,
+  "first-conversations": posterFirstConversations,
+  "a-parent-speaks": posterAParentSpeaks,
+  "a-mother-joins-in": posterAMotherJoinsIn,
+  "counting-out-loud": posterCountingOutLoud,
+  "a-story-in-two-languages": posterAStoryInTwoLanguages,
+  "a-father-speaks": posterAFatherSpeaks,
+};
+
+/** Every poster is 432 x 768 (the site's own files); a test's asset import can be a bare path, so the size is stated here. */
+const POSTER_SIZE = { width: 432, height: 768 } as const;
+
 const storeFilms: readonly StoreFilm[] = films.map((film) => {
-  const { poster } = film;
-  /* Every film's poster is a path with its own size (films.ts `film()`); a static import would not be a path the island can
-     hand next/image as a plain string. */
-  if (!("width" in poster) || typeof poster.src !== "string") throw new Error(`StoreFilms: the poster of ${film.id} must be a sized path`);
+  const imported: StaticImageData | string | undefined = POSTERS[film.id];
+  if (!imported) throw new Error(`StoreFilms: no poster for ${film.id}`);
+  const poster = typeof imported === "string" ? { src: imported, ...POSTER_SIZE } : imported;
   return {
     id: film.id,
     title: film.chip,

@@ -101,6 +101,15 @@ describe("no-struck-price detector", () => {
   });
 });
 
+/** The founder's exception (D084, 12 December 2026): on the store's product card only, in token mode, the later price
+ *  (₹7,999) stands struck through before the price, named "Later price" for screen readers, with a red line. The founder
+ *  took this decision against PRICE-01's advice (legal-requirements.md; D084 records the risk). Exactly these two hits
+ *  pass, by path and kind; any other strike anywhere in src/, including a second one in these files, stays red. */
+const ALLOWED: readonly string[] = [
+  "src/components/sections/store/StoreProduct/StoreProduct.tsx a <s> element",
+  "src/components/sections/store/StoreRedesign/store-redesign.css line-through",
+];
+
 describe("no-struck-price: src/", () => {
   const files = listFiles(["src"])
     .filter((p) => /\.(?:[cm]?[jt]sx?|css|json|md|mdx|html|svg)$/.test(p))
@@ -108,8 +117,12 @@ describe("no-struck-price: src/", () => {
 
   it("strikes no price through, anywhere: no <s>, <del>, line-through, kh-offer__was or strike character", () => {
     expect(files.length).toBeGreaterThan(300);
-    const problems = files.flatMap((path) => struckHits(path, readRepoFile(path)).map((h) => `${path}:${h.line} ${h.what}`));
-    console.log(`[no-struck-price] scanned ${files.length} file(s) under src/.`);
+    const hits = files.flatMap((path) => struckHits(path, readRepoFile(path)).map((h) => ({ key: `${path} ${h.what}`, at: `${path}:${h.line} ${h.what}` })));
+    const allowed = hits.filter((h) => ALLOWED.includes(h.key));
+    const problems = hits.filter((h) => !ALLOWED.includes(h.key)).map((h) => h.at);
+    console.log(`[no-struck-price] scanned ${files.length} file(s) under src/; D084 exception: ${allowed.map((h) => h.at).join(", ") || "none"}.`);
     expect(problems, problems.join("\n")).toEqual([]);
+    // Each allowance is one hit, no more: a second strike in the same file is a new key only if its kind differs, so count.
+    for (const key of ALLOWED) expect(allowed.filter((h) => h.key === key).length, key).toBeLessThanOrEqual(1);
   });
 });

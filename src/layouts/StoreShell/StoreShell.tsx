@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { SkipLink } from "@/components/chrome/SkipLink/SkipLink";
 import { StoreFooter } from "@/components/chrome/StoreFooter/StoreFooter";
 import { StoreHeader } from "@/components/chrome/StoreHeader/StoreHeader";
+import { whatsAppChatUrl } from "@/components/chrome/WhatsAppFloat/WhatsAppFloat";
 import { MotionController } from "@/components/ui/MotionController/MotionController.client";
 import { RichText } from "@/components/ui/RichText/RichText";
 import { buildLoadsPostHog } from "@/config/analytics-env";
 import { MARKETING_ORIGIN, SITE_ENV } from "@/config/env";
 import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
+import { storeRedesign } from "@/content/en-IN/store/store-redesign";
 import { storeArrivalScript } from "@/lib/tracking/beacon";
 import { TestModeStrip } from "./TestModeStrip";
 import { ThanksCleanup } from "./ThanksCleanup.client";
@@ -44,6 +46,9 @@ import { ThanksCleanup } from "./ThanksCleanup.client";
  * (K-182), T2). The skip link stays first in tab order. On production, preview and development the strip is not rendered:
  * no markup, and no client code for it.
  *
+ * The header also carries the PR #81 demo's "Secure checkout" and "Help on WhatsApp" button (D084), shown in place of the
+ * help line only where the redesign is (the store page and /thanks; store-redesign.css), hidden on every other store page.
+ *
  * Last, `ThanksCleanup` (D070 / B2, K-172): on /thanks only, it forgets the payment and the typed details this tab kept
  * for the pre-order form (`kh_preorder_pending`, `kh_preorder_draft`). It renders nothing.
  */
@@ -57,6 +62,8 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <StoreHeader
         logo={{ alt: labels.logo, href: MARKETING_ORIGIN, linkLabel: labels.storeLogoLink }}
         help={{ lead: seller.storeHelp.lead, contact: <RichText text={seller.storeHelp.contact} /> }}
+        secure={storeRedesign.header.secure}
+        chat={{ label: storeRedesign.header.help, href: whatsAppChatUrl(seller.support.whatsapp, seller.chat.texts.store) }}
       />
       <main id="main">{children}</main>
       <StoreFooter

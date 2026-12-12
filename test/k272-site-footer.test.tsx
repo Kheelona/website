@@ -93,7 +93,7 @@ describe("the store's first page carries the kheelona.com footer, without the br
     const doc = await storeHtml();
     const payments = doc.querySelector(".ks-rd-foot + .ks-store-payments")!;
     expect(payments).not.toBeNull();
-    expect(payments.textContent).toMatch(/chargeback/i);
+    expect(payments.textContent).toBe("Payments by Razorpay."); // D084: the short line, no chargeback link
     const css = readRepoFile("src/components/sections/store/StoreRedesign/store-redesign.css");
     expect(css).toContain(".ks-rd-foot ~ .ks-store-payments { background: #f7f3ee; }");
     // The store legal block under it is not shown on this page (round 4); the payments line, the card's last colour and its clearance stay.

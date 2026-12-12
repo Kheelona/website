@@ -69,7 +69,21 @@ describe("StoreShell: the store chrome equals the approved mockup's (mockup/stor
     const lead = ref.querySelector(".mk-store-head__help")!.firstChild!;
     expect(lead.textContent).toBe("Need help? ");
     lead.textContent = "Questions? ";
-    expect(differences(container.querySelector("header.ks-store-head")!, ref)).toEqual([]);
+    /* D084: the PR #81 demo's "Secure checkout" and "Help on WhatsApp" are additions the mockup does not have (shown only
+       where the redesign is); the rest of the header still equals the mockup's. */
+    const header = container.querySelector("header.ks-store-head")!.cloneNode(true) as Element;
+    header.querySelectorAll(".ks-store-head__secure, .ks-store-head__wa").forEach((el) => el.remove());
+    expect(differences(header, ref)).toEqual([]);
+  });
+
+  it("carries the PR #81 demo's header pieces (D084): Secure checkout and the Help on WhatsApp button", () => {
+    const { container } = shell();
+    expect(container.querySelector(".ks-store-head__secure")!.textContent).toBe("Secure checkout");
+    const wa = container.querySelector<HTMLAnchorElement>("a.ks-store-head__wa")!;
+    expect(wa.textContent).toBe("Help on WhatsApp");
+    expect(wa.getAttribute("href")).toBe("https://wa.me/919187546483?text=Hi%20Kheelona!%20I%20need%20help%20with%20my%20pre-order.");
+    expect(wa.getAttribute("target")).toBe("_blank");
+    expect(wa.getAttribute("rel")).toBe("noopener");
   });
 
   it("store footer, but for the payments line (held back: see the test below)", () => {

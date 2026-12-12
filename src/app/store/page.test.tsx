@@ -231,21 +231,23 @@ describe("store page: the configured store (token mode)", () => {
     expect(main.querySelector("dialog")).not.toBeNull(); // the viewer: closed until a film is asked for
   });
 
-  it("closes <main> with the payments line (deviations V1); the WhatsApp bubble floats after it", async () => {
+  it("closes <main> with \"Payments by Razorpay.\" alone (D084), then the small bubble", async () => {
     const { main } = await renderPage();
     const blocks = Array.from(main.querySelector(".ks-rd")!.children);
     expect(blocks.at(-1)!.matches("a.ks-wa")).toBe(true);
     expect(blocks.at(-2)!.matches(".ks-store-payments")).toBe(true);
-    expect(blocks.at(-2)!.textContent).toBe(
-      `${storePage.payments.text} ${storePage.payments.link.label} (opens in a new tab)`,
-    );
+    expect(blocks.at(-2)!.textContent).toBe("Payments by Razorpay.");
+    expect(blocks.at(-2)!.querySelector("a")).toBeNull();
   });
 
-  it("renders the store's WhatsApp bubble with the store text (D050)", async () => {
+  it("renders the store's small WhatsApp bubble with the store text and its thought cloud, and no fixed pay bar (D050, D084)", async () => {
     const { main } = await renderPage();
     const bubble = main.querySelector("a.ks-wa")!;
     expect(bubble.getAttribute("href")).toBe(`${seller.support.whatsapp}?text=${encodeURIComponent(seller.chat.texts.store)}`);
-    expect(bubble.classList.contains("ph-no-capture")).toBe(false);
+    expect(bubble.getAttribute("aria-label")).toBe(seller.chat.label);
+    expect(bubble.querySelector(".ks-wa__think")!.textContent).toBe("Have questions?");
+    expect(bubble.querySelector(".ks-wa__think")!.getAttribute("aria-hidden")).toBe("true");
+    expect(main.querySelector(".ks-paybar, .ks-paybar-slot")).toBeNull();
   });
 
   /* The note is switched off for every browser (C2, D073; it shipped switched on in task 7.1c, D056 item 3). Its gate reads

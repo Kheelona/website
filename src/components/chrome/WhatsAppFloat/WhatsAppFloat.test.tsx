@@ -440,11 +440,11 @@ describe("WhatsAppFloat: steps aside from the store's form on a phone (task 4.7)
       expect(container.querySelector("#hero-cta")!.closest(STEP_ASIDE_FROM.site)).toBeNull();
     });
 
-    it("on /thanks also steps aside from the payments line, whose chargeback link sat under it at 360 x 640", () => {
+    it("on /thanks also steps aside from the payments line (since D084 \"Payments by Razorpay.\" alone)", () => {
       const { container } = render(<StorePaymentsLine content={confirmation.payments} newTabNote="(opens in a new tab)" noCapture />);
-      const link = container.querySelector("a")!;
-      expect(link.textContent).toContain(confirmation.payments.link.label);
-      expect(link.closest(STEP_ASIDE_FROM.thanks)).toBe(container.querySelector(".ks-store-payments"));
+      const line = container.querySelector("p")!;
+      expect(line.textContent).toBe("Payments by Razorpay.");
+      expect(line.closest(STEP_ASIDE_FROM.thanks)).toBe(container.querySelector(".ks-store-payments"));
     });
 
     it("each region the site's selector names holds a price: the sentence beside a button and the offer card's", () => {

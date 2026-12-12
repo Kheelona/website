@@ -122,6 +122,13 @@ const ACCEPTANCE = {
   now: "When you press Pay at checkout, you accept these terms and our refund policy.",
 } as const;
 
+/** D083 (the founder, 2026-12-12): Kheelu is an AI toy, used under a parent's supervision. The mockup (the fixture) has no such
+ *  sentence; the page adds it to the short version's "Who it’s for." point and as section 9's second paragraph. */
+const SUPERVISION = {
+  point: { mockup: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7.", now: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7. It’s an AI toy: use it under a parent’s supervision." },
+  ages: "Kheelu is an AI toy. Children should use it under a parent’s or guardian’s supervision.",
+} as const;
+
 function withTermsFacts(doc: LegalPage): LegalPage {
   const claimed = doc.parts.map((p) => ({
     ...p,
@@ -137,9 +144,10 @@ function withTermsFacts(doc: LegalPage): LegalPage {
     if (p.id === "ages") {
       return {
         ...p,
-        blocks: p.blocks.map((b) =>
-          b.kind === "p" && typeof b.text === "string" && b.text.includes(AGE_THREE.approved) ? { ...b, text: b.text.replace(AGE_THREE.approved, AGE_THREE.now) } : b,
-        ),
+        blocks: p.blocks.flatMap((b, i) => {
+          const fixed = b.kind === "p" && typeof b.text === "string" && b.text.includes(AGE_THREE.approved) ? { ...b, text: b.text.replace(AGE_THREE.approved, AGE_THREE.now) } : b;
+          return i === 0 ? [fixed, { kind: "p", text: SUPERVISION.ages }] : [fixed];
+        }),
       };
     }
     if (p.id === "returns") {
@@ -182,7 +190,11 @@ function withTermsFacts(doc: LegalPage): LegalPage {
     return p;
   });
   /* The fixture is the mockup, a draft; the page is approved as final (D067), so no draft note. */
-  return { ...doc, status: "approved", approvedOn: "2026-12-12", parts } as LegalPage;
+  const summary =
+    doc.summary.kind === "points"
+      ? { ...doc.summary, points: doc.summary.points.map((pt) => (pt.text === SUPERVISION.point.mockup ? { ...pt, text: SUPERVISION.point.now } : pt)) }
+      : doc.summary;
+  return { ...doc, status: "approved", approvedOn: "2026-12-12", summary, parts } as LegalPage;
 }
 const FACTS_FIXTURE = withTermsFacts(body(termsFixture) as unknown as LegalPage);
 

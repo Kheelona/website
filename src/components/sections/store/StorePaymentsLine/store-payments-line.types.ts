@@ -4,5 +4,6 @@ import type { SitePath } from "@/content/types";
  *  main (wiki/qa/deviations.md V1: the store layout's policy links are a frozen checkout contract). */
 export interface PaymentsLineConfig {
   readonly text: string;
-  readonly link: { readonly label: string; readonly href: SitePath };
+  /** Optional since D084: the redesigned store page and /thanks print "Payments by Razorpay." alone. */
+  readonly link?: { readonly label: string; readonly href: SitePath };
 }

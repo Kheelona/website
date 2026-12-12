@@ -15,7 +15,7 @@ import glob, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGIN = "https://kheelona.com"
-SKIP = ("/pages/", "/tools/", "/dist/", "/node_modules/", "/seo/")
+SKIP = ("/pages/", "/tools/", "/dist/", "/node_modules/", "/seo/", "/store-demo/")  # store-demo: local-only demo checkout, not a page
 # Posts that exist only on the live blog API (production builds render them). The committed snapshot
 # src/content/en-IN/stories/posts.generated.json (20 posts, 14 Oct) does not have them, so a local build has no page for
 # them and a bare link to one would read as broken. Remove an entry once the snapshot is refreshed to include it (K-211a).

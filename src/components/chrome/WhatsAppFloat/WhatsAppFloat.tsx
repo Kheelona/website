@@ -23,6 +23,9 @@ export interface WhatsAppFloatProps {
   chat: Omit<SupportChat, "number">;
   /** `site` in SiteShell (every marketing page and the 404); `store` on the store's pages; `thanks` on /thanks. */
   context: SupportChatContext;
+  /** A thought cloud beside the bubble ("Have questions?", the store page since D084). Decoration: the link's name stays
+   *  `chat.label`, so the cloud is hidden from assistive technology. */
+  think?: string;
 }
 
 /**
@@ -73,7 +76,7 @@ export const STEP_ASIDE_FROM: Readonly<Record<SupportChatContext, string>> = {
  * PostHog reads `data-ph-capture-attribute-cta="whatsapp-float"`; on /thanks the bubble also carries `ph-no-capture`,
  * so that page keeps zero autocapture events (tracking inventory row 18).
  */
-export function WhatsAppFloat({ href, chat, context }: WhatsAppFloatProps) {
+export function WhatsAppFloat({ href, chat, context, think }: WhatsAppFloatProps) {
   const link = {
     className: clsx("kh-iconbtn kh-iconbtn--l ks-wa", context === "thanks" && "ph-no-capture"),
     href: whatsAppChatUrl(href, chat.texts[context]),
@@ -92,6 +95,11 @@ export function WhatsAppFloat({ href, chat, context }: WhatsAppFloatProps) {
       <span className="kh-label-s ks-wa__label" aria-hidden="true">
         {chat.shortLabel}
       </span>
+      {think ? (
+        <span className="ks-wa__think" aria-hidden="true">
+          {think}
+        </span>
+      ) : null}
     </>
   );
   return (

@@ -8,7 +8,6 @@ import { FaqSection } from "@/components/sections/FaqSection/FaqSection";
 import { SiteFooter } from "@/components/sections/store/SiteFooter/SiteFooter";
 import { StoreChecks } from "@/components/sections/store/StoreChecks/StoreChecks";
 import { StoreFilms } from "@/components/sections/store/StoreFilms/StoreFilms";
-import { StorePayBar } from "@/components/sections/store/StorePayBar/StorePayBar.client";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
@@ -16,8 +15,8 @@ import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserN
 import { formatInr } from "@/config/site";
 import { HOSTS, STORE_ORIGIN } from "@/config/env";
 import { pickFaqs } from "@/content/en-IN/faqs";
-import { navigation } from "@/content/en-IN/navigation";
 import { seller } from "@/content/en-IN/seller";
+import { navigation } from "@/content/en-IN/navigation";
 import { inAppNote } from "@/content/en-IN/store/in-app-note";
 import { preorderFormCopy } from "@/content/en-IN/store/preorder-form";
 import { storePage } from "@/content/en-IN/store/store-page";
@@ -58,9 +57,9 @@ import { StoreNotConfigured } from "./_components/StoreNotConfigured";
  *
  *  THE RESERVATION LAYOUT (D070 / C1, K-176: Pay always on screen, the answers beside it; UI/UX only, no new words).
  *  On a phone the order is the first screen, the form, the questions (the three money answers open), then the
- *  agreement card, then the films: the questions follow the pay block directly (`questionsFirst`), and a pay bar
- *  (StorePayBar) keeps the form's own button in reach, below 900 px fixed to the bottom of the screen, from 900 px the
- *  form's button sticky in its column. The small Kheelu opens the first film, and the refund and delivery links open the
+ *  agreement card, then the films: the questions follow the pay block directly (`questionsFirst`). The pay bar (StorePayBar)
+ *  left this page with D084 (the founder, 12 December 2026: the PR #81 demo's bottom of the screen); the WhatsApp bubble
+ *  stays, small, with a thought cloud ("Have questions?"). The small Kheelu opens the first film, and the refund and delivery links open the
  *  store's own answers in place (StoreAnswerLinks). The consent line's legal links stay as they are.
  *  The checkout itself is wired here, as at the tag: the live mode decides the
  *  tier, and PreorderForm takes that tier's amount and label.
@@ -127,7 +126,9 @@ export default async function StorePage() {
           <StoreProduct offer={offer} image={storePage.top.image} />
           <section className="ks-rd-co" id={CHECKOUT_ID} tabIndex={-1} aria-labelledby="ks-rd-co-title">
             <InAppBrowserNote content={inAppNote} storeUrl={STORE_ORIGIN} />
-            {/* The details container keeps the id the pay bar finds the form by (StorePayBar: `#details form`). */}
+            {/* The details container keeps its id (`#details`), the anchor the films viewer and the answers link to. Since D084 the
+                page has no fixed pay bar (the PR #81 demo's bottom of the screen); help is the header's "Help on WhatsApp" button
+                and the small bubble below. */}
             <div className="ks-rd-details" id="details">
               <h2 className="ks-rd-pane__title" id="ks-rd-co-title">
                 {storeRedesign.phone.heading}
@@ -140,7 +141,6 @@ export default async function StorePage() {
                 copy={formCopy}
                 beside={<StoreChecks />}
               />
-              <StorePayBar />
             </div>
           </section>
         </div>
@@ -160,7 +160,8 @@ export default async function StorePage() {
       </div>
       <SiteFooter offer={offer} checkoutId={CHECKOUT_ID} />
       <StorePaymentsLine content={storePage.payments} newTabNote={newTabNote} />
-      <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="store" />
+      {/* D084: a small bubble with a thought cloud, "Have questions?" (the founder's second round of 12 December). */}
+      <WhatsAppFloat href={seller.support.whatsapp} chat={seller.chat} context="store" think={storeRedesign.bubble.think} />
     </div>
   );
 }

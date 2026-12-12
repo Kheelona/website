@@ -317,7 +317,7 @@ describe("what did not change (tracking parity, assets, URLs)", () => {
     expect(tracker).toContain('content_name: "Kheelu"');
   });
 
-  it("the store's picture is still the DS file kheelu-front.webp (a file name, never read)", () => {
-    expect(readFileSync("src/content/en-IN/store/store-page.ts", "utf8")).toContain('import kheeluFront from "@ds/assets/Kheelu/kheelu-front.webp";');
+  it("the store's picture is the site's own photo, kheelu-1200.webp (D084; a file name, never read)", () => {
+    expect(readFileSync("src/content/en-IN/store/store-page.ts", "utf8")).toContain('import kheeluFront from "../../../../redesign/assets/img/kheelu-1200.webp";');
   });
 });
