@@ -15,3 +15,7 @@ sources: ["the founder's instruction in a Claude Code session, 2026-12-13", "red
   **No star ratings:** the parents gave quotes, not ratings, so stars would be an invented rating. Add stars only with a real rating.
   No `[PLACEHOLDER` remains, so the production build no longer stops on this page.
 - **Title:** "Khelu: **AI toy** for kids" ("AI toy" highlighted), superseding D089's "AI rabbit for kids".
+
+**Update, same day (the founder):** each review shows five stars (the D088 star row, `aria-label="Rated 5 out of 5"`), at the founder's
+instruction. The quotes were collected as quotes, not ratings: the five stars are the founder's call and should be confirmed with the
+parents (or replaced by their own ratings) before launch.

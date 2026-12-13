@@ -1884,3 +1884,6 @@ The founder gave the size. Deploy build, site-pages test and check-seo pass. Not
 ## [2026-12-13 07:30] cleanup | Gallery sales cards reverted and deleted (D091 reverted)
 The founder asked to revert and delete every created image: the five cards, their variants and the template are gone; the gallery is the
 8 slides of D086 again. The specs keep "Size: 35 × 24 × 24 cm". Deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:45] build | Meet Khelu reviews: five stars on each (D090 update)
+The founder's instruction. check-seo and site-pages pass. Not pushed.
