@@ -1871,3 +1871,6 @@ Legal pages now say 3+: to re-review. Not pushed.
 
 ## [2026-12-13 05:40] build | Meet Khelu: reviews from the home page's real parent quotes; title "Khelu: AI toy for kids" (D090)
 No placeholders left on the page; no star ratings (none were given). Page tests and check-seo pass. Not pushed.
+
+## [2026-12-13 05:55] build | Meet Khelu reviews: the English quotes first (Pune, Hyderabad), then Mysuru (D090)
+The founder's ordering. Not pushed.
