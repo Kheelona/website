@@ -135,6 +135,7 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
 .pdp-review blockquote p { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
 .pdp-review figcaption { display: grid; gap: 0.125rem; padding-top: 0.875rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
 .pdp-review figcaption b { font-size: 0.9375rem; color: var(--ink); }
+.pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
 .pdp-ph { padding: 0 0.25rem; border-radius: 0.25rem; background: #fff3cd; outline: 1px dashed #c98a12; color: #7a5200; font-style: normal; }
 
 /* ---------- 2 · Films: a rail that bleeds to the window's edge, then two parents' words ---------- */

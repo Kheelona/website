@@ -1868,3 +1868,6 @@ The founder's instructions. One rule set over redesign sources, src/content, sch
 `withMockupFacts`; open-ended-ages narrowed to allow 3 only; four FAQ/lead word counts two lower). Full Vitest: only the 31 Node-24
 baseline failures remain (same as before the change); check-seo passes. 13 dashboard posts still say "3 to 7" (edit in admin Blog).
 Legal pages now say 3+: to re-review. Not pushed.
+
+## [2026-12-13 05:40] build | Meet Khelu: reviews from the home page's real parent quotes; title "Khelu: AI toy for kids" (D090)
+No placeholders left on the page; no star ratings (none were given). Page tests and check-seo pass. Not pushed.
