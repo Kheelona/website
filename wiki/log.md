@@ -1933,3 +1933,8 @@ Meet Khelu (3), Home (2), Safety (tag + caption), Setup (2 tags + caption). chec
 
 ## [2026-12-13 21:05] build | Meet Khelu review stars larger (18px -> 24px)
 The founder: "a little big". Phone and laptop checked. Not pushed (the founder: wait).
+
+## [2026-12-13 21:55] gate | Meet Khelu redesign pushed: PR #87 (D086-D095)
+The founder: "Push it. and merge it." Branch growth/2026-W50/meet-khelu-page-redesign pushed (explicit destination); PR #87
+against main; Vercel preview passed. main requires an approving review (REVIEW_REQUIRED), so the founder approves and merges
+on GitHub; a merge to main is live on Vercel. Launch gate: encryption on (D094).
