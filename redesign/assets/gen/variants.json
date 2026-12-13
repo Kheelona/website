@@ -1,29 +1,4 @@
 {
- "assets/img/gallery/app-1200-880w.webp": {
-  "from": "assets/img/gallery/app-1200.webp",
-  "sha": "56f805415399c167",
-  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
- },
- "assets/img/gallery/asks-1200-880w.webp": {
-  "from": "assets/img/gallery/asks-1200.webp",
-  "sha": "fbc386ca19e9d1c0",
-  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
- },
- "assets/img/gallery/buttons-1200-880w.webp": {
-  "from": "assets/img/gallery/buttons-1200.webp",
-  "sha": "d4584a422696f8a3",
-  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
- },
- "assets/img/gallery/offline-1200-880w.webp": {
-  "from": "assets/img/gallery/offline-1200.webp",
-  "sha": "b3611c0b02dfd72e",
-  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
- },
- "assets/img/gallery/size-1200-880w.webp": {
-  "from": "assets/img/gallery/size-1200.webp",
-  "sha": "c13a6a877b1f0ba3",
-  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
- },
  "assets/img/guide/ai-robot-or-ai-plush-1200-960w.webp": {
   "from": "assets/img/guide/ai-robot-or-ai-plush-1200.webp",
   "sha": "ad82a67cf2fa4a57",

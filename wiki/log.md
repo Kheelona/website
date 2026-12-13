@@ -1880,3 +1880,7 @@ Cards rendered from redesign/tools/gallery-cards; deploy build, site-pages test 
 
 ## [2026-12-13 07:10] build | Gallery cards on white with a floor shadow; size card filled (35 × 24 × 24 cm) as slide 2; Size row in the specs (D091)
 The founder gave the size. Deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:30] cleanup | Gallery sales cards reverted and deleted (D091 reverted)
+The founder asked to revert and delete every created image: the five cards, their variants and the template are gone; the gallery is the
+8 slides of D086 again. The specs keep "Size: 35 × 24 × 24 cm". Deploy build, site-pages test and check-seo pass. Not pushed.

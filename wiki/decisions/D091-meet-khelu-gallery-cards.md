@@ -1,11 +1,15 @@
 ---
-title: "D091: four sales cards in the Meet Khelu gallery (buttons, asks back, offline, parent app); a size card waits for the measurements"
+title: "D091 (reverted): four sales cards in the Meet Khelu gallery (buttons, asks back, offline, parent app); a size card waits for the measurements"
 type: decision
 updated: 2026-12-13
 sources: ["the founder's instruction in a Claude Code session, 2026-12-13", "iot-firmware/MEDIA-JUKEBOX.md (6 buttons)", "khelu-packaging/leaflet/Leaflet-Questions.md (charge 6¼ h, play 4 h)", "redesign/pages/products/khelu.html (FAQ: Story mode, no Wi-Fi; languages)"]
 ---
 
 # D091: sales cards in the Meet Khelu gallery
+
+**REVERTED, 2026-12-13 (the founder: "revert back, delete all created images").** The five cards, their 880w variants, the
+`tools/gallery-cards/` template and the gallery changes are removed; the gallery is back to its 8 slides of D086. Kept: the specs row
+"Size: 35 × 24 × 24 cm (height × width × depth)", the founder's own measurement.
 
 **Status: the founder's instruction of 2026-12-13** ("create 5 descriptive images": one with the dimensions, one pointing at the
 buttons, one about offline music, and what sells). Branch `growth/2026-W50/meet-khelu-page-redesign`; local only, not pushed.
