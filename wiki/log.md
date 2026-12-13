@@ -1938,3 +1938,10 @@ The founder: "a little big". Phone and laptop checked. Not pushed (the founder: 
 The founder: "Push it. and merge it." Branch growth/2026-W50/meet-khelu-page-redesign pushed (explicit destination); PR #87
 against main; Vercel preview passed. main requires an approving review (REVIEW_REQUIRED), so the founder approves and merges
 on GitHub; a merge to main is live on Vercel. Launch gate: encryption on (D094).
+
+## [2026-12-13 22:10] deploy | Meet Khelu redesign LIVE (PR #87, merge 6ca2a971)
+The founder approved and merged PR #87; Vercel production deploy succeeded. Live check at 8 sizes (320-1920px): new title
+and H1, price as a deal, 3 reviews, 5-row comparison, FAQ top five + More, "encrypted" safety line; no sideways scroll, hidden
+content, broken images, script errors or failed requests; every buy button chilli. Tracking loads (Google Tag Manager, Meta
+pixel, PostHog via kheelona.com); requests were aborted in the check so no test visits were counted. Home, Safety, Setup:
+no "Example account", no "3 to 7". Store host 200.
