@@ -1892,3 +1892,7 @@ The founder's instruction. check-seo and site-pages pass. Not pushed.
 The founder saw the four tiles "in slope". Cause: pages.js' [data-stagger] GSAP y tween fought .backed__card's CSS transform
 transition, so each tile lagged (one stayed 36px low). The row has no stagger now; all four tiles measure the same top, transform none,
 at 1440px and 393px. Not pushed.
+
+## [2026-12-13 17:20] decision | D092: Meet Khelu drops "What asking back sounds like"
+The founder asked to remove the section. Section 8 (#ask: three example chats, its Pre-order button) is gone from the product page;
+script, styles and the product-ask tracking value stay (inert). site-pages 30/30; checked at 393px and 1440px. Not pushed.
