@@ -899,6 +899,9 @@ html.reels-open { overflow: hidden; }
 .reels__order:hover { background: rgba(255, 255, 255, 0.28); }
 .reels__order:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .reels.is-end .reels__order, .reels.is-end .reels__order:hover { background: #fff; box-shadow: none; color: #111; }
+/* D086: the films viewer's buy button is the brand orange too (QA 13 Dec: the glass and white rules above came later and won). */
+.reels__order, .reels.is-end .reels__order { background: var(--buy); color: #fff; font-weight: 700; box-shadow: var(--buy-shadow); }
+.reels__order:hover, .reels.is-end .reels__order:hover { background: var(--buy-hover); color: #fff; }
 .reels__price { display: flex; align-items: center; min-height: 2.75rem; margin: 0; font: 500 0.75rem/1.35 var(--text); color: rgba(255, 255, 255, 0.9); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
 .reels.is-end .reels__price { opacity: 1; visibility: visible; }
 /* A film that has ended also keeps the existing "Swipe up for the next film" cue in view (none after the last film). */

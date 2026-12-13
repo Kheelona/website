@@ -1916,3 +1916,14 @@ questions (6)". check-seo, site-pages and banned-phrases pass; checked at 393px 
 
 ## [2026-12-13 19:20] decision | D094 update: safety line says "encrypted"
 The founder: encryption will be done before selling. Launch gate recorded in D094. Not pushed.
+
+## [2026-12-13 20:30] qa | Meet Khelu full-page QA (local, branch growth/2026-W50/meet-khelu-page-redesign)
+13 sizes (320-1920px): no sideways scroll, no broken images, no script errors, no failed requests, no blank screens (every
+scroll frame checked; the only near-empty frames were fade-ins caught mid-way or section spacing). 22 interaction checks pass:
+gallery swipe/thumbs, films viewer, FAQ + More questions, folds, phone menu, hash links, 17 internal links, reduced motion,
+JavaScript off, animation bundle blocked (falls back to the static layout, nothing hidden). Tracking unchanged vs main: same
+scripts, WhatsApp and store links, no forms; only product-ask is gone with its section (D092); checkout/data code: wording only.
+Fixed: the films viewer's Pre-order was glass, now chilli (site.css order); comparison marks filled in over ~3s, now <1s; the
+"Have questions?" bubble sat on reviews, tables and the 320px title: now shown at the top and beside the FAQ only.
+Lighthouse phone with compression (as on Vercel): performance 97, accessibility 97 (only the D041 chilli CTA), best practices 100;
+LCP 2.6s, CLS 0. Unit tests: 8,379 pass, the same 31 baseline failures. Not pushed.

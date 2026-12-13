@@ -141,7 +141,19 @@
 
   /* ---------- Compare: Khelu's ticks pop in, row by row ---------- */
   const ticks = $$("[data-ticks] .v");
-  if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2)", stagger: 0.12, scrollTrigger: { trigger: "[data-ticks]", start: "top 80%", once: true } });
+  // QA 13 Dec: 25 marks at 0.12s each left the last rows empty for ~3s; the whole table now fills in under a second.
+  if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2)", stagger: { each: 0.03 }, scrollTrigger: { trigger: "[data-ticks]", start: "top 85%", once: true } });
+
+  /* ---------- WhatsApp "Have questions?" bubble (QA 13 Dec): shown at the top of the page and beside the FAQ, folded away
+     elsewhere so it never sits on reviews, tables or answers; the round WhatsApp button itself always stays. Phones under
+     360px wide show it beside the FAQ only (at the top it covered the title). ---------- */
+  const faqSec = document.getElementById("faq");
+  if (document.querySelector(".wa__think")) {
+    let nearFaq = false;
+    const quiet = () => document.documentElement.classList.toggle("wa-quiet", !(nearFaq || (scrollY < innerHeight * 0.5 && innerWidth >= 360)));
+    if (faqSec && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { nearFaq = e.isIntersecting; quiet(); }, { rootMargin: "-30% 0px -30% 0px" }).observe(faqSec);
+    addEventListener("scroll", quiet, { passive: true }); addEventListener("resize", quiet); quiet();
+  }
 
   /* ---------- Languages: each one lights up in turn while the card is on screen ---------- */
   const langs = $$("[data-langs] li");
