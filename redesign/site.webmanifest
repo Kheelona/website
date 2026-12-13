@@ -1,7 +1,7 @@
 {
  "name": "Kheelona",
  "short_name": "Kheelona",
- "description": "Khelu by Kheelona: a screen-free plush toy that talks, for ages 3 to 7.",
+ "description": "Khelu by Kheelona: a screen-free plush toy that talks, for ages 3+.",
  "start_url": "/",
  "scope": "/",
  "display": "browser",

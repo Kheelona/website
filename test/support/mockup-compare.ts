@@ -7,7 +7,7 @@ import { trustItems } from "@/content/en-IN/trust";
 import { toPlainText } from "@/lib/content/plain-text";
 import { buildOffer } from "@/lib/offer/offer";
 import { PRICE_LINE } from "../e2e/support/deviations";
-import { withDeliveryDate, withStoreName } from "../e2e/support/mockup-text";
+import { withAgeBand, withMockupFacts, withStoreName } from "../e2e/support/mockup-text";
 import { readRepoFile } from "../e2e/support/repo";
 import { builtAddress } from "../e2e/support/url-move";
 
@@ -91,6 +91,24 @@ export function readFilmsAsBuilt(root: ParentNode): void {
 export function readNameForSlug(doc: Document, slug: string): void {
   if (STORE_SLUGS.has(slug)) readNameAsBuilt(doc);
   else readFilmsAsBuilt(doc);
+}
+
+/** D089's age band in place (the founder, 13 Dec 2026), for a comparison that reads a fold the build words in "3+" where
+ *  the frozen mockup (D046) prints "3 to 7": every text node and the attributes a reader sees (alt, aria-label, title,
+ *  content, placeholder) read as `withAgeBand` reads them. Opt-in per comparison (not in `parseMockup`): page facts and
+ *  their `was:` strings still match the mockup's own words. Returns `root`, changed. */
+export function readAgeBandAsBuilt<T extends Element | Document>(root: T): T {
+  const doc = (root as Node).ownerDocument ?? (root as Document);
+  const walker = doc.createTreeWalker(root as Node, 4 /* NodeFilter.SHOW_TEXT */);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) n.textContent = withAgeBand(n.textContent ?? "");
+  const els = [...(root instanceof Element ? [root] : []), ...Array.from(root.querySelectorAll("[alt], [aria-label], [title], [content], [placeholder]"))];
+  for (const el of els) {
+    for (const attr of ["alt", "aria-label", "title", "content", "placeholder"]) {
+      const value = el.getAttribute(attr);
+      if (value !== null) el.setAttribute(attr, withAgeBand(value));
+    }
+  }
+  return root;
 }
 
 /** A built mockup page, parsed fresh: for a test that changes what it reads (a stand-in in place of a slot). It carries
@@ -683,7 +701,7 @@ export function mockupDiff(options: MockupDiffOptions = {}): (built: Element, re
     }
     const x = children(built);
     /* The mockup is frozen (D046) and keeps the old delivery line; the build prints D068's (deviations.md V69). */
-    const y = children(ref).map((c) => (typeof c === "string" ? withDeliveryDate(c) : c));
+    const y = children(ref).map((c) => (typeof c === "string" ? withMockupFacts(c) : c));
     if (x.length !== y.length) return [...out, `${path}: children [${x.map(say).join(", ")}] instead of [${y.map(say).join(", ")}]`];
     x.forEach((c, i) => {
       const r = y[i];

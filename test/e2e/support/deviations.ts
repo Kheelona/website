@@ -77,7 +77,7 @@ export const TEAM_BIOS_BUILD = [
   "Over a decade in hardware, including years at Intel leading Thunderbolt 4 and 5 compliance, he took products from a blank page to certification.",
 ] as const;
 export const TEAM_STRIP_BUILD = ["Karnataka Elevate", "Founders Inc"] as const;
-export const TEAM_LEAD_BUILD = "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3 to 7.";
+export const TEAM_LEAD_BUILD = "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3+.";
 /* Step 2's light without a colour (V8, shrunk to the colour by D055 item 25: the button's place is the founder's and the
    mockup's own, so its title is the mockup's again). */
 export const SETUP_STEP_BUILD = ["Hold it for 3 seconds, until its light starts pulsing."] as const;
@@ -1391,7 +1391,7 @@ export const PRICE_LINE_APPROVED =
   "D065 item 3 and the main session's ruling 3 of the selling update (founder, 2026-10-15; task Q2.8; deviations.md row to come)";
 /** The delivery date's approval (D068, deviations.md V69): the founder's decision of 2026-11-10 that deliveries start
  *  15 December 2026. The frozen mockups (D046) keep "mid-November"; every comparison reads their delivery line as the
- *  build's (`PRICE_LINE.delivery`, test/support/mockup-compare.ts `readDeliveryAsBuilt`, mockup-text.ts `withDeliveryDate`). */
+ *  build's (`PRICE_LINE.delivery`, test/support/mockup-compare.ts `readDeliveryAsBuilt`, mockup-text.ts `withMockupFacts`). */
 export const DELIVERY_DATE_APPROVED =
   "the founder's decision of 2026-11-10 that deliveries start 15 December 2026 (D068; deviations.md V69; action F1), and the founder's instruction of 2026-12-12 to name no date: \"Lot 1 deliveries will start soon\" (D082)";
 export const PRICE_LINE = {
@@ -1724,8 +1724,8 @@ export const SAFETY_SELLING_LAYOUT_HIDDEN: readonly VisualHide[] = [
    - the journal: the close by topic (§7), so the safe-AI-toy guide (AI toys and safety) closes on "A toy you can check."
      (the hub and the learning guides keep the built close; the talking guides keep their keep-reading close, D054 item
      16, §13 item 5 (a));
-   - the store's first screen: the eyebrow "Screen-free AI toy · Ages 3 to 7" (D065 item 1), and the films fold's heading
-     and lead without "in real homes" (D057 item 2).
+   - the store's first screen: the eyebrow "Screen-free AI toy · Ages 3+" (D065 item 1; the band in D089's words), and the
+     films fold's heading and lead without "in real homes" (D057 item 2).
    /contact needed no change: its close already has the button, the price line and the trust line (task Q2.8), and its
    GSTIN went with task Q2.3. In page-facts.ts's form, applied after each page's earlier rules (its page facts and copy
    fixes, then its claim fixes): `edits` turn that mockup into the build, and `mockup` and `build` are the sentences they
@@ -1839,7 +1839,7 @@ export const JOURNAL_SAFETY_CLOSE = {
   },
   build: {
     title: { text: "A toy you can check.", markup: 'A toy you can <span class="kh-hand">check.</span>' },
-    lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3 to 7. It has no camera and can’t browse the internet, and you can read every conversation in the parent app.",
+    lead: "Kheelu by Kheelona is a screen-free plush toy for ages 3+. It has no camera and can’t browse the internet, and you can read every conversation in the parent app.",
   },
 } as const;
 
@@ -1848,8 +1848,8 @@ export const JOURNAL_SAFETY_CLOSE = {
 export const STORE_WORDS = {
   eyebrow: {
     mockup: "Ages 3 to 7",
-    build: "Screen-free AI toy · Ages 3 to 7",
-    markup: 'Screen-free AI toy · <span class="mk-nowrap">Ages 3 to 7</span>',
+    build: "Screen-free AI toy · Ages 3+",
+    markup: 'Screen-free AI toy · <span class="mk-nowrap">Ages 3+</span>',
   },
   filmsTitle: { mockup: "See Kheelu ask, in real homes.", build: "See Khelu ask.", markup: 'See Khelu <span class="kh-hand">ask.</span>' },
   filmsLead: { mockup: "Real children in real homes. Press play on any of them.", build: "Real children, real families. Press play on any of them." },
@@ -2337,7 +2337,7 @@ export const HOME_SELLING = {
     mockupFolds: ["hero-title"],
     buildFold: "hero-title",
     mockup: ["Ages 3 to 7", "Kheelu answers every why.", "Then it asks one back.", "A screen-free plush toy by Kheelona.", "It answers your child first, then asks a question back, so they do the thinking.", "Questions?"],
-    build: ["Screen-free AI toy · Ages 3 to 7", "The AI toy that answers every why, then asks your child one back.", "Kheelu by Kheelona is a soft plush rabbit.", "You can read every chat."],
+    build: ["Screen-free AI toy · Ages 3+", "The AI toy that answers every why, then asks your child one back.", "Kheelu by Kheelona is a soft plush rabbit.", "You can read every chat."],
     reason: "Fold 1, the hero: the founder's eyebrow and h1 (D065 item 1), the lead naming Kheelu and the brand, no help line (plan §1.1), the film link on laptops only (CMO M1, M2), the Kabir photo kept out of the bubble's column (ruling (a))",
   },
   films: {
@@ -2372,7 +2372,7 @@ export const HOME_SELLING = {
     mockupFolds: ["what-title"],
     buildFold: "asks-title",
     mockup: ["Modes and languages", "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3 to 7.", "It answers your child, then asks a question back.", "It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.", "AI mode", "Open conversation, on your home Wi‑Fi.", "Story mode", "Stories, poems and jingles your child enjoys and learns from.", "No Wi‑Fi needed.", "Bluetooth mode", "Pair your phone and use it as a speaker.", "Up to 10 languages at launch", "It can switch between them mid-sentence.", "See what each mode does"],
-    build: ["How it works", "Your child thinks.", "A soft plush rabbit.", "No screen.", "Kheelu is a cream plush rabbit with a speaker in its tummy.", "Your child talks and listens instead of watching.", "Press and ask.", "Your child presses the wake-up button and asks.", "A light shows Kheelu is listening.", "It answers, then asks one back.", "It answers the question first.", "Then it asks your child a question back, so they do the thinking.", "Illustrative example, not a recording.", "Your child", "“Why does the moon follow our car?”", "Kheelu", "“The moon is very, very far away.", "So when the trees zoom past, the moon seems to stay with you.", "What else looks like it follows you?”", "“My shadow?”", "And when it doesn’t know something, it says so instead of guessing.", "You read every conversation.", "Each one appears in the parent app, word for word, a few minutes after it ends.", "Kheelu remembers them too, so it can pick up where your child stopped.", "From age 3.", "Still asking back at 7.", "Made for children aged 3 to 7.", "It is not a toy for children under 3.", "You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.", "Pre-order Kheelu"],
+    build: ["How it works", "Your child thinks.", "A soft plush rabbit.", "No screen.", "Kheelu is a cream plush rabbit with a speaker in its tummy.", "Your child talks and listens instead of watching.", "Press and ask.", "Your child presses the wake-up button and asks.", "A light shows Kheelu is listening.", "It answers, then asks one back.", "It answers the question first.", "Then it asks your child a question back, so they do the thinking.", "Illustrative example, not a recording.", "Your child", "“Why does the moon follow our car?”", "Kheelu", "“The moon is very, very far away.", "So when the trees zoom past, the moon seems to stay with you.", "What else looks like it follows you?”", "“My shadow?”", "And when it doesn’t know something, it says so instead of guessing.", "You read every conversation.", "Each one appears in the parent app, word for word, a few minutes after it ends.", "Kheelu remembers them too, so it can pick up where your child stopped.", "From age 3.", "Still asking back at 7.", "Made for children aged 3+.", "It is not a toy for children under 3.", "You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.", "Pre-order Kheelu"],
     reason: "Fold 5, Kheelu asks (D064 items 7 and 10): six points in a sticky scroll in \"What is Kheelu?\"'s place (its answer is the FAQ's first), the labelled example under point 3, the line under the points, home-asks and home-asks-learn",
   },
   expert: {
@@ -2414,7 +2414,7 @@ export const HOME_SELLING = {
     mockupFolds: [],
     buildFold: "close-title",
     mockup: [],
-    build: ["For your own child, or as a gift for a 3 to 7 year old in the family."],
+    build: ["For your own child, or as a gift for a child aged 3+ in the family."],
     reason: "Fold 11, the close: \"It asks. They think.\" with the product page's built lead, finale, a board with no cast child",
   },
   compare: {
@@ -2490,7 +2490,7 @@ export const SELLING_UPDATE_APPROVED =
 const SELLING_UPDATE_WHOSE = "task Q2.10's selling update (D064, D065)";
 /** The product hero's words (§3 fold 1): the eyebrow as Home's (D065 item 1), the lead in the founder's words. */
 export const PRODUCT_HERO = {
-  eyebrow: { mockup: "Ages 3 to 7", build: "Screen-free AI toy · Ages 3 to 7" },
+  eyebrow: { mockup: "Ages 3 to 7", build: "Screen-free AI toy · Ages 3+" },
   lead: {
     mockup: "A screen-free plush toy from Kheelona. It answers your child, then asks a question back, so they do the thinking.",
     build: "A soft plush rabbit that answers every why, then asks one back.",

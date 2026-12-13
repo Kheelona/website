@@ -28,8 +28,8 @@ export const preorderFormCopy = {
       full: "For messages about your order.",
     },
     email: "We email your confirmation here.",
-    /* The age-band review, row 9: "made for children aged 3 to 7", and an example inside the band. */
-    childAge: "Khelu is made for children aged 3 to 7. Just the number is fine, like 4.",
+    /* The age-band review, row 9: "made for children aged 3+", and an example inside the band. */
+    childAge: "Khelu is made for children aged 3+. Just the number is fine, like 4.",
   },
   /* The acceptance by paying (K-272, D081, round 3 of 12 December: no tick box): "By paying you accept the pre-order terms and the
      refund policy." closes the price sentence beside the pay button, around its two policy links. */

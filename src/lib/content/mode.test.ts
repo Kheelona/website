@@ -10,9 +10,9 @@ describe("pickMode", () => {
   });
 
   it("returns a value that does not change with the mode as it is, in either mode", () => {
-    expect(pickMode("Ages 3 to 7.", "token")).toBe("Ages 3 to 7.");
-    expect(pickMode("Ages 3 to 7.", "full")).toBe("Ages 3 to 7.");
-    expect(pickMode("Ages 3 to 7.", undefined)).toBe("Ages 3 to 7.");
+    expect(pickMode("Ages 3+.", "token")).toBe("Ages 3+.");
+    expect(pickMode("Ages 3+.", "full")).toBe("Ages 3+.");
+    expect(pickMode("Ages 3+.", undefined)).toBe("Ages 3+.");
   });
 
   it("picks between objects too, such as the sticky bar's two lines", () => {

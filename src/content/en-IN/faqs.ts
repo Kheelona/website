@@ -84,7 +84,7 @@ export const faqs = {
     id: "what-ages",
     question: "What ages is Kheelu for?",
     answer:
-      `Kheelu is made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. ${AGE_SETUP}`,
+      `Kheelu is made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. ${AGE_SETUP}`,
   },
   /* Rewritten by task Q2.9 (the D2C plan v2 §2 fold 10; D065 items 3-4): the total first, no GST, no MRP, no "first 500"
      (the offer cards' line alone says it) and no balance amount; no refund sentence either, which the question before it
@@ -105,7 +105,7 @@ export const faqs = {
     id: "what-is-kheelu",
     question: "What is Kheelu?",
     answer:
-      "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3 to 7. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
+      "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
   },
   /* Task Q2.9 (the D2C plan v2 §2 fold 10): screen-free (claims §1), the daily limit in the founder's words (D065 item 5:
      never that a parent sets it), the talking time per day in the parent app (D044). */
@@ -144,13 +144,13 @@ export const faqs = {
     id: "talks-back",
     question: "What is the difference between a talking toy and a toy that talks back?",
     answer:
-      "Many talking toys play recorded phrases or repeat what your child says. A toy that talks back replies to what your child says, so a conversation can go back and forth. Kheelu is a screen-free plush toy for ages 3 to 7 that answers your child, then asks a question back.",
+      "Many talking toys play recorded phrases or repeat what your child says. A toy that talks back replies to what your child says, so a conversation can go back and forth. Kheelu is a screen-free plush toy for ages 3+ that answers your child, then asks a question back.",
   },
   "right-for-a-three-year-old": {
     id: "right-for-a-three-year-old",
     question: "Is Kheelu right for a 3‑year‑old?",
     answer:
-      `Kheelu is made for children aged 3 to 7, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. ${AGE_SETUP}`,
+      `Kheelu is made for children aged 3+, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. ${AGE_SETUP}`,
   },
   /* Rewritten by task Q2.10 (the D2C plan v2 §3 fold 11; D065 items 3-4): the total first (D028; the Product JSON-LD's
      offerDescription reads it), no GST, no balance amount, no first 500 and no invoice line (GST and the breakdown only
@@ -207,13 +207,13 @@ export const faqs = {
        breaks "3-year-" over "old?" on a phone (task Q2.15; the consistency review's QAP-6). */
     question: "Is Kheelu OK for a 3‑year‑old?",
     answer:
-      "Kheelu is made for children aged 3 to 7, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. Common Sense Media advises against AI toys at this age. Its advice in full, and our answer, are in the next question.",
+      "Kheelu is made for children aged 3+, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. Common Sense Media advises against AI toys at this age. Its advice in full, and our answer, are in the next question.",
   },
   "child-safety-groups": {
     id: "child-safety-groups",
     question: "What do child-safety groups say about AI toys?",
     answer:
-      "In January 2026, Common Sense Media advised parents not to give AI toys, which it describes as “smart toys with voice-based interactions”, to children aged 5 and under, and to use extreme caution before buying them for children aged 6 to 12.[^1] We make Kheelu for ages 3 to 7, so you should hear this from us.",
+      "In January 2026, Common Sense Media advised parents not to give AI toys, which it describes as “smart toys with voice-based interactions”, to children aged 5 and under, and to use extreme caution before buying them for children aged 6 to 12.[^1] We make Kheelu for ages 3+, so you should hear this from us.",
     detail: [
       {
         kind: "p",
@@ -246,7 +246,7 @@ export const faqs = {
     id: "what-is-an-ai-toy",
     question: "What is an AI toy?",
     answer:
-      "An AI toy uses artificial intelligence to talk with your child, so it can reply to what your child says instead of playing fixed, recorded phrases. Kheelu is one: a screen-free plush toy for ages 3 to 7 that answers your child, then asks a question back, so they do the thinking.",
+      "An AI toy uses artificial intelligence to talk with your child, so it can reply to what your child says instead of playing fixed, recorded phrases. Kheelu is one: a screen-free plush toy for ages 3+ that answers your child, then asks a question back, so they do the thinking.",
   },
   "ai-toy-or-tablet": {
     id: "ai-toy-or-tablet",
@@ -258,7 +258,7 @@ export const faqs = {
     id: "ai-toy-age",
     question: "What age is an AI toy for?",
     answer:
-      "Kheelu is made for children aged 3 to 7, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You enter your child’s age in the parent app, and Kheelu’s AI is given child-safety rules and that age on every conversation. What child-safety groups advise is on our [safety page](/safety).",
+      "Kheelu is made for children aged 3+, and it is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You enter your child’s age in the parent app, and Kheelu’s AI is given child-safety rules and that age on every conversation. What child-safety groups advise is on our [safety page](/safety).",
   },
   wifi: {
     id: "wifi",

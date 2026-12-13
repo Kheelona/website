@@ -6,7 +6,7 @@ const facts: OrganizationFacts = {
   name: "Kheelona",
   legalName: "Kheelona Robotics Private Limited",
   taxId: "29AAMCK1530E1ZN",
-  description: "Kheelona makes Kheelu, a screen-free talking friend for children aged 3 to 7.",
+  description: "Kheelona makes Kheelu, a screen-free talking friend for children aged 3+.",
   logo: "/brand/logo-mark.png",
   image: "/og.png",
   foundingDate: "2025",
@@ -44,7 +44,7 @@ describe("organizationNode", () => {
       url: "https://kheelona.com",
       logo: "https://kheelona.com/brand/logo-mark.png",
       image: "https://kheelona.com/og.png",
-      description: "Kheelona makes Kheelu, a screen-free talking friend for children aged 3 to 7.",
+      description: "Kheelona makes Kheelu, a screen-free talking friend for children aged 3+.",
       foundingDate: "2025",
       founder: [
         {

@@ -61,7 +61,7 @@ export const safetyPage = {
           id: "hero-title",
           eyebrow: "Safety",
           title: "Are AI toys safe? Check ours, {hand:fact by fact.}",
-          lead: "Not all of them, so check before you buy one for a child aged 3 to 7. Ask when its microphone is on, how it understands your child, whether it can browse the internet, and whether you can read every conversation. Here’s how Kheelu answers each one, in plain words.",
+          lead: "Not all of them, so check before you buy one for a child aged 3+. Ask when its microphone is on, how it understands your child, whether it can browse the internet, and whether you can read every conversation. Here’s how Kheelu answers each one, in plain words.",
         },
         media: {
           kind: "photo",

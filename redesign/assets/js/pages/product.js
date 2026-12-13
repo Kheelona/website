@@ -12,10 +12,10 @@
      Native open and close need no script. This only (1) opens a fold when a link or the address points inside it (main.js's
      smooth-scroll click handler measures its target, so a capture listener opens the fold first), and (2) re-measures the
      scroll triggers below once a fold has opened or closed, after the paint, so the tap itself never waits for it. */
-  const folds = $$(".pdp-fold");
+  const folds = $$(".pdp-fold, .pdp-faq__more");
   if (folds.length) {
     const byHash = (h) => { try { return document.getElementById(decodeURIComponent(h.slice(1))); } catch { return null; } };
-    const openFor = (el) => { const d = el && el.closest(".pdp-fold"); if (d && !d.open) { d.open = true; return true; } return false; };
+    const openFor = (el) => { const d = el && el.closest(".pdp-fold, .pdp-faq__more"); if (d && !d.open) { d.open = true; return true; } return false; };
     document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.hash.length > 1) openFor(byHash(a.hash)); }, true);
     if (location.hash.length > 1) openFor(byHash(location.hash));
     addEventListener("hashchange", () => { const t = byHash(location.hash); if (openFor(t)) requestAnimationFrame(() => t.scrollIntoView()); });
@@ -79,6 +79,49 @@
     }
   }
 
+  /* ---------- Gallery (D086): a native swipe row; the counter, dots, arrows and thumbnails follow the photo in view ----------
+     Works without motion and without GSAP. A film slide plays its silent 6 s loop only while it is the photo in view (never
+     with reduced motion); "Watch the film" opens that film in the page's own viewer by pressing its card in #films, so the
+     viewer's list, order and titles stay the films section's. */
+  const gal = $("[data-gal]");
+  if (gal) {
+    const track = $("[data-gal-track]", gal), slides = $$(".pdp-gal__slide", track);
+    const count = $("[data-gal-count]", gal), dots = $$(".pdp-gal__dots i", gal), thumbs = $$("[data-gal-to]", gal);
+    const [prev, next] = $$("[data-gal-step]", gal);
+    let cur = 0, inView = false;
+    const stepW = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
+    const go = (i) => { i = Math.max(0, Math.min(slides.length - 1, i)); track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: reduced ? "auto" : "smooth" }); };
+    const play = () => slides.forEach((s, i) => {
+      const v = $("video", s); if (!v) return;
+      if (i === cur && inView && !reduced) { if (!v.src) v.src = v.dataset.galLoop; v.play().then(() => v.classList.add("is-on")).catch(() => {}); }
+      else if (v.src) { v.pause(); v.classList.remove("is-on"); }
+    });
+    const upd = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const i = max > 4 && track.scrollLeft >= max - 4 ? slides.length - 1 : Math.round(track.scrollLeft / stepW());
+      if (prev) { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft > max - 4; }
+      if (i === cur && count.dataset.ready) return;
+      cur = i; count.dataset.ready = "1"; count.textContent = `${i + 1} / ${slides.length}`;
+      dots.forEach((d, j) => d.classList.toggle("is-on", j === i));
+      thumbs.forEach((t, j) => (j === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")));
+      play();
+    };
+    track.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+    $$("[data-gal-step]", gal).forEach((b) => b.addEventListener("click", () => go(cur + +b.dataset.galStep)));
+    thumbs.forEach((t) => t.addEventListener("click", () => go(+t.dataset.galTo)));
+    track.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go(cur + d); } });
+    $$("[data-gal-film]", gal).forEach((b) => b.addEventListener("click", () => { const f = document.querySelector(`#${b.dataset.galFilm} [data-video]`); if (f) f.click(); }));
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; play(); }, { threshold: 0.5 }).observe(track);
+    upd();
+    // Skip and WhatsApp step aside while any of the page's own Pre-order buttons is on screen (top box and section buttons).
+    const ctas = $$(".pdp-bb__cta, .pdp-cta .btn");
+    if (ctas.length && "IntersectionObserver" in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); document.documentElement.classList.toggle("pdp-cta-in", seen.size > 0); }, { rootMargin: "0px 0px -4% 0px" });
+      ctas.forEach((c) => io.observe(c));
+    }
+  }
+
   if (reduced) return;
 
   /* ---------- Headings with [data-psplit]: words rise in as the heading scrolls into view ---------- */
@@ -91,19 +134,26 @@
     gsap.to($$(".psw", h), { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 88%", once: true } });
   });
 
-  /* ---------- Hero: the sun sticker pops on, Khelu drifts up a little as you leave ---------- */
-  gsap.from(".pdp-sun", { scale: 0, rotation: -40, duration: 0.9, ease: "back.out(1.8)", delay: 0.7 });
-  gsap.to("[data-hero-visual]", { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".pdp-hero", start: "top top", end: "bottom top", scrub: 0.5 } });
-  gsap.to(".pdp-sun", { y: -50, rotation: 6, ease: "none", scrollTrigger: { trigger: ".pdp-hero", start: "top top", end: "bottom top", scrub: 0.5 } });
-
   /* ---------- Photos drift inside their frames; the privacy centre rises into its card ---------- */
   $$("[data-parallax]").forEach((img) => gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 0.5 } }));
   const phone = $(".pdp-safe__phone img");
   if (phone) gsap.fromTo(phone, { yPercent: 28 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ".pdp-safe__card", start: "top bottom", end: "center 60%", scrub: 0.6 } });
 
   /* ---------- Compare: Khelu's ticks pop in, row by row ---------- */
-  const ticks = $$("[data-ticks] .yes");
-  if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2)", stagger: 0.12, scrollTrigger: { trigger: "[data-ticks]", start: "top 80%", once: true } });
+  const ticks = $$("[data-ticks] .v");
+  // QA 13 Dec: 25 marks at 0.12s each left the last rows empty for ~3s; the whole table now fills in under a second.
+  if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2)", stagger: { each: 0.03 }, scrollTrigger: { trigger: "[data-ticks]", start: "top 85%", once: true } });
+
+  /* ---------- WhatsApp "Have questions?" bubble (QA 13 Dec): shown at the top of the page and beside the FAQ, folded away
+     elsewhere so it never sits on reviews, tables or answers; the round WhatsApp button itself always stays. Phones under
+     360px wide show it beside the FAQ only (at the top it covered the title). ---------- */
+  const faqSec = document.getElementById("faq");
+  if (document.querySelector(".wa__think")) {
+    let nearFaq = false;
+    const quiet = () => document.documentElement.classList.toggle("wa-quiet", !(nearFaq || (scrollY < innerHeight * 0.5 && innerWidth >= 360)));
+    if (faqSec && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { nearFaq = e.isIntersecting; quiet(); }, { rootMargin: "-30% 0px -30% 0px" }).observe(faqSec);
+    addEventListener("scroll", quiet, { passive: true }); addEventListener("resize", quiet); quiet();
+  }
 
   /* ---------- Languages: each one lights up in turn while the card is on screen ---------- */
   const langs = $$("[data-langs] li");

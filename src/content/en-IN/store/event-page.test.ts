@@ -37,7 +37,7 @@ describe("event page: the tier checkout's words are the store page's (store.md; 
   /* Since the selling update (task Q2.12) the store's own eyebrow opens with "Screen-free AI toy" (D065 item 1); the
      event page keeps the tier's name and the store's age band alone (STORE_AGE_BAND), its words unchanged. */
   it("the eyebrow is the tier's own price name, then the store's age band (CMO review C m2)", () => {
-    expect(toPlainText(eventPage.checkout.eyebrow("Bangalore expo price"))).toBe("Bangalore expo price · Ages 3 to 7");
+    expect(toPlainText(eventPage.checkout.eyebrow("Bangalore expo price"))).toBe("Bangalore expo price · Ages 3+");
     expect(toPlainText(eventPage.checkout.eyebrow("Bangalore expo price")).endsWith(` · ${STORE_AGE_BAND}`)).toBe(true);
     expect(toPlainText(storePage.top.eyebrow).endsWith(` · ${STORE_AGE_BAND}`)).toBe(true);
   });
@@ -164,7 +164,7 @@ describe("meta (description, Open Graph and Twitter through pageMeta; the store 
   it("event page: the store's title, and the first sentence of its description, which names no amount", () => {
     expect(eventPage.meta.title).toBe(storePage.meta.title);
     expect(toPlainText(storePage.meta.description, token).startsWith(eventPage.meta.description)).toBe(true);
-    expect(eventPage.meta.description).toBe("Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7.");
+    expect(eventPage.meta.description).toBe("Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+.");
     expect(eventPage.meta.og).toBe(DEFAULT_OG);
     // An event link sets its own price, so its preview never names the store's (D028; tiers.ts).
     expect(eventPage.meta.description).not.toMatch(TYPED_AMOUNT);
@@ -193,7 +193,8 @@ describe("event page module: source", () => {
     expect(source).not.toMatch(/₹|Rs\.? ?\d|91875|wa\.me|mid-November|15 December|20 October/);
   });
 
+  /* The old age band is "3 to 7" since D089 (the founder, 13 Dec 2026), which made "3+" the band. */
   it("names no banned line (the old age band, \"friend\")", () => {
-    expect(source).not.toMatch(/ages 3\+|nearly 3|\bfriend\b/i);
+    expect(source).not.toMatch(/ages 3 to 7|nearly 3|\bfriend\b/i);
   });
 });

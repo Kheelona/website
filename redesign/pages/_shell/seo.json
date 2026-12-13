@@ -65,7 +65,7 @@
   "name": "Kheelona",
   "legalName": "Kheelona Robotics Private Limited",
   "url": "https://kheelona.com",
-  "description": "Kheelona Robotics Private Limited, a small company in Bengaluru, makes Khelu, a screen-free plush toy for children aged 3 to 7 that answers your child, then asks a question back. Khelu is designed by parents in Bengaluru and made in India.",
+  "description": "Kheelona Robotics Private Limited, a small company in Bengaluru, makes Khelu, a screen-free plush toy for children aged 3+ that answers your child, then asks a question back. Khelu is designed by parents in Bengaluru and made in India.",
   "logo": {
    "@type": "ImageObject",
    "url": "https://kheelona.com/brand/logo-mark.png",
@@ -183,7 +183,7 @@
   "manufacturer": {
    "@id": "https://kheelona.com/#organization"
   },
-  "description": "Khelu is a screen-free plush toy for ages 3 to 7 that holds a back-and-forth conversation. It answers your child, then asks a question back, so they do the thinking.",
+  "description": "Khelu is a screen-free plush toy for ages 3+ that holds a back-and-forth conversation. It answers your child, then asks a question back, so they do the thinking.",
   "category": "Screen-free AI toy",
   "url": "https://kheelona.com/products/khelu",
   "sku": "KHELU-01",
@@ -198,14 +198,13 @@
   },
   "audience": {
    "@type": "PeopleAudience",
-   "suggestedMinAge": 3,
-   "suggestedMaxAge": 7
+   "suggestedMinAge": 3
   },
   "additionalProperty": [
    {
     "@type": "PropertyValue",
     "name": "Ages",
-    "value": "3 to 7"
+    "value": "3+"
    },
    {
     "@type": "PropertyValue",

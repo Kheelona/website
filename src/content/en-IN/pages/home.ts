@@ -111,8 +111,8 @@ export const homePage = {
     title: "Kheelu by Kheelona: a screen-free plush toy that talks",
     description: {
       token:
-        "Kheelu by Kheelona: a screen-free AI toy for ages 3 to 7 that answers every why, then asks one back. {price:headline} in total; reserve with a refundable {price:token}.",
-      full: "Kheelu by Kheelona: a screen-free AI toy for ages 3 to 7 that answers every why, then asks one back. {price:full} in total, delivered anywhere in India.",
+        "Kheelu by Kheelona: a screen-free AI toy for ages 3+ that answers every why, then asks one back. {price:headline} in total; reserve with a refundable {price:token}.",
+      full: "Kheelu by Kheelona: a screen-free AI toy for ages 3+ that answers every why, then asks one back. {price:full} in total, delivered anywhere in India.",
     },
     og: { image: "/og/kheelu.jpg", alt: DEFAULT_OG.alt },
   },
@@ -125,7 +125,7 @@ export const homePage = {
       config: {
         variant: "art",
         heading: {
-          eyebrow: "Screen-free AI toy · Ages 3 to 7",
+          eyebrow: "Screen-free AI toy · Ages 3+",
           title: "The AI toy that answers every why, then asks your child {hand:one back.}",
           lead: "Kheelu by Kheelona is a soft plush rabbit. You can read every chat.",
           id: "hero-title",
@@ -274,7 +274,7 @@ export const homePage = {
           },
           {
             title: "From age 3. Still asking back at 7.",
-            body: "Made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.",
+            body: "Made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. You set your child’s age in the parent app, and Kheelu’s AI is given child-safety rules for that age.",
             picture: { image: { src: taraEvening, alt: "A girl and her mother on a sofa in the evening lamp light, with Kheelu between them." } },
           },
         ],
@@ -402,7 +402,7 @@ export const homePage = {
         heading: {
           eyebrow: "Pre-order",
           title: "It asks. {hand:They think.}",
-          lead: "For your own child, or as a gift for a 3 to 7 year old in the family.",
+          lead: "For your own child, or as a gift for a child aged 3+ in the family.",
         },
         cta: { cta: "finale", trust: COMPACT },
         art: {

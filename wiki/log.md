@@ -1848,3 +1848,93 @@ The founder asked for every committed change on production. Each open PR appends
 after each merge. #85's branch now carries main (#84), #83 (D083, the AI-toy notice), #86 (D085, the footer line) and #81 (the demo
 store, never served); the conflicts were wiki-only, kept on both sides. The demo store's own files take "Lot 1 deliveries will start soon"
 and the new footer line too, so no "15 December" or "develop brains" is left in a served or reference page. Merging #85 lands all of them.
+
+## [2026-12-13 02:40] build | /products/khelu: gallery + buy box at the top; every buy button chilli with bold white text (D086)
+Branch `growth/2026-W50/meet-khelu-page-redesign` (from main 2cfdbb37), local only. After a competitor audit, the founder asked for the
+benchmark pages' sales set-up at the top of Meet Khelu, phone first, and the buy button in the brand orange everywhere. Checked at 393px
+and 1440px in Chrome; site-pages test and check-seo pass; Lighthouse mobile 95-97 (live build 97), accessibility 97 (white-on-chilli
+contrast, the DS exception). Not pushed.
+
+## [2026-12-13 03:05] build | Meet Khelu title: "Khelu - AI rabbit", then "A toy that supports brain development." (D087)
+The founder's wording for the buy box's H1 and the line under it. check-seo, site-pages and the banned-phrase tests pass; checked at
+393px and 1440px on the local site. Not pushed.
+
+## [2026-12-13 03:40] build | Meet Khelu: "Age 3+", icon features, "37% off" + "First 500 units", reviews section with placeholders (D088)
+The founder's notes on the buy box. Review boxes carry [PLACEHOLDER] markers, so the production build stops until real reviews replace them.
+site-pages, banned-phrase and rejected-wording tests pass; check-seo passes; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 05:10] build | Ages 3+ everywhere; "Khelu: AI rabbit for kids"; Recognised by after the reviews; WhatsApp thought cloud (D089)
+The founder's instructions. One rule set over redesign sources, src/content, schema, llms/pricing and the tests (mockups read through
+`withMockupFacts`; open-ended-ages narrowed to allow 3 only; four FAQ/lead word counts two lower). Full Vitest: only the 31 Node-24
+baseline failures remain (same as before the change); check-seo passes. 13 dashboard posts still say "3 to 7" (edit in admin Blog).
+Legal pages now say 3+: to re-review. Not pushed.
+
+## [2026-12-13 05:40] build | Meet Khelu: reviews from the home page's real parent quotes; title "Khelu: AI toy for kids" (D090)
+No placeholders left on the page; no star ratings (none were given). Page tests and check-seo pass. Not pushed.
+
+## [2026-12-13 05:55] build | Meet Khelu reviews: the English quotes first (Pune, Hyderabad), then Mysuru (D090)
+The founder's ordering. Not pushed.
+
+## [2026-12-13 06:40] build | Meet Khelu gallery: four sales cards (buttons, asks back, offline, parent app); size card drafted, not shown (D091)
+Cards rendered from redesign/tools/gallery-cards; deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:10] build | Gallery cards on white with a floor shadow; size card filled (35 × 24 × 24 cm) as slide 2; Size row in the specs (D091)
+The founder gave the size. Deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:30] cleanup | Gallery sales cards reverted and deleted (D091 reverted)
+The founder asked to revert and delete every created image: the five cards, their variants and the template are gone; the gallery is the
+8 slides of D086 again. The specs keep "Size: 35 × 24 × 24 cm". Deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:45] build | Meet Khelu reviews: five stars on each (D090 update)
+The founder's instruction. check-seo and site-pages pass. Not pushed.
+
+## [2026-12-13 08:00] build | Meet Khelu: Recognised by logos level on desktop (no staggered rise)
+The founder saw the four tiles "in slope". Cause: pages.js' [data-stagger] GSAP y tween fought .backed__card's CSS transform
+transition, so each tile lagged (one stayed 36px low). The row has no stagger now; all four tiles measure the same top, transform none,
+at 1440px and 393px. Not pushed.
+
+## [2026-12-13 17:20] decision | D092: Meet Khelu drops "What asking back sounds like"
+The founder asked to remove the section. Section 8 (#ask: three example chats, its Pre-order button) is gone from the product page;
+script, styles and the product-ask tracking value stay (inert). site-pages 30/30; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 17:55] decision | D093: Meet Khelu title "AI toy for kids"; comparison moved up and redesigned
+Title "Khelu: AI toy for kids, screen-free, ages 3+ | Kheelona". #compare now sits after "Recognised by", open, one table at every
+width (tick/dash/cross with a key; words shown on laptops). 393px: table 361px wide, no sideways scroll; 1440px: marks level per row.
+check-seo and site-pages pass. Not pushed.
+
+## [2026-12-13 18:15] decision | D093 update: comparison rows "Teaches kids", "Develops vocabulary", "Parents in control"
+The founder's wording for rows 2-4; other columns marked honestly. "Develops vocabulary" flagged against D016 for the claims review.
+site-pages + banned-phrases 540 pass; marks level per row at 393px and 1440px. Not pushed.
+
+## [2026-12-13 18:35] decision | D093: "Supports vocabulary growth"; "Asks your child a question back" back as row 4
+Five rows now. Skip/WhatsApp hide while any page Pre-order button is in view (product.js observer). 540 tests pass; 393px no
+sideways scroll. Not pushed.
+
+## [2026-12-13 19:05] decision | D094: safety line, whole safety picture, FAQ top five, apps "the algorithm decides"
+The founder's words for the safety line; encryption not yet confirmed anywhere (open for the CTO and legal). FAQ 5 + "More
+questions (6)". check-seo, site-pages and banned-phrases pass; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 19:20] decision | D094 update: safety line says "encrypted"
+The founder: encryption will be done before selling. Launch gate recorded in D094. Not pushed.
+
+## [2026-12-13 20:30] qa | Meet Khelu full-page QA (local, branch growth/2026-W50/meet-khelu-page-redesign)
+13 sizes (320-1920px): no sideways scroll, no broken images, no script errors, no failed requests, no blank screens (every
+scroll frame checked; the only near-empty frames were fade-ins caught mid-way or section spacing). 22 interaction checks pass:
+gallery swipe/thumbs, films viewer, FAQ + More questions, folds, phone menu, hash links, 17 internal links, reduced motion,
+JavaScript off, animation bundle blocked (falls back to the static layout, nothing hidden). Tracking unchanged vs main: same
+scripts, WhatsApp and store links, no forms; only product-ask is gone with its section (D092); checkout/data code: wording only.
+Fixed: the films viewer's Pre-order was glass, now chilli (site.css order); comparison marks filled in over ~3s, now <1s; the
+"Have questions?" bubble sat on reviews, tables and the 320px title: now shown at the top and beside the FAQ only.
+Lighthouse phone with compression (as on Vercel): performance 97, accessibility 97 (only the D041 chilli CTA), best practices 100;
+LCP 2.6s, CLS 0. Unit tests: 8,379 pass, the same 31 baseline failures. Not pushed.
+
+## [2026-12-13 20:50] decision | D095: "Example account" labels removed everywhere
+Meet Khelu (3), Home (2), Safety (tag + caption), Setup (2 tags + caption). check-seo, site-pages, banned-phrases pass.
+
+## [2026-12-13 21:05] build | Meet Khelu review stars larger (18px -> 24px)
+The founder: "a little big". Phone and laptop checked. Not pushed (the founder: wait).
+
+## [2026-12-13 21:55] gate | Meet Khelu redesign pushed: PR #87 (D086-D095)
+The founder: "Push it. and merge it." Branch growth/2026-W50/meet-khelu-page-redesign pushed (explicit destination); PR #87
+against main; Vercel preview passed. main requires an approving review (REVIEW_REQUIRED), so the founder approves and merges
+on GitHub; a merge to main is live on Vercel. Launch gate: encryption on (D094).

@@ -31,7 +31,7 @@ Khelu is ₹4,999 in total (incl. GST) for the first 500 units, with delivery an
 
 ### What ages is Khelu for?
 
-Khelu is made for children aged 3 to 7. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. At setup, you enter your child's age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with Google's safety filters on top.
+Khelu is made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. At setup, you enter your child's age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with Google's safety filters on top.
 
 ### Is Khelu the same as Kheelu or Lumi?
 

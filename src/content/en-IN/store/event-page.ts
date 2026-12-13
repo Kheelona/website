@@ -70,7 +70,7 @@ export const eventPage = {
   meta: {
     /* The store's title, and the first sentence of its description: no amount, since the link sets its own price. */
     title: storePage.meta.title,
-    description: "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3 to 7.",
+    description: "Pre-order Khelu by Kheelona, a screen-free plush toy that talks, for ages 3+.",
     og: DEFAULT_OG,
   },
   checkout: {
@@ -82,7 +82,7 @@ export const eventPage = {
       priceId: storePage.top.priceId,
       trust: storePage.top.trust,
     },
-    /* The tier's price name, then the store's own band ("Ages 3 to 7"): two approved words, no new copy. Beside the
+    /* The tier's price name, then the store's own band ("Ages 3+"): two approved words, no new copy. Beside the
        small Kheelu on a phone the eyebrow wraps (at 360 and 390 px), so the band is kept whole. The band alone, without
        the store's "Screen-free AI toy" (task Q2.12): an event page's words stay as they were. */
     eyebrow: (tierLabel: string) => `${tierLabel} · {nowrap:${STORE_AGE_BAND}}`,

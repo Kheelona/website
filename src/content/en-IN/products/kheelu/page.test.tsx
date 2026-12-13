@@ -42,13 +42,13 @@ import {
   VISUAL_HIDDEN,
 } from "../../../../../test/e2e/support/deviations";
 import { findBanned } from "../../../../../test/guards/banned-phrases.data";
-import { htmlToText } from "../../../../../test/e2e/support/mockup-text";
+import { htmlToText, withAgeBand } from "../../../../../test/e2e/support/mockup-text";
 import { PAGE_FACTS } from "../../../../../test/e2e/support/page-facts";
 import { sentences } from "../../../../../test/e2e/support/parity";
 import { ROOT } from "../../../../../test/e2e/support/repo";
 import { mockupRoute as mockupPageRoute } from "../../../../../test/e2e/support/routes";
 import { withSellerFacts } from "../../../../../test/e2e/support/seller-facts";
-import { mockupLinks, mockupPage, STORE, withOneCtaShape, words } from "../../../../../test/support/mockup-compare";
+import { mockupLinks, mockupPage, readAgeBandAsBuilt, STORE, withOneCtaShape, words } from "../../../../../test/support/mockup-compare";
 import { blockSentences, factSentences, hiddenProblems, ruleReach, withFacts } from "../../../../../test/support/mockup-facts";
 import { cta } from "../../cta";
 import { faqs, filmLink } from "../../faqs";
@@ -121,9 +121,10 @@ const BEFORE_SELLING = withFacts(
 const SELLING = SELLING_UPDATE["meet-kheelu"];
 /** Then task Q2.10's selling update (SELLING_UPDATE) in a pass of its own, then task Q2.17's founder answers in theirs
  *  (FOUNDER_ANSWERS; D066), and D063 item 2: the help lines without the call (task Q2.3; seller-facts.ts; the consumer
- *  care declaration keeps it, task Q2.10): what the build must say. */
+ *  care declaration keeps it, task Q2.10), and last the age band in D089's words ("3+"; the frozen mockup prints "3 to 7"):
+ *  what the build must say. */
 const ANSWERS = FOUNDER_ANSWERS["meet-kheelu"];
-const MOCKUP = withSellerFacts(withFacts(withFacts(BEFORE_SELLING, SELLING.edits), ANSWERS.edits));
+const MOCKUP = readAgeBandAsBuilt(withSellerFacts(withFacts(withFacts(BEFORE_SELLING, SELLING.edits), ANSWERS.edits)));
 /* And the one CTA block shape (task Q2.15, the consistency review's R2): every CTA block's button full width on phones
    with the arrow (test/support/mockup-compare.ts `withOneCtaShape`). */
 withOneCtaShape(MOCKUP);
@@ -152,17 +153,18 @@ describe("the product page's meta (meet-kheelu.md \"At a glance\")", () => {
   });
 
   it("keeps the mockup's title, word for word (the D2C plan v2 §3: unchanged)", () => {
-    expect(plain("token").title).toBe(mockupPageRoute("meet-kheelu").title);
-    expect(plain("full").title).toBe(mockupPageRoute("meet-kheelu").title);
+    // With the age band in D089's words ("3+"; the frozen mockup's title says "3 to 7").
+    expect(plain("token").title).toBe(withAgeBand(mockupPageRoute("meet-kheelu").title));
+    expect(plain("full").title).toBe(withAgeBand(mockupPageRoute("meet-kheelu").title));
   });
 
   /* Task Q2.10 (the D2C plan v2 §3 "Product page: title, meta, keywords"; D065 item 3): the total, never "incl. GST". */
   it("describes the page with the total and no GST in both modes, as the plan words it", () => {
     expect(plain("token").description).toBe(
-      "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3 to 7. ₹4,999 in total; ₹499 refundable advance.",
+      "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3+. ₹4,999 in total; ₹499 refundable advance.",
     );
     expect(plain("full").description).toBe(
-      "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3 to 7. ₹7,999 in total, delivery included.",
+      "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3+. ₹7,999 in total, delivery included.",
     );
     for (const mode of ["token", "full"] as const) {
       expect(plain(mode).description.length, mode).toBeLessThanOrEqual(155);
@@ -382,7 +384,7 @@ describe("the product page's structured data (architecture §9.2)", () => {
     expect(entities.map((q) => q.acceptedAnswer.text)).toEqual(shown.map((item) => text(item.querySelector(".kh-faq__a"))));
   });
 
-  it("keeps the Product's identity: the old @id, the name, the former name, the brand, ages 3 to 7", () => {
+  it("keeps the Product's identity: the old @id, the name, the former name, the brand, ages 3+", () => {
     const [p] = graph(TOKEN).nodes;
     expect(p).toMatchObject({
       "@id": "https://kheelona.com/products/lumi#product",

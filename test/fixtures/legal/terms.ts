@@ -5,7 +5,8 @@ import type { LegalPage } from "@/layouts/LegalTemplate/legal-template.types";
 /* Fixture content for the legal template's parity run (task 4.3; structure §1 "test/fixtures/legal/"): every word of
  * mockup/pages/terms.html (the approved Gate A page, D046), copied into the content shape, so the template can be
  * compared with the mockup before the real terms module exists (task 5.1x writes that from wiki/site/pages/terms.md).
- * Never shipped: nothing in src/ imports it except the template's own test and story. */
+ * Never shipped: nothing in src/ imports it except the template's own test and story. The age band reads D089's "3+"
+ * (the founder, 13 Dec 2026) where the frozen mockup prints "3 to 7", as `withMockupFacts` reads the mockup. */
 export const termsFixture = {
   slug: "terms",
   meta: {
@@ -46,7 +47,7 @@ export const termsFixture = {
       },
       {
         lead: "Who it’s for.",
-        text: "You must be 18 or over to pre-order. Kheelu is made for children aged 3 to 7.",
+        text: "You must be 18 or over to pre-order. Kheelu is made for children aged 3+.",
       },
       {
         lead: "Our own model.",
@@ -263,7 +264,7 @@ export const termsFixture = {
       blocks: [
         {
           kind: "p",
-          text: "Kheelu is made for children aged 3 to 7. It is not a toy for children under 3. For 3-year-olds, we advise having a grown-up nearby.",
+          text: "Kheelu is made for children aged 3+. It is not a toy for children under 3. For 3-year-olds, we advise having a grown-up nearby.",
         },
         {
           kind: "p",

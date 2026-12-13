@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { mockupFold, skeleton, words } from "../../../../test/support/mockup-compare";
+import { mockupFold, readAgeBandAsBuilt, skeleton, words } from "../../../../test/support/mockup-compare";
 import { RelatedGuides } from "./RelatedGuides";
 import { LATE_TALKERS_KEEP, LEARNING_TOYS_RELATED, SAFE_AI_TOY_RELATED } from "./RelatedGuides.stories";
 
@@ -35,7 +35,8 @@ describe("RelatedGuides: related", () => {
 describe("RelatedGuides: keep", () => {
   it("markup and words equal the late-talker close", () => {
     const { container } = render(<RelatedGuides {...LATE_TALKERS_KEEP} />);
-    const mockup = mockupFold("story-talking-toys-and-late-talkers", ".mk-keep");
+    /* The hub button in D089's age band ("3+"; the frozen mockup prints "3 to 7"). */
+    const mockup = readAgeBandAsBuilt(mockupFold("story-talking-toys-and-late-talkers", ".mk-keep"));
     expect(skeleton(container.firstElementChild!, DROP)).toBe(skeleton(mockup, DROP));
     expect(words(container.firstElementChild!)).toBe(words(mockup));
   });
@@ -45,7 +46,7 @@ describe("RelatedGuides: keep", () => {
     const section = screen.getByRole("region", { name: "Keep reading" });
     expect(section.className).toBe("kh-section ks-related ks-keep");
     expect(section.querySelector(".kh-card")!.className).toBe("kh-card kh-card--tint kh-tone-sun ks-keep__card");
-    const button = screen.getByRole("link", { name: "All guides for parents of 3 to 7 year olds" });
+    const button = screen.getByRole("link", { name: "All guides for parents of children aged 3+" });
     expect(button.className).toBe("kh-btn kh-btn--secondary kh-btn--block");
     expect(button).toHaveAttribute("href", "/stories");
     expect(container.querySelector(".kh-btn--cta, [data-ph-capture-attribute-cta]")).toBeNull();

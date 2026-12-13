@@ -19,7 +19,7 @@ const fullOffer: Offer = { ...tokenOffer, mode: "full", headlinePaise: 799_900, 
 /** A product page's meta as a content module holds it: the description names a price, so it
  *  changes with the offer mode. */
 const productMeta: Meta = {
-  title: "Kheelu: the {mark:screen-free} AI toy for ages 3 to 7",
+  title: "Kheelu: the {mark:screen-free} AI toy for ages 3+",
   description: {
     token: "Kheelu is {price:headline} (incl. GST). Reserve for {price:token}, refundable.",
     full: "Kheelu is {price:headline} (incl. GST), paid in full when you order.",
@@ -30,13 +30,13 @@ const productMeta: Meta = {
 describe("pageMeta", () => {
   it("returns the whole metadata a page needs, from its content and path", () => {
     expect(pageMeta({ ...productMeta, path: "/products/kheelu", offer: tokenOffer })).toEqual({
-      title: { absolute: "Kheelu: the screen-free AI toy for ages 3 to 7" },
+      title: { absolute: "Kheelu: the screen-free AI toy for ages 3+" },
       description: "Kheelu is ₹4,999 (incl. GST). Reserve for ₹499, refundable.",
       alternates: { canonical: "/products/kheelu" },
       openGraph: {
         type: "website",
         url: "/products/kheelu",
-        title: "Kheelu: the screen-free AI toy for ages 3 to 7",
+        title: "Kheelu: the screen-free AI toy for ages 3+",
         description: "Kheelu is ₹4,999 (incl. GST). Reserve for ₹499, refundable.",
         siteName: "Kheelona",
         locale: "en_IN",
@@ -44,7 +44,7 @@ describe("pageMeta", () => {
       },
       twitter: {
         card: "summary_large_image",
-        title: "Kheelu: the screen-free AI toy for ages 3 to 7",
+        title: "Kheelu: the screen-free AI toy for ages 3+",
         description: "Kheelu is ₹4,999 (incl. GST). Reserve for ₹499, refundable.",
         images: [{ url: "/og/kheelu.jpg", alt: "Kheelu, a plush toy, on fur" }],
       },
@@ -151,7 +151,7 @@ describe("pageMeta", () => {
     expect(pageMeta({ ...plain, title: "Kheelu for {price:headline}", description: "Plain.", offer: tokenOffer }).title).toEqual({
       absolute: "Kheelu for ₹4,999",
     });
-    expect(() => pageMeta({ ...plain, title: "Kheelu for ages 3 to 7", description: "36 months of Kheelona+. Rs is not a price." })).not.toThrow();
+    expect(() => pageMeta({ ...plain, title: "Kheelu for ages 3+", description: "36 months of Kheelona+. Rs is not a price." })).not.toThrow();
   });
 
   it("refuses a canonical that is not the page's own clean path", () => {

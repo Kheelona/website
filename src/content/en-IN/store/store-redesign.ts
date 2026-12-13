@@ -10,7 +10,7 @@ import { navigation } from "../navigation";
  * `{price:…}` token the page fills from the offer.
  *
  * The age is written "3+" only (the founder's wording, 10 December 2026; approved-claims AC-2): the eyebrow below is the
- * one place the short form "Ages 3+" appears, and `STORE_AGE_BAND` ("Ages 3 to 7") stays for the event pages.
+ * one place the short form "Ages 3+" appears, and `STORE_AGE_BAND` ("Ages 3+") stays for the event pages.
  */
 
 /** NEW (✍ row 5): the live "Khelu by Kheelona" and the approved short form of the age. */

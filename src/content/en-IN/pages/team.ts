@@ -58,7 +58,7 @@ export const teamPage = {
   meta: {
     title: "Kheelona founders: the parents building Kheelu",
     description:
-      "Meet the Kheelona founders, Apoorva Sahu, Aman Soni and Kashyap C.R: parents in Bengaluru building Kheelu, a screen-free plush toy for ages 3 to 7.",
+      "Meet the Kheelona founders, Apoorva Sahu, Aman Soni and Kashyap C.R: parents in Bengaluru building Kheelu, a screen-free plush toy for ages 3+.",
     og: DEFAULT_OG,
   },
   sections: [
@@ -72,7 +72,7 @@ export const teamPage = {
           id: "hero-title",
           eyebrow: "Team",
           title: "The {hand:parents} building Kheelu.",
-          lead: "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3 to 7. You’re trusting us near your child, so here is who we are.",
+          lead: "Kheelona’s founders are parents in Bengaluru, building Kheelu: a screen-free plush toy that talks, for children aged 3+. You’re trusting us near your child, so here is who we are.",
         },
         media: {
           kind: "art",

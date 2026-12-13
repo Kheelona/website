@@ -132,7 +132,7 @@ export const privacyPage = {
         },
         {
           kind: "p",
-          text: "Kheelu is made for children aged 3 to 7. Kheelu is an AI toy: children should use it under a parent’s or guardian’s supervision. This website, our store and the parent app are meant for parents and other adults, not for children.",
+          text: "Kheelu is made for children aged 3+. Kheelu is an AI toy: children should use it under a parent’s or guardian’s supervision. This website, our store and the parent app are meant for parents and other adults, not for children.",
         },
       ],
     },
@@ -225,7 +225,7 @@ export const privacyPage = {
           items: [
             { lead: "What it uses:", text: "your child’s voice recordings and the transcripts of their conversations with Kheelu." },
             { lead: "Who uses it:", text: "Kheelona, to train our own model. We don’t sell it." },
-            { lead: "Why:", text: "to make Kheelu better at understanding and answering children aged 3 to 7." },
+            { lead: "Why:", text: "to make Kheelu better at understanding and answering children aged 3+." },
             { lead: "Where:", text: "India, on Google Cloud." },
             {
               lead: "It’s on by default.",
@@ -248,7 +248,7 @@ export const privacyPage = {
         },
         {
           kind: "p",
-          text: "We use your WhatsApp number and email to tell you about your own order: the confirmation, the balance payment link and any change to the delivery date. Your address is how your Kheelu reaches you. We ask your child’s age because Kheelu is made for children aged 3 to 7, and it helps us plan for the right ages. We don’t ask for your child’s name, school or photo.",
+          text: "We use your WhatsApp number and email to tell you about your own order: the confirmation, the balance payment link and any change to the delivery date. Your address is how your Kheelu reaches you. We ask your child’s age because Kheelu is made for children aged 3+, and it helps us plan for the right ages. We don’t ask for your child’s name, school or photo.",
         },
         {
           kind: "p",

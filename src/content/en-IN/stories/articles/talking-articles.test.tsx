@@ -7,6 +7,7 @@ import { ArticleTemplate } from "@/layouts/ArticleTemplate/ArticleTemplate";
 import { toPlainText } from "@/lib/content/plain-text";
 import { parseRichText, type RichNode } from "@/lib/content/rich-text";
 import { buildOffer } from "@/lib/offer/offer";
+import { withAgeBand } from "../../../../../test/e2e/support/mockup-text";
 import { ROOT } from "../../../../../test/e2e/support/repo";
 import { approvedArticle } from "../../../../../test/fixtures/journal/approved";
 import { copyFold, copyLines, glanceRow, readCopyPage } from "../../../../../test/support/copy-page";
@@ -314,7 +315,8 @@ const page = (article: Article) => render(<ArticleTemplate article={sized(articl
 
 describe.each(TALKING)("the talking guide %s", (slug, { article, stub, ring, links, icons }) => {
   it("prints its copy page word for word: head, answer, parts, sources and the keep-reading close", () => {
-    expect(same(words(page(article), { skip: "script" }))).toBe(same(copyWords(slug)));
+    // The keep-reading close in D089's age band ("3+"); the copy pages still word it "3 to 7".
+    expect(same(words(page(article), { skip: "script" }))).toBe(same(withAgeBand(copyWords(slug))));
   });
 
   it("has the copy page's title and description", () => {
@@ -452,6 +454,7 @@ describe("the copy-page reader this file uses", () => {
     const words = copyWords("talking-late-or-talking-little");
     expect(words.startsWith("Stories Talking and language 3-year-old not talking in sentences?")).toBe(true);
     expect(words).not.toMatch(/INTERNAL|Fold job|Renders as/);
+    // The copy page's own words (the page prints the close in D089's band: withAgeBand above).
     expect(words.endsWith("All guides for parents of 3 to 7 year olds")).toBe(true);
   });
 });

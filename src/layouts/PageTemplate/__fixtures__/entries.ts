@@ -31,7 +31,7 @@ export const CTA_BLOCK: CtaBlockConfig = { cta: "finale", align: "center", trust
 export const ENTRY_FIXTURES: { readonly [K in SectionKind]: SectionEntryOf<K> } = {
   "hero-section": {
     kind: "hero-section",
-    config: { variant: "answer", heading: { id: "hero-title", eyebrow: "Kheelu", title: "A toy that {hand:asks back}", lead: "For ages 3 to 7." } },
+    config: { variant: "answer", heading: { id: "hero-title", eyebrow: "Kheelu", title: "A toy that {hand:asks back}", lead: "For ages 3+." } },
   },
   "films-strip": {
     kind: "films-strip",

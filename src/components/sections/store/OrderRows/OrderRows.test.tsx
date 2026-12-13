@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { confirmation } from "@/content/en-IN/store/confirmation";
-import { withDeliveryDate } from "../../../../../test/e2e/support/mockup-text";
+import { withMockupFacts } from "../../../../../test/e2e/support/mockup-text";
 import { mockupFold, skeleton, words } from "../../../../../test/support/mockup-compare";
 import { SAMPLE_ORDER } from "../ConfirmationHead/ConfirmationHead.stories";
 import { OrderRows } from "./OrderRows";
@@ -32,7 +32,7 @@ describe("OrderRows", () => {
     const mockup = mockupFold("store-confirmation", "section[aria-labelledby='order-title']");
     expect(skeleton(container.firstElementChild!, OPTIONS)).toBe(skeleton(mockup, OPTIONS));
     /* The frozen mockup (D046) keeps the old delivery line; the build prints D068's (deviations.md V69). */
-    expect(words(container.firstElementChild!)).toBe(withDeliveryDate(words(mockup)));
+    expect(words(container.firstElementChild!)).toBe(withMockupFacts(words(mockup)));
   });
 
   it("is a DS card named by its h2, the rows a DefinitionList in the order variant", () => {

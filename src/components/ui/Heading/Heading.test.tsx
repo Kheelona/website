@@ -12,13 +12,13 @@ describe("Heading: the DS SectionHeading as the mockup marks it up", () => {
           hero
           level={1}
           id="hero-title"
-          eyebrow="Ages 3 to 7"
+          eyebrow="Ages 3+"
           title="Kheelu answers every why. Then it {hand:asks one back.}"
           lead="A screen-free plush toy by Kheelona. It answers your child first, then asks a question back, so they do the thinking."
         />,
       ),
     ).toBe(
-      '<header class="kh-heading kh-heading--hero"><p class="kh-eyebrow">Ages 3 to 7</p>' +
+      '<header class="kh-heading kh-heading--hero"><p class="kh-eyebrow">Ages 3+</p>' +
         '<h1 class="kh-heading__title" id="hero-title">Kheelu answers every why. Then it <span class="kh-hand">asks one back.</span></h1>' +
         '<p class="kh-heading__lead">A screen-free plush toy by Kheelona. It answers your child first, then asks a question back, so they do the thinking.</p></header>',
     );

@@ -135,7 +135,7 @@ describe("the nodes a page declares", () => {
     id: "https://kheelona.com/products/spring#product",
     name: "Spring by Kheelona",
     brand: "Kheelona",
-    description: "Spring is {price:headline} (incl. GST): a plush toy for ages 3 to 7.",
+    description: "Spring is {price:headline} (incl. GST): a plush toy for ages 3+.",
     images: ["/media/kheelu-front.jpg"],
     countryOfOrigin: "IN",
     audience: { minAge: 3, maxAge: 7 },
@@ -154,7 +154,7 @@ describe("the nodes a page declares", () => {
           {
             ...product,
             path: "/products/spring",
-            description: `Spring is ${offer.prices.headline} (incl. GST): a plush toy for ages 3 to 7.`,
+            description: `Spring is ${offer.prices.headline} (incl. GST): a plush toy for ages 3+.`,
             offerDescription: offer.mode === "token" ? `${offer.prices.headline} in total (incl. GST).` : `${offer.prices.full} (incl. GST).`,
           },
           offer,

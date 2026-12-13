@@ -52,7 +52,7 @@ const COMPACT = trust(TRUST_COMPACT);
 
 /** Fold 4's lead: the page's answer-first statement of what Kheelu is, also the Product node's description. */
 const WHAT_IT_IS =
-  "Kheelu is a screen-free plush toy for ages 3 to 7 that holds a back-and-forth conversation. It answers your child, then asks a question back, so they do the thinking.";
+  "Kheelu is a screen-free plush toy for ages 3+ that holds a back-and-forth conversation. It answers your child, then asks a question back, so they do the thinking.";
 
 /** Each mode's card: its look and the words the mockup gives it; the name and icon are the product's facts. */
 const MODE_CARDS: Readonly<Record<Mode["id"], Omit<ModeCardCopy, "title" | "icon">>> = {
@@ -81,12 +81,12 @@ const chip = ({ name, native, lang }: (typeof product.languages)[number]): Langu
 
 export const kheeluPage = {
   meta: {
-    title: "Kheelu by Kheelona: the toy that talks back, ages 3 to 7",
+    title: "Kheelu by Kheelona: the toy that talks back, ages 3+",
     /* The D2C plan v2 §3 (task Q2.10; D065 item 3): the total, without "incl. GST". */
     description: {
       token:
-        "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3 to 7. {price:headline} in total; {price:token} refundable advance.",
-      full: "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3 to 7. {price:full} in total, delivery included.",
+        "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3+. {price:headline} in total; {price:token} refundable advance.",
+      full: "Kheelu, the screen-free toy that talks back: it answers your child, then asks a question back. Ages 3+. {price:full} in total, delivery included.",
     },
     og: { image: "/og/kheelu.jpg", alt: "Kheelu, the cream plush rabbit that talks back" },
   },
@@ -99,7 +99,7 @@ export const kheeluPage = {
         /* The D2C plan v2 §3 fold 1 (task Q2.10; D065 item 1): Home's eyebrow, the built H1, the founder's lead. */
         heading: {
           id: "hero-title",
-          eyebrow: "Screen-free AI toy · Ages 3 to 7",
+          eyebrow: "Screen-free AI toy · Ages 3+",
           title: "Kheelu talks back. {hand:The good kind.}",
           lead: "A soft plush rabbit that answers every why, then asks one back.",
         },
@@ -426,7 +426,7 @@ export const kheeluPage = {
         heading: {
           eyebrow: "Pre-order",
           title: "Bring home a toy that {hand:asks back.}",
-          lead: "For your own child, or as a gift for a 3 to 7 year old in the family.",
+          lead: "For your own child, or as a gift for a child aged 3+ in the family.",
         },
         /* The trust line, as beside every button (task Q2.8's review; the D2C plan v2 §1.1, product fold 12): in place of
            meet-kheelu.html's five-item row; the warranty and the ways to pay sit under the offer card's button. Since task

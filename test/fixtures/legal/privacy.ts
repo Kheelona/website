@@ -6,7 +6,8 @@ import type { LegalPage } from "@/layouts/LegalTemplate/legal-template.types";
 /* Fixture content for the legal template's parity run (task 4.3; structure §1 "test/fixtures/legal/"): every word of
  * mockup/pages/privacy.html (the approved Gate A page, D046), copied into the content shape, so the template can be
  * compared with the mockup before the real privacy module exists (task 5.1x writes that from wiki/site/pages/privacy.md).
- * Never shipped: nothing in src/ imports it except the template's own test and story. */
+ * Never shipped: nothing in src/ imports it except the template's own test and story. The age band reads D089's "3+"
+ * (the founder, 13 Dec 2026) where the frozen mockup prints "3 to 7", as `withMockupFacts` reads the mockup. */
 export const privacyFixture = {
   slug: "privacy",
   meta: {
@@ -83,7 +84,7 @@ export const privacyFixture = {
         },
         {
           kind: "p",
-          text: "Kheelu is made for children aged 3 to 7. This website, our store and the parent app are meant for parents and other adults, not for children.",
+          text: "Kheelu is made for children aged 3+. This website, our store and the parent app are meant for parents and other adults, not for children.",
         },
       ],
     },
@@ -183,7 +184,7 @@ export const privacyFixture = {
             },
             {
               lead: "Why:",
-              text: "{ph:the purpose in the founder’s words, for example “to make Kheelu better at understanding and answering children aged 3 to 7”}",
+              text: "{ph:the purpose in the founder’s words, for example “to make Kheelu better at understanding and answering children aged 3+”}",
             },
             {
               lead: "Where:",
@@ -209,7 +210,7 @@ export const privacyFixture = {
         },
         {
           kind: "p",
-          text: "We use your WhatsApp number and email to tell you about your own order: the confirmation, the balance payment link and any change to the delivery date. Your address is how your Kheelu reaches you. We ask your child’s age because Kheelu is made for children aged 3 to 7, and it helps us plan for the right ages. We don’t ask for your child’s name, school or photo.",
+          text: "We use your WhatsApp number and email to tell you about your own order: the confirmation, the balance payment link and any change to the delivery date. Your address is how your Kheelu reaches you. We ask your child’s age because Kheelu is made for children aged 3+, and it helps us plan for the right ages. We don’t ask for your child’s name, school or photo.",
         },
         {
           kind: "p",

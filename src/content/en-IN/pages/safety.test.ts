@@ -17,7 +17,7 @@ import {
 } from "../../../../test/e2e/support/deviations";
 import { readRepoFile } from "../../../../test/e2e/support/repo";
 import { findBanned } from "../../../../test/guards/banned-phrases.data";
-import { mockupFold } from "../../../../test/support/mockup-compare";
+import { mockupFold, readAgeBandAsBuilt } from "../../../../test/support/mockup-compare";
 import { factSentences, hiddenProblems, ruleReach, withFacts } from "../../../../test/support/mockup-facts";
 import { faqs } from "../faqs";
 import { DEFAULT_OG } from "../organization";
@@ -41,10 +41,13 @@ const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").tr
 const plain = (copy: Copy) => toPlainText(copy, token);
 
 const mockup = new DOMParser().parseFromString(readRepoFile("mockup/safety.html"), "text/html");
-/* Then task Q2.17's founder answers (D066; FOUNDER_ANSWERS.safety) in a pass of their own. */
-const main = withFacts(
-  withFacts(withFacts(withFacts(mockup.querySelector("main")!, COPY_FIXES.safety.edits), CLAIM_FIXES.safety.edits), SAFETY_SELLING.edits),
-  FOUNDER_ANSWERS.safety.edits,
+/* Then task Q2.17's founder answers (D066; FOUNDER_ANSWERS.safety) in a pass of their own; last, the age band in D089's
+   words ("3+"; the frozen mockup prints "3 to 7"). */
+const main = readAgeBandAsBuilt(
+  withFacts(
+    withFacts(withFacts(withFacts(mockup.querySelector("main")!, COPY_FIXES.safety.edits), CLAIM_FIXES.safety.edits), SAFETY_SELLING.edits),
+    FOUNDER_ANSWERS.safety.edits,
+  ),
 );
 const fold = (labelledBy: string) => {
   const el = main.querySelector(`[aria-labelledby="${labelledBy}"]`);
@@ -142,7 +145,7 @@ describe("fold 1: the answer-first hero", () => {
     expect({ eyebrow: heading.eyebrow, title: plain(heading.title!), lead: plain(heading.lead!), id: heading.id }).toEqual(
       headingOf(fold("hero-title")),
     );
-    expect(plain(heading.lead!)).toMatch(/\b3 to 7\b/);
+    expect(plain(heading.lead!)).toMatch(/\baged 3\+/);
   });
 
   it("shows the evening photo, wide and large, with the copy page's alt", () => {

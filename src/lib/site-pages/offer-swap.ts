@@ -62,7 +62,7 @@ function redesignSwaps(full: Offer): (Swap | readonly [RegExp, string])[] {
       `<b><span class="ctabar__name">Khelu · </span>${F}</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">${stickySmall}</span>`,
     ],
     /* Home's hero line under the sub-line: the ages, then the offer. */
-    [`Ages 3 to 7 · Reserve for ${T} today, refundable · ${L} in total.`, `Ages 3 to 7 · ${priceLine}`],
+    [`Ages 3+ · Reserve for ${T} today, refundable · ${L} in total.`, `Ages 3+ · ${priceLine}`],
     /* Meta descriptions (home, product, guide). */
     [`${L} in total; reserve with a refundable ${T}.`, priceLine],
     [`${L} in total; ${T} refundable advance.`, priceLine],

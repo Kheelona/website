@@ -34,7 +34,7 @@ import { buildOffer } from "@/lib/offer/offer";
  *  ("Bangalore expo price") opens the first screen's eyebrow, since OrderSummary
  *  no longer prints it (store.md fold 4; the 5.15 review), with the store's age
  *  band after it so the band stays on the first screen (CMO review C m2, task
- *  7.1c: "Bangalore expo price · Ages 3 to 7", composed by the content).
+ *  7.1c: "Bangalore expo price · Ages 3+", composed by the content).
  *
  *  No in-app note and no films: the note's "Copy link" copies the store's address,
  *  which would drop the tier and its signature, and the event page is the form and
