@@ -1887,3 +1887,8 @@ The founder asked to revert and delete every created image: the five cards, thei
 
 ## [2026-12-13 07:45] build | Meet Khelu reviews: five stars on each (D090 update)
 The founder's instruction. check-seo and site-pages pass. Not pushed.
+
+## [2026-12-13 08:00] build | Meet Khelu: Recognised by logos level on desktop (no staggered rise)
+The founder saw the four tiles "in slope". Cause: pages.js' [data-stagger] GSAP y tween fought .backed__card's CSS transform
+transition, so each tile lagged (one stayed 36px low). The row has no stagger now; all four tiles measure the same top, transform none,
+at 1440px and 393px. Not pushed.

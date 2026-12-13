@@ -186,6 +186,7 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
 .pdp-recog .wrap { display: block; padding-top: 0; border-top: 0; }
 .pdp-recog .pdp-label { margin-bottom: 1.25rem; text-align: center; }
 .pdp-recog .backed__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: none; margin: 0; }
+/* No staggered rise here: GSAP's y tween fought the card's CSS transform transition and left the tiles at different heights (bug fix, wiki log 2026-12-13 08:00). */
 .pdp-recog .backed__card { justify-content: center; min-height: 5.25rem; padding: 0.875rem; border-radius: 1.125rem; background: var(--bg-soft) !important; text-align: center; }
 .pdp-recog .backed__card img, .pdp-recog .backed__card:nth-child(2) img { height: 1.875rem; width: auto; max-width: 100%; }
 .pdp-recog .backed__card:nth-child(2) img { height: 2.125rem; }
