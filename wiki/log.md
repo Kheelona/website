@@ -1901,3 +1901,7 @@ script, styles and the product-ask tracking value stay (inert). site-pages 30/30
 Title "Khelu: AI toy for kids, screen-free, ages 3+ | Kheelona". #compare now sits after "Recognised by", open, one table at every
 width (tick/dash/cross with a key; words shown on laptops). 393px: table 361px wide, no sideways scroll; 1440px: marks level per row.
 check-seo and site-pages pass. Not pushed.
+
+## [2026-12-13 18:15] decision | D093 update: comparison rows "Teaches kids", "Develops vocabulary", "Parents in control"
+The founder's wording for rows 2-4; other columns marked honestly. "Develops vocabulary" flagged against D016 for the claims review.
+site-pages + banned-phrases 540 pass; marks level per row at 393px and 1440px. Not pushed.

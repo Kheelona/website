@@ -18,3 +18,9 @@ sources: ["the founder's instruction in a Claude Code session, 2026-12-13", "Mee
   marks (tick / dash = sometimes / cross) with a key. The words of the old table stay in each cell: read aloud on phones, shown under
   the mark on laptops. Same four rows and the same claims; "Usually just answers" and "Rarely" are shown as "Sometimes", never "No".
   The `product-compare` button stays.
+
+**Update, same day (the founder):** rows 2-4 renamed to "Teaches kids", "Develops vocabulary" and "Parents in control" (row 1
+"Screen-free" kept). The other columns are marked as each kind of product usually is: books and apps also teach; books read aloud
+build words; you choose your child's books. **Open:** "Develops vocabulary" is a claim that D016 kept off the site (the guard blocks
+"grows their vocabulary": not research-anchored). The founder's instruction stands; legal and claims review should confirm it, or
+use the approved line "Conversation helps a young brain grow".
