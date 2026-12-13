@@ -24,3 +24,8 @@ sources: ["the founder's instruction in a Claude Code session, 2026-12-13", "Mee
 build words; you choose your child's books. **Open:** "Develops vocabulary" is a claim that D016 kept off the site (the guard blocks
 "grows their vocabulary": not research-anchored). The founder's instruction stands; legal and claims review should confirm it, or
 use the approved line "Conversation helps a young brain grow".
+
+**Second update, same day (the founder):** row 3 reads "Supports vocabulary growth" (replacing "Develops vocabulary"; the D016
+review note above still applies), and "Asks your child a question back" is back as row 4, so the table has five rows: Screen-free,
+Teaches kids, Supports vocabulary growth, Asks your child a question back, Parents in control. Skip and WhatsApp now step aside
+while ANY of the page's own Pre-order buttons is on screen (they overlapped the comparison's button on phones).

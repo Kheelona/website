@@ -1905,3 +1905,7 @@ check-seo and site-pages pass. Not pushed.
 ## [2026-12-13 18:15] decision | D093 update: comparison rows "Teaches kids", "Develops vocabulary", "Parents in control"
 The founder's wording for rows 2-4; other columns marked honestly. "Develops vocabulary" flagged against D016 for the claims review.
 site-pages + banned-phrases 540 pass; marks level per row at 393px and 1440px. Not pushed.
+
+## [2026-12-13 18:35] decision | D093: "Supports vocabulary growth"; "Asks your child a question back" back as row 4
+Five rows now. Skip/WhatsApp hide while any page Pre-order button is in view (product.js observer). 540 tests pass; 393px no
+sideways scroll. Not pushed.

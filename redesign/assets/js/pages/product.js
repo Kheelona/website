@@ -113,8 +113,13 @@
     $$("[data-gal-film]", gal).forEach((b) => b.addEventListener("click", () => { const f = document.querySelector(`#${b.dataset.galFilm} [data-video]`); if (f) f.click(); }));
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; play(); }, { threshold: 0.5 }).observe(track);
     upd();
-    const cta = $(".pdp-bb__cta");
-    if (cta && "IntersectionObserver" in window) new IntersectionObserver(([e]) => document.documentElement.classList.toggle("pdp-cta-in", e.isIntersecting), { rootMargin: "0px 0px -4% 0px" }).observe(cta);
+    // Skip and WhatsApp step aside while any of the page's own Pre-order buttons is on screen (top box and section buttons).
+    const ctas = $$(".pdp-bb__cta, .pdp-cta .btn");
+    if (ctas.length && "IntersectionObserver" in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); document.documentElement.classList.toggle("pdp-cta-in", seen.size > 0); }, { rootMargin: "0px 0px -4% 0px" });
+      ctas.forEach((c) => io.observe(c));
+    }
   }
 
   if (reduced) return;
