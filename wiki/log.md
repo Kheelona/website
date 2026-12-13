@@ -1874,3 +1874,6 @@ No placeholders left on the page; no star ratings (none were given). Page tests 
 
 ## [2026-12-13 05:55] build | Meet Khelu reviews: the English quotes first (Pune, Hyderabad), then Mysuru (D090)
 The founder's ordering. Not pushed.
+
+## [2026-12-13 06:40] build | Meet Khelu gallery: four sales cards (buttons, asks back, offline, parent app); size card drafted, not shown (D091)
+Cards rendered from redesign/tools/gallery-cards; deploy build, site-pages test and check-seo pass. Not pushed.
