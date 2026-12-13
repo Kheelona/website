@@ -1913,3 +1913,6 @@ sideways scroll. Not pushed.
 ## [2026-12-13 19:05] decision | D094: safety line, whole safety picture, FAQ top five, apps "the algorithm decides"
 The founder's words for the safety line; encryption not yet confirmed anywhere (open for the CTO and legal). FAQ 5 + "More
 questions (6)". check-seo, site-pages and banned-phrases pass; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 19:20] decision | D094 update: safety line says "encrypted"
+The founder: encryption will be done before selling. Launch gate recorded in D094. Not pushed.

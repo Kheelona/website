@@ -21,3 +21,7 @@ sources: ["the founder's instruction in a Claude Code session, 2026-12-13"]
   FAQPage data; a link into a hidden one opens the list.
 - **Comparison, "Parents in control":** Apps & videos is a cross, "No: the algorithm decides what plays next" (was "Varies with
   parental controls"). Puzzles & books keeps its tick ("Yes, you choose them"): nothing picks a book for the parent.
+
+**Update, same day (the founder):** the line now says "encrypted" ("Your data is safe and encrypted before saving, and you can
+delete it anytime."). The founder confirms encryption will be in place before selling. **Launch gate:** this line goes live only
+once the CTO has switched encryption on (in transit and at rest); legal to check "safe".
