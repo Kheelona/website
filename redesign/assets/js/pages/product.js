@@ -12,10 +12,10 @@
      Native open and close need no script. This only (1) opens a fold when a link or the address points inside it (main.js's
      smooth-scroll click handler measures its target, so a capture listener opens the fold first), and (2) re-measures the
      scroll triggers below once a fold has opened or closed, after the paint, so the tap itself never waits for it. */
-  const folds = $$(".pdp-fold");
+  const folds = $$(".pdp-fold, .pdp-faq__more");
   if (folds.length) {
     const byHash = (h) => { try { return document.getElementById(decodeURIComponent(h.slice(1))); } catch { return null; } };
-    const openFor = (el) => { const d = el && el.closest(".pdp-fold"); if (d && !d.open) { d.open = true; return true; } return false; };
+    const openFor = (el) => { const d = el && el.closest(".pdp-fold, .pdp-faq__more"); if (d && !d.open) { d.open = true; return true; } return false; };
     document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.hash.length > 1) openFor(byHash(a.hash)); }, true);
     if (location.hash.length > 1) openFor(byHash(location.hash));
     addEventListener("hashchange", () => { const t = byHash(location.hash); if (openFor(t)) requestAnimationFrame(() => t.scrollIntoView()); });
