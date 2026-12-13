@@ -348,29 +348,56 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
 .pdp-know__list p { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
 
 /* ---------- 8 · Compare: a table on laptops (Khelu's column raised), cards on phones ---------- */
-.pdp-table { display: none; }
-.pdp-table table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-.pdp-table th, .pdp-table td { padding: 1.125rem 1.25rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
-.pdp-table thead th { vertical-align: bottom; font: 600 0.875rem/1.3 var(--text); color: var(--ink-2); }
-.pdp-table thead th:first-child { width: 25%; }
-.pdp-table tbody th { font: 600 1.0625rem/1.35 var(--display); color: var(--ink); }
-.pdp-table tr:last-child > * { border-bottom: 0; }
-.pdp-table .is-khelu { width: 21%; background: #fff; box-shadow: 1px 0 0 var(--line), -1px 0 0 var(--line); }
-.pdp-table thead .is-khelu { border-radius: 1.5rem 1.5rem 0 0; padding-top: 1.5rem; text-align: center; font: 650 1.375rem/1 var(--display); color: var(--ink); }
-.pdp-table thead .is-khelu img { width: 3.75rem; height: auto; margin: 0 auto 0.5rem; }
-.pdp-table tbody tr:last-child .is-khelu { border-radius: 0 0 1.5rem 1.5rem; }
-.pdp-table td.is-khelu { text-align: center; }
-.yes { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--ink); text-align: left; }
-.yes::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #dff4e9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f9d6b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 0.875rem no-repeat; }
-.pdp-ccards { display: grid; gap: 0.875rem; }
-.pdp-ccard { padding: 1.25rem; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.pdp-ccard h3 { margin: 0; font: 650 1.1875rem/1.25 var(--display); letter-spacing: -0.003em; }
-.pdp-ccard__k { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border-radius: 0.875rem; background: var(--p-mint); }
-.pdp-ccard ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
-.pdp-ccard li { display: grid; gap: 0.125rem; padding: 0.625rem 0.875rem; font-size: 0.9375rem; color: var(--ink); }
-.pdp-ccard li + li { border-top: 1px solid var(--line); }
-.pdp-ccard li span { font-size: 0.8125rem; color: var(--ink-3); }
-@media (min-width: 900px) { .pdp-table { display: block; } .pdp-ccards { display: none; } }
+/* ---------- Compare (D093): one table at every width. Phones read icons (the words stay for screen readers); laptops
+   show the words under each icon too. Khelu's column is a raised white card. ---------- */
+.pdp-compare .shead { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.pdp-vs { margin-inline: -0.25rem; }
+.pdp-vs table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.pdp-vs th, .pdp-vs td { padding: 0.875rem 0.25rem; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.pdp-vs thead th, .pdp-vs thead td { padding-block: 0 0.75rem; vertical-align: bottom; font: 600 0.6875rem/1.2 var(--text); color: var(--ink-2); }
+.pdp-vs thead th:first-child { width: 34%; }
+.pdp-vs thead th > span { display: block; }
+.pdp-vs__ic { display: block; width: 1.25rem; height: 1.25rem; margin: 0 auto 0.375rem; fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pdp-vs tbody th { padding-left: 0.25rem; padding-right: 0.5rem; text-align: left; font: 600 0.875rem/1.3 var(--display); color: var(--ink); }
+.pdp-vs tr:last-child > * { border-bottom: 0; }
+.pdp-vs .is-khelu { position: relative; background: #fff; box-shadow: 1px 0 0 var(--line), -1px 0 0 var(--line); border-bottom-color: rgba(0, 0, 0, 0.05); }
+.pdp-vs thead .is-khelu { padding-top: 0.75rem; border-radius: 1rem 1rem 0 0; font: 650 0.9375rem/1 var(--display); color: var(--ink); }
+.pdp-vs thead .is-khelu img { width: 2.25rem; height: auto; margin: 0 auto 0.375rem; }
+.pdp-vs tbody tr:last-child .is-khelu { border-radius: 0 0 1rem 1rem; box-shadow: 1px 0 0 var(--line), -1px 0 0 var(--line), 0 1px 0 var(--line), 0 14px 24px -18px rgba(0, 0, 0, 0.35); }
+.pdp-vs__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The marks: a tick, a half-way wave, a cross. */
+.v { display: inline-block; flex: none; width: 1.625rem; height: 1.625rem; border-radius: 50%; vertical-align: middle; background: center / 0.875rem no-repeat; }
+.v--yes { background-color: #dff4e9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f9d6b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.is-khelu .v--yes { background-color: #1f9d6b; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.v--some { background-color: var(--p-butter); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a86a00' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
+.v--no { background-color: #f0f0f2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E"); }
+.pdp-vs__key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.25rem; list-style: none; margin: 1.25rem 0 0; padding: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.pdp-vs__key li { display: inline-flex; align-items: center; gap: 0.4375rem; }
+.pdp-vs__key .v { width: 1.25rem; height: 1.25rem; background-size: 0.6875rem; }
+.pdp-compare .pdp-compare__note { text-align: center; }
+@media (min-width: 600px) {
+  .pdp-vs { margin-inline: 0; }
+  .pdp-vs thead th, .pdp-vs thead td { font-size: 0.8125rem; }
+  .pdp-vs tbody th { font-size: 1rem; }
+  .pdp-vs th, .pdp-vs td { padding-inline: 0.75rem; }
+}
+@media (min-width: 900px) {
+  .pdp-vs table { max-width: 64rem; }
+  .pdp-vs thead th:first-child { width: 28%; }
+  .pdp-vs th, .pdp-vs td { padding: 1.125rem 1rem; }
+  /* Notes run to two lines in some cells: hang every cell from the top so the marks stay in one line. */
+  .pdp-vs tbody td, .pdp-vs tbody th { vertical-align: top; }
+  .pdp-vs tbody th { padding-top: 1.25rem; }
+  .pdp-vs thead th, .pdp-vs thead td { font-size: 0.875rem; padding-bottom: 1rem; }
+  .pdp-vs thead .is-khelu { padding-top: 1.25rem; border-radius: 1.5rem 1.5rem 0 0; font-size: 1.25rem; }
+  .pdp-vs thead .is-khelu img { width: 3.25rem; }
+  .pdp-vs tbody tr:last-child .is-khelu { border-radius: 0 0 1.5rem 1.5rem; }
+  .pdp-vs__ic { width: 1.5rem; height: 1.5rem; }
+  .pdp-vs tbody th { font-size: 1.0625rem; }
+  .pdp-vs__n { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: block; margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.35; color: var(--ink-2); }
+  .is-khelu .pdp-vs__n { font-weight: 600; color: var(--ink); }
+  .pdp-vs__key, .pdp-compare .pdp-compare__note { justify-content: flex-start; text-align: left; }
+}
 .pdp-compare__note { margin: 1.25rem 0 0; color: var(--ink-3); }
 .pdp-cta--row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2.25rem; }
 .pdp-cta--row .price-line { margin: 0; }

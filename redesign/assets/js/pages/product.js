@@ -135,7 +135,7 @@
   if (phone) gsap.fromTo(phone, { yPercent: 28 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ".pdp-safe__card", start: "top bottom", end: "center 60%", scrub: 0.6 } });
 
   /* ---------- Compare: Khelu's ticks pop in, row by row ---------- */
-  const ticks = $$("[data-ticks] .yes");
+  const ticks = $$("[data-ticks] .v");
   if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2)", stagger: 0.12, scrollTrigger: { trigger: "[data-ticks]", start: "top 80%", once: true } });
 
   /* ---------- Languages: each one lights up in turn while the card is on screen ---------- */

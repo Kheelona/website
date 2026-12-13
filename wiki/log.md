@@ -1896,3 +1896,8 @@ at 1440px and 393px. Not pushed.
 ## [2026-12-13 17:20] decision | D092: Meet Khelu drops "What asking back sounds like"
 The founder asked to remove the section. Section 8 (#ask: three example chats, its Pre-order button) is gone from the product page;
 script, styles and the product-ask tracking value stay (inert). site-pages 30/30; checked at 393px and 1440px. Not pushed.
+
+## [2026-12-13 17:55] decision | D093: Meet Khelu title "AI toy for kids"; comparison moved up and redesigned
+Title "Khelu: AI toy for kids, screen-free, ages 3+ | Kheelona". #compare now sits after "Recognised by", open, one table at every
+width (tick/dash/cross with a key; words shown on laptops). 393px: table 361px wide, no sideways scroll; 1440px: marks level per row.
+check-seo and site-pages pass. Not pushed.
