@@ -23,3 +23,7 @@ buttons, one about offline music, and what sells). Branch `growth/2026-W50/meet-
 - **Size card: not shown.** Khelu's height, width and weight are not known (the box spec only estimates "30-35 cm tall"; the specs are
   F4 placeholders). The card renders with pink "to fill" marks as `tools/gallery-cards/size-draft-*.webp`, never deployed. Fill `FACTS.size`
   in cards.html, re-render, then add it as slide 2.
+
+**Update, same day (the founder):** every card is on a plain white ground, and the seated Khelu casts a soft floor shadow. Khelu measures
+**35 × 24 × 24 cm** (height × width × depth; the founder, 13 Dec 2026): the size card is filled (35 cm tall, 24 cm wide, 24 cm deep,
+about 4 h of play) and is slide 2 of 10; the page's specs gain "Size: 35 × 24 × 24 cm". Weight is still unknown, so the card shows depth instead.

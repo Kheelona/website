@@ -63,7 +63,7 @@
   .pdp-gal__arrow:disabled { opacity: 0; pointer-events: none; }
   .pdp-gal__arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .pdp-gal__dots { display: none; }
-  .pdp-gal__thumbs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+  .pdp-gal__thumbs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
   .pdp-gal__thumbs button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 0.75rem; background: #fbefe2; cursor: pointer; transition: border-color 0.2s; }
   .pdp-gal__thumbs img { width: 100%; height: 100%; object-fit: cover; }
   .pdp-gal__thumbs [data-gal-to="0"] img { object-fit: contain; padding: 10%; }

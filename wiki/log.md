@@ -1877,3 +1877,6 @@ The founder's ordering. Not pushed.
 
 ## [2026-12-13 06:40] build | Meet Khelu gallery: four sales cards (buttons, asks back, offline, parent app); size card drafted, not shown (D091)
 Cards rendered from redesign/tools/gallery-cards; deploy build, site-pages test and check-seo pass. Not pushed.
+
+## [2026-12-13 07:10] build | Gallery cards on white with a floor shadow; size card filled (35 × 24 × 24 cm) as slide 2; Size row in the specs (D091)
+The founder gave the size. Deploy build, site-pages test and check-seo pass. Not pushed.
