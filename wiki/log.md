@@ -1930,3 +1930,6 @@ LCP 2.6s, CLS 0. Unit tests: 8,379 pass, the same 31 baseline failures. Not push
 
 ## [2026-12-13 20:50] decision | D095: "Example account" labels removed everywhere
 Meet Khelu (3), Home (2), Safety (tag + caption), Setup (2 tags + caption). check-seo, site-pages, banned-phrases pass.
+
+## [2026-12-13 21:05] build | Meet Khelu review stars larger (18px -> 24px)
+The founder: "a little big". Phone and laptop checked. Not pushed (the founder: wait).
