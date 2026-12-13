@@ -1927,3 +1927,6 @@ Fixed: the films viewer's Pre-order was glass, now chilli (site.css order); comp
 "Have questions?" bubble sat on reviews, tables and the 320px title: now shown at the top and beside the FAQ only.
 Lighthouse phone with compression (as on Vercel): performance 97, accessibility 97 (only the D041 chilli CTA), best practices 100;
 LCP 2.6s, CLS 0. Unit tests: 8,379 pass, the same 31 baseline failures. Not pushed.
+
+## [2026-12-13 20:50] decision | D095: "Example account" labels removed everywhere
+Meet Khelu (3), Home (2), Safety (tag + caption), Setup (2 tags + caption). check-seo, site-pages, banned-phrases pass.
