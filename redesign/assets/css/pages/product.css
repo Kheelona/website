@@ -109,6 +109,8 @@
 .pdp-bb__ico svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* While the buy box's button is on screen, the fixed Skip and WhatsApp buttons step aside so nothing covers it. */
 html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
+/* Phones: no Skip button before the comparison table (owner, 14 Dec 2026, D096; product.js sets the class). */
+@media (max-width: 699px) { html.pdp-pre-compare #skip { opacity: 0; visibility: hidden; pointer-events: none; } }
 /* WhatsApp as on the store (D089): a smaller button with a "Have questions?" thought cloud beside it. */
 .wa { width: 2.75rem; height: 2.75rem; }
 .wa svg { width: 1.4375rem; }

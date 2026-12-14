@@ -1945,3 +1945,9 @@ and H1, price as a deal, 3 reviews, 5-row comparison, FAQ top five + More, "encr
 content, broken images, script errors or failed requests; every buy button chilli. Tracking loads (Google Tag Manager, Meta
 pixel, PostHog via kheelona.com); requests were aborted in the check so no test visits were counted. Home, Safety, Setup:
 no "Example account", no "3 to 7". Store host 200.
+
+## [2026-12-14 07:25] build | Meet Khelu phones: Skip from the comparison, "Have questions?" from the films (D096)
+Founder's instruction. On phones the Skip button stays hidden until the comparison table, and the WhatsApp "Have questions?"
+bubble until the films (then beside the films and the FAQ only). Tablets and desktops unchanged. Checked at 6 sizes; full
+Vitest same baseline (8,379 pass, 31 known failures); design system intact. Local branch
+`growth/2026-W50/meet-khelu-phone-skip-wa`, not pushed.

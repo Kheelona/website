@@ -122,6 +122,29 @@
     }
   }
 
+  /* ---------- Phones (owner, 14 Dec 2026, D096): the Skip button waits until the comparison table, and the WhatsApp
+     "Have questions?" bubble until the films. ----------
+     Skip: hidden on phones until the comparison reaches the middle of the screen; from there on it works as before.
+     Bubble (QA 13 Dec): folded away wherever it would sit on reviews, tables or answers; the round WhatsApp button itself
+     always stays. Phones show it beside the films and beside the FAQ; wider screens at the top and beside the FAQ.
+     No motion needed, so this runs with reduced motion too. */
+  const html = document.documentElement, phoneMQ = matchMedia("(max-width: 699px)");
+  const compareSec = $("#compare"), filmsSec = $("#films"), faqSec = $("#faq"), think = $(".wa__think");
+  let nearFilms = false, nearFaq = false, raf = 0;
+  const gate = () => {
+    raf = 0;
+    const phone = phoneMQ.matches;
+    html.classList.toggle("pdp-pre-compare", phone && !!compareSec && compareSec.getBoundingClientRect().top > innerHeight * 0.45);
+    if (think) html.classList.toggle("wa-quiet", !(nearFaq || (phone ? nearFilms : scrollY < innerHeight * 0.5)));
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(gate); };
+  if ("IntersectionObserver" in window) {
+    const near = { rootMargin: "-30% 0px -30% 0px" };
+    if (think && filmsSec) new IntersectionObserver(([e]) => { nearFilms = e.isIntersecting; queue(); }, near).observe(filmsSec);
+    if (think && faqSec) new IntersectionObserver(([e]) => { nearFaq = e.isIntersecting; queue(); }, near).observe(faqSec);
+  }
+  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); gate();
+
   if (reduced) return;
 
   /* ---------- Headings with [data-psplit]: words rise in as the heading scrolls into view ---------- */
@@ -143,17 +166,6 @@
   const ticks = $$("[data-ticks] .v");
   // QA 13 Dec: 25 marks at 0.12s each left the last rows empty for ~3s; the whole table now fills in under a second.
   if (ticks.length) gsap.from(ticks, { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2)", stagger: { each: 0.03 }, scrollTrigger: { trigger: "[data-ticks]", start: "top 85%", once: true } });
-
-  /* ---------- WhatsApp "Have questions?" bubble (QA 13 Dec): shown at the top of the page and beside the FAQ, folded away
-     elsewhere so it never sits on reviews, tables or answers; the round WhatsApp button itself always stays. Phones under
-     360px wide show it beside the FAQ only (at the top it covered the title). ---------- */
-  const faqSec = document.getElementById("faq");
-  if (document.querySelector(".wa__think")) {
-    let nearFaq = false;
-    const quiet = () => document.documentElement.classList.toggle("wa-quiet", !(nearFaq || (scrollY < innerHeight * 0.5 && innerWidth >= 360)));
-    if (faqSec && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { nearFaq = e.isIntersecting; quiet(); }, { rootMargin: "-30% 0px -30% 0px" }).observe(faqSec);
-    addEventListener("scroll", quiet, { passive: true }); addEventListener("resize", quiet); quiet();
-  }
 
   /* ---------- Languages: each one lights up in turn while the card is on screen ---------- */
   const langs = $$("[data-langs] li");
