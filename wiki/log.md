@@ -1982,3 +1982,10 @@ unchanged; one H1. check-seo passes; site-pages 31/31. Not pushed.
 ## [2026-12-21 22:50] build | D097: hero lead darker
 The founder: the lead was hard to read on the photo. Colour #36363b (was --ink-2 #5c5c62) everywhere; weight 500 on
 phones, where it sits on the window light. Not pushed.
+
+## [2026-12-21 23:15] decision | D098: Home "A day with Khelu" card rail after the hero
+Founder's instruction (layout reference: bondu.com's "real day" rail). H2 "Khelu helps your child learn throughout the
+day." + "A Day with Khelu"; six pastel cards (night card for bedtime) with time, title, one sentence, child/Khelu bubbles
+and a 1:1 photo slot each (placeholders until the founder's photos). Phones: swipe + dots; 700px+: arrows. Checked at 402
+and 1000px (dots follow the swipe, arrows step one card and disable at the ends). check-seo passes; site-pages 31/31;
+Lighthouse phone 83-90, CLS 0. Not pushed; placeholders must be replaced before launch.
