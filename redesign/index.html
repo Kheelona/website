@@ -65,6 +65,8 @@
 <main id="main">
 
 <!-- ============ 1 · HERO: pre-order offer (D097, 21 Dec 2026) ============
+     Phones show a shorter H1 ("AI toy that supports brain development.") and lead (.hero__phone); 700px and up show the
+     full ones (.hero__wide). One H1 either way.
      The discount line is the offer bar above the nav (.annc in the header; its body class makes room for it).
      Layout reference: bondu.com's hero. Phones (under 700px): one scene, a tall crop centred on Khelu; the photo slides up
      under the copy (its empty wall), its top and bottom fade into the hero's ground, and the button sits under Khelu's paws.
@@ -75,15 +77,16 @@
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="hero__in">
     <div class="hero__copy">
-      <h1 class="hero__title" id="hero-title">Khelu is an AI toy that supports <span class="mark mark--peach">brain development.</span></h1>
-      <p class="hero__lead">Khelu answers questions in your child's own language, then asks questions in return, so they learn to think, explain and speak up. Less screen time. More conversation. More confidence.</p>
+      <h1 class="hero__title" id="hero-title"><span class="hero__wide">Khelu is an </span>AI toy that supports <span class="mark mark--peach">brain development.</span></h1>
+      <p class="hero__lead hero__wide">Khelu answers questions in your child's own language, then asks questions in return, so they learn to think, explain and speak up. Less screen time. More conversation. More confidence.</p>
+      <p class="hero__lead hero__phone">Khelu answers questions in your child's own language and helps in overall growth.</p>
     </div>
     <div class="hero__media">
       <picture>
         <source media="(min-width: 700px)" type="image/webp" srcset="assets/img/product/khelu-hero-1024.webp 1024w, assets/img/product/khelu-hero-1440.webp 1440w, assets/img/product/khelu-hero-2075.webp 2075w" sizes="100vw" width="2075" height="1902">
         <img class="hero__img" src="assets/img/product/khelu-hero-phone-720.webp" srcset="assets/img/product/khelu-hero-phone-480.webp 480w, assets/img/product/khelu-hero-phone-720.webp 720w, assets/img/product/khelu-hero-phone-1100.webp 1100w" sizes="100vw" width="1100" height="1902" fetchpriority="high" alt="Khelu by Kheelona, a cream plush rabbit with rainbow ears and paws, sitting on a white table in a bright kitchen. The round speaker in its tummy glows with a warm light ring.">
       </picture>
-      <div class="sticker" aria-hidden="true"><svg class="sticker__shape" viewBox="-12 -12 224 172" aria-hidden="true"><path d="M94 7C140 0 188 12 197 56C206 98 184 138 126 145C76 151 16 141 5 98C-5 58 30 15 94 7Z" fill="#e8605b" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M94 7C140 0 188 12 197 56C206 98 184 138 126 145C76 151 16 141 5 98C-5 58 30 15 94 7Z" fill="none" stroke="#fff" stroke-width="3" transform="translate(100 75) scale(0.84) translate(-100 -75)"/></svg><b>37%</b><span class="sticker__off">off</span></div>
+      <div class="sticker" aria-hidden="true"><svg class="sticker__shape" viewBox="-12 -12 224 172" aria-hidden="true"><path d="M94 7C140 0 188 12 197 56C206 98 184 138 126 145C76 151 16 141 5 98C-5 58 30 15 94 7Z" fill="#ffcf4d" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M94 7C140 0 188 12 197 56C206 98 184 138 126 145C76 151 16 141 5 98C-5 58 30 15 94 7Z" fill="none" stroke="#fff" stroke-width="3" transform="translate(100 75) scale(0.84) translate(-100 -75)"/></svg><b>37%</b><span class="sticker__off">off</span></div>
     </div>
     <div class="hero__buy">
       <a class="btn btn--primary hero__cta" data-magnetic href="https://store.kheelona.com" data-ph-capture-attribute-cta="hero">Pre-order now <span class="arrow" aria-hidden="true">→</span></a>
