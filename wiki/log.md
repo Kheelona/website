@@ -1960,3 +1960,11 @@ the kicker and sticker. Checked at 360, 375, 402, 540, 768, 1280, 1440 and 1920p
 (local static build, 5 runs): performance median 90 vs main 85 on the same machine, CLS 0, SEO 100, best practices 100,
 accessibility 96 (only the D041 chilli CTA). check-seo passes; full Vitest 8,380 pass, the same 31 baseline failures as
 main. Branch `growth/2026-W52/home-hero-preorder`, not pushed.
+
+## [2026-12-21 21:40] build | D097 review: offer bar above the nav, round sticker with slow zoom, smaller phone type
+The founder's first review. "Pre-order discount · 37% off" moved into an offer bar above the nav (Home; slides away with
+the header's transform once the page scrolls); the hero sticker is the Meet Khelu sticker's round style with the same
+wording and fonts as before, breathing slowly, by Khelu (phones: left paw; 700px+: right ear); phone H1 28px, lead 15px
+with tighter word and line spacing. Full mode drops the bar and the sticker (test updated). Checked at 360, 375, 402, 768,
+1280, 1440, 1920px; Lighthouse phone 88-90, CLS 0; site-pages 31/31; full Vitest same 31 baseline failures as main;
+check-seo passes. Not pushed.
