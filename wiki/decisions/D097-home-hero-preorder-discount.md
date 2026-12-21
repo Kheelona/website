@@ -14,9 +14,10 @@ language. Logo and nav unchanged; no voice sample for now; the founder adds thei
 ## Copy (the founder's words)
 - Offer bar above the nav (Home only): "Pre-order discount · 37% off" (ink bar, "37% off" in Sunshine). It rides in the
   fixed header; once the page scrolls, the header slides up by the bar's height (a transform, no layout shift).
-- Sticker: "Pre-order discount / 37% / off" in the Meet Khelu sticker's style (round `#ffd967` disc, tilted, soft
-  shadow), breathing slowly (scale 1 to 1.08, 3.6 s; off with reduced motion); decorative, `aria-hidden`. Phones: beside
-  Khelu's left paw; 700px and up: by his right ear.
+- Sticker (the founder's reference image, 21 Dec): "37% off" only, on a hand-drawn coral pebble (`#e8605b`) with a thick
+  white edge and a thin white ring inside, heavy white type, tilted; inline SVG in `<div class="sticker">`. It breathes
+  slowly (scale 1 to 1.08, 3.6 s; off with reduced motion); decorative, `aria-hidden`. Phones: beside Khelu's left paw;
+  700px and up: by his right ear.
 - Phones: H1 1.75rem (28px), lead 0.9375rem/1.4 with word spacing -0.03em (the founder: "too big", "reduce the word
   spacing and line spacing").
 - H1: "Khelu is an AI toy that supports brain development." (the only H1; "brain development." keeps the peach mark).
@@ -42,6 +43,8 @@ language. Logo and nav unchanged; no voice sample for now; the founder adds thei
 - 2026-12-21, first review: the discount line moved from the hero into an offer bar above the nav; the burst sticker
   became the Meet Khelu sticker's round style (same wording and fonts) with a slow zoom, moved next to Khelu; phone H1
   and lead smaller, lead word and line spacing tighter.
+- 2026-12-21, second review: the sticker follows the founder's reference (coral free-hand pebble, white edge and inner
+  ring, "37% off" only); the delivery chip stays on one line at 360px.
 
 ## Open for the founder
 - "Less screen time." is in the lead as written; the positioning note says not to lead on screen time.

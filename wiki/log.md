@@ -1968,3 +1968,8 @@ wording and fonts as before, breathing slowly, by Khelu (phones: left paw; 700px
 with tighter word and line spacing. Full mode drops the bar and the sticker (test updated). Checked at 360, 375, 402, 768,
 1280, 1440, 1920px; Lighthouse phone 88-90, CLS 0; site-pages 31/31; full Vitest same 31 baseline failures as main;
 check-seo passes. Not pushed.
+
+## [2026-12-21 22:10] build | D097: hero sticker from the founder's reference (coral pebble, "37% off")
+Hand-drawn coral pebble with a thick white edge and a thin inner white ring, "37% off" in heavy white type, tilted, slow
+zoom; inline SVG, still `<div class="sticker">` so full mode removes it. Phones by the left paw, 700px+ by the right ear.
+Delivery chip one line at 360px. Lighthouse phone 90-92, CLS 0; site-pages 31/31; check-seo passes. Not pushed.
