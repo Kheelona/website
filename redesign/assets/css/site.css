@@ -175,7 +175,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .hero__copy { position: relative; z-index: 2; padding: calc(var(--annc, 0rem) + 4.25rem + 0.5rem) var(--gutter) 0; }
 .hero__dot { color: var(--ink-3); }
 .hero__title { margin: 0; font: 650 1.75rem/1.1 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
-.hero__lead { margin: 0.625rem 0 0; font: 400 0.9375rem/1.4 var(--text); word-spacing: -0.03em; color: var(--ink-2); text-wrap: pretty; max-width: 36rem; }
+.hero__lead { margin: 0.625rem 0 0; font: 500 0.9375rem/1.4 var(--text); word-spacing: -0.03em; color: #36363b; /* darker than --ink-2: it sits on the photo (the founder, 21 Dec) */ text-wrap: pretty; max-width: 36rem; }
 .hero__media { --mw: min(100%, 30rem); position: relative; z-index: 1; width: var(--mw); margin: calc(-0.78 * var(--mw)) auto 0; }
 .hero__media picture { display: block; }
 .hero__img { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 1902; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%); }
@@ -226,7 +226,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .hero__in { display: grid; grid-template-columns: min(37rem, 46%); align-content: center; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; padding: calc(var(--annc, 0rem) + 6rem) 0 3.5rem; }
   .hero__copy { padding: 0; }
   .hero__title { font-size: clamp(2.25rem, 4.3vw, 4.5rem); line-height: 1.02; }
-  .hero__lead { font-size: clamp(1rem, 1.3vw, 1.3rem); line-height: 1.42; margin-top: 1rem; }
+  .hero__lead { font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 400; line-height: 1.42; margin-top: 1rem; }
   .hero__buy { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; margin-top: 1.75rem; padding: 0; gap: 0.875rem 1.25rem; }
   .hero__cta { width: auto; }
   /* by Khelu's right ear (he spans about 51-82% of the width here), below the fixed "Skip section" button */

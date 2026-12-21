@@ -1978,3 +1978,7 @@ Delivery chip one line at 360px. Lighthouse phone 90-92, CLS 0; site-pages 31/31
 Sticker Sunshine (#ffcf4d) with ink "37% off" (white edge and inner ring kept). Phones (<700px): H1 "AI toy that supports
 brain development.", lead "Khelu answers questions in your child's own language and helps in overall growth."; 700px+
 unchanged; one H1. check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:50] build | D097: hero lead darker
+The founder: the lead was hard to read on the photo. Colour #36363b (was --ink-2 #5c5c62) everywhere; weight 500 on
+phones, where it sits on the window light. Not pushed.
