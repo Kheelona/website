@@ -264,6 +264,11 @@
   "sha": "2a6a923d13daa8ce",
   "args": "svgo@3.3.2 multipass preset-default keep-viewBox"
  },
+ "assets/img/product/kheelona-app-privacy-centre-960-800w.webp": {
+  "from": "assets/img/product/kheelona-app-privacy-centre-960.webp",
+  "sha": "7f7400ccfd2cffea",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 800 0"
+ },
  "assets/img/product/khelu-hero-phone-1100-560w.webp": {
   "from": "assets/img/product/khelu-hero-phone-1100.webp",
   "sha": "e2e3408b5da1c6f8",

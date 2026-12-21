@@ -381,13 +381,7 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
 .pdp-cta--row .trust { margin-top: 0.25rem; }
 
 /* ---------- 9 · Safety line: one sentence, one button, the privacy centre rising ---------- */
-.pdp-safe__card { position: relative; overflow: hidden; display: grid; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: var(--radius-lg); background: linear-gradient(125deg, #e6f6ee 0%, #eef6fd 60%, #f3f0fd 100%); }
-@media (min-width: 900px) { .pdp-safe__card { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); min-height: 24rem; padding-bottom: 0; } .pdp-safe__copy { padding-bottom: clamp(1.75rem, 4vw, 3.5rem); } }
-.pdp-safe__ico { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 1.5rem; border-radius: 1.25rem; background: var(--green); box-shadow: 0 1.25rem 2.5rem -1.25rem rgba(31, 157, 107, 0.7); }
-.pdp-safe__ico svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pdp-safe__line { margin: 0 0 1.75rem; max-width: 36rem; font: 650 clamp(1.5rem, 2.8vw, 2.375rem)/1.18 var(--display); letter-spacing: -0.009em; text-wrap: balance; }
-.pdp-safe__phone { position: relative; align-self: end; justify-self: center; width: min(78%, 17.5rem); }
-.pdp-safe__phone img { width: 100%; height: auto; border-radius: 1.75rem 1.75rem 0 0; background: #f2f2f7; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2.5rem 4rem -2rem rgba(20, 90, 60, 0.45); }
+/* The safety card's base rules (.pdp-safe__*) live in site.css since D103: Home shows the same card. */
 /* Phones (D094): the whole Privacy centre screen shows, as a card with gentle corners and room under it; the tag sits on its
    top edge, clear of the rows. */
 @media (max-width: 899px) {

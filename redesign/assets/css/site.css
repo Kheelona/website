@@ -647,11 +647,11 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
    colour; 700-999px: heading centred above one row; 1000px and up: heading left, logos on the same line, grey until
    hovered. Not links (no pages were given). */
 .press--backed { padding: 0.5rem 0 2.5rem; }
-.press--backed .press__in { gap: 0.625rem; padding-block: 1rem; }
+.press--backed .press__in { gap: 1.125rem; padding-block: 1rem; } /* phones: room between the line and the logos (the founder) */
 .press__head { text-align: center; }
 .press--backed .press__label { font-size: 1.25rem; line-height: 1.15; }
 .press__sub { margin: 0.25rem 0 0; font: 500 0.875rem/1.35 var(--text); color: #36363b; }
-.press--backed .press__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1rem; width: 100%; max-width: 21rem; margin-inline: auto; justify-items: center; }
+.press--backed .press__row { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; justify-items: start; gap: 0.375rem 2.25rem; width: 100%; } /* phones: two columns, each column's logos lined up on one left edge (the founder) */
 .press__logo { display: inline-flex; align-items: center; gap: 0.4375rem; min-height: 2.5rem; white-space: nowrap; }
 .press__logo img { display: block; width: auto; }
 .press__logo--nvidia img { height: 1.875rem; }
@@ -677,6 +677,34 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .press--backed .press__in { grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; gap: 3rem; padding-block: 2.5rem; } /* 1.5 x Featured in's height */
   .press--backed .press__head { text-align: left; }
   .press--backed .press__row { flex-wrap: nowrap; }
+}
+
+/* ---------- Shared: the safety card (Meet Khelu #safety, D094; Home #data-safety, D103). Base rules moved here from
+   pages/product.css; Meet Khelu's own placement rules stay there. ---------- */
+.pdp-safe__card { position: relative; overflow: hidden; display: grid; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: var(--radius-lg); background: linear-gradient(125deg, #e6f6ee 0%, #eef6fd 60%, #f3f0fd 100%); }
+@media (min-width: 900px) { .pdp-safe__card { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); min-height: 24rem; padding-bottom: 0; } .pdp-safe__copy { padding-bottom: clamp(1.75rem, 4vw, 3.5rem); } }
+.pdp-safe__ico { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 1.5rem; border-radius: 1.25rem; background: var(--green); box-shadow: 0 1.25rem 2.5rem -1.25rem rgba(31, 157, 107, 0.7); }
+.pdp-safe__ico svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pdp-safe__line { margin: 0 0 1.75rem; max-width: 36rem; font: 650 clamp(1.5rem, 2.8vw, 2.375rem)/1.18 var(--display); letter-spacing: -0.009em; text-wrap: balance; }
+.pdp-safe__phone { position: relative; align-self: end; justify-self: center; width: min(78%, 17.5rem); }
+.pdp-safe__phone img { width: 100%; height: auto; border-radius: 1.75rem 1.75rem 0 0; background: #f2f2f7; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2.5rem 4rem -2rem rgba(20, 90, 60, 0.45); }
+/* ---------- 1h · Home: safety and security (D103, 22 Dec 2026) ----------
+   Meet Khelu's safety card with the Privacy centre phone mockup, placed like the app tiles in "What's included": the
+   phone's top fully in view, its lower part cut off by the card's bottom edge (never centred). Phones: copy centred above
+   the phone; 900px and up: copy left, phone bottom right. */
+.hsafe { padding: 1rem 0 2.5rem; }
+.hsafe .pdp-safe__card { gap: 1.5rem; padding-bottom: 0; text-align: center; }
+.hsafe .pdp-safe__ico { margin-inline: auto; margin-bottom: 1.125rem; }
+.hsafe .pdp-safe__line { margin-inline: auto; margin-bottom: 1.25rem; font-size: 1.375rem; }
+.hsafe .pdp-safe__phone { align-self: end; justify-self: center; width: min(74%, 16.5rem); }
+.hsafe .pdp-safe__phone img { display: block; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 1.25rem 1.75rem rgba(20, 90, 60, 0.28)); }
+@media (min-width: 900px) {
+  .hsafe { padding: 1.5rem 0 clamp(3.5rem, 6vw, 5rem); }
+  .hsafe .pdp-safe__card { text-align: left; min-height: 0; padding-top: clamp(2.25rem, 4vw, 3.5rem); }
+  .hsafe .pdp-safe__ico { margin-inline: 0; }
+  .hsafe .pdp-safe__line { margin-inline: 0; font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+  .hsafe .pdp-safe__copy { align-self: center; padding-bottom: clamp(2.25rem, 4vw, 3.5rem); }
+  .hsafe .pdp-safe__phone { width: min(86%, 19rem); }
 }
 
 /* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
@@ -1169,7 +1197,7 @@ html.reels-open { overflow: hidden; }
 @media (max-width: 699px) {
   body.page--home main { display: flex; flex-direction: column; }
   body.page--home main > section { order: 10; }
-  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews, body.page--home #whats-included, body.page--home #backed { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
+  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews, body.page--home #whats-included, body.page--home #backed, body.page--home #data-safety { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
   body.page--home .statement { order: 2; }
   body.page--home #how { order: 3; }
   body.page--home #films { order: 4; }

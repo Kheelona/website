@@ -51,6 +51,12 @@ for name in khelu-plush-toy khelu-usb-c-charging kheelona-parent-app-activity kh
   for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/i$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/i$w.png" -o "$IMG/included/$name-$w.webp"; done
 done
 
+# Home safety card (D103, 22 Dec 2026): the founder's Privacy centre phone mockup (transparent PNG, 1368x2784), top 1590px
+# kept (the card's bottom edge cuts the phone), 3 widths with alpha.
+PC="$HOME/Desktop/Kheelona-iPhone-Mockups-2026-12-21/Kheelona-iPhone-4-Privacy-centre.png"
+ffmpeg -v error -y -i "$PC" -vf "crop=1368:1590:0:0" -pix_fmt rgba "$TMP/pc.png"
+for w in 960 640 420; do ffmpeg -v error -y -i "$TMP/pc.png" -vf "scale=$w:-2:flags=lanczos" -pix_fmt rgba "$TMP/p$w.png"; cwebp -quiet -q 82 -alpha_q 90 -m 6 "$TMP/p$w.png" -o "$IMG/product/kheelona-app-privacy-centre-$w.webp"; done
+
 # 2) Logo.
 cp "$CODE/Kheelona_Logo.svg" "$IMG/kheelona-logo.svg"
 

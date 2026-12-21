@@ -2043,3 +2043,9 @@ site-pages 31/31. Not pushed.
 ## [2026-12-22 00:35] build | D102: "Backed by the best" at 1.5x Featured in, normal logo size
 Founder: not double size; the section 1.5x Featured in's height, and good on phones. 133 vs 88px from 1000px, 178 vs
 113px on a 402px phone; logos at Featured in's size. Not pushed.
+
+## [2026-12-22 00:55] decision | D103: Home safety card; Backed by logos aligned on phones
+Founder: Meet Khelu's safety section on Home after "Backed by the best", image = the Privacy centre phone mockup, placed
+like the app tiles (top in view, bottom cut by the card). D094 encryption gate applies. Backed by on phones: logos in two
+left-aligned columns, more room under "Kheelona is supported by". Meet Khelu's card measured unchanged. check-seo
+passes; site-pages 31/31. Not pushed.
