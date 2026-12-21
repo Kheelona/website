@@ -43,6 +43,14 @@ for name in khelu-says-hello khelu-brushing-teeth khelu-tea-party khelu-why-leav
   for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/d$w.png"; cwebp -quiet -q 78 -m 6 "$TMP/d$w.png" -o "$IMG/day/$name-$w.webp"; done
 done
 
+# Home "What's included" tiles (D101, 21 Dec 2026): the founder's Frame 7-10.png (2000x2000), named for what each shows.
+mkdir -p "$IMG/included"
+i=6
+for name in khelu-plush-toy khelu-usb-c-charging kheelona-parent-app-activity kheelona-parent-app-conversations; do
+  i=$((i+1))
+  for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/i$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/i$w.png" -o "$IMG/included/$name-$w.webp"; done
+done
+
 # 2) Logo.
 cp "$CODE/Kheelona_Logo.svg" "$IMG/kheelona-logo.svg"
 

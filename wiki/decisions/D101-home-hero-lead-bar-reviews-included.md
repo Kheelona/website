@@ -2,7 +2,7 @@
 title: "D101: Home: hero lead in 3 lines, no Watch in the sticky bar, smaller reviews, \"What's included\" section"
 type: decision
 updated: 2026-12-21
-sources: ["the founder's instructions in a Claude Code session, 2026-12-21 (with a reference screenshot of four product tiles)"]
+sources: ["the founder's instructions in a Claude Code session, 2026-12-21 (with a reference screenshot of four product tiles)", "the founder's images: product_images/Images for the website/Frame 7-10.png (outside the repo)"]
 ---
 
 # D101: Hero lead, sticky bar, reviews, "What's included"
@@ -27,3 +27,15 @@ sources: ["the founder's instructions in a Claude Code session, 2026-12-21 (with
    "Will Kheelona+ charge me…"). **The placeholders must be replaced before this goes live.**
 
 Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## Revision, 21 Dec 2026 (the founder's images, bigger)
+
+The founder added Frame 7-10 (2000x2000): Khelu with a tummy close-up, the USB-C cable in Khelu's tummy panel, the
+parent app's Activity screen, and its Conversations + Privacy centre screens. They replace the placeholders, as
+`assets/img/included/{khelu-plush-toy, khelu-usb-c-charging, kheelona-parent-app-activity,
+kheelona-parent-app-conversations}` (480/800/1200 + gap sizes), each with an alt that says what it shows. No image is a
+quick-start card, so the captions now match the images: "Khelu, the plush toy", "USB-C charging cable", "Free Kheelona
+parent app", "Every conversation, in the app" (until the founder's text). **Bigger images** (the founder): phones show
+a sideways swipe row of large tiles (74vw, max 20rem: 297px at 402, was 2 x 2 at about 175px); 700px and up four in a
+row reaching a little past the text column (305px each at 1280, was 285px). A hairline edge over each image so white
+images keep an edge on the white page.

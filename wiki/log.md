@@ -2029,3 +2029,7 @@ Founder: hero lead in 3 lines (3 lines 1000-1920px; short lead 700-999px); "Watc
 (hero-film no longer sent; tracking inventory updated); smaller review boxes and text; new "What's included with
 Khelu?" section, four tiles with image placeholders and the site's own captions until the founder's. Checked at 402 and
 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:05] build | D101: the founder's Frame 7-10 in "What's included", bigger tiles
+Images replace the placeholders (descriptive names, alt text, srcset); captions match the images (no quick-start card
+image). Phones: a swipe row of large tiles (297px at 402); desktop: four across, 305px at 1280. check-seo passes. Not pushed.

@@ -84,6 +84,46 @@
   "sha": "775c4faa024afc23",
   "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
  },
+ "assets/img/included/kheelona-parent-app-activity-1200-640w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-activity-1200.webp",
+  "sha": "3a0b52d62e7e1888",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/kheelona-parent-app-activity-1200-960w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-activity-1200.webp",
+  "sha": "3a0b52d62e7e1888",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/kheelona-parent-app-conversations-1200-640w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-conversations-1200.webp",
+  "sha": "70ac20c5d9f2feae",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/kheelona-parent-app-conversations-1200-960w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-conversations-1200.webp",
+  "sha": "70ac20c5d9f2feae",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/khelu-plush-toy-1200-640w.webp": {
+  "from": "assets/img/included/khelu-plush-toy-1200.webp",
+  "sha": "8860a440093f20b3",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/khelu-plush-toy-1200-960w.webp": {
+  "from": "assets/img/included/khelu-plush-toy-1200.webp",
+  "sha": "8860a440093f20b3",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/khelu-usb-c-charging-1200-640w.webp": {
+  "from": "assets/img/included/khelu-usb-c-charging-1200.webp",
+  "sha": "0e6652636b9ab1d8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/khelu-usb-c-charging-1200-960w.webp": {
+  "from": "assets/img/included/khelu-usb-c-charging-1200.webp",
+  "sha": "0e6652636b9ab1d8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
  "assets/img/karnataka-seal.webp": {
   "from": "assets/img/karnataka-seal.png",
   "sha": "d9dd37963a01793b",
