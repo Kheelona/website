@@ -187,13 +187,15 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .hero__orderby .hero__dot { margin-right: 0.4375rem; }
 .hero__orderby:not(.is-set) { visibility: hidden; } /* its place is kept until the module script writes the date (no shift) */
 .hero__truck { width: 1.25rem; height: 1.25rem; color: var(--green); flex: none; }
-/* The offer sticker: the Meet Khelu sticker's style (.sticker: a round Sunshine disc, tilted, soft shadow) with the
-   discount words, "Pre-order discount / 37% / off", breathing slowly (scale only, so its tilt stays). Every line stays
-   well inside the disc. Phones: on the table beside Khelu's left paw. */
-.hero__media .sticker { z-index: 2; left: 2%; top: 73%; width: 6.25rem; height: auto; aspect-ratio: 1; padding: 0.75rem; justify-items: center; align-content: center; gap: 0.125rem; animation: hero-sticker 3.6s ease-in-out infinite; }
-.sticker__top { font: 700 0.5625rem/1.1 var(--text); letter-spacing: 0.05em; text-transform: uppercase; max-width: 4rem; }
-.hero__media .sticker b { margin: 0; font: 700 1.875rem/0.95 var(--display); letter-spacing: -0.02em; }
-.sticker__off { font: 700 0.8125rem/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+/* The offer sticker (the founder's reference, 21 Dec): a hand-drawn coral pebble with a thick white edge and a thin white
+   ring inside (inline SVG, .sticker__shape), "37% off" in heavy white type, tilted; it breathes slowly (scale only, so the
+   tilt stays). Kept as <div class="sticker"> so full mode removes it with the offer cards' sticker. White on coral is
+   large bold type only (3:1). Phones: on the table beside Khelu's left paw. */
+.hero__media .sticker { z-index: 2; left: 3.5%; top: 73%; width: 7.25rem; height: auto; aspect-ratio: 224 / 172; padding: 0; border-radius: 0; background: none; box-shadow: none; display: grid; place-content: center; justify-items: center; color: #fff; transform: rotate(-12deg); filter: drop-shadow(0 0.5rem 0.75rem rgba(120, 40, 30, 0.25)); animation: hero-sticker 3.6s ease-in-out infinite; }
+.hero__media .sticker:hover { transform: rotate(-12deg); }
+.sticker__shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero__media .sticker b { position: relative; margin: 0.125rem 0 0; font: 800 1.75rem/0.88 var(--display); letter-spacing: -0.02em; }
+.sticker__off { position: relative; margin-top: 0.0625rem; font: 800 0.75rem/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
 @keyframes hero-sticker { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
 @media (prefers-reduced-motion: reduce) { .hero__media .sticker { animation: none; } }
 /* Offer bar above the nav (Home, body.has-annc; D097). It rides in the fixed header; once the page scrolls (.is-solid) the
@@ -204,6 +206,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .annc__dot { opacity: 0.55; }
 .has-annc .nav.is-solid:not(.is-hidden) { transform: translateY(calc(-1 * var(--annc))); }
 @media (max-width: 359px) { .hero__title { font-size: 1.625rem; } }
+@media (max-width: 374px) { .hero__ship { font-size: 0.8125rem; padding-inline: 0.75rem; gap: 0.25rem 0.375rem; } .hero__truck { width: 1.125rem; height: 1.125rem; } }
 /* Wider phones: the scene stops growing at 30rem, so its sides fade into the ground too. */
 @media (min-width: 481px) and (max-width: 699px) {
   .hero__img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); mask-composite: intersect; }
@@ -224,11 +227,10 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .hero__buy { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; margin-top: 1.75rem; padding: 0; gap: 0.875rem 1.25rem; }
   .hero__cta { width: auto; }
   /* by Khelu's right ear (he spans about 51-82% of the width here), below the fixed "Skip section" button */
-  .hero__media .sticker { left: 79%; top: clamp(calc(var(--annc, 0rem) + 8.75rem), 20%, 13rem); width: clamp(7rem, 9vw, 9.75rem); padding: 1rem; }
-  .hero__media .sticker .sticker__top { font-size: clamp(0.625rem, 0.78vw, 0.8125rem); max-width: 6.5em; }
-  .hero__media .sticker b { font-size: clamp(2.125rem, 2.8vw, 3rem); }
-  .hero__media .sticker .sticker__off { font-size: clamp(0.875rem, 1.05vw, 1.125rem); }
   .has-annc .skipdemo { top: calc(5.25rem + var(--annc)); }
+  .hero__media .sticker { left: 78%; top: clamp(calc(var(--annc, 0rem) + 8.75rem), 20%, 13rem); width: clamp(8rem, 10.5vw, 11.5rem); } /* by Khelu's right ear, below the fixed "Skip section" button */
+  .hero__media .sticker b { font-size: clamp(2rem, 2.65vw, 2.875rem); }
+  .hero__media .sticker .sticker__off { font-size: clamp(0.875rem, 1.05vw, 1.125rem); }
 }
 .qmark { position: absolute; font: 700 clamp(1.25rem, 2.4vw, 2.1rem)/1 var(--display); color: var(--c, #f2a65a); }
 .motion .qmark { opacity: 0; }
