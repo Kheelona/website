@@ -1989,3 +1989,9 @@ day." + "A Day with Khelu"; six pastel cards (night card for bedtime) with time,
 and a 1:1 photo slot each (placeholders until the founder's photos). Phones: swipe + dots; 700px+: arrows. Checked at 402
 and 1000px (dots follow the swipe, arrows step one card and disable at the ends). check-seo passes; site-pages 31/31;
 Lighthouse phone 83-90, CLS 0. Not pushed; placeholders must be replaced before launch.
+
+## [2026-12-21 23:55] build | D098: the founder's six photos in "A day with Khelu"
+Photos Frame 1-6 (bubbles drawn in) replace the placeholders and the HTML bubbles. Descriptive file names in
+assets/img/day/ (3 widths + 2 gap sizes each), alt text with the bubble words, lazy loading. Card copy cut to a two-word
+title + one short line; smaller type (16/13px on phones). Checked at 402 and 1280px. check-seo passes; site-pages 31/31.
+Not pushed.

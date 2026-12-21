@@ -34,6 +34,15 @@ ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "crop=1100:1901:830:0" "$T
 for w in 1100 720 480; do ffmpeg -v error -y -i "$TMP/hero-phone.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hp$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hp$w.png" -o "$IMG/product/khelu-hero-phone-$w.webp"; done
 for w in 2075 1440 1024; do ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hd$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hd$w.png" -o "$IMG/product/khelu-hero-$w.webp"; done
 
+# Home "A day with Khelu" cards (D098, 21 Dec 2026): the founder's six photos, product_images/Images for the website/
+# Frame 1-6.png (2048x1891, the speech bubbles are part of each photo). Named for what each shows (SEO), 3 widths each.
+DAY_SRC="$CODE/../product_images/Images for the website"; mkdir -p "$IMG/day"
+i=0
+for name in khelu-says-hello khelu-brushing-teeth khelu-tea-party khelu-why-leaves-are-green khelu-story-time khelu-bedtime; do
+  i=$((i+1))
+  for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/d$w.png"; cwebp -quiet -q 78 -m 6 "$TMP/d$w.png" -o "$IMG/day/$name-$w.webp"; done
+done
+
 # 2) Logo.
 cp "$CODE/Kheelona_Logo.svg" "$IMG/kheelona-logo.svg"
 
