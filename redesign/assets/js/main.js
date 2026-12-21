@@ -429,15 +429,26 @@
 
   /* ---------- 5 · Languages: one greeting at a time, big, in its own script; the list follows the scroll ---------- */
   (() => {
-    const track = $("#languages"); const stage = $(".stage", track); const words = $$(".lg__word", track); const items = $$(".lg__list li", track); const list = $(".lg__list", track);
+    const track = $("#languages"); const stage = $(".stage", track); const words = $$(".lg__word", track); const list = $(".lg__list", track);
+    // Phones (D104): the list runs as a banner. One copy of the list follows the original (hidden from screen readers, out
+    // of the tab order) and --run is one copy's width, so the CSS loop is seamless.
+    const run = flat && !!list;
+    if (run) {
+      const orig = [...list.children];
+      orig.forEach((li) => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.querySelector("button").tabIndex = -1; list.appendChild(c); });
+      const setRun = () => { const w = list.children[orig.length].offsetLeft - list.children[0].offsetLeft; list.style.setProperty("--run", `${w}px`); list.style.setProperty("--dur", `${Math.round(w / 34)}s`); };
+      setRun(); onResize(setRun); list.classList.add("is-run");
+    }
+    const items = $$(".lg__list li", track);
     const cap = $("[data-lg-caption]", track); const k = $(".lg__khelu .kheelu", track); const ripples = $$(".kheelu__ripple", k);
-    const L = [["Hello", "English", "#ffe6d3", "#e5793d"], ["Namaste", "Hindi", "#fff1c4", "#c98e0c"], ["Nomoskar", "Bengali", "#d8f2e7", "#1f9d6b"], ["Namaskaram", "Telugu", "#dcedfc", "#3b8fd9"],
-      ["Vanakkam", "Tamil", "#fde4ee", "#d9578a"], ["Namaskara", "Kannada", "#ebe4fd", "#7c62e0"]];
+    const L = [["Hello", "English", "#ffe6d3", "#e5793d"], ["Namaste", "Hindi", "#fff1c4", "#c98e0c"], ["Namaskar", "Marathi", "#dcedfc", "#3b8fd9"], ["Nomoskar", "Bengali", "#d8f2e7", "#1f9d6b"],
+      ["Namaste", "Gujarati", "#ebe4fd", "#7c62e0"], ["Sat Sri Akal", "Punjabi", "#ffe6d3", "#e5793d"], ["Vanakkam", "Tamil", "#fde4ee", "#d9578a"], ["Namaskaram", "Telugu", "#dcedfc", "#3b8fd9"],
+      ["Namaskara", "Kannada", "#ebe4fd", "#7c62e0"]];
     let cur = -1;
     const show = (i) => {
       if (i === cur) return; const prev = cur; cur = i; const [say, name, glow, ink] = L[i];
       stage.style.setProperty("--lgc", glow); stage.style.setProperty("--lgw", ink);
-      items.forEach((li, j) => li.classList.toggle("is-on", j === i));
+      items.forEach((li) => li.classList.toggle("is-on", +li.firstElementChild.dataset.lg === i));
       // Phones: no blur on the big word (an animated filter on large text is costly on a phone GPU).
       const blur = (v) => (fine ? { filter: `blur(${v}px)` } : {});
       if (prev >= 0) gsap.to(words[prev], { opacity: 0, y: -28, ...blur(6), duration: 0.35, ease: "power2.in", overwrite: true });
@@ -445,7 +456,7 @@
       cap.textContent = `${say} · ${name}`;
       gsap.fromTo(ripples, { scale: 0.6, opacity: 0.85 }, { scale: 1.9, opacity: 0, duration: 1.1, stagger: 0.16, ease: "power1.out" });
       hop(k, 12);
-      if (phone()) { const b = items[i]; list.scrollTo({ left: b.offsetLeft - list.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }
+      if (phone() && !run) { const b = items[i]; list.scrollTo({ left: b.offsetLeft - list.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }
     };
     gsap.set(words, { opacity: 0 }); show(0);
     const auto = flat ? cycle(stage, L.length, 2600, show) : null; // phones: the greetings take turns while the section is on screen, until one is tapped

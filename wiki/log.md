@@ -2054,3 +2054,9 @@ passes; site-pages 31/31. Not pushed.
 Founder: a slight scroll movement on the app. The phone rises up to 2.25rem as the card crosses the window (initRise,
 off with reduced motion); mockup crop 65% so its lower edge stays under the card's edge. check-seo passes; site-pages
 31/31. Not pushed.
+
+## [2026-12-22 01:30] decision | D104: languages after safety (banner on phones), Bring home card; safety and Backed tweaks
+Founder: more room between the safety button and the rising phone on phones; Backed by logos centred per column, the
+Karnataka seal + name as one logo; "It speaks your home language" after the safety card with 8+ Indian languages (9:
+the app list minus Alpha) and a moving banner on phones; Meet Khelu's "Bring home a toy that asks back" after it, no
+picture on phones. Open: other pages still say "7 more Indian languages". check-seo passes; site-pages 31/31. Not pushed.
