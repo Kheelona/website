@@ -219,6 +219,11 @@
   "sha": "4773bd95cd62d701",
   "args": "cwebp -q 80 -alpha_q 90 -resize 320 0"
  },
+ "assets/img/press/cna-logo.min.svg": {
+  "from": "assets/img/press/cna-logo.svg",
+  "sha": "2a6a923d13daa8ce",
+  "args": "svgo@3.3.2 multipass preset-default keep-viewBox"
+ },
  "assets/img/product/khelu-hero-phone-1100-560w.webp": {
   "from": "assets/img/product/khelu-hero-phone-1100.webp",
   "sha": "e2e3408b5da1c6f8",

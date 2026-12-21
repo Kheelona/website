@@ -2004,3 +2004,8 @@ Same words, so the alt text is unchanged. check-seo passes. Not pushed.
 Founder's instruction: a small, wide strip with CNA (YouTube video from 0:53), YourStory and South First, each a link to
 the piece (new tab). Names set in our type until the logos are added (none in the repo). Day rail bottom padding cut so
 the strip sits close. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:40] build | D099: real press logos in "Featured in"
+The founder asked to find the logos online. CNA (SVG), YourStory (PNG → lossless WebP) and South First (WebP) fetched
+from each publication's own site into assets/img/press/; greyscale until hover. Checked at 402 and 1280px; check-seo
+passes; site-pages 31/31. Not pushed.
