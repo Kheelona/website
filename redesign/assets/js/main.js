@@ -217,32 +217,7 @@
   /* ---------- Home only: the chapters below exist on index.html; the other pages share everything else ---------- */
   const HOME = !!$("#hero");
   if (HOME) {
-  /* ---------- 1 · Hero: headline → "Meet Khelu" → hundreds of questions ---------- */
-  (() => {
-    if (flat) return; // phones: the hero is its opening screen (headline, offer, Khelu); the "Meet Khelu" and "hundreds of questions" beats stay hidden
-    const track = $("#hero"); const A = $("[data-hero-a]"), B = $("[data-hero-b]"), C = $("[data-hero-caption]"); const stage = $(".hero__stage", track); const field = $("[data-qfield]");
-    const colors = ["#f59ab8", "#f2a65a", "#e9b84a", "#5fbfa6", "#5aa9ee", "#9d86ee"]; const qs = [];
-    for (let i = 0; i < 24; i++) {
-      const outer = document.createElement("span"); outer.className = "qmark"; const a = (i / 24) * Math.PI * 2 + Math.random() * 0.3; const r = 0.3 + Math.random() * 0.18;
-      outer.style.left = 50 + Math.cos(a) * r * 100 + "%"; outer.style.top = 50 + Math.sin(a) * r * 80 + "%"; outer.style.setProperty("--c", colors[i % 6]);
-      const inner = document.createElement("span"); inner.textContent = "?"; inner.style.display = "inline-block"; inner.style.transform = `rotate(${(Math.random() - 0.5) * 40}deg)`;
-      outer.appendChild(inner); field.appendChild(outer); qs.push({ outer, inner, a });
-    }
-    const Q = qs.map((q) => q.outer);
-    end(gsap.timeline({ scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 0.6 } })
-      .to(A, { y: -50, opacity: 0, duration: 0.14 }, 0.1)
-      .to('[data-waves="hero"]', { opacity: 0, duration: 0.14 }, 0.1)
-      .fromTo(B, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14 }, 0.2)
-      .to(stage, { scale: 1.06, duration: 0.3, ease: "power1.inOut" }, 0.15)
-      .to(B, { y: -40, opacity: 0, duration: 0.12 }, 0.5)
-      .fromTo(Q, { opacity: 0, scale: 0.2, x: (i) => -Math.cos(qs[i].a) * 140 * R(), y: (i) => -Math.sin(qs[i].a) * 140 * R() }, { opacity: 1, scale: 1, x: 0, y: 0, stagger: { each: 0.008, from: "random" }, ease: pop(1.6), duration: 0.2 }, 0.52)
-      .fromTo(C, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.12 }, 0.6)
-      .to(Q, { y: (i) => (-30 - (i % 5) * 14) * R(), duration: 0.3, ease: "none" }, 0.72));
-    if (fine) {
-      const movers = qs.map((q) => ({ el: q.inner, x: gsap.quickTo(q.inner, "x", { duration: 0.6, ease: "power3" }), y: gsap.quickTo(q.inner, "y", { duration: 0.6, ease: "power3" }) }));
-      track.addEventListener("pointermove", perFrame((e) => { const rad = 160 * R(); movers.forEach((m) => { const r = m.el.getBoundingClientRect(); const dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY; const d = Math.hypot(dx, dy); const f = d < rad ? (rad - d) / rad : 0; m.x((dx / (d || 1)) * f * 70 * R()); m.y((dy / (d || 1)) * f * 70 * R()); }); }), { passive: true });
-    }
-  })();
+  /* ---------- 1 · Hero: a plain section since D097 (21 Dec 2026), no scroll timeline. ---------- */
 
   /* ---------- Statement: words fill in as you read (dim state only near the section). Phones (`flat`): no scrub, the heading stays in its complete state ---------- */
   if (!flat) $$("[data-words]").forEach((p) => {

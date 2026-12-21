@@ -27,7 +27,8 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" as="image" href="assets/img/kheelu-800.webp" imagesrcset="assets/img/kheelu-480.webp 480w, assets/img/kheelu-800.webp 800w, assets/img/kheelu-1200.webp 1200w" imagesizes="(max-width: 600px) 64vw, 27rem" fetchpriority="high">
+<link rel="preload" as="image" media="(max-width: 699px)" href="assets/img/product/khelu-hero-phone-720.webp" imagesrcset="assets/img/product/khelu-hero-phone-480.webp 480w, assets/img/product/khelu-hero-phone-720.webp 720w, assets/img/product/khelu-hero-phone-1100.webp 1100w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" media="(min-width: 700px)" href="assets/img/product/khelu-hero-1440.webp" imagesrcset="assets/img/product/khelu-hero-1024.webp 1024w, assets/img/product/khelu-hero-1440.webp 1440w, assets/img/product/khelu-hero-2075.webp 2075w" imagesizes="100vw" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/glory-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.min.css">
@@ -62,31 +63,31 @@
 
 <main id="main">
 
-<!-- ============ 1 · HERO ============ -->
-<section class="track" id="hero" style="--len:180vh" aria-labelledby="hero-title">
-  <div class="stage hero">
-    <div class="hero__copy" data-hero-a>
-      <h1 class="display" id="hero-title">An AI toy that supports <span class="mark mark--peach">brain development.</span></h1>
-      <p class="hero__sub"><b>Khelu by Kheelona is screen-free.</b> It answers every why, then asks one back.</p>
-      <p class="hero__offer">Ages 3+ · Reserve for ₹499 today, refundable · ₹4,999 in total.</p>
+<!-- ============ 1 · HERO: pre-order offer (D097, 21 Dec 2026) ============
+     Layout reference: bondu.com's hero. Phones (under 700px): one scene, a tall crop centred on Khelu; the photo slides up
+     under the copy (its empty wall), its top and bottom fade into the hero's ground, and the button sits under Khelu's paws.
+     700px and up: the whole photo fills the section, the copy sits on its empty left wall, Khelu on the right.
+     HTML order = reading order (copy, photo with the discount sticker, button), so a partly parsed page never paints the
+     button higher up.
+     The kicker and sticker go in full mode (src/lib/site-pages/offer-swap.ts): the discount is the launch price. -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero__in">
+    <div class="hero__copy">
+      <p class="hero__kicker"><span>Pre-order discount</span><span class="hero__dot" aria-hidden="true">·</span><b>37% off</b></p>
+      <h1 class="hero__title" id="hero-title">Khelu is an AI toy that supports <span class="mark mark--peach">brain development.</span></h1>
+      <p class="hero__lead">Khelu answers questions in your child's own language, then asks questions in return, so they learn to think, explain and speak up. Less screen time. More conversation. More confidence.</p>
     </div>
-    <div class="hero__meet" data-hero-b>
-      <p class="eyebrow">Khelu by Kheelona · Ages 3+</p>
-      <p class="h2">Meet Khelu. A soft rabbit that talks.</p>
+    <div class="hero__media">
+      <picture>
+        <source media="(min-width: 700px)" type="image/webp" srcset="assets/img/product/khelu-hero-1024.webp 1024w, assets/img/product/khelu-hero-1440.webp 1440w, assets/img/product/khelu-hero-2075.webp 2075w" sizes="100vw" width="2075" height="1902">
+        <img class="hero__img" src="assets/img/product/khelu-hero-phone-720.webp" srcset="assets/img/product/khelu-hero-phone-480.webp 480w, assets/img/product/khelu-hero-phone-720.webp 720w, assets/img/product/khelu-hero-phone-1100.webp 1100w" sizes="100vw" width="1100" height="1902" fetchpriority="high" alt="Khelu by Kheelona, a cream plush rabbit with rainbow ears and paws, sitting on a white table in a bright kitchen. The round speaker in its tummy glows with a warm light ring.">
+      </picture>
+      <p class="hero__sticker" aria-hidden="true"><span class="hero__sticker-in"><span class="hero__sticker-top">Pre-order discount</span><b>37%</b><span class="hero__sticker-off">off</span></span></p>
     </div>
-    <p class="hero__caption" data-hero-caption aria-hidden="true">Children ask <span class="mark mark--sky">hundreds</span> of questions a day.</p>
-    <div class="hero__stage" data-tilt>
-      <div class="hero__q" aria-hidden="true" data-qfield></div>
-      <canvas class="waves" aria-hidden="true" data-waves="hero"></canvas>
-      <div class="kheelu" data-kheelu>
-        <div class="kheelu__shadow" aria-hidden="true"></div>
-        <div class="kheelu__body">
-          <img class="kheelu__img" src="assets/img/kheelu-800.webp" srcset="assets/img/kheelu-480.webp 480w, assets/img/kheelu-800.webp 800w, assets/img/kheelu-1200.webp 1200w" sizes="(max-width: 600px) 64vw, 27rem" width="800" height="976" fetchpriority="high" alt="Khelu by Kheelona: a cream plush rabbit with rainbow ears and a round speaker in its tummy, with a glowing light ring and a wake-up button.">
-          <span class="kheelu__eye kheelu__eye--l" aria-hidden="true"><i class="kheelu__glint"></i><i class="kheelu__lid"></i></span>
-          <span class="kheelu__eye kheelu__eye--r" aria-hidden="true"><i class="kheelu__glint"></i><i class="kheelu__lid"></i></span>
-          <span class="kheelu__ring" aria-hidden="true"></span>
-        </div>
-      </div>
+    <div class="hero__buy">
+      <a class="btn btn--primary hero__cta" data-magnetic href="https://store.kheelona.com" data-ph-capture-attribute-cta="hero">Pre-order now <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="hero__ship"><svg class="hero__truck" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h11v9H3zM14 9.5h3.6l3.4 3.4v2.6h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.9" fill="#fff" stroke="currentColor" stroke-width="1.7"/><circle cx="17.5" cy="17" r="1.9" fill="#fff" stroke="currentColor" stroke-width="1.7"/></svg><span>Arrives before <b>21 Feb</b></span><span class="hero__orderby" data-order-by><span class="hero__dot" aria-hidden="true">·</span>Order by <b><time>soon</time></b></span></p>
+      <script type="module">/* "Order by": two days from today in India time, set after the page is parsed (a module never blocks the first paint); until then the line keeps its place, hidden (.hero__orderby:not(.is-set)). */const e=document.querySelector("[data-order-by]");if(e)try{const d=new Date(Date.now()+1728e5),t=e.querySelector("time");t.dateTime=d.toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});t.textContent=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"});e.classList.add("is-set")}catch(x){}</script>
     </div>
   </div>
 </section>

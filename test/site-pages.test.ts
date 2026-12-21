@@ -224,8 +224,22 @@ describe("the live offer", () => {
     expect(product).toContain("₹7,999 in total, paid in full when you order.");
   });
 
-  it("no built page prints a delivery date: Lot 1 deliveries will start soon (D068, D082)", () => {
+  it("full mode drops Home's 37% kicker and sticker: the discount is the first-500 price (D097)", () => {
+    const home = page("/");
+    expect(home).toContain('<p class="hero__kicker">');
+    expect(home).toContain('<p class="hero__sticker"');
+    const full = applyOffer(home, FULL);
+    expect(full).not.toContain("hero__kicker");
+    expect(full).not.toContain("hero__sticker");
+    expect(full).not.toContain("37%");
+    expect(full).toContain('id="hero-title"');
+    expect(full).toContain('data-ph-capture-attribute-cta="hero"');
+  });
+
+  it("Home's hero is the only place with a delivery date (D097); every other date stays retired (D068, D082)", () => {
+    expect(page("/")).toContain("Arrives before <b>21 Feb</b>");
     for (const { path, html } of PAGES) {
+      if (path !== "/") expect(html, path).not.toMatch(/\b21 Feb/);
       expect(html, path).not.toMatch(/\b20 October\b|\bOctober 20\b(?!\d)|2026-10-20/);
       expect(html, path).not.toMatch(/mid[- ]November/i);
       expect(html, path).not.toContain("2026-11-15");

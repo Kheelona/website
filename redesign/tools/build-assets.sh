@@ -28,6 +28,12 @@ for w in 800 480; do ffmpeg -v error -y -i "$TMP/tummy.png" -vf "scale=$w:-1:fla
 ffmpeg -v error -y -f lavfi -i "color=c=0xF7F1EA:s=1200x1200" -i "$TMP/kheelu.png" -filter_complex "[1]scale=-1:1040:flags=lanczos[k];[0][k]overlay=(W-w)/2:H-h-60:format=auto" -frames:v 1 "$TMP/studio.png"
 for w in 1200 720; do ffmpeg -v error -y -i "$TMP/studio.png" -vf "scale=$w:-1:flags=lanczos" "$TMP/s$w.png"; cwebp -quiet -q 80 "$TMP/s$w.png" -o "$IMG/product/khelu-studio-$w.webp"; done
 
+# Home hero (D097, 21 Dec 2026): code/Khelu_Hero_Home.png (2075x1902, Khelu on a kitchen table, the wall empty above).
+# Phones: a tall crop centred on Khelu (1100 wide from x=830, full height); 700px and up: the whole photo.
+ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "crop=1100:1901:830:0" "$TMP/hero-phone.png"
+for w in 1100 720 480; do ffmpeg -v error -y -i "$TMP/hero-phone.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hp$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hp$w.png" -o "$IMG/product/khelu-hero-phone-$w.webp"; done
+for w in 2075 1440 1024; do ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hd$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hd$w.png" -o "$IMG/product/khelu-hero-$w.webp"; done
+
 # 2) Logo.
 cp "$CODE/Kheelona_Logo.svg" "$IMG/kheelona-logo.svg"
 

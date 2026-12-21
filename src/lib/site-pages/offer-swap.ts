@@ -61,8 +61,10 @@ function redesignSwaps(full: Offer): (Swap | readonly [RegExp, string])[] {
       `<b><span class="ctabar__name">Khelu · </span>${L}</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">${T} today, refundable</span>`,
       `<b><span class="ctabar__name">Khelu · </span>${F}</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">${stickySmall}</span>`,
     ],
-    /* Home's hero line under the sub-line: the ages, then the offer. */
-    [`Ages 3+ · Reserve for ${T} today, refundable · ${L} in total.`, `Ages 3+ · ${priceLine}`],
+    /* Home's hero (D097): the "Pre-order discount · 37% off" kicker and the 37% sticker are the first-500 price
+       (₹4,999 against ₹7,999), so full mode has neither. */
+    [/\s*<p class="hero__kicker"[^>]*>[\s\S]*?<\/p>/g, ""],
+    [/\s*<p class="hero__sticker"[^>]*>[\s\S]*?<\/p>/g, ""],
     /* Meta descriptions (home, product, guide). */
     [`${L} in total; reserve with a refundable ${T}.`, priceLine],
     [`${L} in total; ${T} refundable advance.`, priceLine],

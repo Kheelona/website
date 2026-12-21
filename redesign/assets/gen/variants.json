@@ -159,6 +159,16 @@
   "sha": "4773bd95cd62d701",
   "args": "cwebp -q 80 -alpha_q 90 -resize 320 0"
  },
+ "assets/img/product/khelu-hero-phone-1100-560w.webp": {
+  "from": "assets/img/product/khelu-hero-phone-1100.webp",
+  "sha": "e2e3408b5da1c6f8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 560 0"
+ },
+ "assets/img/product/khelu-hero-phone-1100-880w.webp": {
+  "from": "assets/img/product/khelu-hero-phone-1100.webp",
+  "sha": "e2e3408b5da1c6f8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
+ },
  "assets/img/product/khelu-studio-1200-960w.webp": {
   "from": "assets/img/product/khelu-studio-1200.webp",
   "sha": "8cc82e89e2212330",
