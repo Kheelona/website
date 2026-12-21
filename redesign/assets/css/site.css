@@ -734,7 +734,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 }
 @keyframes lg-run { to { translate: calc(-1 * var(--run, 0px)) 0; } }
 /* ---------- 1j · Bring home a toy that asks back (D104): Meet Khelu's closing card; phones show no Khelu picture. ---------- */
-.hclose { padding: 0 0 clamp(3rem, 6vw, 4.5rem); }
+.hclose { padding: 1.75rem 0 clamp(3rem, 6vw, 4.5rem); } /* room under the languages (the founder, D107) */
 .hclose__photo img { display: block; width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(60, 40, 10, 0.45); }
 @media (min-width: 900px) { .hclose__photo img { border-radius: var(--radius); } }
 /* ---------- 1i · Languages as a plain section (D106): no scroll pinning; the greetings take turns by themselves
@@ -744,6 +744,11 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .lgsec .lg__grid { position: relative; inset: auto; padding: 2.5rem var(--gutter) 2rem; }
 .lgsec .lg__stage { height: auto; }
 @media (min-width: 900px) { .lgsec .lg__grid { padding: clamp(3rem, 5vw, 4.5rem) var(--gutter) clamp(2rem, 4vw, 3rem); } }
+
+/* "Order by <date>" lines (D107): hidden until main.js (or Home's hero script) fills the date, so nothing moves. */
+.orderby:not(.is-set) { visibility: hidden; }
+/* Guides for parents: not on phones (the founder, 22 Dec 2026, D107); Home and Meet Khelu. */
+@media (max-width: 699px) { #guides { display: none; } }
 
 /* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
    The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter
@@ -874,7 +879,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .footer__in { position: relative; display: grid; gap: 2.5rem; padding-top: 1.5rem; }
 @media (min-width: 900px) { .footer__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 4rem; } }
 .footer__logo { height: 2.25rem; width: auto; }
-.footer__line { margin: 1rem 0 0; font: 650 clamp(1.5rem, 2.6vw, 2.25rem)/1.15 var(--display); letter-spacing: -0.009em; color: var(--ink); max-width: 22rem; }
+.footer__line { margin: 1rem 0 0; font: 650 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--display); letter-spacing: -0.009em; color: var(--ink); max-width: 30rem; text-wrap: balance; } /* two lines (the founder, 22 Dec 2026, D107) */
 .footer__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; }
 .footer__cta .price-line { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
 .footer__cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }

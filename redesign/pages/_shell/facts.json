@@ -64,6 +64,14 @@
     [
       "<h3>Up to 10 languages at launch</h3>",
       "<h3>8+ Indian languages</h3>"
+    ],
+    [
+      "<a href=\"/shipping#when\">Lot 1 deliveries will start soon</a>",
+      "<a href=\"/shipping#when\">Arrives before 21 Feb<span class=\"orderby\" data-order-by><span aria-hidden=\"true\"> · </span>Order by <time>soon</time></span></a>"
+    ],
+    [
+      "Lot 1 deliveries will start soon",
+      "Lot 1 arrives before 21 February 2027"
     ]
   ]
 }

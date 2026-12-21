@@ -239,10 +239,14 @@ describe("the live offer", () => {
     expect(full).toContain('data-ph-capture-attribute-cta="hero"');
   });
 
-  it("Home's hero is the only place with a delivery date (D097); every other date stays retired (D068, D082)", () => {
+  it("the delivery date is 21 Feb 2027 everywhere (D097 on Home's hero, D107 on every page); every older date stays retired (D068, D082)", () => {
     expect(page("/")).toContain("Arrives before <b>21 Feb</b>");
+    // D107 (the founder, 22 Dec 2026): every trust line says "Arrives before 21 Feb" with a live "Order by" date, and the
+    // legal pages name the date in full.
+    expect(page("/products/khelu")).toContain("Arrives before 21 Feb<span class=\"orderby\" data-order-by>");
+    for (const path of ["/shipping", "/terms", "/refund"]) expect(page(path), path).toContain("21 February 2027");
     for (const { path, html } of PAGES) {
-      if (path !== "/") expect(html, path).not.toMatch(/\b21 Feb/);
+      expect(html, path).not.toContain("Lot 1 deliveries will start soon");
       expect(html, path).not.toMatch(/\b20 October\b|\bOctober 20\b(?!\d)|2026-10-20/);
       expect(html, path).not.toMatch(/mid[- ]November/i);
       expect(html, path).not.toContain("2026-11-15");
@@ -351,13 +355,13 @@ describe("the machine files (redesign/sitemap.xml, robots.txt, llms.txt, pricing
     }
   });
 
-  /* D082: no machine file names a delivery date; llms.txt says once that any earlier one is out of date. */
-  it("llms.txt and pricing.md name no delivery date, and llms.txt says earlier ones are out of date", () => {
+  /* D082, D107: the machine files name only the current date (21 February 2027); llms.txt says once that any other one is out of date. */
+  it("llms.txt and pricing.md name no retired delivery date, and llms.txt gives 21 February 2027 and says others are out of date", () => {
     for (const name of ["llms.txt", "pricing.md"]) {
       expect(file(name), name).not.toMatch(/mid[- ]November|2026-11-15|\b15 December\b|2026-12-15/i);
     }
     expect(file("llms.txt").split("\n")).toContain(
-      "- **Lot 1 deliveries will start soon.** Any earlier delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
+      "- **Lot 1 arrives before 21 February 2027.** Any other delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
     );
   });
 });

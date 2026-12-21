@@ -60,6 +60,7 @@
   initBar();
   initDayRail();
   initRise();
+  initOrderBy();
   // Phones: the FAQ starts closed so every question fits on one screen.
   if (phone()) document.querySelectorAll("#faq details[open]").forEach((d) => d.removeAttribute("open"));
   // The page's <head> has already switched on .motion (so the first paint matches the animated layout); without GSAP or
@@ -415,6 +416,15 @@
     rail.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     sync();
+  }
+  /* "Order by" (D097 on Home's hero; every page since D107, 22 Dec 2026): two days from today in India time, in every
+     [data-order-by] that the page's own script has not set yet. Until then the line keeps its place, hidden (.orderby). */
+  function initOrderBy() {
+    const els = $$("[data-order-by]:not(.is-set)"); if (!els.length) return;
+    try {
+      const d = new Date(Date.now() + 1728e5), iso = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), txt = d.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+      els.forEach((e) => { const t = $("time", e); if (t) { t.dateTime = iso; t.textContent = txt; } e.classList.add("is-set"); });
+    } catch (err) {}
   }
   /* Home safety card (D103): the Privacy centre phone rises a little (up to 2.25rem) while the card crosses the window,
      a slight scroll-linked movement. Only while on screen; never with reduced motion. */

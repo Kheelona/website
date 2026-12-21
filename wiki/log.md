@@ -2073,3 +2073,10 @@ languages section is a plain section with greetings rotating by themselves on ev
 laptops); "Bring Khelu home." removed (home-offer, share-whatsapp on / no longer sent); closing card "Gift your kids a
 learning toy that they love." with the Why questions photo. No console errors at 402/1280; check-seo, site-pages, feed
 and wording guards pass. Not pushed.
+
+## [2026-12-22 01:40] decision | D107: footer line; 21 Feb + Order by everywhere; guides off on phones; Meet Khelu day rail + gallery
+Founder: footer "We make AI learning toys that support brain development in kids." in two lines; Guides for parents hidden
+on phones; more room above the Home closing card; the hero's "Arrives before 21 Feb · Order by" on every trust line, the
+legal pages with 21 February 2027 (no ship-start date given; store and emails unchanged); Meet Khelu gets the day rail
+before the films and What's included photos 1-2 as gallery photos 1-2. site-pages tests updated; full suite 31 failures =
+main's. Not pushed.
