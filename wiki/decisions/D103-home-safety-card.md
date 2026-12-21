@@ -26,4 +26,10 @@ the image changed to the founder's Privacy centre phone mockup.
 - Also (D102 follow-up): on phones the "Backed by the best" logos sit in two columns with one left edge each, and
   there is more room between "Kheelona is supported by" and the logos.
 
+**Revision (the founder, 22 Dec): a slight scroll effect.** As the card crosses the window, the phone rises up to
+2.25rem (measured 8 → 31px from entering to leaving at 1280px; 8 → 29px at 402px), so the app on it moves a little with
+the scroll. To keep its lower edge out of sight the mockup now keeps its top 1810px (65%) and hangs 2.75rem below the
+card's edge (the card cuts it); at the end of the rise 12-15px still hang below. `main.js` `initRise` (IntersectionObserver
++ one rAF per scroll frame, only while on screen; nothing with reduced motion).
+
 Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.

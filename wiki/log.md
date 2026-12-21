@@ -2049,3 +2049,8 @@ Founder: Meet Khelu's safety section on Home after "Backed by the best", image =
 like the app tiles (top in view, bottom cut by the card). D094 encryption gate applies. Backed by on phones: logos in two
 left-aligned columns, more room under "Kheelona is supported by". Meet Khelu's card measured unchanged. check-seo
 passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 01:10] build | D103: the safety card's phone rises slightly on scroll
+Founder: a slight scroll movement on the app. The phone rises up to 2.25rem as the card crosses the window (initRise,
+off with reduced motion); mockup crop 65% so its lower edge stays under the card's edge. check-seo passes; site-pages
+31/31. Not pushed.

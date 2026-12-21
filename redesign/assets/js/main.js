@@ -59,6 +59,7 @@
   initModal();
   initBar();
   initDayRail();
+  initRise();
   // Phones: the FAQ starts closed so every question fits on one screen.
   if (phone()) document.querySelectorAll("#faq details[open]").forEach((d) => d.removeAttribute("open"));
   // The page's <head> has already switched on .motion (so the first paint matches the animated layout); without GSAP or
@@ -746,6 +747,16 @@
     rail.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     sync();
+  }
+  /* Home safety card (D103): the Privacy centre phone rises a little (up to 2.25rem) while the card crosses the window,
+     a slight scroll-linked movement. Only while on screen; never with reduced motion. */
+  function initRise() {
+    const el = $("[data-rise]"); if (!el || reduced || !("IntersectionObserver" in window)) return;
+    const card = el.parentElement; let on = false, raf = 0;
+    const set = () => { raf = 0; const r = card.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height))); el.style.setProperty("--rise", `${(-36 * p * R()).toFixed(1)}px`); };
+    const queue = () => { if (on && !raf) raf = requestAnimationFrame(set); };
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; queue(); }).observe(card);
+    addEventListener("scroll", queue, { passive: true }); set();
   }
   function initDayRail() {
     initRail({ rail: $("[data-dayk-rail]"), prev: $("[data-dayk-prev]"), next: $("[data-dayk-next]"), dots: $$(".dayk__dots i") });
