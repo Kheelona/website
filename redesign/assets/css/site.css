@@ -608,6 +608,58 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .film__icon { position: absolute; z-index: 2; right: 0.875rem; bottom: 0.875rem; width: 2.875rem; height: 2.875rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.92); transition: transform 0.4s var(--ease-out); }
 .film__icon svg { width: 0.875rem; margin-left: 0.1875rem; }
 .film__play:hover .film__icon { transform: scale(1.12); }
+/* ---------- Shared: the films rail (Meet Khelu #films, Home #watch) and the parent review boxes (Meet Khelu #reviews,
+   Home #reviews). Moved here from pages/product.css on 21 Dec 2026 (D100) so both pages use one set of rules. ---------- */
+.pdp-films__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; }
+.pdp-films__head .shead { margin-bottom: 0; }
+.pdp-rail__nav { display: flex; align-items: center; gap: 0.5rem; }
+.pdp-rail__count { min-width: 3.75rem; margin-right: 0.25rem; font: 600 0.875rem/1 var(--text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pdp-rail__btn { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 0.75rem 1.5rem -1rem rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform 0.35s var(--ease-out), opacity 0.3s, background-color 0.3s; }
+.pdp-rail__btn:hover:not(:disabled) { transform: scale(1.08); }
+.pdp-rail__btn:disabled { opacity: 0.35; cursor: default; }
+.pdp-rail__btn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pdp-rail { --edge: max(var(--gutter), calc((100vw - var(--max)) / 2)); gap: 1.25rem; margin: 2.25rem calc(50% - 50vw) 0; padding: 0.5rem var(--edge) 1.25rem; scroll-padding-inline: var(--edge); }
+@media (hover: hover) and (pointer: fine) { .pdp-rail { scroll-snap-type: none; } }
+.pdp-rail .film { width: clamp(13.5rem, 19vw, 16.25rem); }
+.pdp-rail .film__play { box-shadow: 0 1.5rem 2.5rem -2rem rgba(0, 0, 0, 0.5); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+.pdp-rail .film__play:hover { transform: translateY(-0.375rem); box-shadow: 0 2.25rem 3rem -2rem rgba(0, 0, 0, 0.55); }
+.film__len { position: absolute; z-index: 2; left: 0.875rem; bottom: 1.125rem; padding: 0.375rem 0.625rem; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font: 600 0.75rem/1 var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pdp-films__consent { margin: 0.25rem 0 0; color: var(--ink-3); }
+.pdp-reviews__row { display: flex; gap: 0.875rem; margin-inline: calc(var(--gutter) * -1); padding: 0.25rem var(--gutter) 0.5rem; scroll-padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pdp-reviews__row::-webkit-scrollbar { display: none; }
+.pdp-reviews__row:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.25rem; border-radius: 1rem; }
+.pdp-review { flex: 0 0 84%; display: flex; flex-direction: column; gap: 0.875rem; margin: 0; padding: 1.375rem 1.375rem 1.25rem; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 1.5rem 3rem -2rem rgba(0, 0, 0, 0.3); scroll-snap-align: start; }
+@media (min-width: 900px) { .pdp-reviews__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-inline: 0; padding-inline: 0; overflow: visible; } }
+.pdp-review__stars { display: flex; gap: 0.25rem; margin: 0; }
+.pdp-review__stars svg { width: 1.5rem; height: 1.5rem; fill: var(--glow); stroke: #c98a12; stroke-width: 0.6; }
+.pdp-review blockquote { flex: 1; margin: 0; }
+.pdp-review blockquote p { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
+.pdp-review figcaption { display: grid; gap: 0.125rem; padding-top: 0.875rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
+.pdp-review figcaption b { font-size: 0.9375rem; color: var(--ink); }
+.pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
+
+/* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
+   The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter
+   players: 2:3 instead of 9:16, cropped from the middle, so the rail takes less of a phone's height. */
+.watch { padding: 2rem 0 1rem; }
+.watch .pdp-films__head { align-items: flex-end; }
+.watch__rail { margin-top: 1.25rem; }
+.watch__rail .film { width: clamp(11.5rem, 17vw, 14.5rem); }
+.watch__rail .film__play { aspect-ratio: 2 / 3; border-radius: 1.375rem; }
+.watch__rail .film h3 { margin-top: 0.75rem; font: 650 1rem/1.25 var(--display); }
+.watch__rail .film p { margin: 0.1875rem 0 0; font: 400 0.8125rem/1.4 var(--text); color: #36363b; }
+.hreviews { padding: 1.5rem 0 2.5rem; }
+.hreviews .pdp-reviews__row { margin-top: 1.25rem; }
+@media (max-width: 699px) { .watch .pdp-rail__count { display: none; } .watch .pdp-rail__btn { width: 2.5rem; height: 2.5rem; } }
+@media (min-width: 700px) {
+  .watch { padding: clamp(3rem, 5vw, 4.5rem) 0 1.5rem; }
+  .watch__rail { margin-top: 2rem; }
+  .watch__rail .film h3 { font-size: 1.125rem; }
+  .watch__rail .film p { font-size: 0.875rem; }
+  .hreviews { padding: 2rem 0 clamp(3.5rem, 6vw, 5rem); }
+  .hreviews .pdp-reviews__row { margin-top: 2rem; }
+}
+
 .film h3 { font: 650 1.1875rem/1.25 var(--display); margin: 0.875rem 0 0.125rem; }
 .film p { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 .quotes { display: grid; gap: 1rem; margin-top: 2.5rem; }
@@ -1051,7 +1103,7 @@ html.reels-open { overflow: hidden; }
 @media (max-width: 699px) {
   body.page--home main { display: flex; flex-direction: column; }
   body.page--home main > section { order: 10; }
-  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in { order: 1; } /* the day rail, then Featured in, follow the hero (DOM order within order 1) */
+  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
   body.page--home .statement { order: 2; }
   body.page--home #how { order: 3; }
   body.page--home #films { order: 4; }

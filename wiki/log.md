@@ -2017,3 +2017,9 @@ uppercase Instrument Sans), 18px on phones and 22px from 700px. Checked at 402 a
 ## [2026-12-21 23:05] build | D099: colour logos on phones, desktop label centred
 The founder: phones show the press logos in colour; on desktop "Featured in" is vertically centred on the logos and
 set further left. Measured at 1280px: label, logos and strip share one centre line. Not pushed.
+
+## [2026-12-21 23:30] decision | D100: no sound; films rail + reviews after Featured in; "learn throughout the day" marked
+Founder: remove the sound ("Hello my friend"); new section "Watch how kids use Khelu" (sideways films, like Meet Khelu,
+shorter players) and Meet Khelu's "What parents say" below it; highlight "learn throughout the day". Old Home reel
+removed (no film twice; the expert video is no longer on Home). Shared rail/review CSS moved to site.css; Meet Khelu
+measured unchanged. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.

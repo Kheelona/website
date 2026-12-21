@@ -87,14 +87,8 @@
     const setMuted = (m) => { muted = m; if (m) stop(); };
     let vol = 0.8; const nudge = (d) => { vol = Math.max(0.45, Math.min(1, +(vol + d).toFixed(2))); if (out) out.gain.setTargetAtTime(vol, ctx.currentTime, 0.05); return vol; };
     const playing = () => !!cur;
-    // Browsers only allow sound after a tap or key press, so the first one anywhere switches Khelu's voice on. On touch
-    // screens that's a tap ("click"), never the touch that starts a scroll: making the audio context there stalled the
-    // first swipe, and a scroll doesn't count as a tap, so the voice stayed silent.
-    const firstEvs = fine ? ["pointerdown", "keydown"] : ["click", "keydown"];
-    const first = (e) => { if (e.target && e.target.closest && e.target.closest("[data-sound]")) return; firstEvs.forEach((ev) => removeEventListener(ev, first)); unlock(); };
-    // Only the home page speaks (every consumer of Sound is in its `if (HOME)` block). Creating the AudioContext inside the
-    // first tap cost 85-100 ms of that tap on a throttled phone (C4 PR 2), so the other pages never create one.
-    if (document.getElementById("hero")) firstEvs.forEach((ev) => addEventListener(ev, first, { passive: true }));
+    // No sound on the website since 21 Dec 2026 (the founder, D100): nothing switches the audio on (it used to be the first
+    // tap anywhere on Home), so Khelu's greeting ("Hello, my friend!") and the demo's buttons only show their words.
     return { unlock, play, sfx, tone, level, stop, setMuted, nudge, playing, get on() { return ready(); }, get started() { return !!ctx; }, get muted() { return muted; } };
   })();
 
@@ -274,7 +268,7 @@
       $$(".ctrl", k).forEach((b) => { b.classList.toggle("is-on", b.dataset.ctrl === c); if (b.dataset.ctrl === c) { b.classList.remove("is-press"); void b.offsetWidth; b.classList.add("is-press"); } });
     };
     const act = (c) => {
-      Sound.unlock(); syncSound(); mark(c);
+      syncSound(); mark(c);
       if (c === "power") {
         on = !on; talking = telling = false; Sound.stop();
         gsap.to($(".kheelu__img", k), { filter: on ? "brightness(1)" : "brightness(0.8)", duration: 0.4 });
@@ -729,11 +723,12 @@
   /* ---------- A day with Khelu (D098): the card rail's arrows (700px and up) and dots (phones). The rail scrolls
      natively (swipe, trackpad, keyboard); the arrows move one card, and the dots and the arrows' disabled state follow
      the scroll. Runs with reduced motion too (the move is then a jump). ---------- */
-  function initDayRail() {
-    const rail = document.querySelector("[data-dayk-rail]");
+  /* Sideways rails on Home (no GSAP needed): arrows step one card, and the dots or the "1 of 7" count follow the scroll.
+     The day cards (D098) and the family films (D100); the films' silent loops play while a film is fully in view on
+     touch screens (laptops preview on hover, below), never with reduced motion. */
+  function initRail({ rail, prev, next, dots = [], count = null }) {
     if (!rail) return;
-    const cards = [...rail.children], dots = [...document.querySelectorAll(".dayk__dots i")];
-    const prev = document.querySelector("[data-dayk-prev]"), next = document.querySelector("[data-dayk-next]");
+    const cards = [...rail.children];
     const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : rail.clientWidth);
     const go = (d) => rail.scrollBy({ left: d * step(), behavior: reduced ? "auto" : "smooth" });
     if (prev) prev.addEventListener("click", () => go(-1));
@@ -744,12 +739,22 @@
       const x = rail.scrollLeft, end = rail.scrollWidth - rail.clientWidth - 2;
       const i = x >= end ? cards.length - 1 : Math.round(x / step());
       dots.forEach((d, j) => d.classList.toggle("is-on", j === i));
+      if (count) count.textContent = `${Math.min(cards.length, i + 1)} of ${cards.length}`;
       if (prev) prev.disabled = x <= 2;
       if (next) next.disabled = x >= end;
     };
     rail.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
     sync();
+  }
+  function initDayRail() {
+    initRail({ rail: $("[data-dayk-rail]"), prev: $("[data-dayk-prev]"), next: $("[data-dayk-next]"), dots: $$(".dayk__dots i") });
+    const films = $("[data-watch-rail]");
+    initRail({ rail: films, prev: $("[data-watch-prev]"), next: $("[data-watch-next]"), count: $("[data-watch-count]") });
+    if (films && !reduced && !fine && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.intersectionRatio > 0.8) { if (!v.src) v.src = v.dataset.loop; v.play().catch(() => {}); } else v.pause(); }), { threshold: [0, 0.8] });
+      $$("video", films).forEach((v) => io.observe(v));
+    }
   }
   function initStatic() {
     document.querySelectorAll(".scene").forEach((s, i) => { s.style.opacity = i === 0 ? 1 : 0; });
