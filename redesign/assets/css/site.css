@@ -642,38 +642,39 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
 
 /* ---------- 1g · Backed by the best (D102, 21 Dec 2026) ----------
-   The "Featured in" strip (above) at twice its size: a heading and a line, then the four programmes Kheelona is part of.
-   Phones: heading and line centred, the logos 2 x 2 in colour; 700px and up: heading left, logos in one row, grey until
+   Built like the "Featured in" strip (above), about 1.5 times its height, logos at Featured in's size (the founder): a
+   heading and a line, then the four programmes Kheelona is part of. Phones: heading and line centred, logos 2 x 2 in
+   colour; 700-999px: heading centred above one row; 1000px and up: heading left, logos on the same line, grey until
    hovered. Not links (no pages were given). */
 .press--backed { padding: 0.5rem 0 2.5rem; }
-.press--backed .press__in { gap: 1.25rem; padding-block: 2rem; }
+.press--backed .press__in { gap: 0.625rem; padding-block: 1rem; }
 .press__head { text-align: center; }
-.press--backed .press__label { font-size: 1.5rem; line-height: 1.15; }
-.press__sub { margin: 0.375rem 0 0; font: 500 0.9375rem/1.35 var(--text); color: #36363b; }
-.press--backed .press__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; width: 100%; justify-items: center; }
-.press__logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; white-space: nowrap; }
+.press--backed .press__label { font-size: 1.25rem; line-height: 1.15; }
+.press__sub { margin: 0.25rem 0 0; font: 500 0.875rem/1.35 var(--text); color: #36363b; }
+.press--backed .press__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1rem; width: 100%; max-width: 21rem; margin-inline: auto; justify-items: center; }
+.press__logo { display: inline-flex; align-items: center; gap: 0.4375rem; min-height: 2.5rem; white-space: nowrap; }
 .press__logo img { display: block; width: auto; }
-.press__logo--nvidia img { height: 2.75rem; }
-.press__logo--ka img { height: 3rem; }
-.press__logo--ka span { font: 650 1.0625rem/1.1 var(--display); color: var(--ink); white-space: normal; } /* phones: two lines in its half */
-.press__logo--nasscom img { height: 2.625rem; }
-.press__logo--word { font: 650 1.5rem/1 var(--display); letter-spacing: -0.007em; color: var(--ink); }
+.press__logo--nvidia img { height: 1.875rem; }
+.press__logo--ka img { height: 1.875rem; }
+.press__logo--ka span { font: 650 0.9375rem/1.1 var(--display); color: var(--ink); white-space: normal; } /* phones: two lines in its half */
+.press__logo--nasscom img { height: 1.75rem; }
+.press__logo--word { font: 650 1.125rem/1 var(--display); letter-spacing: -0.007em; color: var(--ink); }
 @media (min-width: 700px) {
-  .press--backed { padding: 0.5rem 0 clamp(3.5rem, 6vw, 5rem); }
-  .press--backed .press__in { grid-auto-flow: row; justify-items: center; gap: 1.75rem; padding-block: 2.5rem; }
-  .press--backed .press__label { font-size: 2rem; line-height: 1.1; }
-  .press__sub { font-size: 1.0625rem; }
-  .press--backed .press__row { display: flex; flex-wrap: wrap; justify-content: center; width: auto; gap: 1rem 3.25rem; }
-  .press__logo { min-height: 5rem; filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; }
+  .press--backed { padding: 0.5rem 0 clamp(3rem, 5vw, 4rem); }
+  .press--backed .press__in { grid-auto-flow: row; justify-items: center; gap: 0.75rem; padding-block: 1.25rem; }
+  .press--backed .press__label { font-size: 1.5rem; line-height: 1.1; }
+  .press__sub { font-size: 0.9375rem; }
+  .press--backed .press__row { display: flex; flex-wrap: wrap; justify-content: center; width: auto; max-width: none; gap: 0.5rem 2.75rem; }
+  .press__logo { filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; }
   .press__logo:hover { filter: none; opacity: 1; }
-  .press__logo--nvidia img { height: 4rem; }
-  .press__logo--ka img { height: 4.25rem; }
-  .press__logo--ka span { font-size: 1.375rem; white-space: nowrap; }
-  .press__logo--nasscom img { height: 3.75rem; }
-  .press__logo--word { font-size: 2rem; }
+  .press__logo--nvidia img { height: 2.375rem; }
+  .press__logo--ka img { height: 2.375rem; }
+  .press__logo--ka span { font-size: 1.125rem; white-space: nowrap; }
+  .press__logo--nasscom img { height: 2.25rem; }
+  .press__logo--word { font-size: 1.375rem; }
 }
-@media (min-width: 1200px) { /* room for the heading and the four logos on one line, heading left */
-  .press--backed .press__in { grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; gap: 3rem; }
+@media (min-width: 1000px) { /* heading left, the four logos on the same line */
+  .press--backed .press__in { grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; gap: 3rem; padding-block: 2.5rem; } /* 1.5 x Featured in's height */
   .press--backed .press__head { text-align: left; }
   .press--backed .press__row { flex-wrap: nowrap; }
 }

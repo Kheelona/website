@@ -2039,3 +2039,7 @@ Founder: Skip section removed from every page (shell + Home; each built page one
 inside the text column from 700px, captions rewritten from the photos in two lines; new "Backed by the best" strip (twice
 Featured in's size) replaces the old Backed by cards. Checked at 402/1000/1280/1440 and Meet Khelu; check-seo passes;
 site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:35] build | D102: "Backed by the best" at 1.5x Featured in, normal logo size
+Founder: not double size; the section 1.5x Featured in's height, and good on phones. 133 vs 88px from 1000px, 178 vs
+113px on a 402px phone; logos at Featured in's size. Not pushed.

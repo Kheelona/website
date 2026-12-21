@@ -27,5 +27,11 @@ sources: ["the founder's instructions in a Claude Code session, 2026-12-21"]
    700-1199px: heading centred above one row; 1200px and up: heading left, logos in one row, grey until hovered.
    Not links (no pages given).
 
-Checked at 402, 1000, 1280 and 1440px, and Meet Khelu at 1280 (no Skip; films intact); check-seo passes; site-pages
+**Revision (the founder, same night): not double size.** The strip is now about 1.5 times Featured in's height (133px
+   against 88px at 1000px and up; 178px against 113px on a 402px phone; 151px at 700px, where the heading sits above
+   the logos) and the logos are Featured in's size (about 30px tall on phones, 36-38px from 700px). Heading 20px on
+   phones, 24px from 700px. Phones: logos 2 x 2 in colour, centred under the heading; 1000px and up: heading left,
+   logos on the same line.
+
+Checked at 402, 700, 1000, 1280 and 1440px, and Meet Khelu at 1280 (no Skip; films intact); check-seo passes; site-pages
 31/31. Not pushed.
