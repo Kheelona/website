@@ -241,7 +241,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
    speech bubbles are part of the photo, so the alt text carries their words), then a pastel body kept short like
    Bondu's: the time, a two-word title and one short line. The bedtime card is night (design system
    --night-300) with a Sunshine time. The section picks up the hero's table colour at the top, so the two read as one. */
-.dayk { padding: 2.25rem 0 3rem; background: linear-gradient(180deg, #f3f0f1 0%, #fff 12rem); }
+.dayk { padding: 2.25rem 0 1.5rem; background: linear-gradient(180deg, #f3f0f1 0%, #fff 12rem); }
 .dayk__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
 .dayk__title { margin: 0; font: 650 1.75rem/1.12 var(--display); letter-spacing: -0.012em; text-wrap: balance; max-width: 40rem; }
 .dayk__lede { margin: 0.5rem 0 0; font: 500 1rem/1.4 var(--text); color: #36363b; }
@@ -266,7 +266,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 @media (hover: hover) and (pointer: fine) { .dayk__card:hover { translate: 0 -0.25rem; } }
 @media (prefers-reduced-motion: reduce) { .dayk__card, .dayk__dots i { transition: none; } }
 @media (min-width: 700px) {
-  .dayk { padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(3.5rem, 6vw, 5rem); }
+  .dayk { padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(2rem, 3vw, 2.75rem); }
   .dayk__title { font-size: clamp(2.125rem, 3.4vw, 3rem); line-height: 1.1; }
   .dayk__lede { margin-top: 0.75rem; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); font-weight: 400; }
   .dayk__arrows { display: flex; flex: none; gap: 0.75rem; }
@@ -281,6 +281,27 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .dayk__body h3 { font-size: 1.125rem; }
   .dayk__body p { font-size: 0.875rem; }
   .dayk__dots { display: none; }
+}
+
+/* ---------- 1c · Featured in (D099, 21 Dec 2026) ----------
+   A slim strip after "A day with Khelu": a small label and the three publications, each a link to its piece about
+   Kheelona (new tab). Grey until hovered, so the strip stays quiet. Phones: label above, the three names in one row;
+   700px and up: label and names on one line. Names are set in our type until the publications' logos are added. */
+.press { padding: 0.5rem 0 1.75rem; }
+.press__in { display: grid; justify-items: center; gap: 0.625rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+.press__label { margin: 0; font: 700 0.6875rem/1.2 var(--text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.press__row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 1.75rem; }
+.press__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink-3); text-decoration: none; white-space: nowrap; transition: color 0.2s; }
+.press__link:hover, .press__link:focus-visible { color: var(--ink); }
+.press__link--cna { font: 800 1.375rem/1 var(--display); letter-spacing: 0.04em; }
+.press__link--ys { font: 700 1.1875rem/1 var(--text); letter-spacing: -0.02em; }
+.press__link--sf { font: 650 1.1875rem/1 var(--display); letter-spacing: -0.005em; }
+@media (min-width: 700px) {
+  .press { padding: 0.5rem 0 2.5rem; }
+  .press__in { grid-auto-flow: column; justify-content: center; gap: 2.5rem; padding-block: 1.125rem; }
+  .press__row { gap: 0.5rem 3rem; }
+  .press__link--cna { font-size: 1.625rem; }
+  .press__link--ys, .press__link--sf { font-size: 1.375rem; }
 }
 
 .qmark { position: absolute; font: 700 clamp(1.25rem, 2.4vw, 2.1rem)/1 var(--display); color: var(--c, #f2a65a); }
@@ -1025,7 +1046,7 @@ html.reels-open { overflow: hidden; }
 @media (max-width: 699px) {
   body.page--home main { display: flex; flex-direction: column; }
   body.page--home main > section { order: 10; }
-  body.page--home #hero, body.page--home #a-day-with-khelu { order: 1; } /* the day rail follows the hero (DOM order within order 1) */
+  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in { order: 1; } /* the day rail, then Featured in, follow the hero (DOM order within order 1) */
   body.page--home .statement { order: 2; }
   body.page--home #how { order: 3; }
   body.page--home #films { order: 4; }

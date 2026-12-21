@@ -1999,3 +1999,8 @@ Not pushed.
 ## [2026-12-21 22:05] build | D098: Frame 1 photo replaced
 The founder replaced Frame 1 ("Hi, Khelu!" bubble text larger); khelu-says-hello re-encoded (3 widths + 2 gap sizes).
 Same words, so the alt text is unchanged. check-seo passes. Not pushed.
+
+## [2026-12-21 22:25] decision | D099: Home "Featured in" strip after A day with Khelu
+Founder's instruction: a small, wide strip with CNA (YouTube video from 0:53), YourStory and South First, each a link to
+the piece (new tab). Names set in our type until the logos are added (none in the repo). Day rail bottom padding cut so
+the strip sits close. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
