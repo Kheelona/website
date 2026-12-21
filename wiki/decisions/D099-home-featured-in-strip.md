@@ -17,7 +17,7 @@ founder gave.
 | YourStory | https://yourstory.com/companies/kheelona |
 | South First | https://thesouthfirst.com/karnataka/ai-toys-voice-dubber-and-eagle-inspired-drone-how-bengaluru-tech-summit-opened-doors-for-innovative-startups |
 
-- **Build:** `<section class="press" id="featured-in">` with an `<h2>` "Featured in" (small uppercase label) and a list
+- **Build:** `<section class="press" id="featured-in">` with an `<h2>` "Featured in" (Glory 650, ink, sentence case like the site's headings; 18px phones, 22px from 700px; the founder, 21 Dec) and a list
   of three links; `target="_blank" rel="noopener"` plus hidden "(opens in a new tab)" text for screen readers. Grey
   (`--ink-3`, readable contrast) until hover. Hairlines above and below; about 135px tall on phones. Phones keep it right
   after the day rail (`order: 1`). Code: `redesign/index.html`, `site.css` ("1c · Featured in").

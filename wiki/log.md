@@ -2009,3 +2009,7 @@ the strip sits close. Checked at 402 and 1280px; check-seo passes; site-pages 31
 The founder asked to find the logos online. CNA (SVG), YourStory (PNG → lossless WebP) and South First (WebP) fetched
 from each publication's own site into assets/img/press/; greyscale until hover. Checked at 402 and 1280px; check-seo
 passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:55] build | D099: "Featured in" heading in Glory
+The founder: use our Glory font, in the site's style. The label is now Glory 650 in ink, sentence case (was small grey
+uppercase Instrument Sans), 18px on phones and 22px from 700px. Checked at 402 and 1280px. Not pushed.
