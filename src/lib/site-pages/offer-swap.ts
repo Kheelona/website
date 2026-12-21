@@ -61,10 +61,11 @@ function redesignSwaps(full: Offer): (Swap | readonly [RegExp, string])[] {
       `<b><span class="ctabar__name">Khelu · </span>${L}</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">${T} today, refundable</span>`,
       `<b><span class="ctabar__name">Khelu · </span>${F}</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">${stickySmall}</span>`,
     ],
-    /* Home's hero (D097): the "Pre-order discount · 37% off" kicker and the 37% sticker are the first-500 price
-       (₹4,999 against ₹7,999), so full mode has neither. */
-    [/\s*<p class="hero__kicker"[^>]*>[\s\S]*?<\/p>/g, ""],
-    [/\s*<p class="hero__sticker"[^>]*>[\s\S]*?<\/p>/g, ""],
+    /* Home's offer bar above the nav (D097): "Pre-order discount · 37% off" is the first-500 price (₹4,999 against
+       ₹7,999), so full mode drops the bar and the body class that makes room for it. The hero's "First 500" sticker
+       goes with the offer cards' sticker rule below. */
+    [/\s*<p class="annc"[^>]*>[\s\S]*?<\/p>/g, ""],
+    [/(<body class="[^"]*?) has-annc"/g, '$1"'],
     /* Meta descriptions (home, product, guide). */
     [`${L} in total; reserve with a refundable ${T}.`, priceLine],
     [`${L} in total; ${T} refundable advance.`, priceLine],

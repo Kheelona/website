@@ -224,13 +224,16 @@ describe("the live offer", () => {
     expect(product).toContain("₹7,999 in total, paid in full when you order.");
   });
 
-  it("full mode drops Home's 37% kicker and sticker: the discount is the first-500 price (D097)", () => {
+  it("full mode drops Home's offer bar (37% off) and the hero's First 500 sticker: both are the first-500 price (D097)", () => {
     const home = page("/");
-    expect(home).toContain('<p class="hero__kicker">');
-    expect(home).toContain('<p class="hero__sticker"');
+    expect(home).toContain('<p class="annc">');
+    expect(home).toContain('<body class="page page--home has-annc">');
+    expect(home.match(/<div class="sticker"/g)?.length).toBe(2); // the hero's and the offer card's
     const full = applyOffer(home, FULL);
-    expect(full).not.toContain("hero__kicker");
-    expect(full).not.toContain("hero__sticker");
+    expect(full).not.toContain('class="annc"');
+    expect(full).not.toContain("has-annc");
+    expect(full).toContain('<body class="page page--home">');
+    expect(full).not.toContain('<div class="sticker"');
     expect(full).not.toContain("37%");
     expect(full).toContain('id="hero-title"');
     expect(full).toContain('data-ph-capture-attribute-cta="hero"');
