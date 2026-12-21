@@ -2080,3 +2080,8 @@ on phones; more room above the Home closing card; the hero's "Arrives before 21 
 legal pages with 21 February 2027 (no ship-start date given; store and emails unchanged); Meet Khelu gets the day rail
 before the films and What's included photos 1-2 as gallery photos 1-2. site-pages tests updated; full suite 31 failures =
 main's. Not pushed.
+
+## [2026-12-22 01:55] decision | D108: Meet Khelu gets Home's improved sections
+Films, reviews, Backed by the best, safety card and closing card on Meet Khelu now match Home (own ids and tracking kept;
+the films' two quote cards removed with Home's layout). No console errors at 402/1280; check-seo passes; site-pages
+31/31. Not pushed. Next: QA of every page, waiting on the founder's go-ahead.
