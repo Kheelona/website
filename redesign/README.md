@@ -106,7 +106,7 @@ Every page of betawebsite.kheelona.com, rebuilt in the home page's design langua
 ## v12 changes (owner's answers, 2026-10-22)
 - **Owner-confirmed facts** live in `pages/_shell/facts.json`, applied by `tools/build-pages.py` to every page so the
   importers/generator can't bring old wording back: chats are kept **until you delete them** (no 36-month deletion),
-  Khelu speaks **10 languages**. The legal pages are final (the founder approved the drafts, 2026-10-22, wiki D067): no draft notice.
+  Khelu speaks **English and 8+ Indian languages** (since 22 Dec 2026, D106; was 10 languages). The legal pages are final (the founder approved the drafts, 2026-10-22, wiki D067): no draft notice.
 - **Only the current toy is shown:** the previous toy's close-ups and packshot are replaced by crops of
   `code/Khelu_By_Kheelona.png` (`assets/img/product/khelu-tummy-*.webp`, `khelu-studio-*.webp`, made by
   `tools/build-assets.sh`).
@@ -178,7 +178,7 @@ Every page of betawebsite.kheelona.com, rebuilt in the home page's design langua
   you delete them". The privacy-centre screenshot no longer shows the app's "seen only by you / never used for ads"
   banner (cropped in `tools/build-assets.sh`). Kept as the owner chose: footer line, home H1, "Children ask hundreds of
   questions a day.", "Backed by the best.", the app chips, "Never public", the voice greeting, the three parent quotes.
-- **Facts:** 10 languages everywhere; the ✦ wake-up button is on Khelu's tummy (the current toy photo; firmware's AI button,
+- **Facts:** English and 8+ Indian languages everywhere (D106; was 10 languages); the ✦ wake-up button is on Khelu's tummy (the current toy photo; firmware's AI button,
   also held for setup). Every parent-app screenshot carries an "Example account" tag. The support number is only on
   `/contact` (a ContactPoint there) and the legal pages, never in the site-wide Organization.
 - **Selling on phones:** the hero says "Ages 3 to 7 · Reserve for ₹499 today, refundable · ₹4,999 in total."; the bottom

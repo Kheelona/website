@@ -734,10 +734,16 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 }
 @keyframes lg-run { to { translate: calc(-1 * var(--run, 0px)) 0; } }
 /* ---------- 1j · Bring home a toy that asks back (D104): Meet Khelu's closing card; phones show no Khelu picture. ---------- */
-.hclose { padding: 0.5rem 0 clamp(3rem, 6vw, 4.5rem); }
-.hclose .closer__art .kheelu { --kw: min(46vw, 15rem); }
-.hclose .closer__art::before { content: ""; position: absolute; width: 85%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #ffe9cf, rgba(255, 233, 207, 0)); }
-@media (max-width: 699px) { .hclose .closer__art { display: none; } }
+.hclose { padding: 0 0 clamp(3rem, 6vw, 4.5rem); }
+.hclose__photo img { display: block; width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(60, 40, 10, 0.45); }
+@media (min-width: 900px) { .hclose__photo img { border-radius: var(--radius); } }
+/* ---------- 1i · Languages as a plain section (D106): no scroll pinning; the greetings take turns by themselves
+   (main.js), so the page scrolls past it like any other section. ---------- */
+.lgsec { position: relative; }
+.lgsec .lg { position: relative; overflow: hidden; }
+.lgsec .lg__grid { position: relative; inset: auto; padding: 2.5rem var(--gutter) 2rem; }
+.lgsec .lg__stage { height: auto; }
+@media (min-width: 900px) { .lgsec .lg__grid { padding: clamp(3rem, 5vw, 4.5rem) var(--gutter) clamp(2rem, 4vw, 3rem); } }
 
 /* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
    The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter

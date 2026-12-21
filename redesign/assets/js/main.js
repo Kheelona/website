@@ -197,7 +197,7 @@
 
   /* ---------- 5 · Languages: one greeting at a time, big, in its own script; the list follows the scroll ---------- */
   (() => {
-    const track = $("#languages"); const stage = $(".stage", track); const words = $$(".lg__word", track); const list = $(".lg__list", track);
+    const track = $("#languages"); const stage = $("[data-lg-stage]", track); const words = $$(".lg__word", track); const list = $(".lg__list", track);
     // Phones (D104): the list runs as a banner. One copy of the list follows the original (hidden from screen readers, out
     // of the tab order) and --run is one copy's width, so the CSS loop is seamless.
     const run = flat && !!list;
@@ -227,10 +227,10 @@
       if (phone() && !run) { const b = items[i]; list.scrollTo({ left: b.offsetLeft - list.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }
     };
     gsap.set(words, { opacity: 0 }); show(0);
-    const auto = flat ? cycle(stage, L.length, 2600, show) : null; // phones: the greetings take turns while the section is on screen, until one is tapped
-    if (!flat) ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", onUpdate: (st) => show(Math.min(L.length - 1, Math.floor(st.progress * L.length * 0.999))) });
-    // (The stage itself also carries a bare data-lg, so on laptops a tap anywhere in it runs this handler for greeting 0; phones listen to the buttons only.)
-    $$(flat ? "button[data-lg]" : "[data-lg]", track).forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.lg; show(i); if (flat) auto.picked(i); else scrollToY(track.offsetTop + (track.offsetHeight - stage.offsetHeight) * ((i + 0.5) / L.length)); }));
+    // Every screen (D106, 22 Dec 2026): the greetings take turns while the section is on screen, until one is tapped. The
+    // section is no longer pinned to the scroll, so the page scrolls past it like any other.
+    const auto = cycle(stage, L.length, 2600, show);
+    $$("button[data-lg]", track).forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.lg; show(i); auto.picked(i); }));
   })();
 
   /* ---------- Backed by: cards rise in, one after another ---------- */

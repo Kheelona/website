@@ -228,7 +228,7 @@ describe("the live offer", () => {
     const home = page("/");
     expect(home).toContain('<p class="annc">');
     expect(home).toContain('<body class="page page--home has-annc">');
-    expect(home.match(/<div class="sticker"/g)?.length).toBe(2); // the hero's and the offer card's
+    expect(home.match(/<div class="sticker"/g)?.length).toBe(1); // the hero's (the offer card left Home on 22 Dec 2026, D106)
     const full = applyOffer(home, FULL);
     expect(full).not.toContain('class="annc"');
     expect(full).not.toContain("has-annc");

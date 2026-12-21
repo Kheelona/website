@@ -14,7 +14,9 @@ import { buildOffer } from "@/lib/offer/offer";
  * mocks `getOffer`. Since D082 (the founder, 12 Dec 2026: no delivery date anywhere, "Lot 1 deliveries will start soon") the
  * availability_date cell is empty in the fixture and the feed alike; the fixture lost the date's 21 bytes and nothing else.
  * Since D089 (the founder, 13 Dec 2026: the age band is "3+") the title and description say "ages 3+" and "aged 3+"; the
- * fixture lost the two "to 7"s' 8 bytes and nothing else.
+ * fixture lost the two "to 7"s' 8 bytes and nothing else. Since D106 (the founder, 22 Dec 2026: "8+ Indian languages"
+ * everywhere) the description says "Speaks English and 8+ Indian languages, including Hindi and Kannada"; the fixture gained
+ * 9 bytes and nothing else.
  */
 
 const ROOT = join(__dirname, "..");
@@ -89,8 +91,8 @@ describe("the feed body (a to d)", () => {
     }
   });
 
-  it("the fixture itself is what the spec says, less the retired date (D082) and the old band's \"to 7\"s (D089): 1,189 bytes, two LF-ended lines", () => {
-    expect(FIXTURE.length).toBe(1189);
+  it("the fixture itself is what the spec says, less the retired date (D082) and the old band's \"to 7\"s (D089), with \"8+ Indian languages\" (D106): 1,198 bytes, two LF-ended lines", () => {
+    expect(FIXTURE.length).toBe(1198);
     expect(FIXTURE_TEXT.split("\n").length).toBe(3);
   });
 });

@@ -2066,3 +2066,10 @@ Founder: remove everything between the Pre-order card and "Bring Khelu home". Te
 the unused sound module. Found: since D100 the old reel's script threw on Home and stopped the rest of main.js; fixed,
 no console errors on phone or desktop. home-why, home-asks, home-asks-learn, safety no longer sent (inventory noted).
 check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 01:05] decision | D106: "8+ Indian languages" everywhere; Home: languages unpinned, offer removed, new closing line
+Founder: languages to 8+ everywhere (pages, structured data, llms.txt, facts.json, Shopping feed + its fixture); the
+languages section is a plain section with greetings rotating by themselves on every screen (was pinned 380vh on
+laptops); "Bring Khelu home." removed (home-offer, share-whatsapp on / no longer sent); closing card "Gift your kids a
+learning toy that they love." with the Why questions photo. No console errors at 402/1280; check-seo, site-pages, feed
+and wording guards pass. Not pushed.
