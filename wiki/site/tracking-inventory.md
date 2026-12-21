@@ -313,7 +313,7 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
 |---|---|---|
 | `whatsapp-float` | The WhatsApp chat bubble, every page (`src/components/chrome/WhatsAppFloat/WhatsAppFloat.tsx`) | [D050](../decisions/D050-whatsapp-chat-button.md) |
 | `share-whatsapp` | The "Know a parent who needs this? Share Kheelu on WhatsApp" link under the offer card on `/` and `/products/khelu` (`src/components/sections/OfferSection/OfferSection.tsx`, task 8c.2) | [D061](../decisions/D061-advisor-proposal-what-we-take-2026-10-15.md) |
-| `hero-film` | Home hero link "Watch Kheelu ask, in a 30-second film", laptops only (the selling update, task Q2.9) | [D065](../decisions/D065-selling-site-founder-answers-2026-10-15.md) |
+| `hero-film` | Home hero link "Watch Kheelu ask, in a 30-second film", laptops only (the selling update, task Q2.9). **Static site: no longer sent since 21 Dec 2026**: its last place, the "Watch" button in Home's sticky bar, was removed by the founder ([D101](../decisions/D101-home-hero-lead-bar-reviews-included.md)); the name stays reserved | [D065](../decisions/D065-selling-site-founder-answers-2026-10-15.md) |
 | `home-why` | Home's "Why it matters" button (Q2.9) | [D065](../decisions/D065-selling-site-founder-answers-2026-10-15.md) |
 | `home-asks` | Home's sticky-scroll section button (Q2.9) | [D065](../decisions/D065-selling-site-founder-answers-2026-10-15.md) |
 | `home-asks-learn` | Home's sticky-scroll link "See how it works" to `/products/khelu#modes` (Q2.9) | [D065](../decisions/D065-selling-site-founder-answers-2026-10-15.md) |

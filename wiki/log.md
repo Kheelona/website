@@ -2023,3 +2023,9 @@ Founder: remove the sound ("Hello my friend"); new section "Watch how kids use K
 shorter players) and Meet Khelu's "What parents say" below it; highlight "learn throughout the day". Old Home reel
 removed (no film twice; the expert video is no longer on Home). Shared rail/review CSS moved to site.css; Meet Khelu
 measured unchanged. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 23:50] decision | D101: hero lead 3 lines, no Watch in the bar, smaller reviews, "What's included"
+Founder: hero lead in 3 lines (3 lines 1000-1920px; short lead 700-999px); "Watch" removed from Home's sticky bar
+(hero-film no longer sent; tracking inventory updated); smaller review boxes and text; new "What's included with
+Khelu?" section, four tiles with image placeholders and the site's own captions until the founder's. Checked at 402 and
+1280px; check-seo passes; site-pages 31/31. Not pushed.
