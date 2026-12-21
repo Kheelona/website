@@ -1995,3 +1995,7 @@ Photos Frame 1-6 (bubbles drawn in) replace the placeholders and the HTML bubble
 assets/img/day/ (3 widths + 2 gap sizes each), alt text with the bubble words, lazy loading. Card copy cut to a two-word
 title + one short line; smaller type (16/13px on phones). Checked at 402 and 1280px. check-seo passes; site-pages 31/31.
 Not pushed.
+
+## [2026-12-21 22:05] build | D098: Frame 1 photo replaced
+The founder replaced Frame 1 ("Hi, Khelu!" bubble text larger); khelu-says-hello re-encoded (3 widths + 2 gap sizes).
+Same words, so the alt text is unchanged. check-seo passes. Not pushed.

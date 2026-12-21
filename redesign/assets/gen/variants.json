@@ -21,12 +21,12 @@
  },
  "assets/img/day/khelu-says-hello-1200-640w.webp": {
   "from": "assets/img/day/khelu-says-hello-1200.webp",
-  "sha": "4dbb03c68780e24b",
+  "sha": "84d8a31de72db8d2",
   "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
  },
  "assets/img/day/khelu-says-hello-1200-960w.webp": {
   "from": "assets/img/day/khelu-says-hello-1200.webp",
-  "sha": "4dbb03c68780e24b",
+  "sha": "84d8a31de72db8d2",
   "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
  },
  "assets/img/day/khelu-story-time-1200-640w.webp": {
