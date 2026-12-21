@@ -2013,3 +2013,7 @@ passes; site-pages 31/31. Not pushed.
 ## [2026-12-21 22:55] build | D099: "Featured in" heading in Glory
 The founder: use our Glory font, in the site's style. The label is now Glory 650 in ink, sentence case (was small grey
 uppercase Instrument Sans), 18px on phones and 22px from 700px. Checked at 402 and 1280px. Not pushed.
+
+## [2026-12-21 23:05] build | D099: colour logos on phones, desktop label centred
+The founder: phones show the press logos in colour; on desktop "Featured in" is vertically centred on the logos and
+set further left. Measured at 1280px: label, logos and strip share one centre line. Not pushed.

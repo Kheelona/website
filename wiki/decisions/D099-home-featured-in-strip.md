@@ -25,6 +25,7 @@ founder gave.
   21 Dec 2026: CNA `channelnewsasia.com/sites/default/themes/mc_cna_theme/images/logo.svg` (SVG, only paths and
   gradients, checked) → `assets/img/press/cna-logo.svg`; YourStory `images.yourstory.com/content.ys.com/media/images/
   logos/YourStory.png` (326x64) → `yourstory-logo.webp` (lossless); South First `media.thesouthfirst.com/.../2026/01/
-  The-south-First-Logo-South-First.webp` (327x150) → `south-first-logo.webp`. Shown in greyscale at 62% until hover or
-  focus (full colour then). Each link has an aria-label "<name> (opens in a new tab)"; each img has the name as alt.
+  The-south-First-Logo-South-First.webp` (327x150) → `south-first-logo.webp`. Phones: the logos in full colour (the founder,
+  21 Dec). 700px and up: greyscale at 62% until hover or focus; the label is vertically centred on the logos' line and
+  set further left (gap 4.5rem). Each link has an aria-label "<name> (opens in a new tab)"; each img has the name as alt.
 - Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
