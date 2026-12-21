@@ -2060,3 +2060,9 @@ Founder: more room between the safety button and the rising phone on phones; Bac
 Karnataka seal + name as one logo; "It speaks your home language" after the safety card with 8+ Indian languages (9:
 the app list minus Alpha) and a moving banner on phones; Meet Khelu's "Bring home a toy that asks back" after it, no
 picture on phones. Open: other pages still say "7 more Indian languages". check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:45] decision | D105: Home's old chapters removed (closing card → offer); script error fixed
+Founder: remove everything between the Pre-order card and "Bring Khelu home". Ten sections out, with their scripts and
+the unused sound module. Found: since D100 the old reel's script threw on Home and stopped the rest of main.js; fixed,
+no console errors on phone or desktop. home-why, home-asks, home-asks-learn, safety no longer sent (inventory noted).
+check-seo passes; site-pages 31/31. Not pushed.
