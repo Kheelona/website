@@ -11,6 +11,8 @@ sources: [log.md, open-questions.md, decisions/D070-conversion-bug-fixes-2026-11
 
 **14 Dec 2026 (local, not pushed):** Meet Khelu on phones: Skip from the comparison, "Have questions?" from the films ([D096](decisions/D096-meet-khelu-phone-skip-and-whatsapp-timing.md)); branch `growth/2026-W50/meet-khelu-phone-skip-wa`, waiting on the founder to push.
 
+**21 Dec 2026 (local, not pushed):** new Home hero, pre-order discount · 37% off ([D097](decisions/D097-home-hero-preorder-discount.md)); branch `growth/2026-W52/home-hero-preorder`, waiting on the founder to review and push.
+
 **NOW: conversion is the priority this week (the founder, 24 Nov).** Every change is its own pull request; the founder
 merges, and a merge to `main` is live on Vercel. **Live since 24 Nov:** the bug fixes B1-B7 and the UI/UX changes C1-C6
 and C3b, #29-#44 ([D070](decisions/D070-conversion-bug-fixes-2026-11-24.md) and its addenda); the product page is

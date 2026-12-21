@@ -1951,3 +1951,12 @@ Founder's instruction. On phones the Skip button stays hidden until the comparis
 bubble until the films (then beside the films and the FAQ only). Tablets and desktops unchanged. Checked at 6 sizes; full
 Vitest same baseline (8,379 pass, 31 known failures); design system intact. Local branch
 `growth/2026-W50/meet-khelu-phone-skip-wa`, not pushed.
+
+## [2026-12-21 20:30] decision | D097: new Home hero (pre-order discount · 37% off), phone first
+Founder's instruction. The pinned Khelu hero is replaced by a plain section laid out like bondu.com's hero: kicker, H1,
+lead on the photo's empty wall, Khelu centred below (phones: tall crop of code/Khelu_Hero_Home.png; 700px+: the whole
+photo, copy left), 37% sticker, "Pre-order now" (cta=hero), "Arrives before 21 Feb · Order by <today+2>". Full mode drops
+the kicker and sticker. Checked at 360, 375, 402, 540, 768, 1280, 1440 and 1920px; no script errors. Lighthouse phone
+(local static build, 5 runs): performance median 90 vs main 85 on the same machine, CLS 0, SEO 100, best practices 100,
+accessibility 96 (only the D041 chilli CTA). check-seo passes; full Vitest 8,380 pass, the same 31 baseline failures as
+main. Branch `growth/2026-W52/home-hero-preorder`, not pushed.
