@@ -2033,3 +2033,9 @@ Khelu?" section, four tiles with image placeholders and the site's own captions 
 ## [2026-12-22 00:05] build | D101: the founder's Frame 7-10 in "What's included", bigger tiles
 Images replace the placeholders (descriptive names, alt text, srcset); captions match the images (no quick-start card
 image). Phones: a swipe row of large tiles (297px at 402); desktop: four across, 305px at 1280. check-seo passes. Not pushed.
+
+## [2026-12-22 00:20] decision | D102: no Skip button anywhere; "Backed by the best" strip; What's included aligned
+Founder: Skip section removed from every page (shell + Home; each built page one line fewer); What's included tiles back
+inside the text column from 700px, captions rewritten from the photos in two lines; new "Backed by the best" strip (twice
+Featured in's size) replaces the old Backed by cards. Checked at 402/1000/1280/1440 and Meet Khelu; check-seo passes;
+site-pages 31/31. Not pushed.

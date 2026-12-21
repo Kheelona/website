@@ -641,6 +641,43 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .pdp-review figcaption b { font-size: 0.9375rem; color: var(--ink); }
 .pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
 
+/* ---------- 1g · Backed by the best (D102, 21 Dec 2026) ----------
+   The "Featured in" strip (above) at twice its size: a heading and a line, then the four programmes Kheelona is part of.
+   Phones: heading and line centred, the logos 2 x 2 in colour; 700px and up: heading left, logos in one row, grey until
+   hovered. Not links (no pages were given). */
+.press--backed { padding: 0.5rem 0 2.5rem; }
+.press--backed .press__in { gap: 1.25rem; padding-block: 2rem; }
+.press__head { text-align: center; }
+.press--backed .press__label { font-size: 1.5rem; line-height: 1.15; }
+.press__sub { margin: 0.375rem 0 0; font: 500 0.9375rem/1.35 var(--text); color: #36363b; }
+.press--backed .press__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; width: 100%; justify-items: center; }
+.press__logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; white-space: nowrap; }
+.press__logo img { display: block; width: auto; }
+.press__logo--nvidia img { height: 2.75rem; }
+.press__logo--ka img { height: 3rem; }
+.press__logo--ka span { font: 650 1.0625rem/1.1 var(--display); color: var(--ink); white-space: normal; } /* phones: two lines in its half */
+.press__logo--nasscom img { height: 2.625rem; }
+.press__logo--word { font: 650 1.5rem/1 var(--display); letter-spacing: -0.007em; color: var(--ink); }
+@media (min-width: 700px) {
+  .press--backed { padding: 0.5rem 0 clamp(3.5rem, 6vw, 5rem); }
+  .press--backed .press__in { grid-auto-flow: row; justify-items: center; gap: 1.75rem; padding-block: 2.5rem; }
+  .press--backed .press__label { font-size: 2rem; line-height: 1.1; }
+  .press__sub { font-size: 1.0625rem; }
+  .press--backed .press__row { display: flex; flex-wrap: wrap; justify-content: center; width: auto; gap: 1rem 3.25rem; }
+  .press__logo { min-height: 5rem; filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; }
+  .press__logo:hover { filter: none; opacity: 1; }
+  .press__logo--nvidia img { height: 4rem; }
+  .press__logo--ka img { height: 4.25rem; }
+  .press__logo--ka span { font-size: 1.375rem; white-space: nowrap; }
+  .press__logo--nasscom img { height: 3.75rem; }
+  .press__logo--word { font-size: 2rem; }
+}
+@media (min-width: 1200px) { /* room for the heading and the four logos on one line, heading left */
+  .press--backed .press__in { grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; gap: 3rem; }
+  .press--backed .press__head { text-align: left; }
+  .press--backed .press__row { flex-wrap: nowrap; }
+}
+
 /* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
    The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter
    players: 2:3 instead of 9:16, cropped from the middle, so the rail takes less of a phone's height. */
@@ -661,7 +698,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .hreviews .pdp-review figcaption { padding-top: 0.625rem; font-size: 0.8125rem; }
 .hreviews .pdp-review figcaption b { font-size: 0.8125rem; }
 /* 1f · What's included (D101): four square images (the founder's) on the hero's table colour, a caption under each;
-   phones: a swipe row of large tiles; 700px and up: four in a row, reaching a little past the text column. */
+   phones: a swipe row of large tiles; 700px and up: four in a row inside the text column. */
 .incl { padding: 1rem 0 2.5rem; }
 .incl__grid { list-style: none; margin: 1.25rem calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 0.5rem; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
 .incl__grid::-webkit-scrollbar { display: none; }
@@ -670,7 +707,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .incl__media { position: relative; aspect-ratio: 1; border-radius: 1.25rem; overflow: hidden; background: #f3f0f1; }
 .incl__media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; } /* a hairline over the photo, so white images keep an edge */
 .incl__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.incl__cap { margin: 0.625rem 0 0; font: 500 0.875rem/1.35 var(--text); color: var(--ink); text-align: center; text-wrap: balance; }
+.incl__cap { min-height: 2.7em; margin: 0.625rem 0 0; font: 500 0.875rem/1.35 var(--text); color: var(--ink); text-align: center; text-wrap: balance; } /* two lines (the founder) */
 @media (min-width: 700px) and (max-width: 999px) { .hero__lead.hero__wide { display: none; } .hero__lead.hero__phone { display: block; } }
 @media (max-width: 699px) { .watch .pdp-rail__count { display: none; } .watch .pdp-rail__btn { width: 2.5rem; height: 2.5rem; } }
 @media (min-width: 700px) {
@@ -682,7 +719,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .hreviews .pdp-reviews__row { margin-top: 2rem; gap: 1rem; }
   .hreviews .pdp-review { padding: 1.125rem 1.25rem 1rem; }
   .incl { padding: 1rem 0 clamp(3.5rem, 6vw, 5rem); }
-  .incl__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 2rem calc(-0.75 * var(--gutter)) 0; padding: 0; overflow: visible; }
+  .incl__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 2rem 0 0; padding: 0; overflow: visible; } /* inside the text column, edges in line with the headings */
   .incl__item { flex: none; }
   .incl__media { border-radius: var(--radius); }
   .incl__cap { margin-top: 0.875rem; font-size: 1rem; }
@@ -1131,7 +1168,7 @@ html.reels-open { overflow: hidden; }
 @media (max-width: 699px) {
   body.page--home main { display: flex; flex-direction: column; }
   body.page--home main > section { order: 10; }
-  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews, body.page--home #whats-included { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
+  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews, body.page--home #whats-included, body.page--home #backed { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
   body.page--home .statement { order: 2; }
   body.page--home #how { order: 3; }
   body.page--home #films { order: 4; }
