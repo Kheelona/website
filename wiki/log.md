@@ -2089,3 +2089,12 @@ the films' two quote cards removed with Home's layout). No console errors at 402
 ## [2026-12-22 02:10] build | D109: Meet Khelu perk line fixed; gallery slides 3, 4, 6 removed
 The delivery perk is one sentence again (was split by the list's flex layout); gallery down to seven (cut-out Khelu,
 Learning by asking film and the Advik photo out). Founder approved the rest; QA pass next. Not pushed.
+
+## [2026-12-22 02:45] qa | Site QA pass (5 agents): fixes from it
+Tests: no new failures (31 = main's set); lint 0 errors; typecheck only the 2 known; check-seo pass; ds-checksums intact;
+Lighthouse (gzip-served build) equal or better than live on /, /products/khelu, /safety, /terms, a story; CLS 0; only
+failing a11y audit = white on Chilli (D041 exception). Crawl of 41 pages x 2 viewports: no console/page errors, broken
+images, overflow, duplicate ids or unset Order-by dates. Fixed: the phone rule hiding #guides also hid the guide list on
+/ai-toys-for-kids-in-india (now Home and Meet Khelu only); Shipping no longer says "We can't promise an arrival date"
+after the 21 February 2027 line; Refunds says "delivered before" like Terms and Shipping; the three legal pages'
+"Last updated" is 22 December 2026. Report: Meet Khelu audit artifact, tab "Site QA · 22 Dec". Not pushed.

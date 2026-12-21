@@ -747,8 +747,9 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 
 /* "Order by <date>" lines (D107): hidden until main.js (or Home's hero script) fills the date, so nothing moves. */
 .orderby:not(.is-set) { visibility: hidden; }
-/* Guides for parents: not on phones (the founder, 22 Dec 2026, D107); Home and Meet Khelu. */
-@media (max-width: 699px) { #guides { display: none; } }
+/* Guides for parents: not on phones (the founder, 22 Dec 2026, D107); Home and Meet Khelu only (a guide page has its own
+   #guides list of the other guides, which stays). */
+@media (max-width: 699px) { .page--home #guides, .page--products-khelu #guides { display: none; } }
 
 /* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
    The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter
