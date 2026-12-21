@@ -2085,3 +2085,7 @@ main's. Not pushed.
 Films, reviews, Backed by the best, safety card and closing card on Meet Khelu now match Home (own ids and tracking kept;
 the films' two quote cards removed with Home's layout). No console errors at 402/1280; check-seo passes; site-pages
 31/31. Not pushed. Next: QA of every page, waiting on the founder's go-ahead.
+
+## [2026-12-22 02:10] build | D109: Meet Khelu perk line fixed; gallery slides 3, 4, 6 removed
+The delivery perk is one sentence again (was split by the list's flex layout); gallery down to seven (cut-out Khelu,
+Learning by asking film and the Advik photo out). Founder approved the rest; QA pass next. Not pushed.

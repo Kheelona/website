@@ -21,3 +21,13 @@ Meet Khelu in its improved form, text and layout included. Meet Khelu keeps its 
 
 A day with Khelu was already Home's (D107). Checked at 402 and 1280px (no console errors; films 184x276 on phones;
 the phone rises 8 to 27px); check-seo passes; site-pages 31/31. Not pushed.
+
+## Follow-up (the founder, 22 Dec 2026; D109 in the log)
+
+- "Everything that comes with it": the delivery perk read in three broken pieces (the list item is a flex row, so the
+  "Order by" span became its own column). Now one sentence: "Lot 1 arrives before 21 Feb if you order by 24 Dec.
+  Pre-orders go out first, in the order they were placed."
+- Top gallery: slides 3 (the cut-out Khelu), 4 (the "Learning by asking" film) and 6 (the photo of a boy whispering to
+  Khelu) removed; seven remain: Khelu with its tummy panel, USB-C charging, the tummy unit, "Counting out loud" (film),
+  the parent app, "Two languages" (film), Khelu in the studio. Thumbnails seven in a row.
+- The founder approved the rest ("rest all is good to go") and asked for the QA pass next.
