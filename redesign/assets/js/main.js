@@ -58,6 +58,7 @@
 
   initModal();
   initBar();
+  initDayRail();
   // Phones: the FAQ starts closed so every question fits on one screen.
   if (phone()) document.querySelectorAll("#faq details[open]").forEach((d) => d.removeAttribute("open"));
   // The page's <head> has already switched on .motion (so the first paint matches the animated layout); without GSAP or
@@ -724,6 +725,31 @@
       if (wa && foot) wa.classList.toggle("is-foot", seen.has(foot));
     }, { rootMargin: "0px 0px -6% 0px" });
     targets.forEach((t) => io.observe(t));
+  }
+  /* ---------- A day with Khelu (D098): the card rail's arrows (700px and up) and dots (phones). The rail scrolls
+     natively (swipe, trackpad, keyboard); the arrows move one card, and the dots and the arrows' disabled state follow
+     the scroll. Runs with reduced motion too (the move is then a jump). ---------- */
+  function initDayRail() {
+    const rail = document.querySelector("[data-dayk-rail]");
+    if (!rail) return;
+    const cards = [...rail.children], dots = [...document.querySelectorAll(".dayk__dots i")];
+    const prev = document.querySelector("[data-dayk-prev]"), next = document.querySelector("[data-dayk-next]");
+    const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : rail.clientWidth);
+    const go = (d) => rail.scrollBy({ left: d * step(), behavior: reduced ? "auto" : "smooth" });
+    if (prev) prev.addEventListener("click", () => go(-1));
+    if (next) next.addEventListener("click", () => go(1));
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const x = rail.scrollLeft, end = rail.scrollWidth - rail.clientWidth - 2;
+      const i = x >= end ? cards.length - 1 : Math.round(x / step());
+      dots.forEach((d, j) => d.classList.toggle("is-on", j === i));
+      if (prev) prev.disabled = x <= 2;
+      if (next) next.disabled = x >= end;
+    };
+    rail.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+    addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+    sync();
   }
   function initStatic() {
     document.querySelectorAll(".scene").forEach((s, i) => { s.style.opacity = i === 0 ? 1 : 0; });

@@ -96,6 +96,74 @@
   </div>
 </section>
 
+<!-- ============ 1b · A DAY WITH KHELU (D098, 21 Dec 2026; layout reference: bondu.com's "a real day" card rail) ============
+     Six moments of a day as cards that scroll sideways: a photo (1:1; the slots wait for the founder's photos) with the
+     child's and Khelu's lines as bubbles, then a pastel body with the time, a title and one sentence. Phones: swipe, the
+     cards snap, dots show where you are. 700px and up: arrow buttons. The dialogue in the bubbles is illustrative. -->
+<section class="section dayk" id="a-day-with-khelu" aria-labelledby="dayk-title">
+  <div class="wrap dayk__top">
+    <div>
+      <h2 class="dayk__title" id="dayk-title">Khelu helps your child learn throughout the day.</h2>
+      <p class="dayk__lede">A Day with Khelu</p>
+    </div>
+    <div class="dayk__arrows">
+      <button type="button" class="dayk__arrow" data-dayk-prev aria-controls="dayk-rail" aria-label="Earlier in the day" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="dayk__arrow" data-dayk-next aria-controls="dayk-rail" aria-label="Later in the day"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <ol class="dayk__rail" id="dayk-rail" data-dayk-rail tabindex="0" aria-label="A day with Khelu, six moments">
+    <li class="dayk__card dayk__card--butter">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (Breakfast questions): put the photo at assets/img/day/breakfast.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: Breakfast questions</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--kid">Why do birds sing in the morning?</p><p class="dayk__bub dayk__bub--kh bub--sky">They are saying good morning! Who do you say it to first?</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="08:00">8:00 AM</time><h3>Breakfast questions</h3><p>Khelu answers every “why”, then asks your child a question back.</p></div>
+    </li>
+    <li class="dayk__card dayk__card--lilac">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (Counting games): put the photo at assets/img/day/counting.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: Counting games</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--kid">One, two, three, four!</p><p class="dayk__bub dayk__bub--kh bub--pink">Four carriages! How many if we add one more?</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="10:30">10:30 AM</time><h3>Counting games</h3><p>Khelu turns the toys in your home into counting games.</p></div>
+    </li>
+    <li class="dayk__card dayk__card--peach">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (Drawing time): put the photo at assets/img/day/drawing.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: Drawing time</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--kid">I drew a dragon!</p><p class="dayk__bub dayk__bub--kh bub--mint">Wow! What colour is your dragon’s fire?</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="13:00">1:00 PM</time><h3>Drawing time</h3><p>Khelu asks about the drawing, so your child describes it in their own words.</p></div>
+    </li>
+    <li class="dayk__card dayk__card--sky">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (Songs and rhymes): put the photo at assets/img/day/rhymes.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: Songs and rhymes</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--kid">Sing with me, Khelu!</p><p class="dayk__bub dayk__bub--kh bub--butter">Let’s sing a rhyme in Hindi!</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="18:30">6:30 PM</time><h3>Songs and rhymes</h3><p>Khelu sings rhymes and talks with your child in your family’s language.</p></div>
+    </li>
+    <li class="dayk__card dayk__card--mint">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (You read the day): put the photo at assets/img/day/parent-app.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: You read the day</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--app"><small>Kheelona app · Today</small>She asked about rain, dragons and the moon.</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="19:30">7:30 PM</time><h3>You read the day</h3><p>You can read every conversation in the free Kheelona parent app.</p></div>
+    </li>
+    <li class="dayk__card dayk__card--night">
+      <div class="dayk__media">
+        <!-- PHOTO SLOT (Bedtime story): put the photo at assets/img/day/bedtime.webp (square, 720 px or more) and replace the placeholder below with an img tag: width/height 720, loading lazy, decoding async, an alt that describes the photo. -->
+        <div class="dayk__ph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Photo: Bedtime story</span></div>
+        <div class="dayk__bubs"><p class="dayk__bub dayk__bub--kid">One more story, please!</p><p class="dayk__bub dayk__bub--kh bub--lilac">Once upon a time, a little star could not sleep…</p></div>
+      </div>
+      <div class="dayk__body"><time class="dayk__time" datetime="20:30">8:30 PM</time><h3>Bedtime story</h3><p>Khelu tells calm bedtime stories, even without Wi‑Fi.</p></div>
+    </li>
+  </ol>
+  <div class="dayk__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+
 <section class="section statement" aria-labelledby="statement-title" style="padding-top:3.5rem">
   <div class="wrap">
     <h2 class="h2" id="statement-title" data-words>Khelu answers. <span class="rainbow-text">Then it asks back.</span></h2>
