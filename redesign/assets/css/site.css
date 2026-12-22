@@ -175,6 +175,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .hero__copy { position: relative; z-index: 2; padding: calc(var(--annc, 0rem) + 4.25rem + 0.5rem) var(--gutter) 0; }
 .hero__dot { color: var(--ink-3); }
 .hero__title { margin: 0; font: 650 1.75rem/1.1 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+.hero__title .mark { white-space: nowrap; } /* "AI learning toy" (peach) and "brain development." (sky) each stay whole on one line (the founder, 22 Dec) */
 .hero__lead { margin: 0.625rem 0 0; font: 500 0.9375rem/1.4 var(--text); word-spacing: -0.03em; color: #36363b; /* darker than --ink-2: it sits on the photo (the founder, 21 Dec) */ text-wrap: pretty; max-width: 36rem; }
 .hero__media { --mw: min(100%, 30rem); position: relative; z-index: 1; width: var(--mw); margin: calc(-0.78 * var(--mw)) auto 0; }
 .hero__media picture { display: block; }
@@ -225,7 +226,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   /* .hero__in stays static, so the photo (absolute) fills the whole section, not the column */
   .hero__in { display: grid; grid-template-columns: min(37rem, 46%); align-content: center; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; padding: calc(var(--annc, 0rem) + 6rem) 0 3.5rem; }
   .hero__copy { padding: 0; }
-  .hero__title { font-size: clamp(2.125rem, 3.6vw, 3.875rem); line-height: 1.06; } /* a little smaller for the longer "AI learning toy" line (the founder, 22 Dec) */
+  .hero__title { font-size: clamp(2.125rem, 3.4vw, 3.125rem); line-height: 1.06; } /* a little smaller for the longer "AI learning toy" line (the founder, 22 Dec) */
   .hero__lead { font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 400; line-height: 1.42; margin-top: 1rem; }
   /* The lead in 3 lines (the founder, 21 Dec): 1000px and up the long lead gets 30em (3 lines at every width measured,
      1000-1920px); 700-999px, where the copy column is too narrow for that, shows the short phone lead instead. */
