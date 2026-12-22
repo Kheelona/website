@@ -2118,3 +2118,9 @@ bottom, left and corner of each: 0 hover flips. The iOS link the founder sent is
 The founder: "AI learning toy" in one colour, "brain development." in another, nothing else highlighted. Now peach on
 "AI learning toy" and sky on "brain development."; each mark stays on one line. Desktop size clamp(2.125rem, 3.4vw,
 3.125rem): three lines at 1024-1920px, two at 390px, three at 320px; no sideways scroll.
+
+## [2026-12-22 16:40] fix | D110 follow-up: YouTube channel
+The founder gave the official channel: https://www.youtube.com/@kheelona.robotics (D039's "no YouTube channel yet" is
+now past; the old @kheelona handle is still someone else's). Added as the third footer button (LinkedIn, Instagram,
+YouTube, Facebook) on every page, and to the official profiles: seo.json sameAs (so every page's Organization JSON-LD),
+llms.txt and the source pages' inline JSON-LD. check-seo passes; site-pages 31/31.
