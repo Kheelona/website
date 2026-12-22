@@ -175,6 +175,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .hero__copy { position: relative; z-index: 2; padding: calc(var(--annc, 0rem) + 4.25rem + 0.5rem) var(--gutter) 0; }
 .hero__dot { color: var(--ink-3); }
 .hero__title { margin: 0; font: 650 1.75rem/1.1 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+.hero__title .mark { white-space: nowrap; } /* "AI learning toy" (peach) and "brain development." (sky) each stay whole on one line (the founder, 22 Dec) */
 .hero__lead { margin: 0.625rem 0 0; font: 500 0.9375rem/1.4 var(--text); word-spacing: -0.03em; color: #36363b; /* darker than --ink-2: it sits on the photo (the founder, 21 Dec) */ text-wrap: pretty; max-width: 36rem; }
 .hero__media { --mw: min(100%, 30rem); position: relative; z-index: 1; width: var(--mw); margin: calc(-0.78 * var(--mw)) auto 0; }
 .hero__media picture { display: block; }
@@ -225,7 +226,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   /* .hero__in stays static, so the photo (absolute) fills the whole section, not the column */
   .hero__in { display: grid; grid-template-columns: min(37rem, 46%); align-content: center; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; padding: calc(var(--annc, 0rem) + 6rem) 0 3.5rem; }
   .hero__copy { padding: 0; }
-  .hero__title { font-size: clamp(2.25rem, 4.3vw, 4.5rem); line-height: 1.02; }
+  .hero__title { font-size: clamp(2.125rem, 3.4vw, 3.125rem); line-height: 1.06; } /* a little smaller for the longer "AI learning toy" line (the founder, 22 Dec) */
   .hero__lead { font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 400; line-height: 1.42; margin-top: 1rem; }
   /* The lead in 3 lines (the founder, 21 Dec): 1000px and up the long lead gets 30em (3 lines at every width measured,
      1000-1920px); 700-999px, where the copy column is too narrow for that, shows the short phone lead instead. */
@@ -665,8 +666,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
   .press--backed .press__label { font-size: 1.5rem; line-height: 1.1; }
   .press__sub { font-size: 0.9375rem; }
   .press--backed .press__row { display: flex; flex-wrap: wrap; justify-content: center; width: auto; max-width: none; gap: 0.5rem 2.75rem; }
-  .press__logo { filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; }
-  .press__logo:hover { filter: none; opacity: 1; }
+  /* Backed by logos stay in colour at every width (the founder, 22 Dec) */
   .press__logo--nvidia img { height: 2.375rem; }
   .press__logo--ka img { height: 2.375rem; }
   .press__logo--ka span { font-size: 1.125rem; white-space: nowrap; }
@@ -692,6 +692,15 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
    Meet Khelu's safety card with the Privacy centre phone mockup, placed like the app tiles in "What's included": the
    phone's top fully in view, its lower part cut off by the card's bottom edge (never centred). Phones: copy centred above
    the phone; 900px and up: copy left, phone bottom right. */
+/* Get the app (the founder, 22 Dec): Google Play and App Store buttons under the safety card */
+.appget { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.appget__btn { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding: 0.4375rem 1.25rem 0.4375rem 1rem; border-radius: 0.75rem; background: #000; color: #fff; text-decoration: none; border: 1px solid #a6a6a6; transition: box-shadow 0.3s var(--ease-out), border-color 0.3s var(--ease-out); }
+.appget__btn:hover, .appget__btn:focus-visible { border-color: #fff; box-shadow: 0 0 0 1px #000, 0 0.625rem 1.5rem -0.5rem rgba(0, 0, 0, 0.45); } /* no lift: the button's edge stays under the pointer */
+.appget__btn svg { width: 1.625rem; height: 1.625rem; flex: none; fill: currentColor; }
+.appget__btn span { display: flex; flex-direction: column; font: 600 1.1875rem/1.05 var(--text); letter-spacing: -0.01em; text-align: left; }
+.appget__btn small { font-size: 0.625rem; font-weight: 500; letter-spacing: 0.02em; line-height: 1.2; }
+@media (min-width: 700px) { .hsafe .appget { margin-top: 1.75rem; } }
+@media (max-width: 419px) { .appget { gap: 0.5rem; } .appget__btn { gap: 0.4375rem; min-height: 3rem; padding: 0.375rem 0.75rem 0.375rem 0.625rem; } .appget__btn svg { width: 1.375rem; height: 1.375rem; } .appget__btn span { font-size: 1rem; } } /* phones: the two buttons side by side */
 .hsafe { padding: 1rem 0 2.5rem; }
 .hsafe .pdp-safe__card { gap: 3.5rem; padding-bottom: 0; text-align: center; } /* phones: room for the phone's rise under the button (the founder) */
 .hsafe .pdp-safe__ico { margin-inline: auto; margin-bottom: 1.125rem; }
@@ -883,11 +892,22 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .footer__line { margin: 1rem 0 0; font: 650 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--display); letter-spacing: -0.009em; color: var(--ink); max-width: 30rem; text-wrap: balance; } /* two lines (the founder, 22 Dec 2026, D107) */
 .footer__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; }
 .footer__cta .price-line { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+/* Social profiles (the founder, 22 Dec): the official profiles listed in seo.json sameAs */
+.footer .footer__social { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.5rem; }
+/* The button itself never moves on hover (a moving edge made the pointer slip off and the hover flicker, the founder,
+   22 Dec): the fill fades to ink and only the icon inside lifts. */
+.footer__social a { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background-color: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+.footer__social a:hover, .footer__social a:focus-visible { background-color: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 0.5rem 1rem -0.375rem rgba(29, 29, 31, 0.45); }
+.footer__social svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: transform 0.3s var(--ease-out); }
+.footer__social a:hover svg, .footer__social a:focus-visible svg { transform: translateY(-0.0625rem) scale(1.08); }
+@media (max-width: 899px) { .footer .footer__social { justify-content: center; } }
 .footer__cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .footer p.label { margin: 0 0 0.375rem; font: 600 0.75rem/1 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
 .footer ul { list-style: none; padding: 0; margin: 0; }
-.footer__cols a { display: inline-flex; min-height: 2.375rem; align-items: center; text-decoration: none; color: var(--ink); font-size: 0.9375rem; background: linear-gradient(90deg, #f59ab8, #f2cf72, #8fd3c1, #8ec5f0) left 82% / 0 2px no-repeat; transition: background-size 0.45s var(--ease-out), transform 0.35s var(--ease-out); }
-.footer__cols a:hover { background-size: 100% 2px; transform: translateX(0.25rem); }
+/* Hover never moves the link's own box (that made the pointer slip off at the edge and the hover flicker, the founder,
+   22 Dec): the text slides right inside it (padding grows to the right) and the rainbow line follows the text. */
+.footer__cols a { display: inline-flex; min-height: 2.375rem; align-items: center; text-decoration: none; color: var(--ink); font-size: 0.9375rem; background: linear-gradient(90deg, #f59ab8, #f2cf72, #8fd3c1, #8ec5f0) left 82% / 0 2px no-repeat; background-origin: content-box; transition: background-size 0.45s var(--ease-out), padding-left 0.35s var(--ease-out); }
+.footer__cols a:hover { background-size: 100% 2px; padding-left: 0.25rem; }
 .footer__legal { position: relative; margin-top: 2.5rem; padding: 1.25rem 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; font-size: 0.8125rem; }
 .footer__legal a { text-decoration: none; } .footer__legal a:hover { color: var(--ink); text-decoration: underline; }
 .footer__word { position: relative; display: flex; justify-content: center; margin: 1rem 0 -0.16em; font: 700 clamp(4.5rem, 19vw, 19rem)/0.8 var(--display); letter-spacing: -0.019em; user-select: none;

@@ -2098,3 +2098,29 @@ images, overflow, duplicate ids or unset Order-by dates. Fixed: the phone rule h
 /ai-toys-for-kids-in-india (now Home and Meet Khelu only); Shipping no longer says "We can't promise an arrival date"
 after the 21 February 2027 line; Refunds says "delivered before" like Terms and Shipping; the three legal pages'
 "Last updated" is 22 December 2026. Report: Meet Khelu audit artifact, tab "Site QA · 22 Dec". Not pushed.
+
+## [2026-12-22 15:20] decision | D110: headline, socials, app buttons, bar flash, logos, Kheelona+ question
+The founder's review of PR #89. Home H1 "Khelu is an AI learning toy that supports brain development." (mark from
+"AI" to "development", smaller on desktop); LinkedIn, Instagram and Facebook buttons in both footers (YouTube waits for
+an official link, D039); Google Play and App Store buttons under the safety card on Home and Meet Khelu; the sticky bar
+starts hidden so it no longer flashes on load; Backed by logos in colour at every width; "What happens if I don't renew
+Kheelona+?" on Home and Meet Khelu (rhyme player), replacing D041 F7. check-seo passes; site-pages tests pass; the
+k272 footer test fails as on main.
+
+## [2026-12-22 15:50] fix | D110 follow-up: hovers that never flicker
+The founder: the social icons flickered with the pointer on their corner. Cause: the hover lifted the button 2px, so at
+its edge the pointer left it, the hover ended, it dropped back and the hover began again. Now no hover moves its own hit
+area: social buttons fade to ink and only the icon inside lifts; the app buttons get a shadow and no lift; the footer
+links slide their text inside the link (padding) instead of moving the link. Checked with the pointer held on the top,
+bottom, left and corner of each: 0 hover flips. The iOS link the founder sent is the one already on the App Store button.
+
+## [2026-12-22 16:10] fix | D110 follow-up: two highlight colours in the Home H1
+The founder: "AI learning toy" in one colour, "brain development." in another, nothing else highlighted. Now peach on
+"AI learning toy" and sky on "brain development."; each mark stays on one line. Desktop size clamp(2.125rem, 3.4vw,
+3.125rem): three lines at 1024-1920px, two at 390px, three at 320px; no sideways scroll.
+
+## [2026-12-22 16:40] fix | D110 follow-up: YouTube channel
+The founder gave the official channel: https://www.youtube.com/@kheelona.robotics (D039's "no YouTube channel yet" is
+now past; the old @kheelona handle is still someone else's). Added as the third footer button (LinkedIn, Instagram,
+YouTube, Facebook) on every page, and to the official profiles: seo.json sameAs (so every page's Organization JSON-LD),
+llms.txt and the source pages' inline JSON-LD. check-seo passes; site-pages 31/31.
