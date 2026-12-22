@@ -116,20 +116,7 @@
 .qcard figcaption img { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
 .qcard figcaption b { display: block; color: var(--ink); }
 
-/* ---------- Closing call to action (every page ends with one) ---------- */
-.closer { padding: clamp(3rem, 7vw, 5rem) 0; }
-.closer__card { position: relative; overflow: hidden; display: grid; gap: 1.5rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius-lg); background: linear-gradient(120deg, #fff7ee, #f3f0fd); box-shadow: 0 0 0 1px var(--line); }
-@media (min-width: 900px) { .closer__card { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); } }
-.closer .h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
-.closer .lead { margin-top: 0.75rem; }
-.closer__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
-.closer .price-line { margin-top: 0.875rem; }
-.closer .trust { margin-top: 0.5rem; }
-.closer .trust a { color: inherit; }
-.closer__help { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
-.closer__help a { color: #0a5bb5; }
-.closer__art { position: relative; display: grid; place-items: center; min-height: 14rem; perspective: 62rem; }
-.closer__art .kheelu { --kw: min(46vw, 13rem); }
+/* ---------- Closing call to action: its rules (.closer*) live in site.css since D104 (Home has the card too). ---------- */
 
 /* ---------- Story cards (stories hub, related reading) ---------- */
 .stories { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }

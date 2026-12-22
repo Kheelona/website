@@ -28,6 +28,35 @@ for w in 800 480; do ffmpeg -v error -y -i "$TMP/tummy.png" -vf "scale=$w:-1:fla
 ffmpeg -v error -y -f lavfi -i "color=c=0xF7F1EA:s=1200x1200" -i "$TMP/kheelu.png" -filter_complex "[1]scale=-1:1040:flags=lanczos[k];[0][k]overlay=(W-w)/2:H-h-60:format=auto" -frames:v 1 "$TMP/studio.png"
 for w in 1200 720; do ffmpeg -v error -y -i "$TMP/studio.png" -vf "scale=$w:-1:flags=lanczos" "$TMP/s$w.png"; cwebp -quiet -q 80 "$TMP/s$w.png" -o "$IMG/product/khelu-studio-$w.webp"; done
 
+# Home hero (D097, 21 Dec 2026): code/Khelu_Hero_Home.png (2075x1902, Khelu on a kitchen table, the wall empty above).
+# Phones: a tall crop centred on Khelu (1100 wide from x=830, full height); 700px and up: the whole photo.
+ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "crop=1100:1901:830:0" "$TMP/hero-phone.png"
+for w in 1100 720 480; do ffmpeg -v error -y -i "$TMP/hero-phone.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hp$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hp$w.png" -o "$IMG/product/khelu-hero-phone-$w.webp"; done
+for w in 2075 1440 1024; do ffmpeg -v error -y -i "$CODE/Khelu_Hero_Home.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/hd$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/hd$w.png" -o "$IMG/product/khelu-hero-$w.webp"; done
+
+# Home "A day with Khelu" cards (D098, 21 Dec 2026): the founder's six photos, product_images/Images for the website/
+# Frame 1-6.png (2048x1891, the speech bubbles are part of each photo). Named for what each shows (SEO), 3 widths each.
+DAY_SRC="$CODE/../product_images/Images for the website"; mkdir -p "$IMG/day"
+i=0
+for name in khelu-says-hello khelu-brushing-teeth khelu-tea-party khelu-why-leaves-are-green khelu-story-time khelu-bedtime; do
+  i=$((i+1))
+  for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/d$w.png"; cwebp -quiet -q 78 -m 6 "$TMP/d$w.png" -o "$IMG/day/$name-$w.webp"; done
+done
+
+# Home "What's included" tiles (D101, 21 Dec 2026): the founder's Frame 7-10.png (2000x2000), named for what each shows.
+mkdir -p "$IMG/included"
+i=6
+for name in khelu-plush-toy khelu-usb-c-charging kheelona-parent-app-activity kheelona-parent-app-conversations; do
+  i=$((i+1))
+  for w in 1200 800 480; do ffmpeg -v error -y -i "$DAY_SRC/Frame $i.png" -vf "scale=$w:-2:flags=lanczos" "$TMP/i$w.png"; cwebp -quiet -q 80 -m 6 "$TMP/i$w.png" -o "$IMG/included/$name-$w.webp"; done
+done
+
+# Home safety card (D103, 22 Dec 2026): the founder's Privacy centre phone mockup (transparent PNG, 1368x2784), top 1810px
+# kept (the card's bottom edge cuts the phone; the part below the edge lets it rise on scroll), 3 widths with alpha.
+PC="$HOME/Desktop/Kheelona-iPhone-Mockups-2026-12-21/Kheelona-iPhone-4-Privacy-centre.png"
+ffmpeg -v error -y -i "$PC" -vf "crop=1368:1810:0:0" -pix_fmt rgba "$TMP/pc.png"
+for w in 960 640 420; do ffmpeg -v error -y -i "$TMP/pc.png" -vf "scale=$w:-2:flags=lanczos" -pix_fmt rgba "$TMP/p$w.png"; cwebp -quiet -q 82 -alpha_q 90 -m 6 "$TMP/p$w.png" -o "$IMG/product/kheelona-app-privacy-centre-$w.webp"; done
+
 # 2) Logo.
 cp "$CODE/Kheelona_Logo.svg" "$IMG/kheelona-logo.svg"
 

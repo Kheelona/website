@@ -162,24 +162,158 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .chapter-copy { position: absolute; z-index: 5; left: max(var(--gutter), calc((100% - var(--max)) / 2)); top: clamp(5.5rem, 12vh, 7.5rem); width: min(100% - 2 * var(--gutter), 34rem); }
 @media (max-width: 699px) { .chapter-copy { text-align: center; left: 50%; transform: translateX(-50%); } .chapter-copy .lead { margin-inline: auto; } .skipdemo { top: auto; bottom: calc(var(--bar) + 0.75rem); right: auto; left: var(--gutter); } }
 
-/* ---------- 1 · Hero ---------- */
-.hero { display: grid; place-items: center; text-align: center; background: radial-gradient(60% 50% at 50% 70%, #fff3e3 0%, #ffffff 72%); }
-.hero__copy, .hero__meet { position: absolute; z-index: 3; left: 50%; top: clamp(6.25rem, 15vh, 8.5rem); transform: translateX(-50%); width: min(100% - 2 * var(--gutter), 56rem); }
-.hero__copy .display { font-size: clamp(2.125rem, 5vw, 4.5rem); }
-.hero__sub { margin: 1.125rem auto 0; font: 500 clamp(1.125rem, 1.6vw, 1.4rem)/1.4 var(--text); color: var(--ink-2); }
-.hero__sub b { color: var(--ink); font-weight: 600; }
-.hero__meet { text-align: center; }
-.hero__meet .h2 { font-size: clamp(2rem, 4.2vw, 3.75rem); }
-.motion .hero__meet { opacity: 0; }
-.hero__stage { position: absolute; inset: auto 0 1.5rem; z-index: 2; display: grid; place-items: end center; perspective: 75rem; }
-.hero__stage .kheelu { --kw: min(64vw, calc((100svh - var(--bar) - 23.5rem) * 0.82), 27rem); } /* 23.5rem: room for the copy and its offer line */
-.hero__q { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hero__stage .kheelu { z-index: 2; } /* the question marks stay behind Khelu */
+/* ---------- 1 · Hero: pre-order offer (D097, 21 Dec 2026; layout reference: bondu.com's hero) ----------
+   Phones first (under 700px): one scene. The copy (H1, lead) sits on the photo's empty wall; the photo (a tall
+   crop centred on Khelu, 1100x1902) slides up under it by 78% of its width (Khelu starts 47% down the photo, so the copy
+   never covers him; taller copy just pushes him lower) and its top and bottom fade into the hero's ground; the button
+   and the delivery chip overlap the table strip under Khelu's paws (the photo's last 8%).
+   700px and up: the whole photo (2075x1902) fills the section, the copy and the button share a left column on its empty
+   wall, Khelu stays on the right; the sticker sits top right. No scroll animation and no pinning: an ordinary section,
+   so the photo is the first paint (LCP). Ground colours are sampled from the photo's edges (#f8f8f8 top, #f3f0f1 table). */
+.hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #f8f8f8 0%, #f7f6f7 55%, #f3f0f1 100%); }
+.hero__in { display: flex; flex-direction: column; }
+.hero__copy { position: relative; z-index: 2; padding: calc(var(--annc, 0rem) + 4.25rem + 0.5rem) var(--gutter) 0; }
+.hero__dot { color: var(--ink-3); }
+.hero__title { margin: 0; font: 650 1.75rem/1.1 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+.hero__lead { margin: 0.625rem 0 0; font: 500 0.9375rem/1.4 var(--text); word-spacing: -0.03em; color: #36363b; /* darker than --ink-2: it sits on the photo (the founder, 21 Dec) */ text-wrap: pretty; max-width: 36rem; }
+.hero__media { --mw: min(100%, 30rem); position: relative; z-index: 1; width: var(--mw); margin: calc(-0.78 * var(--mw)) auto 0; }
+.hero__media picture { display: block; }
+.hero__img { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 1902; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%); }
+.hero__buy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-top: calc(-0.12 * min(100%, 30rem)); padding: 0 var(--gutter) 1.75rem; }
+.hero__cta { width: 100%; max-width: 30rem; min-height: 3.5rem; font-size: 1.0625rem; }
+.hero__ship { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.4375rem; margin: 0; padding: 0.4375rem 0.875rem; border-radius: 999px; background: var(--p-mint); font: 500 0.875rem/1.3 var(--text); color: var(--ink-2); }
+.hero__ship b { color: var(--ink); font-weight: 700; }
+.hero__orderby { display: inline; }
+.hero__orderby .hero__dot { margin-right: 0.4375rem; }
+.hero__orderby:not(.is-set) { visibility: hidden; } /* its place is kept until the module script writes the date (no shift) */
+.hero__truck { width: 1.25rem; height: 1.25rem; color: var(--green); flex: none; }
+/* The offer sticker (the founder's reference, 21 Dec): a hand-drawn Sunshine pebble (#ffcf4d) with a thick white edge and
+   a thin white ring inside (inline SVG, .sticker__shape), "37% off" in heavy ink type, tilted; it breathes slowly (scale
+   only, so the tilt stays). Kept as <div class="sticker"> so full mode removes it with the offer cards' sticker.
+   Phones: on the table beside Khelu's left paw. */
+.hero__media .sticker { z-index: 2; left: 3.5%; top: 73%; width: 7.25rem; height: auto; aspect-ratio: 224 / 172; padding: 0; border-radius: 0; background: none; box-shadow: none; display: grid; place-content: center; justify-items: center; color: var(--ink); transform: rotate(-12deg); filter: drop-shadow(0 0.5rem 0.75rem rgba(60, 40, 10, 0.24)); animation: hero-sticker 3.6s ease-in-out infinite; }
+.hero__media .sticker:hover { transform: rotate(-12deg); }
+.sticker__shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero__media .sticker b { position: relative; margin: 0.125rem 0 0; font: 800 1.75rem/0.88 var(--display); letter-spacing: -0.02em; }
+.sticker__off { position: relative; margin-top: 0.0625rem; font: 800 0.75rem/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
+@keyframes hero-sticker { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+@media (prefers-reduced-motion: reduce) { .hero__media .sticker { animation: none; } }
+/* Offer bar above the nav (Home, body.has-annc; D097). It rides in the fixed header; once the page scrolls (.is-solid) the
+   header slides up by the bar's height, a transform, so nothing on the page moves. */
+.has-annc { --annc: 2.125rem; }
+.annc { display: flex; justify-content: center; align-items: center; gap: 0.5rem; height: var(--annc); margin: 0; padding: 0 var(--gutter); background: var(--ink); color: #fff; font: 600 0.8125rem/1 var(--text); letter-spacing: 0.01em; white-space: nowrap; }
+.annc b { color: #ffcf4d; font-weight: 700; }
+.annc__dot { opacity: 0.55; }
+.has-annc .nav.is-solid:not(.is-hidden) { transform: translateY(calc(-1 * var(--annc))); }
+/* Phones show the short H1 and lead (.hero__phone); 700px and up the full ones (.hero__wide). */
+@media (max-width: 699px) { .hero__wide { display: none; } }
+@media (min-width: 700px) { .hero__phone { display: none; } }
+@media (max-width: 359px) { .hero__title { font-size: 1.625rem; } }
+@media (max-width: 374px) { .hero__ship { font-size: 0.8125rem; padding-inline: 0.75rem; gap: 0.25rem 0.375rem; } .hero__truck { width: 1.125rem; height: 1.125rem; } }
+/* Wider phones: the scene stops growing at 30rem, so its sides fade into the ground too. */
+@media (min-width: 481px) and (max-width: 699px) {
+  .hero__img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); mask-composite: intersect; }
+  .hero__title { font-size: 2.125rem; }
+}
+@media (min-width: 700px) {
+  .hero { display: grid; align-items: center; min-height: max(36rem, 56.25vw); background: #f7f6f6; }
+  .hero__media { position: absolute; inset: 0; width: auto; margin: 0; }
+  .hero__media picture, .hero__img { width: 100%; height: 100%; }
+  .hero__img { aspect-ratio: auto; object-fit: cover; object-position: 78% 92%; -webkit-mask-image: none; mask-image: none; }
+  /* a soft white wash on the left keeps the copy readable where the window light is strongest */
+  .hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0) 50%); pointer-events: none; }
+  /* .hero__in stays static, so the photo (absolute) fills the whole section, not the column */
+  .hero__in { display: grid; grid-template-columns: min(37rem, 46%); align-content: center; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; padding: calc(var(--annc, 0rem) + 6rem) 0 3.5rem; }
+  .hero__copy { padding: 0; }
+  .hero__title { font-size: clamp(2.25rem, 4.3vw, 4.5rem); line-height: 1.02; }
+  .hero__lead { font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 400; line-height: 1.42; margin-top: 1rem; }
+  /* The lead in 3 lines (the founder, 21 Dec): 1000px and up the long lead gets 30em (3 lines at every width measured,
+     1000-1920px); 700-999px, where the copy column is too narrow for that, shows the short phone lead instead. */
+  .hero__lead.hero__wide { width: max(100%, 30em); max-width: none; }
+  .hero__buy { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; margin-top: 1.75rem; padding: 0; gap: 0.875rem 1.25rem; }
+  .hero__cta { width: auto; }
+  /* by Khelu's right ear (he spans about 51-82% of the width here), below the fixed "Skip section" button */
+  .has-annc .skipdemo { top: calc(5.25rem + var(--annc)); }
+  .hero__media .sticker { left: 78%; top: clamp(calc(var(--annc, 0rem) + 8.75rem), 20%, 13rem); width: clamp(8rem, 10.5vw, 11.5rem); } /* by Khelu's right ear, below the fixed "Skip section" button */
+  .hero__media .sticker b { font-size: clamp(2rem, 2.65vw, 2.875rem); }
+  .hero__media .sticker .sticker__off { font-size: clamp(0.875rem, 1.05vw, 1.125rem); }
+}
+/* ---------- 1b · A day with Khelu (D098, 21 Dec 2026; layout reference: bondu.com's "a real day" card rail) ----------
+   Phones first: heading and line, then a row of six cards that scrolls sideways and snaps (dots below show the place).
+   700px and up: wider cards and round arrow buttons beside the heading. Each card: the founder's photo (2048x1891, the
+   speech bubbles are part of the photo, so the alt text carries their words), then a pastel body kept short like
+   Bondu's: the time, a two-word title and one short line. The bedtime card is night (design system
+   --night-300) with a Sunshine time. The section picks up the hero's table colour at the top, so the two read as one. */
+.dayk { padding: 2.25rem 0 1.5rem; background: linear-gradient(180deg, #f3f0f1 0%, #fff 12rem); }
+.dayk__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.dayk__title { margin: 0; font: 650 1.75rem/1.12 var(--display); letter-spacing: -0.012em; text-wrap: balance; max-width: 40rem; }
+.dayk__lede { margin: 0.5rem 0 0; font: 500 1rem/1.4 var(--text); color: #36363b; }
+.dayk__arrows { display: none; }
+.dayk__rail { list-style: none; margin: 1.25rem 0 0; padding: 0 var(--gutter) 1.5rem; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
+.dayk__rail::-webkit-scrollbar { display: none; }
+.dayk__rail:focus-visible { outline-offset: -0.1875rem; }
+.dayk__card { --tint: var(--p-butter); flex: 0 0 min(78vw, 20rem); scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 1.5rem; overflow: hidden; background: var(--tint); box-shadow: 0 1rem 2rem -1.5rem rgba(60, 40, 10, 0.45); transition: translate 0.35s var(--ease-out); }
+.dayk__card--pink { --tint: var(--p-pink); } .dayk__card--butter { --tint: var(--p-butter); } .dayk__card--lilac { --tint: var(--p-lilac); } .dayk__card--peach { --tint: var(--p-peach); }
+.dayk__card--sky { --tint: var(--p-sky); } .dayk__card--mint { --tint: var(--p-mint); } .dayk__card--night { --tint: #30281f; }
+.dayk__img { display: block; width: 100%; height: auto; aspect-ratio: 2048 / 1891; object-fit: cover; background: color-mix(in srgb, var(--tint) 70%, #ffffff); }
+.dayk__body { display: grid; align-content: start; gap: 0.1875rem; padding: 0.75rem 0.875rem 0.9375rem; flex: 1; }
+.dayk__time { justify-self: start; padding: 0.125rem 0.4375rem; border-radius: 0.5rem; background: var(--ink); color: #fff; font: 700 0.625rem/1.3 var(--text); letter-spacing: 0.04em; }
+.dayk__body h3 { margin: 0.25rem 0 0; font: 650 1rem/1.2 var(--display); letter-spacing: -0.005em; }
+.dayk__body p { margin: 0; font: 400 0.8125rem/1.35 var(--text); color: #36363b; }
+.dayk__card--night .dayk__body h3 { color: #fff; }
+.dayk__card--night .dayk__body p { color: #efe6da; }
+.dayk__card--night .dayk__time { background: #ffcf4d; color: var(--ink); }
+.dayk__dots { display: flex; justify-content: center; gap: 0.375rem; margin-top: 0.25rem; }
+.dayk__dots i { width: 0.5rem; height: 0.5rem; border-radius: 0.25rem; background: #d9d3cb; transition: width 0.25s var(--ease-out), background-color 0.2s; }
+.dayk__dots i.is-on { width: 1.5rem; background: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .dayk__card:hover { translate: 0 -0.25rem; } }
+@media (prefers-reduced-motion: reduce) { .dayk__card, .dayk__dots i { transition: none; } }
+@media (min-width: 700px) {
+  .dayk { padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(2rem, 3vw, 2.75rem); }
+  .dayk__title { font-size: clamp(2.125rem, 3.4vw, 3rem); line-height: 1.1; }
+  .dayk__lede { margin-top: 0.75rem; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); font-weight: 400; }
+  .dayk__arrows { display: flex; flex: none; gap: 0.75rem; }
+  .dayk__arrow { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, scale 0.16s var(--ease-out); }
+  .dayk__arrow svg { width: 1.25rem; height: 1.25rem; }
+  .dayk__arrow:not(:disabled):hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .dayk__arrow:not(:disabled):active { scale: 0.95; }
+  .dayk__arrow:disabled { opacity: 0.4; cursor: default; }
+  .dayk__rail { margin-top: 2rem; gap: 1.5rem; padding-inline: max(var(--gutter), (100% - var(--max)) / 2); scroll-padding-inline: max(var(--gutter), (100% - var(--max)) / 2); padding-bottom: 1.75rem; }
+  .dayk__card { flex-basis: 21rem; border-radius: var(--radius); }
+  .dayk__body { padding: 0.875rem 1.125rem 1.125rem; gap: 0.25rem; }
+  .dayk__body h3 { font-size: 1.125rem; }
+  .dayk__body p { font-size: 0.875rem; }
+  .dayk__dots { display: none; }
+}
+
+/* ---------- 1c · Featured in (D099, 21 Dec 2026) ----------
+   A slim strip after "A day with Khelu": a small "Featured in" heading in Glory and the three publications, each a link to its piece about
+   Kheelona (new tab). Each publication's own logo (from its website). Phones: label above, the logos in colour in one row;
+   700px and up: label vertically centred on the logos' line, set further left, logos grey until hovered. */
+.press { padding: 0.5rem 0 1.75rem; }
+.press__in { display: grid; justify-items: center; gap: 0.625rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+.press__label { margin: 0; font: 650 1.125rem/1.2 var(--display); letter-spacing: -0.005em; color: var(--ink); } /* Glory, like the site's headings */
+.press__row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 1.75rem; }
+.press__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.25rem; }
+.press__link img { display: block; width: auto; } /* phones: the logos in their own colours */
+.press__link--cna img { height: 2.25rem; }
+.press__link--ys img { height: 1rem; }
+.press__link--sf img { height: 2.125rem; }
+@media (min-width: 700px) {
+  .press { padding: 0.5rem 0 2.5rem; }
+  .press__in { grid-auto-flow: column; justify-content: center; align-items: center; gap: 4.5rem; padding-block: 1.125rem; } /* label centred on the logos' line, set further left */
+  .press__label { line-height: 1; }
+  .press__label { font-size: 1.375rem; }
+  .press__row { gap: 0.5rem 3rem; }
+  .press__link img { filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; } /* 700px+: grey until hover */
+  .press__link:hover img, .press__link:focus-visible img { filter: none; opacity: 1; }
+  .press__link--cna img { height: 2.625rem; }
+  .press__link--ys img { height: 1.1875rem; }
+  .press__link--sf img { height: 2.5rem; }
+}
+
 .qmark { position: absolute; font: 700 clamp(1.25rem, 2.4vw, 2.1rem)/1 var(--display); color: var(--c, #f2a65a); }
 .motion .qmark { opacity: 0; }
-.hero__caption { position: absolute; z-index: 4; left: 50%; top: clamp(6.25rem, 15vh, 8.5rem); transform: translateX(-50%); width: min(92vw, 50rem); text-align: center; font: 650 clamp(1.9rem, 4vw, 3.5rem)/1.05 var(--display); letter-spacing: -0.01em; margin: 0; }
-.motion .hero__caption { opacity: 0; }
-@media (max-width: 599px) { .hero__copy .display { font-size: 2.125rem; } .hero__stage .kheelu { --kw: min(66vw, calc((100svh - var(--bar) - 23.5rem) * 0.82)); } } /* 23.5rem: the copy now carries its offer line on phones too */
 
 /* ---------- 2 · Statement ---------- */
 .statement .h2 { max-width: 52rem; }
@@ -477,6 +611,193 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .film__icon { position: absolute; z-index: 2; right: 0.875rem; bottom: 0.875rem; width: 2.875rem; height: 2.875rem; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.92); transition: transform 0.4s var(--ease-out); }
 .film__icon svg { width: 0.875rem; margin-left: 0.1875rem; }
 .film__play:hover .film__icon { transform: scale(1.12); }
+/* ---------- Shared: the films rail (Meet Khelu #films, Home #watch) and the parent review boxes (Meet Khelu #reviews,
+   Home #reviews). Moved here from pages/product.css on 21 Dec 2026 (D100) so both pages use one set of rules. ---------- */
+.pdp-films__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; }
+.pdp-films__head .shead { margin-bottom: 0; }
+.pdp-rail__nav { display: flex; align-items: center; gap: 0.5rem; }
+.pdp-rail__count { min-width: 3.75rem; margin-right: 0.25rem; font: 600 0.875rem/1 var(--text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pdp-rail__btn { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 0.75rem 1.5rem -1rem rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform 0.35s var(--ease-out), opacity 0.3s, background-color 0.3s; }
+.pdp-rail__btn:hover:not(:disabled) { transform: scale(1.08); }
+.pdp-rail__btn:disabled { opacity: 0.35; cursor: default; }
+.pdp-rail__btn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pdp-rail { --edge: max(var(--gutter), calc((100vw - var(--max)) / 2)); gap: 1.25rem; margin: 2.25rem calc(50% - 50vw) 0; padding: 0.5rem var(--edge) 1.25rem; scroll-padding-inline: var(--edge); }
+@media (hover: hover) and (pointer: fine) { .pdp-rail { scroll-snap-type: none; } }
+.pdp-rail .film { width: clamp(13.5rem, 19vw, 16.25rem); }
+.pdp-rail .film__play { box-shadow: 0 1.5rem 2.5rem -2rem rgba(0, 0, 0, 0.5); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+.pdp-rail .film__play:hover { transform: translateY(-0.375rem); box-shadow: 0 2.25rem 3rem -2rem rgba(0, 0, 0, 0.55); }
+.film__len { position: absolute; z-index: 2; left: 0.875rem; bottom: 1.125rem; padding: 0.375rem 0.625rem; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font: 600 0.75rem/1 var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pdp-films__consent { margin: 0.25rem 0 0; color: var(--ink-3); }
+.pdp-reviews__row { display: flex; gap: 0.875rem; margin-inline: calc(var(--gutter) * -1); padding: 0.25rem var(--gutter) 0.5rem; scroll-padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pdp-reviews__row::-webkit-scrollbar { display: none; }
+.pdp-reviews__row:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.25rem; border-radius: 1rem; }
+.pdp-review { flex: 0 0 84%; display: flex; flex-direction: column; gap: 0.875rem; margin: 0; padding: 1.375rem 1.375rem 1.25rem; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 1.5rem 3rem -2rem rgba(0, 0, 0, 0.3); scroll-snap-align: start; }
+@media (min-width: 900px) { .pdp-reviews__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-inline: 0; padding-inline: 0; overflow: visible; } }
+.pdp-review__stars { display: flex; gap: 0.25rem; margin: 0; }
+.pdp-review__stars svg { width: 1.5rem; height: 1.5rem; fill: var(--glow); stroke: #c98a12; stroke-width: 0.6; }
+.pdp-review blockquote { flex: 1; margin: 0; }
+.pdp-review blockquote p { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
+.pdp-review figcaption { display: grid; gap: 0.125rem; padding-top: 0.875rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
+.pdp-review figcaption b { font-size: 0.9375rem; color: var(--ink); }
+.pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
+
+/* ---------- 1g · Backed by the best (D102, 21 Dec 2026) ----------
+   Built like the "Featured in" strip (above), about 1.5 times its height, logos at Featured in's size (the founder): a
+   heading and a line, then the four programmes Kheelona is part of. Phones: heading and line centred, logos 2 x 2 in
+   colour; 700-999px: heading centred above one row; 1000px and up: heading left, logos on the same line, grey until
+   hovered. Not links (no pages were given). */
+.press--backed { padding: 0.5rem 0 2.5rem; }
+.press--backed .press__in { gap: 1.125rem; padding-block: 1rem; } /* phones: room between the line and the logos (the founder) */
+.press__head { text-align: center; }
+.press--backed .press__label { font-size: 1.25rem; line-height: 1.15; }
+.press__sub { margin: 0.25rem 0 0; font: 500 0.875rem/1.35 var(--text); color: #36363b; }
+.press--backed .press__row { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; justify-items: center; gap: 0.375rem 2.25rem; width: 100%; } /* phones: two columns, each column's logos centred on one line: NVIDIA over nasscom, Karnataka Elevate over Founders Inc (the founder) */
+.press__logo { display: inline-flex; align-items: center; gap: 0.4375rem; min-height: 2.5rem; white-space: nowrap; }
+.press__logo img { display: block; width: auto; }
+.press__logo--nvidia img { height: 1.875rem; }
+.press__logo--ka img { height: 1.875rem; }
+.press__logo--ka span { font: 650 0.9375rem/1.1 var(--display); color: var(--ink); } /* the seal and the name are one logo, on one line */
+.press__logo--nasscom img { height: 1.75rem; }
+.press__logo--word { font: 650 1.125rem/1 var(--display); letter-spacing: -0.007em; color: var(--ink); }
+@media (min-width: 700px) {
+  .press--backed { padding: 0.5rem 0 clamp(3rem, 5vw, 4rem); }
+  .press--backed .press__in { grid-auto-flow: row; justify-items: center; gap: 0.75rem; padding-block: 1.25rem; }
+  .press--backed .press__label { font-size: 1.5rem; line-height: 1.1; }
+  .press__sub { font-size: 0.9375rem; }
+  .press--backed .press__row { display: flex; flex-wrap: wrap; justify-content: center; width: auto; max-width: none; gap: 0.5rem 2.75rem; }
+  .press__logo { filter: grayscale(1); opacity: 0.62; transition: filter 0.2s, opacity 0.2s; }
+  .press__logo:hover { filter: none; opacity: 1; }
+  .press__logo--nvidia img { height: 2.375rem; }
+  .press__logo--ka img { height: 2.375rem; }
+  .press__logo--ka span { font-size: 1.125rem; white-space: nowrap; }
+  .press__logo--nasscom img { height: 2.25rem; }
+  .press__logo--word { font-size: 1.375rem; }
+}
+@media (min-width: 1000px) { /* heading left, the four logos on the same line */
+  .press--backed .press__in { grid-auto-flow: column; justify-content: space-between; justify-items: start; align-items: center; gap: 3rem; padding-block: 2.5rem; } /* 1.5 x Featured in's height */
+  .press--backed .press__head { text-align: left; }
+  .press--backed .press__row { flex-wrap: nowrap; }
+}
+
+/* ---------- Shared: the safety card (Meet Khelu #safety, D094; Home #data-safety, D103). Base rules moved here from
+   pages/product.css; Meet Khelu's own placement rules stay there. ---------- */
+.pdp-safe__card { position: relative; overflow: hidden; display: grid; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: var(--radius-lg); background: linear-gradient(125deg, #e6f6ee 0%, #eef6fd 60%, #f3f0fd 100%); }
+@media (min-width: 900px) { .pdp-safe__card { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); min-height: 24rem; padding-bottom: 0; } .pdp-safe__copy { padding-bottom: clamp(1.75rem, 4vw, 3.5rem); } }
+.pdp-safe__ico { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 1.5rem; border-radius: 1.25rem; background: var(--green); box-shadow: 0 1.25rem 2.5rem -1.25rem rgba(31, 157, 107, 0.7); }
+.pdp-safe__ico svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pdp-safe__line { margin: 0 0 1.75rem; max-width: 36rem; font: 650 clamp(1.5rem, 2.8vw, 2.375rem)/1.18 var(--display); letter-spacing: -0.009em; text-wrap: balance; }
+.pdp-safe__phone { position: relative; align-self: end; justify-self: center; width: min(78%, 17.5rem); }
+.pdp-safe__phone img { width: 100%; height: auto; border-radius: 1.75rem 1.75rem 0 0; background: #f2f2f7; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2.5rem 4rem -2rem rgba(20, 90, 60, 0.45); }
+/* ---------- 1h · Home: safety and security (D103, 22 Dec 2026) ----------
+   Meet Khelu's safety card with the Privacy centre phone mockup, placed like the app tiles in "What's included": the
+   phone's top fully in view, its lower part cut off by the card's bottom edge (never centred). Phones: copy centred above
+   the phone; 900px and up: copy left, phone bottom right. */
+.hsafe { padding: 1rem 0 2.5rem; }
+.hsafe .pdp-safe__card { gap: 3.5rem; padding-bottom: 0; text-align: center; } /* phones: room for the phone's rise under the button (the founder) */
+.hsafe .pdp-safe__ico { margin-inline: auto; margin-bottom: 1.125rem; }
+.hsafe .pdp-safe__line { margin-inline: auto; margin-bottom: 1.25rem; font-size: 1.375rem; }
+.hsafe .pdp-safe__phone { align-self: end; justify-self: center; width: min(74%, 16.5rem); margin-bottom: -2.75rem; translate: 0 var(--rise, 0px); will-change: translate; }
+/* The phone hangs 2.75rem below the card's edge (cut off by the card) and rises up to 2.25rem as the card scrolls
+   through the window (main.js initRise; off with reduced motion), so its lower edge is never seen. */
+.hsafe .pdp-safe__phone img { display: block; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 1.25rem 1.75rem rgba(20, 90, 60, 0.28)); }
+@media (min-width: 900px) {
+  .hsafe { padding: 1.5rem 0 clamp(3.5rem, 6vw, 5rem); }
+  .hsafe .pdp-safe__card { text-align: left; min-height: 0; padding-top: clamp(2.25rem, 4vw, 3.5rem); }
+  .hsafe .pdp-safe__ico { margin-inline: 0; }
+  .hsafe .pdp-safe__line { margin-inline: 0; font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+  .hsafe .pdp-safe__copy { align-self: center; padding-bottom: clamp(2.25rem, 4vw, 3.5rem); }
+  .hsafe .pdp-safe__phone { width: min(86%, 19rem); }
+}
+
+/* ---------- Closing call to action (every page ends with one; shared with Home since D104, moved from pages.css) ---------- */
+.closer { padding: clamp(3rem, 7vw, 5rem) 0; }
+.closer__card { position: relative; overflow: hidden; display: grid; gap: 1.5rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius-lg); background: linear-gradient(120deg, #fff7ee, #f3f0fd); box-shadow: 0 0 0 1px var(--line); }
+@media (min-width: 900px) { .closer__card { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); } }
+.closer .h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.closer .lead { margin-top: 0.75rem; }
+.closer__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+.closer .price-line { margin-top: 0.875rem; }
+.closer .trust { margin-top: 0.5rem; }
+.closer .trust a { color: inherit; }
+.closer__help { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
+.closer__help a { color: #0a5bb5; }
+.closer__art { position: relative; display: grid; place-items: center; min-height: 14rem; perspective: 62rem; }
+.closer__art .kheelu { --kw: min(46vw, 13rem); }
+
+/* ---------- 1i · Languages on phones (D104): the list runs as a banner, right to left, without end (main.js copies the
+   list once and sets --run to one copy's width); the highlighted greeting still changes as it runs. Holding a finger on
+   it pauses it. Only with motion on (no copy, no run otherwise). ---------- */
+@media (max-width: 699px) {
+  .lg__list.is-run { overflow: hidden; gap: 0.375rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent); }
+  .lg__list.is-run li { animation: lg-run var(--dur, 26s) linear infinite; }
+  .lg__list.is-run:active li { animation-play-state: paused; }
+}
+@keyframes lg-run { to { translate: calc(-1 * var(--run, 0px)) 0; } }
+/* ---------- 1j · Bring home a toy that asks back (D104): Meet Khelu's closing card; phones show no Khelu picture. ---------- */
+.hclose { padding: 1.75rem 0 clamp(3rem, 6vw, 4.5rem); } /* room under the languages (the founder, D107) */
+.hclose__photo img { display: block; width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(60, 40, 10, 0.45); }
+@media (min-width: 900px) { .hclose__photo img { border-radius: var(--radius); } }
+/* ---------- 1i · Languages as a plain section (D106): no scroll pinning; the greetings take turns by themselves
+   (main.js), so the page scrolls past it like any other section. ---------- */
+.lgsec { position: relative; }
+.lgsec .lg { position: relative; overflow: hidden; }
+.lgsec .lg__grid { position: relative; inset: auto; padding: 2.5rem var(--gutter) 2rem; }
+.lgsec .lg__stage { height: auto; }
+@media (min-width: 900px) { .lgsec .lg__grid { padding: clamp(3rem, 5vw, 4.5rem) var(--gutter) clamp(2rem, 4vw, 3rem); } }
+
+/* "Order by <date>" lines (D107): hidden until main.js (or Home's hero script) fills the date, so nothing moves. */
+.orderby:not(.is-set) { visibility: hidden; }
+/* Guides for parents: not on phones (the founder, 22 Dec 2026, D107); Home and Meet Khelu only (a guide page has its own
+   #guides list of the other guides, which stays). */
+@media (max-width: 699px) { .page--home #guides, .page--products-khelu #guides { display: none; } }
+
+/* ---------- 1d/1e · Home: Watch how kids use Khelu + What parents say (D100, 21 Dec 2026) ----------
+   The Meet Khelu films rail and review boxes (shared rules above), with Home's own headings (the day section's) and shorter
+   players: 2:3 instead of 9:16, cropped from the middle, so the rail takes less of a phone's height. */
+.watch { padding: 2rem 0 1rem; }
+.watch .pdp-films__head { align-items: flex-end; }
+.watch__rail { margin-top: 1.25rem; }
+.watch__rail .film { width: clamp(11.5rem, 17vw, 14.5rem); }
+.watch__rail .film__play { aspect-ratio: 2 / 3; border-radius: 1.375rem; }
+.watch__rail .film h3 { margin-top: 0.75rem; font: 650 1rem/1.25 var(--display); }
+.watch__rail .film p { margin: 0.1875rem 0 0; font: 400 0.8125rem/1.4 var(--text); color: #36363b; }
+.hreviews { padding: 1.5rem 0 2.5rem; }
+.hreviews .pdp-reviews__row { margin-top: 1.25rem; gap: 0.75rem; }
+/* Home's review boxes are smaller than Meet Khelu's (the founder, 21 Dec): tighter box, smaller stars and text. */
+.hreviews .pdp-review { flex-basis: 74%; gap: 0.625rem; padding: 1rem 1.125rem 0.9375rem; border-radius: 1.25rem; }
+.hreviews .pdp-review__stars svg { width: 1.125rem; height: 1.125rem; }
+.hreviews .pdp-review blockquote p { font-size: 0.9375rem; line-height: 1.45; }
+.hreviews .pdp-review__tr { font-size: 0.8125rem !important; }
+.hreviews .pdp-review figcaption { padding-top: 0.625rem; font-size: 0.8125rem; }
+.hreviews .pdp-review figcaption b { font-size: 0.8125rem; }
+/* 1f · What's included (D101): four square images (the founder's) on the hero's table colour, a caption under each;
+   phones: a swipe row of large tiles; 700px and up: four in a row inside the text column. */
+.incl { padding: 1rem 0 2.5rem; }
+.incl__grid { list-style: none; margin: 1.25rem calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 0.5rem; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
+.incl__grid::-webkit-scrollbar { display: none; }
+.incl__grid:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.25rem; border-radius: 1rem; }
+.incl__item { flex: 0 0 min(74vw, 20rem); scroll-snap-align: start; } /* phones: large tiles, a swipe row (the founder: bigger images, 21 Dec) */
+.incl__media { position: relative; aspect-ratio: 1; border-radius: 1.25rem; overflow: hidden; background: #f3f0f1; }
+.incl__media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; } /* a hairline over the photo, so white images keep an edge */
+.incl__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.incl__cap { min-height: 2.7em; margin: 0.625rem 0 0; font: 500 0.875rem/1.35 var(--text); color: var(--ink); text-align: center; text-wrap: balance; } /* two lines (the founder) */
+@media (min-width: 700px) and (max-width: 999px) { .hero__lead.hero__wide { display: none; } .hero__lead.hero__phone { display: block; } }
+@media (max-width: 699px) { .watch .pdp-rail__count { display: none; } .watch .pdp-rail__btn { width: 2.5rem; height: 2.5rem; } }
+@media (min-width: 700px) {
+  .watch { padding: clamp(3rem, 5vw, 4.5rem) 0 1.5rem; }
+  .watch__rail { margin-top: 2rem; }
+  .watch__rail .film h3 { font-size: 1.125rem; }
+  .watch__rail .film p { font-size: 0.875rem; }
+  .hreviews { padding: 2rem 0 clamp(2.5rem, 4vw, 3.5rem); }
+  .hreviews .pdp-reviews__row { margin-top: 2rem; gap: 1rem; }
+  .hreviews .pdp-review { padding: 1.125rem 1.25rem 1rem; }
+  .incl { padding: 1rem 0 clamp(3.5rem, 6vw, 5rem); }
+  .incl__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 2rem 0 0; padding: 0; overflow: visible; } /* inside the text column, edges in line with the headings */
+  .incl__item { flex: none; }
+  .incl__media { border-radius: var(--radius); }
+  .incl__cap { margin-top: 0.875rem; font-size: 1rem; }
+}
+
 .film h3 { font: 650 1.1875rem/1.25 var(--display); margin: 0.875rem 0 0.125rem; }
 .film p { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 .quotes { display: grid; gap: 1rem; margin-top: 2.5rem; }
@@ -559,7 +880,7 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .footer__in { position: relative; display: grid; gap: 2.5rem; padding-top: 1.5rem; }
 @media (min-width: 900px) { .footer__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 4rem; } }
 .footer__logo { height: 2.25rem; width: auto; }
-.footer__line { margin: 1rem 0 0; font: 650 clamp(1.5rem, 2.6vw, 2.25rem)/1.15 var(--display); letter-spacing: -0.009em; color: var(--ink); max-width: 22rem; }
+.footer__line { margin: 1rem 0 0; font: 650 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--display); letter-spacing: -0.009em; color: var(--ink); max-width: 30rem; text-wrap: balance; } /* two lines (the founder, 22 Dec 2026, D107) */
 .footer__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; }
 .footer__cta .price-line { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
 .footer__cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -783,8 +1104,6 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 .nav__menu .nav__menu-cta { padding: 0.375rem 0 0; }
 .nav__menu .nav__menu-cta a { display: flex; min-height: 2.75rem; padding: 0 1rem; color: #fff; border-radius: 999px; }
 
-/* Hero: the age and the offer under the sub-line. */
-.hero__offer { margin: 0.75rem auto 0; font: 500 0.9375rem/1.45 var(--text); color: var(--ink-2); text-wrap: balance; }
 /* Phones show the ages and the price line again (K-178 / C3, D070): the bottom bar keeps one main button next to the price. */
 
 /* Bottom bar: steps aside (slides down) while an in-page Pre-order button or the footer is on screen (main.js). */
@@ -819,19 +1138,15 @@ a.btn[href*="store.kheelona.com"]:hover, .reels__order:hover, .reels.is-end .ree
 @media (max-width: 699px) { .incta { text-align: center; } .incta__row { justify-content: center; } }
 .reduced .ctabar { transition: none; }
 
-/* Home on phones: each pinned chapter is at most 2.5 screens tall (laptops keep their lengths; the hero is 1.6 screens in a
-   narrow window and 2.3 on a touch phone, see the next rule). Every timeline is driven by its track's progress, so each one
+/* Home on phones: each pinned chapter is at most 2.5 screens tall (laptops keep their lengths; since D097 the hero is an
+   ordinary section, not a pinned track). Every timeline is driven by its track's progress, so each one
    still plays from start to end, just over a shorter scroll. Phones scroll freely: no scroll-snap stops (D070 / B1 removed
    the 23 Oct "one swipe, one beat" snap, which fought the films viewer). */
 @media (max-width: 699px) {
-  #hero { --len: 160vh !important; }
   #how, #films, #asks, #day { --len: 250vh !important; }
   #languages, #privacy { --len: 230vh !important; }
   #app { --len: 200vh !important; }
 }
-/* Touch phones keep today's hero length (230vh) so the next section's lazy image stays outside the browser's lazy-load
-   distance during the first load (Lighthouse gate, D070 / B1); every other phone chapter uses the shorter length above. */
-@media (max-width: 699px) and (hover: none) { #hero { --len: 230vh !important; } }
 
 /* ===================== Phone smoothness (2026-10-23) =====================
    Touch screens draw every frame on a phone GPU, so the costly effects are swapped for ones that look the same:
@@ -914,9 +1229,6 @@ html.reels-open { overflow: hidden; }
 }
 @media (max-width: 359px) { .reels__order { padding: 0 0.875rem; font-size: 0.8125rem; } .reels__cta { gap: 0.625rem; } }
 @media (prefers-reduced-motion: reduce) { .reels__order, .reels__price { transition: none; } .reels.is-end:not(.is-last) .reels__hint span { animation: none; } }
-/* Static layout (reduced motion, no JS, or main.js failed): the hero's three headlines share one spot and only the
-   animation moves between them, so only the first shows (the animated version's opening screen). */
-.reduced .hero__meet, .reduced .hero__caption, .no-js .hero__meet, .no-js .hero__caption { display: none; }
 
 
 /* ===================== C3 (D070 / K-178): the phone home page ===================== */
@@ -929,7 +1241,7 @@ html.reels-open { overflow: hidden; }
 @media (max-width: 699px) {
   body.page--home main { display: flex; flex-direction: column; }
   body.page--home main > section { order: 10; }
-  body.page--home #hero { order: 1; }
+  body.page--home #hero, body.page--home #a-day-with-khelu, body.page--home #featured-in, body.page--home #watch, body.page--home #reviews, body.page--home #whats-included, body.page--home #backed, body.page--home #data-safety, body.page--home #languages, body.page--home #close { order: 1; } /* the day rail, Featured in, the films and the reviews follow the hero (DOM order within order 1) */
   body.page--home .statement { order: 2; }
   body.page--home #how { order: 3; }
   body.page--home #films { order: 4; }

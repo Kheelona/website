@@ -63,10 +63,10 @@
   .pdp-gal__arrow:disabled { opacity: 0; pointer-events: none; }
   .pdp-gal__arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .pdp-gal__dots { display: none; }
-  .pdp-gal__thumbs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+  .pdp-gal__thumbs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; } /* seven since D109 */
   .pdp-gal__thumbs button { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 0.75rem; background: #fbefe2; cursor: pointer; transition: border-color 0.2s; }
   .pdp-gal__thumbs img { width: 100%; height: 100%; object-fit: cover; }
-  .pdp-gal__thumbs [data-gal-to="0"] img, .pdp-gal__thumbs [data-gal-to="5"] img { object-fit: contain; padding: 10%; }
+  .pdp-gal__thumbs [data-gal-to="4"] img { object-fit: contain; padding: 10%; } /* the parent app screen */
   .pdp-gal__thumbs button i { position: absolute; inset: 0; margin: auto; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }
   .pdp-gal__thumbs button i::after { content: ""; position: absolute; left: 0.5rem; top: 0.375rem; border-left: 0.4375rem solid var(--ink); border-top: 0.3125rem solid transparent; border-bottom: 0.3125rem solid transparent; }
   .pdp-gal__thumbs button[aria-current="true"] { border-color: var(--ink); }
@@ -126,38 +126,13 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
    Phones: a swipe row that shows the next box's edge. Laptops: three columns. Placeholder text is marked so it is never
    mistaken for a review; the production build stops while any is left. */
 .pdp-reviews { padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(1rem, 2vw, 1.5rem); }
-.pdp-reviews__row { display: flex; gap: 0.875rem; margin-inline: calc(var(--gutter) * -1); padding: 0.25rem var(--gutter) 0.5rem; scroll-padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.pdp-reviews__row::-webkit-scrollbar { display: none; }
-.pdp-reviews__row:focus-visible { outline: 2px solid var(--ink); outline-offset: 0.25rem; border-radius: 1rem; }
-.pdp-review { flex: 0 0 84%; display: flex; flex-direction: column; gap: 0.875rem; margin: 0; padding: 1.375rem 1.375rem 1.25rem; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 1.5rem 3rem -2rem rgba(0, 0, 0, 0.3); scroll-snap-align: start; }
-@media (min-width: 900px) { .pdp-reviews__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-inline: 0; padding-inline: 0; overflow: visible; } }
-.pdp-review__stars { display: flex; gap: 0.25rem; margin: 0; }
-.pdp-review__stars svg { width: 1.5rem; height: 1.5rem; fill: var(--glow); stroke: #c98a12; stroke-width: 0.6; }
-.pdp-review blockquote { flex: 1; margin: 0; }
-.pdp-review blockquote p { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
-.pdp-review figcaption { display: grid; gap: 0.125rem; padding-top: 0.875rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
-.pdp-review figcaption b { font-size: 0.9375rem; color: var(--ink); }
-.pdp-review__tr { margin-top: 0.5rem !important; font-size: 0.9375rem !important; color: var(--ink-2) !important; }
+/* The review boxes (.pdp-reviews__row, .pdp-review*) live in site.css since D100: Home shows the same section. */
 .pdp-ph { padding: 0 0.25rem; border-radius: 0.25rem; background: #fff3cd; outline: 1px dashed #c98a12; color: #7a5200; font-style: normal; }
 
 /* ---------- 2 · Films: a rail that bleeds to the window's edge, then two parents' words ---------- */
-.pdp-films__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; }
-.pdp-films__head .shead { margin-bottom: 0; }
-.pdp-rail__nav { display: flex; align-items: center; gap: 0.5rem; }
-.pdp-rail__count { min-width: 3.75rem; margin-right: 0.25rem; font: 600 0.875rem/1 var(--text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.pdp-rail__btn { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 0.75rem 1.5rem -1rem rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform 0.35s var(--ease-out), opacity 0.3s, background-color 0.3s; }
-.pdp-rail__btn:hover:not(:disabled) { transform: scale(1.08); }
-.pdp-rail__btn:disabled { opacity: 0.35; cursor: default; }
-.pdp-rail__btn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.pdp-rail { --edge: max(var(--gutter), calc((100vw - var(--max)) / 2)); gap: 1.25rem; margin: 2.25rem calc(50% - 50vw) 0; padding: 0.5rem var(--edge) 1.25rem; scroll-padding-inline: var(--edge); }
-@media (hover: hover) and (pointer: fine) { .pdp-rail { scroll-snap-type: none; } }
-.pdp-rail .film { width: clamp(13.5rem, 19vw, 16.25rem); }
-.pdp-rail .film__play { box-shadow: 0 1.5rem 2.5rem -2rem rgba(0, 0, 0, 0.5); transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
-.pdp-rail .film__play:hover { transform: translateY(-0.375rem); box-shadow: 0 2.25rem 3rem -2rem rgba(0, 0, 0, 0.55); }
+/* The films head, the rail's arrows and count, .film__len and the consent line live in site.css since D100 (Home has the rail too). */
 .pdp-rail .film h3 { margin-top: 1rem; font: 600 1.0625rem/1.3 var(--display); }
 .pdp-rail .film p { margin-top: 0.25rem; line-height: 1.45; }
-.film__len { position: absolute; z-index: 2; left: 0.875rem; bottom: 1.125rem; padding: 0.375rem 0.625rem; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font: 600 0.75rem/1 var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
-.pdp-films__consent { margin: 0.25rem 0 0; color: var(--ink-3); }
 .pdp-quotes { display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 @media (min-width: 900px) { .pdp-quotes { grid-template-columns: 1fr 1fr; } }
 .pdp-quote { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; margin: 0; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radius-lg); background: var(--tint); }
@@ -406,13 +381,7 @@ html.pdp-cta-in #skip, html.pdp-cta-in #wa { opacity: 0; pointer-events: none; }
 .pdp-cta--row .trust { margin-top: 0.25rem; }
 
 /* ---------- 9 · Safety line: one sentence, one button, the privacy centre rising ---------- */
-.pdp-safe__card { position: relative; overflow: hidden; display: grid; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: var(--radius-lg); background: linear-gradient(125deg, #e6f6ee 0%, #eef6fd 60%, #f3f0fd 100%); }
-@media (min-width: 900px) { .pdp-safe__card { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); min-height: 24rem; padding-bottom: 0; } .pdp-safe__copy { padding-bottom: clamp(1.75rem, 4vw, 3.5rem); } }
-.pdp-safe__ico { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 1.5rem; border-radius: 1.25rem; background: var(--green); box-shadow: 0 1.25rem 2.5rem -1.25rem rgba(31, 157, 107, 0.7); }
-.pdp-safe__ico svg { width: 1.875rem; height: 1.875rem; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pdp-safe__line { margin: 0 0 1.75rem; max-width: 36rem; font: 650 clamp(1.5rem, 2.8vw, 2.375rem)/1.18 var(--display); letter-spacing: -0.009em; text-wrap: balance; }
-.pdp-safe__phone { position: relative; align-self: end; justify-self: center; width: min(78%, 17.5rem); }
-.pdp-safe__phone img { width: 100%; height: auto; border-radius: 1.75rem 1.75rem 0 0; background: #f2f2f7; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2.5rem 4rem -2rem rgba(20, 90, 60, 0.45); }
+/* The safety card's base rules (.pdp-safe__*) live in site.css since D103: Home shows the same card. */
 /* Phones (D094): the whole Privacy centre screen shows, as a card with gentle corners and room under it; the tag sits on its
    top edge, clear of the rows. */
 @media (max-width: 899px) {

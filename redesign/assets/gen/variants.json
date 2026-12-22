@@ -1,4 +1,64 @@
 {
+ "assets/img/day/khelu-bedtime-1200-640w.webp": {
+  "from": "assets/img/day/khelu-bedtime-1200.webp",
+  "sha": "8009d66dc93045c1",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-bedtime-1200-960w.webp": {
+  "from": "assets/img/day/khelu-bedtime-1200.webp",
+  "sha": "8009d66dc93045c1",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/day/khelu-brushing-teeth-1200-640w.webp": {
+  "from": "assets/img/day/khelu-brushing-teeth-1200.webp",
+  "sha": "0b8830fad0c5814a",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-brushing-teeth-1200-960w.webp": {
+  "from": "assets/img/day/khelu-brushing-teeth-1200.webp",
+  "sha": "0b8830fad0c5814a",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/day/khelu-says-hello-1200-640w.webp": {
+  "from": "assets/img/day/khelu-says-hello-1200.webp",
+  "sha": "84d8a31de72db8d2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-says-hello-1200-960w.webp": {
+  "from": "assets/img/day/khelu-says-hello-1200.webp",
+  "sha": "84d8a31de72db8d2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/day/khelu-story-time-1200-640w.webp": {
+  "from": "assets/img/day/khelu-story-time-1200.webp",
+  "sha": "b46c5068114d5055",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-story-time-1200-960w.webp": {
+  "from": "assets/img/day/khelu-story-time-1200.webp",
+  "sha": "b46c5068114d5055",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/day/khelu-tea-party-1200-640w.webp": {
+  "from": "assets/img/day/khelu-tea-party-1200.webp",
+  "sha": "00eba8f33a4d8061",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-tea-party-1200-960w.webp": {
+  "from": "assets/img/day/khelu-tea-party-1200.webp",
+  "sha": "00eba8f33a4d8061",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/day/khelu-why-leaves-are-green-1200-640w.webp": {
+  "from": "assets/img/day/khelu-why-leaves-are-green-1200.webp",
+  "sha": "f8b45d852b8b9e2e",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/day/khelu-why-leaves-are-green-1200-960w.webp": {
+  "from": "assets/img/day/khelu-why-leaves-are-green-1200.webp",
+  "sha": "f8b45d852b8b9e2e",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
  "assets/img/guide/ai-robot-or-ai-plush-1200-960w.webp": {
   "from": "assets/img/guide/ai-robot-or-ai-plush-1200.webp",
   "sha": "ad82a67cf2fa4a57",
@@ -22,6 +82,46 @@
  "assets/img/guide/talking-toys-that-talk-back-1200-960w.webp": {
   "from": "assets/img/guide/talking-toys-that-talk-back-1200.webp",
   "sha": "775c4faa024afc23",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/kheelona-parent-app-activity-1200-640w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-activity-1200.webp",
+  "sha": "3a0b52d62e7e1888",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/kheelona-parent-app-activity-1200-960w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-activity-1200.webp",
+  "sha": "3a0b52d62e7e1888",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/kheelona-parent-app-conversations-1200-640w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-conversations-1200.webp",
+  "sha": "70ac20c5d9f2feae",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/kheelona-parent-app-conversations-1200-960w.webp": {
+  "from": "assets/img/included/kheelona-parent-app-conversations-1200.webp",
+  "sha": "70ac20c5d9f2feae",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/khelu-plush-toy-1200-640w.webp": {
+  "from": "assets/img/included/khelu-plush-toy-1200.webp",
+  "sha": "8860a440093f20b3",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/khelu-plush-toy-1200-960w.webp": {
+  "from": "assets/img/included/khelu-plush-toy-1200.webp",
+  "sha": "8860a440093f20b3",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
+ },
+ "assets/img/included/khelu-usb-c-charging-1200-640w.webp": {
+  "from": "assets/img/included/khelu-usb-c-charging-1200.webp",
+  "sha": "0e6652636b9ab1d8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 640 0"
+ },
+ "assets/img/included/khelu-usb-c-charging-1200-960w.webp": {
+  "from": "assets/img/included/khelu-usb-c-charging-1200.webp",
+  "sha": "0e6652636b9ab1d8",
   "args": "cwebp -q 80 -alpha_q 90 -resize 960 0"
  },
  "assets/img/karnataka-seal.webp": {
@@ -158,6 +258,26 @@
   "from": "assets/img/poster-learning-by-asking.webp",
   "sha": "4773bd95cd62d701",
   "args": "cwebp -q 80 -alpha_q 90 -resize 320 0"
+ },
+ "assets/img/press/cna-logo.min.svg": {
+  "from": "assets/img/press/cna-logo.svg",
+  "sha": "2a6a923d13daa8ce",
+  "args": "svgo@3.3.2 multipass preset-default keep-viewBox"
+ },
+ "assets/img/product/kheelona-app-privacy-centre-960-800w.webp": {
+  "from": "assets/img/product/kheelona-app-privacy-centre-960.webp",
+  "sha": "5df9ba4b6cea80ae",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 800 0"
+ },
+ "assets/img/product/khelu-hero-phone-1100-560w.webp": {
+  "from": "assets/img/product/khelu-hero-phone-1100.webp",
+  "sha": "e2e3408b5da1c6f8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 560 0"
+ },
+ "assets/img/product/khelu-hero-phone-1100-880w.webp": {
+  "from": "assets/img/product/khelu-hero-phone-1100.webp",
+  "sha": "e2e3408b5da1c6f8",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
  },
  "assets/img/product/khelu-studio-1200-960w.webp": {
   "from": "assets/img/product/khelu-studio-1200.webp",

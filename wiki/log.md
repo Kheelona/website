@@ -1951,3 +1951,150 @@ Founder's instruction. On phones the Skip button stays hidden until the comparis
 bubble until the films (then beside the films and the FAQ only). Tablets and desktops unchanged. Checked at 6 sizes; full
 Vitest same baseline (8,379 pass, 31 known failures); design system intact. Local branch
 `growth/2026-W50/meet-khelu-phone-skip-wa`, not pushed.
+
+## [2026-12-21 20:30] decision | D097: new Home hero (pre-order discount · 37% off), phone first
+Founder's instruction. The pinned Khelu hero is replaced by a plain section laid out like bondu.com's hero: kicker, H1,
+lead on the photo's empty wall, Khelu centred below (phones: tall crop of code/Khelu_Hero_Home.png; 700px+: the whole
+photo, copy left), 37% sticker, "Pre-order now" (cta=hero), "Arrives before 21 Feb · Order by <today+2>". Full mode drops
+the kicker and sticker. Checked at 360, 375, 402, 540, 768, 1280, 1440 and 1920px; no script errors. Lighthouse phone
+(local static build, 5 runs): performance median 90 vs main 85 on the same machine, CLS 0, SEO 100, best practices 100,
+accessibility 96 (only the D041 chilli CTA). check-seo passes; full Vitest 8,380 pass, the same 31 baseline failures as
+main. Branch `growth/2026-W52/home-hero-preorder`, not pushed.
+
+## [2026-12-21 21:40] build | D097 review: offer bar above the nav, round sticker with slow zoom, smaller phone type
+The founder's first review. "Pre-order discount · 37% off" moved into an offer bar above the nav (Home; slides away with
+the header's transform once the page scrolls); the hero sticker is the Meet Khelu sticker's round style with the same
+wording and fonts as before, breathing slowly, by Khelu (phones: left paw; 700px+: right ear); phone H1 28px, lead 15px
+with tighter word and line spacing. Full mode drops the bar and the sticker (test updated). Checked at 360, 375, 402, 768,
+1280, 1440, 1920px; Lighthouse phone 88-90, CLS 0; site-pages 31/31; full Vitest same 31 baseline failures as main;
+check-seo passes. Not pushed.
+
+## [2026-12-21 22:10] build | D097: hero sticker from the founder's reference (coral pebble, "37% off")
+Hand-drawn coral pebble with a thick white edge and a thin inner white ring, "37% off" in heavy white type, tilted, slow
+zoom; inline SVG, still `<div class="sticker">` so full mode removes it. Phones by the left paw, 700px+ by the right ear.
+Delivery chip one line at 360px. Lighthouse phone 90-92, CLS 0; site-pages 31/31; check-seo passes. Not pushed.
+
+## [2026-12-21 22:35] build | D097: yellow sticker, shorter H1 and lead on phones
+Sticker Sunshine (#ffcf4d) with ink "37% off" (white edge and inner ring kept). Phones (<700px): H1 "AI toy that supports
+brain development.", lead "Khelu answers questions in your child's own language and helps in overall growth."; 700px+
+unchanged; one H1. check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:50] build | D097: hero lead darker
+The founder: the lead was hard to read on the photo. Colour #36363b (was --ink-2 #5c5c62) everywhere; weight 500 on
+phones, where it sits on the window light. Not pushed.
+
+## [2026-12-21 23:15] decision | D098: Home "A day with Khelu" card rail after the hero
+Founder's instruction (layout reference: bondu.com's "real day" rail). H2 "Khelu helps your child learn throughout the
+day." + "A Day with Khelu"; six pastel cards (night card for bedtime) with time, title, one sentence, child/Khelu bubbles
+and a 1:1 photo slot each (placeholders until the founder's photos). Phones: swipe + dots; 700px+: arrows. Checked at 402
+and 1000px (dots follow the swipe, arrows step one card and disable at the ends). check-seo passes; site-pages 31/31;
+Lighthouse phone 83-90, CLS 0. Not pushed; placeholders must be replaced before launch.
+
+## [2026-12-21 23:55] build | D098: the founder's six photos in "A day with Khelu"
+Photos Frame 1-6 (bubbles drawn in) replace the placeholders and the HTML bubbles. Descriptive file names in
+assets/img/day/ (3 widths + 2 gap sizes each), alt text with the bubble words, lazy loading. Card copy cut to a two-word
+title + one short line; smaller type (16/13px on phones). Checked at 402 and 1280px. check-seo passes; site-pages 31/31.
+Not pushed.
+
+## [2026-12-21 22:05] build | D098: Frame 1 photo replaced
+The founder replaced Frame 1 ("Hi, Khelu!" bubble text larger); khelu-says-hello re-encoded (3 widths + 2 gap sizes).
+Same words, so the alt text is unchanged. check-seo passes. Not pushed.
+
+## [2026-12-21 22:25] decision | D099: Home "Featured in" strip after A day with Khelu
+Founder's instruction: a small, wide strip with CNA (YouTube video from 0:53), YourStory and South First, each a link to
+the piece (new tab). Names set in our type until the logos are added (none in the repo). Day rail bottom padding cut so
+the strip sits close. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:40] build | D099: real press logos in "Featured in"
+The founder asked to find the logos online. CNA (SVG), YourStory (PNG → lossless WebP) and South First (WebP) fetched
+from each publication's own site into assets/img/press/; greyscale until hover. Checked at 402 and 1280px; check-seo
+passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 22:55] build | D099: "Featured in" heading in Glory
+The founder: use our Glory font, in the site's style. The label is now Glory 650 in ink, sentence case (was small grey
+uppercase Instrument Sans), 18px on phones and 22px from 700px. Checked at 402 and 1280px. Not pushed.
+
+## [2026-12-21 23:05] build | D099: colour logos on phones, desktop label centred
+The founder: phones show the press logos in colour; on desktop "Featured in" is vertically centred on the logos and
+set further left. Measured at 1280px: label, logos and strip share one centre line. Not pushed.
+
+## [2026-12-21 23:30] decision | D100: no sound; films rail + reviews after Featured in; "learn throughout the day" marked
+Founder: remove the sound ("Hello my friend"); new section "Watch how kids use Khelu" (sideways films, like Meet Khelu,
+shorter players) and Meet Khelu's "What parents say" below it; highlight "learn throughout the day". Old Home reel
+removed (no film twice; the expert video is no longer on Home). Shared rail/review CSS moved to site.css; Meet Khelu
+measured unchanged. Checked at 402 and 1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-21 23:50] decision | D101: hero lead 3 lines, no Watch in the bar, smaller reviews, "What's included"
+Founder: hero lead in 3 lines (3 lines 1000-1920px; short lead 700-999px); "Watch" removed from Home's sticky bar
+(hero-film no longer sent; tracking inventory updated); smaller review boxes and text; new "What's included with
+Khelu?" section, four tiles with image placeholders and the site's own captions until the founder's. Checked at 402 and
+1280px; check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:05] build | D101: the founder's Frame 7-10 in "What's included", bigger tiles
+Images replace the placeholders (descriptive names, alt text, srcset); captions match the images (no quick-start card
+image). Phones: a swipe row of large tiles (297px at 402); desktop: four across, 305px at 1280. check-seo passes. Not pushed.
+
+## [2026-12-22 00:20] decision | D102: no Skip button anywhere; "Backed by the best" strip; What's included aligned
+Founder: Skip section removed from every page (shell + Home; each built page one line fewer); What's included tiles back
+inside the text column from 700px, captions rewritten from the photos in two lines; new "Backed by the best" strip (twice
+Featured in's size) replaces the old Backed by cards. Checked at 402/1000/1280/1440 and Meet Khelu; check-seo passes;
+site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:35] build | D102: "Backed by the best" at 1.5x Featured in, normal logo size
+Founder: not double size; the section 1.5x Featured in's height, and good on phones. 133 vs 88px from 1000px, 178 vs
+113px on a 402px phone; logos at Featured in's size. Not pushed.
+
+## [2026-12-22 00:55] decision | D103: Home safety card; Backed by logos aligned on phones
+Founder: Meet Khelu's safety section on Home after "Backed by the best", image = the Privacy centre phone mockup, placed
+like the app tiles (top in view, bottom cut by the card). D094 encryption gate applies. Backed by on phones: logos in two
+left-aligned columns, more room under "Kheelona is supported by". Meet Khelu's card measured unchanged. check-seo
+passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 01:10] build | D103: the safety card's phone rises slightly on scroll
+Founder: a slight scroll movement on the app. The phone rises up to 2.25rem as the card crosses the window (initRise,
+off with reduced motion); mockup crop 65% so its lower edge stays under the card's edge. check-seo passes; site-pages
+31/31. Not pushed.
+
+## [2026-12-22 01:30] decision | D104: languages after safety (banner on phones), Bring home card; safety and Backed tweaks
+Founder: more room between the safety button and the rising phone on phones; Backed by logos centred per column, the
+Karnataka seal + name as one logo; "It speaks your home language" after the safety card with 8+ Indian languages (9:
+the app list minus Alpha) and a moving banner on phones; Meet Khelu's "Bring home a toy that asks back" after it, no
+picture on phones. Open: other pages still say "7 more Indian languages". check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 00:45] decision | D105: Home's old chapters removed (closing card → offer); script error fixed
+Founder: remove everything between the Pre-order card and "Bring Khelu home". Ten sections out, with their scripts and
+the unused sound module. Found: since D100 the old reel's script threw on Home and stopped the rest of main.js; fixed,
+no console errors on phone or desktop. home-why, home-asks, home-asks-learn, safety no longer sent (inventory noted).
+check-seo passes; site-pages 31/31. Not pushed.
+
+## [2026-12-22 01:05] decision | D106: "8+ Indian languages" everywhere; Home: languages unpinned, offer removed, new closing line
+Founder: languages to 8+ everywhere (pages, structured data, llms.txt, facts.json, Shopping feed + its fixture); the
+languages section is a plain section with greetings rotating by themselves on every screen (was pinned 380vh on
+laptops); "Bring Khelu home." removed (home-offer, share-whatsapp on / no longer sent); closing card "Gift your kids a
+learning toy that they love." with the Why questions photo. No console errors at 402/1280; check-seo, site-pages, feed
+and wording guards pass. Not pushed.
+
+## [2026-12-22 01:40] decision | D107: footer line; 21 Feb + Order by everywhere; guides off on phones; Meet Khelu day rail + gallery
+Founder: footer "We make AI learning toys that support brain development in kids." in two lines; Guides for parents hidden
+on phones; more room above the Home closing card; the hero's "Arrives before 21 Feb · Order by" on every trust line, the
+legal pages with 21 February 2027 (no ship-start date given; store and emails unchanged); Meet Khelu gets the day rail
+before the films and What's included photos 1-2 as gallery photos 1-2. site-pages tests updated; full suite 31 failures =
+main's. Not pushed.
+
+## [2026-12-22 01:55] decision | D108: Meet Khelu gets Home's improved sections
+Films, reviews, Backed by the best, safety card and closing card on Meet Khelu now match Home (own ids and tracking kept;
+the films' two quote cards removed with Home's layout). No console errors at 402/1280; check-seo passes; site-pages
+31/31. Not pushed. Next: QA of every page, waiting on the founder's go-ahead.
+
+## [2026-12-22 02:10] build | D109: Meet Khelu perk line fixed; gallery slides 3, 4, 6 removed
+The delivery perk is one sentence again (was split by the list's flex layout); gallery down to seven (cut-out Khelu,
+Learning by asking film and the Advik photo out). Founder approved the rest; QA pass next. Not pushed.
+
+## [2026-12-22 02:45] qa | Site QA pass (5 agents): fixes from it
+Tests: no new failures (31 = main's set); lint 0 errors; typecheck only the 2 known; check-seo pass; ds-checksums intact;
+Lighthouse (gzip-served build) equal or better than live on /, /products/khelu, /safety, /terms, a story; CLS 0; only
+failing a11y audit = white on Chilli (D041 exception). Crawl of 41 pages x 2 viewports: no console/page errors, broken
+images, overflow, duplicate ids or unset Order-by dates. Fixed: the phone rule hiding #guides also hid the guide list on
+/ai-toys-for-kids-in-india (now Home and Meet Khelu only); Shipping no longer says "We can't promise an arrival date"
+after the 21 February 2027 line; Refunds says "delivered before" like Terms and Shipping; the three legal pages'
+"Last updated" is 22 December 2026. Report: Meet Khelu audit artifact, tab "Site QA · 22 Dec". Not pushed.
