@@ -2106,3 +2106,10 @@ an official link, D039); Google Play and App Store buttons under the safety card
 starts hidden so it no longer flashes on load; Backed by logos in colour at every width; "What happens if I don't renew
 Kheelona+?" on Home and Meet Khelu (rhyme player), replacing D041 F7. check-seo passes; site-pages tests pass; the
 k272 footer test fails as on main.
+
+## [2026-12-22 15:50] fix | D110 follow-up: hovers that never flicker
+The founder: the social icons flickered with the pointer on their corner. Cause: the hover lifted the button 2px, so at
+its edge the pointer left it, the hover ended, it dropped back and the hover began again. Now no hover moves its own hit
+area: social buttons fade to ink and only the icon inside lifts; the app buttons get a shadow and no lift; the footer
+links slide their text inside the link (padding) instead of moving the link. Checked with the pointer held on the top,
+bottom, left and corner of each: 0 hover flips. The iOS link the founder sent is the one already on the App Store button.
