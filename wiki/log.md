@@ -2098,3 +2098,11 @@ images, overflow, duplicate ids or unset Order-by dates. Fixed: the phone rule h
 /ai-toys-for-kids-in-india (now Home and Meet Khelu only); Shipping no longer says "We can't promise an arrival date"
 after the 21 February 2027 line; Refunds says "delivered before" like Terms and Shipping; the three legal pages'
 "Last updated" is 22 December 2026. Report: Meet Khelu audit artifact, tab "Site QA · 22 Dec". Not pushed.
+
+## [2026-12-22 15:20] decision | D110: headline, socials, app buttons, bar flash, logos, Kheelona+ question
+The founder's review of PR #89. Home H1 "Khelu is an AI learning toy that supports brain development." (mark from
+"AI" to "development", smaller on desktop); LinkedIn, Instagram and Facebook buttons in both footers (YouTube waits for
+an official link, D039); Google Play and App Store buttons under the safety card on Home and Meet Khelu; the sticky bar
+starts hidden so it no longer flashes on load; Backed by logos in colour at every width; "What happens if I don't renew
+Kheelona+?" on Home and Meet Khelu (rhyme player), replacing D041 F7. check-seo passes; site-pages tests pass; the
+k272 footer test fails as on main.

@@ -119,6 +119,7 @@
         <p class="footer__line">We make AI learning toys that support <span class="mark mark--sky">brain development in kids.</span></p>
         <div class="footer__cta"><!-- Other pages end with their own "finale" button; the footer one stays untagged so each page reports one finale. -->
         <a class="btn btn--primary" data-magnetic href="https://store.kheelona.com">Pre-order Khelu <span class="arrow" aria-hidden="true">→</span></a><p class="price-line">₹499 today, refundable.<br>₹4,999 in total.</p></div>
+        <ul class="footer__social" aria-label="Kheelona on social media"><li><a href="https://www.linkedin.com/company/kheelona/" rel="noopener" aria-label="Kheelona on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li><li><a href="https://www.instagram.com/kheelona/" rel="noopener" aria-label="Kheelona on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.25"/><path d="M17.5 6.5h.01"/></svg></a></li><li><a href="https://www.facebook.com/kheelona/" rel="noopener" aria-label="Kheelona on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li></ul>
       </div>
       <nav class="footer__cols" aria-label="Footer">
                 <div><p class="label">Khelu</p><ul><li><a href="/products/khelu">Meet Khelu</a></li><li><a href="/safety">Safety</a></li><li><a href="/setup">Setup</a></li></ul></div>
@@ -133,7 +134,7 @@
 
 <!-- Always-on CTA bar: the page scrolls above it; it steps aside while an in-page Pre-order button or the footer is on
      screen. Subpages show the price and Pre-order; "Watch" is on home and the product page only (tools/build-pages.py after_for). -->
-<div class="ctabar" role="region" aria-label="Pre-order Khelu">
+<div class="ctabar is-aside" role="region" aria-label="Pre-order Khelu" inert>
   <div class="ctabar__in">
     <img class="ctabar__thumb" src="/assets/img/kheelu-240.webp" alt="" width="40" height="49" loading="lazy">
     <p class="ctabar__price"><b><span class="ctabar__name">Khelu · </span>₹4,999</b><span class="ctabar__sep" aria-hidden="true"> · </span><span class="ctabar__small">₹499 today, refundable</span></p>

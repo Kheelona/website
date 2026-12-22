@@ -378,7 +378,10 @@
      then a fade-free jump). ---------- */
   function initBar() {
     const bar = document.querySelector(".ctabar"), wa = document.getElementById("wa"), foot = document.querySelector("[data-footer]");
-    if (!bar || !("IntersectionObserver" in window)) return;
+    if (!bar) return;
+    /* The bar starts hidden in the HTML (is-aside + inert), so it never flashes on load before this decides (the
+       founder, 22 Dec); the observer's first report shows it only when no main Pre-order button is in view. */
+    if (!("IntersectionObserver" in window)) { bar.classList.remove("is-aside"); bar.inert = false; return; }
     const targets = [...document.querySelectorAll('main a[href^="https://store.kheelona.com"]:not([data-cta-secondary])')];
     if (foot) targets.push(foot);
     const seen = new Set();
