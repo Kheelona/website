@@ -12,7 +12,7 @@ Khelu is ₹4,999 in total (incl. GST) for the first 500 units, with delivery an
 ## Included with every Khelu
 
 - Lot 1 arrives before 21 February 2027. Pre-orders go out first, in the order they were placed.
-- In the box: Khelu plush toy, charger and quick-start card
+- In the box: Khelu plush toy, USB-C cable and guide
 - Delivery anywhere in India, included
 - 6 months of Kheelona+ included. Nothing renews without you. Kheelona+ is our paid subscription, on top of the free parent app.
 
@@ -42,4 +42,4 @@ Yes. Khelu is the toy that was first called Lumi, and then Kheelu: the same toy 
 - WhatsApp or call: +91 91875 46483 (https://wa.me/919187546483)
 - Email: hello@kheelona.com
 
-Last updated: 2026-10-22
+Last updated: 2026-12-24

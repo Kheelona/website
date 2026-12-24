@@ -124,4 +124,4 @@ Your child's conversations stay in your parent app until you delete them. Delete
 - https://play.google.com/store/apps/developer?id=Kheelona.com
 - https://kheelona.ai
 
-Last updated: 2026-10-22
+Last updated: 2026-12-24
