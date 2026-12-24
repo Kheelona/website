@@ -247,10 +247,12 @@ describe("the live offer", () => {
     for (const path of ["/shipping", "/terms", "/refund"]) expect(page(path), path).toContain("21 February 2027");
     for (const { path, html } of PAGES) {
       expect(html, path).not.toContain("Lot 1 deliveries will start soon");
-      expect(html, path).not.toMatch(/\b20 October\b|\bOctober 20\b(?!\d)|2026-10-20/);
+      // K-268: two source dates in the learning articles' citations are not delivery dates and pass: the NCF-FS
+      // "20 October 2022" and the CDC pages' "last reviewed 15 December 2026" (decision 2026-12-24-articles-written-in-site-code).
+      expect(html, path).not.toMatch(/\b20 October\b(?! 2022)|\bOctober 20\b(?!\d)|2026-10-20/);
       expect(html, path).not.toMatch(/mid[- ]November/i);
       expect(html, path).not.toContain("2026-11-15");
-      expect(html, path).not.toMatch(/\b15 December\b|\bDecember 15\b|2026-12-15/);
+      expect(html, path).not.toMatch(/(?<!reviewed )\b15 December\b|\bDecember 15\b|2026-12-15/);
     }
     expect(TOKEN.delivery).toBe("Lot 1 deliveries will start soon");
   });
