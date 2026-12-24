@@ -264,7 +264,7 @@ export const faqs = {
     id: "wifi",
     question: "Does Kheelu need Wi-Fi?",
     answer:
-      "Only for open conversation in AI mode, which uses your home Wi‑Fi. Story mode’s stories, poems and jingles need no Wi‑Fi. So Kheelu still plays on a train or at a grandparent’s home with no Wi‑Fi.",
+      "Only for open conversation in AI mode, which uses your home Wi‑Fi. Story mode’s stories, poems and jingles need no Wi‑Fi, and Bluetooth mode needs only a paired phone. So Kheelu still plays on a train or at a grandparent’s home with no Wi‑Fi.",
   },
   "how-much": {
     id: "how-much",
