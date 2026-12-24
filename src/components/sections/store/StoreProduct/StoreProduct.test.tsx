@@ -47,7 +47,7 @@ describe("StoreProduct, token mode", () => {
     const { container } = render(<StoreProduct offer={token} image={image} />);
     expect(Array.from(container.querySelectorAll(".ks-rd-perks li")).map((li) => li.textContent)).toEqual([
       `${token.delivery}. Pre-orders go out first.`,
-      "In the box: Khelu, a charger and a quick-start card",
+      "In the box: Khelu, a USB-C cable and a guide",
       "Free delivery anywhere in India",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",

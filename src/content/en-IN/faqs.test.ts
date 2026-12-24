@@ -618,10 +618,10 @@ describe("answer lengths (architecture §9.5; the answer-length guard skips mode
       .filter(([, n]) => n < 40 || n > 60);
     /* store.md fold 5, "Full mode": "What am I paying today?" is approved at 37 words (the store's
        answers are "each under 60 words"; the store is noindex, so no FAQPage reads it). */
-    /* "cost-and-advance" carries {delivery} in full mode: two words longer since D068, and one more since D082
-       ("Lot 1 deliveries will start soon"). */
+    /* "cost-and-advance" carries {delivery} in full mode: two words longer since D068, one more since D082
+       ("Lot 1 deliveries will start soon") and one more since D111 ("Lot 1 arrives before 21 February 2027"). */
     expect(out).toEqual([
-      ["cost-and-advance", 34],
+      ["cost-and-advance", 35],
       ["after-six-months", 31],
       ["paying-today", 37],
     ]);

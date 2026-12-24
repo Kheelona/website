@@ -112,7 +112,18 @@ export function withAgeBand(text: string): string {
     .replace(/\baged three to seven\b/g, "aged three and up");
 }
 
-/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. */
+/** D111 (the founder, 24 Dec 2026): the box holds Khelu, a USB-C cable and a guide, where the frozen mockups (D046) print "charger
+ *  and quick-start card". Applied to a mockup's text like `withAgeBand`, so an approved comparison reads the build's words. */
+export function withBoxContents(text: string): string {
+  return text
+    .replace(/\bplush toy, charger and quick-start card\b/g, "plush toy, USB-C cable and guide")
+    .replace(/\bplush toy, a charger and a quick-start card\b/g, "plush toy, a USB-C cable and a guide")
+    .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the USB-C cable and the guide, in their box");
+}
+
+/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. The
+ *  box (`withBoxContents`) is not in it: a legal fixture still holds the mockup's box words, so only a comparison against the
+ *  BUILD's page (src/content/en-IN/legal/refund.test.tsx) applies it as well. */
 export function withMockupFacts(text: string): string {
   return withAgeBand(withDeliveryDate(text));
 }
