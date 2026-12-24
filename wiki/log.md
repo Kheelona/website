@@ -2132,3 +2132,9 @@ facts.json; Home title "Khelu by Kheelona: an AI learning toy for kids aged 3+",
 learning toy that supports brain development." and a new first sentence in the Home answer "What is Khelu?"; the box is
 Khelu, a USB-C cable and a guide; the two dashboard-only posts get smaller covers; sitemap and page dates follow the
 words. check-seo prints one finding (Home description 72 characters, accepted). Not pushed.
+
+## [2026-12-24 14:59] build | K-279: the under-fives section in "What to look for in a safe AI toy"
+The founder approved it in chat on 24 December 2026 ("do this"; D111 update). One story-overrides `insert` (an H2, "Is an AI
+toy right for a child under five?", and one paragraph citing the post's source 2) before "What do child-safety groups say
+about AI toys?", in the same entry as K-278's date; the post's two built files change and nothing else (no card, hub,
+sitemap or llms.txt change). check-seo prints the one accepted finding. Not pushed.

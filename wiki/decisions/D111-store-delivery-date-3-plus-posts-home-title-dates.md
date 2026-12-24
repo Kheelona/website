@@ -39,3 +39,5 @@ After merge: the deploy's IndexNow run sends the 24 December URLs; the 13 and 22
 `gh workflow run indexnow.yml -f days=13`. If the merge is after 24 December, the 2026-12-24 dates become the merge day.
 The live alt text of the Diwali post's cover describes a child who is not in the picture; it is kept until the founder
 approves a fix.
+
+**Update 2026-12-24 (K-279).** One new section, "Is an AI toy right for a child under five?", sits right after the answer box in "What to look for in a safe AI toy" (a story-overrides `insert` before "What do child-safety groups say about AI toys?"; Common Sense Media's under-5 advice as the page's own source 2, then Khelu 3+, a grown-up nearby at 3, microphone only on a press with a light, every conversation readable). Approved by the founder in chat on 24 December 2026 ("do this"); branch `growth/2026-W52/K279-safety-article`, built on this one.
