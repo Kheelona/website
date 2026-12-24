@@ -219,6 +219,7 @@ describe("setup parity deviations (V8, the founder's page facts V15, and task 7.
       claims[1],
       FACTS.build[1],
       claims[2],
+      FACTS.build[2],
       ...close,
     ]);
   });
