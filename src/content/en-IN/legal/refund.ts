@@ -147,7 +147,7 @@ export const refundPage = {
       blocks: [
         {
           kind: "p",
-          text: `Changed your mind? Return your Kheelu within ${RETURN_DAYS} days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the USB-C cable and the guide, in their box.`,
+          text: `Changed your mind? Return your Kheelu within ${RETURN_DAYS} days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charging cable and the quick-start guide, in their box.`,
         },
         { kind: "h3", text: "How a return works" },
         {
