@@ -2124,3 +2124,11 @@ The founder gave the official channel: https://www.youtube.com/@kheelona.robotic
 now past; the old @kheelona handle is still someone else's). Added as the third footer button (LinkedIn, Instagram,
 YouTube, Facebook) on every page, and to the official profiles: seo.json sameAs (so every page's Organization JSON-LD),
 llms.txt and the source pages' inline JSON-LD. check-seo passes; site-pages 31/31.
+
+## [2026-12-24 14:45] decision | D111: store delivery date, 3+ in the posts, Home title and description, box contents, page dates
+The founder, with "do only minimal changes": the store, /thanks and the receipt email say "Lot 1 arrives before 21 February
+2027" (D082's no-date line retired there); "3 to 7" becomes "3+" in every post through eight exact-text rules in
+facts.json; Home title "Khelu by Kheelona: an AI learning toy for kids aged 3+", description "Khelu by Kheelona is an AI
+learning toy that supports brain development." and a new first sentence in the Home answer "What is Khelu?"; the box is
+Khelu, a USB-C cable and a guide; the two dashboard-only posts get smaller covers; sitemap and page dates follow the
+words. check-seo prints one finding (Home description 72 characters, accepted). Not pushed.

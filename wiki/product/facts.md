@@ -186,7 +186,7 @@ This page owns the Kheelona+ terms; other pages link here.
 
 | Fact | Value | Source | Status | Site |
 |---|---|---|---|---|
-| Deliveries start, new orders | **No date published: "Lot 1 deliveries will start soon"**, with the same ₹499 advance (founder, 2026-12-12, [D082](../decisions/D082-delivery-lot-1-soon.md); it was 15 December 2026, [D068](../decisions/D068-delivery-date-15-december-2026.md), and mid-November before that, [D023](../decisions/D023-new-order-delivery.md)) | D082; D068; D023 | Neither yet | EXTERNAL (D023): ONE content value that every surface renders, never hand-typed, so it can move as launch approaches. Say "deliveries start", never an arrival date or a transit time ([D022](../decisions/D022-warranty-replacement-refund.md) guardrail) |
+| Deliveries start, new orders | **"Lot 1 arrives before 21 February 2027"**, with the same ₹499 advance (founder, 2026-12-24, [D111](../decisions/D111-store-delivery-date-3-plus-posts-home-title-dates.md): one date everywhere, the date kheelona.com already printed since [D107](../decisions/D107-footer-delivery-date-meet-khelu-day-gallery.md); before that "Lot 1 deliveries will start soon", founder 2026-12-12, [D082](../decisions/D082-delivery-lot-1-soon.md); it was 15 December 2026, [D068](../decisions/D068-delivery-date-15-december-2026.md), and mid-November before that, [D023](../decisions/D023-new-order-delivery.md)) | D082; D068; D023 | Neither yet | EXTERNAL (D023): ONE content value that every surface renders, never hand-typed, so it can move as launch approaches. Say "arrives before" with the one date, never a transit time ([D022](../decisions/D022-warranty-replacement-refund.md) guardrail, date lifted by D111) |
 | Shipping starts (live) | **20 October 2026** (`SHIP_DATE_TEXT`, `SHIP_DATE_ISO = 2026-10-20`). This is the dispatch start, not an arrival date | `src/config/site.ts:136-139`; `docs/checkpoints/migration-to-new-dsx.md:48`; live `/products/kheelu` price table | Both (live) | Production keeps it until Gate B, in checkout and the receipt email too ([D011](../decisions/D011-production-held-until-gate-b.md); [D023](../decisions/D023-new-order-delivery.md): accepted risk, do not re-raise). BANNED on the new site for new orders (D023). Whether existing token orders still dispatch from 20 October is not stated, so not published (F12) |
 | History | 1 September → 1 October (2026-08-22) → 20 October (2026-08-23) → mid-November for new orders (2026-10-10, D023) → 15 December 2026 (2026-11-10, D068) → no date, "Lot 1 deliveries will start soon" (2026-12-12, D082) | `docs/checkpoints/closed-rounds.md:312`; D023 | n/a | INTERNAL (the old dates are BANNED wording) |
 | Order of dispatch | "Pre-orders are served first, in the order they were placed" | live `/`, `/shipping` | Both | EXTERNAL |
@@ -206,13 +206,13 @@ open (F4). Live copy is not fixed before 20 October: Q3 was answered "hold every
 
 ## In the box
 
-Kheelu, "a charger", "a quick-start card" (`src/app/(site)/products/kheelu/page.tsx`, "What is in
-the box", live). Charger and cable type: unpublished (live `/setup`: "exact wake word and charger
-details will be published … before Kheelu ships"; `mid:MARKETING-TODO.md:94`;
-[open questions](../open-questions.md) F4). There is no wake word
-([D018](../decisions/D018-wake-up-button.md)), so only the charger half of that promise still stands.
+**Khelu plush toy, a USB-C cable and a guide** (founder, 2026-12-24,
+[D111](../decisions/D111-store-delivery-date-3-plus-posts-home-title-dates.md); the product page, store, /terms, /refund,
+/setup and pricing.md say so; no power adapter is listed). Before that: Kheelu, "a charger", "a quick-start card"
+(`src/app/(site)/products/kheelu/page.tsx`, "What is in the box", live; [D041](../decisions/D041-gate-a-round-1.md)).
+There is no wake word ([D018](../decisions/D018-wake-up-button.md)).
 
-**Site:** EXTERNAL IF CONFIRMED (F4): box contents are on the sign-off list.
+**Site:** EXTERNAL (founder-confirmed, D111).
 
 ## Support channel
 
