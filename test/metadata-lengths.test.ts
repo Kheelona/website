@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { DELIVERY_TEXT } from "@/content/en-IN/delivery";
 import { routes, type RouteEntry } from "@/content/en-IN/routes";
 import type { Meta, OfferMode } from "@/content/types";
 import { toPlainText } from "@/lib/content/plain-text";
@@ -167,7 +168,9 @@ describe("the metadata of every route whose content module is written", () => {
       const text = plain(page, mode);
       /* The copy pages still word the age band "3 to 7"; the build says D089's "3+" (the founder, 13 Dec 2026). */
       expect(same(text.title), `${route.path} title (${slug}.md)`).toBe(same(withAgeBand(copy.title)));
-      expect(same(text.description), `${route.path} description (${slug}.md)`).toBe(same(withAgeBand(copy.description[mode])));
+      /* The copy pages (wiki/site/pages) still print D082's delivery line, "Lot 1 deliveries will start soon"; the build says D111's. */
+      const withDelivery = (s: string) => s.replace("Lot 1 deliveries will start soon", DELIVERY_TEXT);
+      expect(same(text.description), `${route.path} description (${slug}.md)`).toBe(same(withDelivery(withAgeBand(copy.description[mode]))));
       compared++;
     }
     // The three approved articles have copy pages; every page module written in wave 5 adds one.

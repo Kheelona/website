@@ -354,6 +354,12 @@ export const KHEELONA_PLUS = {
   perk: "6 months of Kheelona+ included: stories, poems, jingles, languages and the parent app",
   build: "Every Khelu comes with 6 months of Kheelona+, our paid subscription, on top of the free parent app.",
 } as const;
+/** /terms' box sentence, the one before Kheelona+ (D111, the founder, 24 Dec 2026: a USB-C cable and a guide, not a charger and
+ *  a quick-start card). */
+const TERMS_BOX = {
+  mockup: "In the box: the Kheelu plush toy, a charger and a quick-start card.",
+  build: "In the box: the Kheelu plush toy, a USB-C cable and a guide.",
+} as const;
 /** The footer's promise on every page (navigation.ts; home.md "Footer"; deviations.md V36): the live footer's "No web
  *  browsing." (D058 item 1; Kheelu does use the internet, on home Wi-Fi). Outside <main>, so no text-pass rule, and the
  *  chrome's footer pixels stay within tolerance at the three widths (chrome.spec.ts); the chrome's unit tests
@@ -1084,11 +1090,11 @@ export const CLAIM_FIXES = {
      app's terms of the live /terms (#18; map §1 T2-T7) in the rebuild's voice. */
   terms: {
     edits: [
-      swap(
+      /* D111 (the founder, 24 Dec 2026): the box line says a USB-C cable and a guide, in front of Kheelona+ in D058's words. */
+      rewrite(
         "p",
-        `In the box: the Kheelu plush toy, a charger and a quick-start card. ${KHEELONA_PLUS.mockup}`,
-        KHEELONA_PLUS.mockup,
-        KHEELONA_PLUS.build,
+        `${TERMS_BOX.mockup} ${KHEELONA_PLUS.mockup}`,
+        `${TERMS_BOX.build} ${KHEELONA_PLUS.build}`,
       ),
       rewrite(
         "p",
@@ -1125,6 +1131,7 @@ export const CLAIM_FIXES = {
       },
     ],
     mockup: [
+      TERMS_BOX.mockup,
       "Every Kheelu comes with 6 months of Kheelona+: stories, poems, jingles, languages and the parent app.",
       "Every reply passes an age-graded safety layer set to that age.",
       "In the app, you can read every conversation and delete any of them in one tap.",
@@ -1132,6 +1139,7 @@ export const CLAIM_FIXES = {
       "Even so, an answer can sometimes be wrong.",
     ],
     build: [
+      TERMS_BOX.build,
       KHEELONA_PLUS.build,
       "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
       "You’re responsible for how your child uses Kheelu.",
@@ -1279,6 +1287,12 @@ const OFFER_SHARE = ["Know a parent who needs this?", "Share Kheelu on WhatsApp"
 export const OFFER_ORIGIN_PERK = "Made in India";
 /** The approved card's last perk (both cards end with it). It left both cards with task Q2.9's one perk list. */
 const OFFER_LAST_PERK = "A GST invoice with every order";
+/** The box perk: the frozen cards (D046) print the charger and the quick-start card; since D111 (the founder, 24 Dec 2026) the
+ *  build's one perk list says a USB-C cable and a guide. */
+export const BOX_PERK = {
+  mockup: "In the box: Kheelu plush toy, charger and quick-start card",
+  build: "In the box: Kheelu plush toy, USB-C cable and guide",
+} as const;
 /* Task Q2.9 (the selling update; the D2C plan v2 §2 fold 7, the CMO's m8; D065 items 3 and 6): one perk list on both offer
    cards, Home's order, read from the offer (offer.ts, through buildOffer, so the rule follows the content; offer.test.ts
    pins its words to the plan): the delivery line with the dispatch order first, the box, delivery anywhere, Kheelona+ with
@@ -1288,9 +1302,9 @@ const OFFER_LAST_PERK = "A GST invoice with every order";
 export const ONE_PERK_LIST = {
   /** Each frozen card's perks, in order, as the claim fixes leave them. */
   mockup: {
-    home: ["Deliveries start mid-November", "In the box: Kheelu plush toy, charger and quick-start card", "Delivery anywhere in India, included", OFFER_LAST_PERK],
+    home: ["Deliveries start mid-November", BOX_PERK.mockup, "Delivery anywhere in India, included", OFFER_LAST_PERK],
     "meet-kheelu": [
-      "In the box: Kheelu plush toy, charger and quick-start card",
+      BOX_PERK.mockup,
       KHEELONA_PLUS.build,
       "Delivery anywhere in India, included",
       "Deliveries start mid-November",

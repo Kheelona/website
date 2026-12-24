@@ -112,9 +112,18 @@ export function withAgeBand(text: string): string {
     .replace(/\baged three to seven\b/g, "aged three and up");
 }
 
-/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. */
+/** D111 (the founder, 24 Dec 2026): the box holds Khelu, a USB-C cable and a guide, where the frozen mockups (D046) print "charger
+ *  and quick-start card". Applied to a mockup's text like `withAgeBand`, so an approved comparison reads the build's words. */
+export function withBoxContents(text: string): string {
+  return text
+    .replace(/\bplush toy, charger and quick-start card\b/g, "plush toy, USB-C cable and guide")
+    .replace(/\bplush toy, a charger and a quick-start card\b/g, "plush toy, a USB-C cable and a guide")
+    .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the USB-C cable and the guide, in their box");
+}
+
+/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line, D089's age band and D111's box. */
 export function withMockupFacts(text: string): string {
-  return withAgeBand(withDeliveryDate(text));
+  return withBoxContents(withAgeBand(withDeliveryDate(text)));
 }
 
 /** The toy's name as the frozen mockups print it (D046, Gate A) and as the store prints it since the founder's decision of

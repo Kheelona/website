@@ -437,6 +437,8 @@ export const PAGE_FACTS = {
         "<strong>Returned, faulty or not as described:</strong> your refund reaches you within 7 working days of your Kheelu reaching us.",
       ),
       cut("li", "Then your bank: once we’ve started it, your bank takes 5-7 working days."),
+      /* Section 2: the box holds a USB-C cable and a guide (D111, the founder, 24 Dec 2026), not a charger and a quick-start card. */
+      reword("p", "Changed your mind? Return your Kheelu within 7 days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charger and the quick-start card, in their box.", "Changed your mind? Return your Kheelu within 7 days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the USB-C cable and the guide, in their box."),
       /* Section 7 (item 7). */
       GRIEVANCE_NOTE,
     ],
@@ -445,6 +447,7 @@ export const PAGE_FACTS = {
       "[PLACEHOLDER: confirm a change-of-mind return is refunded in full]",
       "After a return, it’s processed within 7 working days of your Kheelu reaching us.",
       "[PLACEHOLDER: confirm a full refund if neither works]",
+      "Just send back everything that came in the box, undamaged: the plush toy, the charger and the quick-start card, in their box.",
       "Once your Kheelu reaches us and qualifies for return, your refund is processed within 7 working days.",
       "[PLACEHOLDER: confirm how much comes back, for example “a full refund of everything you paid”]",
       "[PLACEHOLDER: what happens if a returned Kheelu comes back damaged or with something missing, and what counts as damage on a plush toy a child has played with for a few days]",
@@ -461,6 +464,7 @@ export const PAGE_FACTS = {
       "Last updated: 14 October 2026",
       "You get a full refund of everything you paid.",
       "After a return, your refund reaches you within 7 working days of your Kheelu reaching us.",
+      "Just send back everything that came in the box, undamaged: the plush toy, the USB-C cable and the guide, in their box.",
       "Once your Kheelu reaches us and qualifies for return, your refund reaches you within 7 working days.",
       "It’s a full refund of everything you paid.",
       "If your Kheelu comes back with something missing, or damaged beyond normal play, we’ll talk to you before deciding the refund.",
