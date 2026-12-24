@@ -26,11 +26,12 @@ describe("the visible delivery line (D023)", () => {
     expect(lines).toBeGreaterThan(20);
   });
 
-  it("names no date at all (D082), no arrival date or transit time (D022's guardrail)", () => {
-    expect(DELIVERY_TEXT).toBe("Lot 1 deliveries will start soon");
-    /* D082: the one number the line carries is the lot's; no date, month or transit time. */
-    expect(DELIVERY_TEXT.replace("Lot 1", "")).not.toMatch(/\d/);
-    expect(DELIVERY_TEXT).not.toMatch(/January|February|March|April|May|June|July|August|September|October|November|December/);
+  it("names the one delivery date, 21 February 2027 (D111, after D082's no-date line), and no transit time", () => {
+    expect(DELIVERY_TEXT).toBe("Lot 1 arrives before 21 February 2027");
+    /* D111: the one date is the one kheelona.com and the legal pages print (D107); no other month, no transit time. */
+    expect(DELIVERY_TEXT.replace("Lot 1", "").replace("21 February 2027", "")).not.toMatch(/\d/);
+    expect(DELIVERY_TEXT).not.toMatch(/January|March|April|May|June|July|August|September|October|November|December/);
+    expect(DELIVERY_TEXT).not.toMatch(/\bdays?\b|\bweeks?\b/i);
     expect(DELIVERY_TEXT).not.toContain(SHIP_DATE_TEXT);
   });
 });

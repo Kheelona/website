@@ -1393,7 +1393,7 @@ export const PRICE_LINE_APPROVED =
  *  15 December 2026. The frozen mockups (D046) keep "mid-November"; every comparison reads their delivery line as the
  *  build's (`PRICE_LINE.delivery`, test/support/mockup-compare.ts `readDeliveryAsBuilt`, mockup-text.ts `withMockupFacts`). */
 export const DELIVERY_DATE_APPROVED =
-  "the founder's decision of 2026-11-10 that deliveries start 15 December 2026 (D068; deviations.md V69; action F1), and the founder's instruction of 2026-12-12 to name no date: \"Lot 1 deliveries will start soon\" (D082)";
+  "the founder's decision of 2026-11-10 that deliveries start 15 December 2026 (D068; deviations.md V69; action F1), and the founder's instruction of 2026-12-12 to name no date: \"Lot 1 deliveries will start soon\" (D082), retired by the founder's instruction of 2026-12-24 (one delivery date everywhere): \"Lot 1 arrives before 21 February 2027\" (D111)";
 export const PRICE_LINE = {
   /** Beside every button outside the checkout: D028's sentence, then the short price line. */
   sentence: {
@@ -1410,7 +1410,7 @@ export const PRICE_LINE = {
    *  too). The words moved with the founder's decision of 2026-11-10 (D068, deviations.md V69): the frozen mockups (D046)
    *  keep "mid-November", the build prints the content's `DELIVERY_TEXT` (src/content/en-IN/trust.test.ts holds the
    *  build side to it). */
-  delivery: { mockup: "Deliveries start mid-November", build: "Lot 1 deliveries will start soon" },
+  delivery: { mockup: "Deliveries start mid-November", build: "Lot 1 arrives before 21 February 2027" },
   /** The full rows' other items: the offer cards' third row (warranty, paying) and the item that leaves them. */
   rows: { warranty: "6-month warranty", payment: "UPI, card or net banking", deliveryIncluded: "Delivery included anywhere in India" },
   reason:
@@ -3526,7 +3526,7 @@ export const TEXT_DEVIATIONS: Readonly<Record<string, readonly TextDeviation[]>>
  *  finds on both sides, so nothing is excused there. The drawer and the buy bar sit outside main (the shell's tests hold
  *  them through the harness). Since D068 (V69) the delivery line changes too, in the trust line (no full stop) and as the
  *  first sentence of a paragraph or an answer (with one): the mockup's "Deliveries start mid-November" goes, the build's
- *  "Lot 1 deliveries will start soon" comes. */
+ *  "Lot 1 arrives before 21 February 2027" comes (D082's "Lot 1 deliveries will start soon" until D111). */
 export const PRICE_LINE_TEXT: TextDeviation = {
   mockup: oneOf([
     ...sentences(PRICE_LINE.sentence.mockup),

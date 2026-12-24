@@ -12,7 +12,7 @@ export const shippingFixture = {
   slug: "shipping",
   meta: {
     title: "Kheelu shipping and delivery in India · Kheelona",
-    description: "Kheelu delivery and shipping in India: Lot 1 deliveries will start soon, delivery is included anywhere in India, and you get tracking at dispatch.",
+    description: "Kheelu delivery and shipping in India: Lot 1 arrives before 21 February 2027, delivery is included anywhere in India, and you get tracking at dispatch.",
     og: DEFAULT_OG,
   },
   status: "draft",

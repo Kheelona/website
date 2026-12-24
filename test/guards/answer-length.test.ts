@@ -25,7 +25,7 @@ function countWords(text: string): number {
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/\{(?:hand|mark|nowrap):([^}]*)\}/g, "$1")
     .replace(/\{price:[a-z]+\}/g, "₹0")
-    .replace(/\{delivery\}/g, "Lot 1 deliveries will start soon")
+    .replace(/\{delivery\}/g, "Lot 1 arrives before 21 February 2027")
     .replace(/\{ph:[^}]*\}/g, "[PLACEHOLDER]");
   return plain.split(/\s+/).filter((w) => /[\p{L}\p{N}₹]/u.test(w)).length;
 }

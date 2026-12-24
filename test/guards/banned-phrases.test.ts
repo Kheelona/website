@@ -382,7 +382,7 @@ describe("the D061 entries: the advisor's stale facts, the idea not one phrasing
     "We don’t offer cash on delivery.",
     "Cash on delivery isn’t available.",
     "Can I pay cash on delivery?",
-    "Lot 1 deliveries will start soon.",
+    "Lot 1 arrives before 21 February 2027.",
     "Last updated: 14 October 2026",
     "Ships from",
     "Kheelu is made for children aged 3+.",
@@ -613,13 +613,13 @@ describe("the D068 entry: the retired delivery date, in delivery wording only (F
   /* Lines that share the entry's words without the delivery date: the new date, a parent's own mid-November (a post the
    * journal sync would otherwise stop), and llms.txt's correction, which names the old date only to say it is out of date. */
   const NEAR_MISSES = [
-    "Lot 1 deliveries will start soon.",
-    "Lot 1 deliveries will start soon, delivery is included anywhere in India.",
+    "Lot 1 arrives before 21 February 2027.",
+    "Lot 1 arrives before 21 February 2027, delivery is included anywhere in India.",
     "Our winter break starts in mid-November, so plan the holiday early.",
     "Diwali falls in mid-November this year, and the children stay up late.",
     "Screen time creeps up in mid-November, when the evenings darken.",
     "The weather turns cold in mid-November. Delivering a bedtime story helps.",
-    "**Lot 1 deliveries will start soon.** Earlier dates (20 October 2026, mid-November 2026) are out of date. Pre-orders are served first, in the order they were placed.",
+    "**Lot 1 arrives before 21 February 2027.** Earlier dates (20 October 2026, mid-November 2026) are out of date. Pre-orders are served first, in the order they were placed.",
   ];
   it.each(NEAR_MISSES)("passes “%s”", (line) => {
     expect(findBanned(line)).toEqual([]);
@@ -675,18 +675,18 @@ describe("the D082 entry: the retired 15 December delivery date, in delivery wor
   });
 
   const NEAR_MISSES = [
-    "Lot 1 deliveries will start soon.",
-    "Lot 1 deliveries will start soon. Pre-orders go out first, in the order they were placed.",
+    "Lot 1 arrives before 21 February 2027.",
+    "Lot 1 arrives before 21 February 2027. Pre-orders go out first, in the order they were placed.",
     "The school's annual day is on 15 December, so practise the song early.",
-    "- **Lot 1 deliveries will start soon.** Any earlier delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
+    "- **Lot 1 arrives before 21 February 2027.** Any earlier delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
     "Last updated: 12 December 2026",
   ];
   it.each(NEAR_MISSES)("passes “%s”", (line) => {
     expect(findBanned(line)).toEqual([]);
   });
 
-  it("the delivery line itself names no date", () => {
-    expect(DELIVERY_TEXT).toBe("Lot 1 deliveries will start soon");
+  it("the delivery line itself names 21 February 2027 (D111), not the retired 15 December, and passes the guard", () => {
+    expect(DELIVERY_TEXT).toBe("Lot 1 arrives before 21 February 2027");
     expect(findBanned(DELIVERY_TEXT)).toEqual([]);
   });
 });

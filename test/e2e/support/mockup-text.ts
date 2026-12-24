@@ -90,11 +90,12 @@ export const MOCKUP_DELIVERY = "Deliveries start mid-November";
  *  `DELIVERY_TEXT`. For the checks that must stay green on approved copy (the banned-phrases rule 3, the content-integrity
  *  calibration); the raw mockup text still carries the old line, and the guard stays red on it. */
 export function withDeliveryDate(text: string): string {
-  /* Since D082 the build's line starts with the name "Lot 1", which keeps its capital in a sentence too, and names no date,
-     so /refund's next sentence says "If they are delayed," where the mockup says "If that date moves,". */
+  /* Since D082 the build's line starts with the name "Lot 1", which keeps its capital in a sentence too; since D111 it names
+     the one date (21 February 2027) and the lot, not several deliveries, so /refund's next sentence says "If it is
+     delayed," where the mockup says "If that date moves,". */
   return text
     .replace(/\b[Dd]eliveries start mid-November\b/g, DELIVERY_TEXT)
-    .replace(/(\bLot 1 deliveries will start soon\.\s+)If that date moves,/g, "$1If they are delayed,");
+    .replace(/(\bLot 1 arrives before 21 February 2027\.\s+)If that date moves,/g, "$1If it is delayed,");
 }
 
 /** D089 (the founder, 13 Dec 2026): Khelu's age band reads "3+" where the frozen mockups (D046, never edited) print "3 to 7".
