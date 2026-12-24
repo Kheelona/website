@@ -206,7 +206,7 @@ open (F4). Live copy is not fixed before 20 October: Q3 was answered "hold every
 
 ## In the box
 
-**Khelu plush toy, a USB-C cable and a guide** (founder, 2026-12-24,
+**Khelu plush toy, a charging cable and a quick-start guide** (founder, 2026-12-24, wording of the fifth round;
 [D111](../decisions/D111-store-delivery-date-3-plus-posts-home-title-dates.md); the product page, store, /terms, /refund,
 /setup and pricing.md say so; no power adapter is listed). Before that: Kheelu, "a charger", "a quick-start card"
 (`src/app/(site)/products/kheelu/page.tsx`, "What is in the box", live; [D041](../decisions/D041-gate-a-round-1.md)).

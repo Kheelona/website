@@ -138,7 +138,7 @@ export const termsPage = {
       blocks: [
         { kind: "p", text: "A pre-order reserves one Kheelu for you. Pre-orders are served first, in the order they were placed." },
         /* D041's box contents; D058 item 3's Kheelona+ sentence (offer.ts `plus`), nothing after six months (D041 F7). */
-        { kind: "p", text: `In the box: the Kheelu plush toy, a USB-C cable and a guide. ${offerCopy.plus}` },
+        { kind: "p", text: `In the box: the Kheelu plush toy, a charging cable and a quick-start guide. ${offerCopy.plus}` },
         {
           kind: "p",
           text: "When your payment goes through, you see a confirmation page, and we email you a confirmation with your order number.",

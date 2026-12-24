@@ -112,13 +112,13 @@ export function withAgeBand(text: string): string {
     .replace(/\baged three to seven\b/g, "aged three and up");
 }
 
-/** D111 (the founder, 24 Dec 2026): the box holds Khelu, a USB-C cable and a guide, where the frozen mockups (D046) print "charger
+/** D111 (the founder, 24 Dec 2026): the box holds Khelu, a charging cable and a quick-start guide, where the frozen mockups (D046) print "charger
  *  and quick-start card". Applied to a mockup's text like `withAgeBand`, so an approved comparison reads the build's words. */
 export function withBoxContents(text: string): string {
   return text
-    .replace(/\bplush toy, charger and quick-start card\b/g, "plush toy, USB-C cable and guide")
-    .replace(/\bplush toy, a charger and a quick-start card\b/g, "plush toy, a USB-C cable and a guide")
-    .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the USB-C cable and the guide, in their box");
+    .replace(/\bplush toy, charger and quick-start card\b/g, "plush toy, charging cable and quick-start guide")
+    .replace(/\bplush toy, a charger and a quick-start card\b/g, "plush toy, a charging cable and a quick-start guide")
+    .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the charging cable and the quick-start guide, in their box");
 }
 
 /** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. The
