@@ -803,7 +803,7 @@ describe("the product page's selling update (task Q2.10; the D2C plan v2 §3)", 
     const know = [...fold("modes-title").querySelectorAll("#know-title ~ ul > li")];
     const lines = know.map(text);
     expect(lines.slice(0, 6)).toEqual([
-      "AI mode needs your home Wi‑Fi. Story mode and Bluetooth mode work without it.",
+      "AI mode needs your home Wi‑Fi. Story mode works without it.",
       PRODUCT_KNOW.browse.build,
       PRODUCT_KNOW.wake,
       G28_LINES.know,

@@ -422,7 +422,7 @@ describe("Home's questions (task Q2.9; the D2C plan v2 §2 fold 10)", () => {
     "what-is-kheelu": {
       question: "What is Kheelu?",
       answer:
-        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
+        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has AI mode for open conversation on home Wi‑Fi, and Story mode for stories, poems and jingles with no Wi‑Fi needed.",
     },
     "screen-time-in-disguise": {
       question: "Isn’t this just screen time in disguise?",

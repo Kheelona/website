@@ -2151,3 +2151,9 @@ build-pages.py caps titles at 60 characters. check-seo prints the Home descripti
 ## [2026-12-24 16:40] decision | D111 sixth round: Home title "Khelu: an AI learning toy that supports brain development"
 The founder chose the shorter Home title (57 characters) after the 71-character one failed the build's 60-character title guard
 (`redesign/tools/build-pages.py` `check()`); title, Open Graph, Twitter, WebPage name and manifest follow. Guard unchanged.
+
+## [2026-12-24 16:15] decision | D112: Bluetooth mode is removed from the whole website
+The founder asked for it ("whole website", sixth round, 24 December 2026). The product page's Bluetooth card and its
+Modes row, the Product JSON-LD "Modes" value (Home and the product page), six guides, the pillar's "Does Khelu need Wi-Fi?"
+FAQ (visible and FAQPage), /setup, llms.txt, the Microsoft Shopping feed and the app text mirrors drop the Bluetooth part;
+the pages' dates are 2026-12-24. History is untouched. Not pushed.

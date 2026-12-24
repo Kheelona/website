@@ -105,7 +105,7 @@ export const faqs = {
     id: "what-is-kheelu",
     question: "What is Kheelu?",
     answer:
-      "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
+      "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has AI mode for open conversation on home Wi‑Fi, and Story mode for stories, poems and jingles with no Wi‑Fi needed.",
   },
   /* Task Q2.9 (the D2C plan v2 §2 fold 10): screen-free (claims §1), the daily limit in the founder's words (D065 item 5:
      never that a parent sets it), the talking time per day in the parent app (D044). */
@@ -264,7 +264,7 @@ export const faqs = {
     id: "wifi",
     question: "Does Kheelu need Wi-Fi?",
     answer:
-      "Only for open conversation in AI mode, which uses your home Wi‑Fi. Story mode’s stories, poems and jingles need no Wi‑Fi, and Bluetooth mode needs only a paired phone. So Kheelu still plays on a train or at a grandparent’s home with no Wi‑Fi.",
+      "Only for open conversation in AI mode, which uses your home Wi‑Fi. Story mode’s stories, poems and jingles need no Wi‑Fi. So Kheelu still plays on a train or at a grandparent’s home with no Wi‑Fi.",
   },
   "how-much": {
     id: "how-much",
