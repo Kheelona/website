@@ -371,7 +371,7 @@ describe("Home fold 7 · what you get, and what you pay (plan fold 7; D065 items
     expect(text(card.querySelector(".ks-offer__later"))).toBe("₹4,999 for the first 500 units. ₹7,999 once they are gone.");
     expect(all(card, ".kh-offer__list li").map((li) => text(li))).toEqual([
       "Lot 1 arrives before 21 February 2027. Pre-orders go out first, in the order they were placed.",
-      "In the box: Kheelu plush toy, USB-C cable and guide",
+      "In the box: Kheelu plush toy, charging cable and quick-start guide",
       "Delivery anywhere in India, included",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",

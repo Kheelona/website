@@ -266,7 +266,7 @@ describe("OfferSection: variants", () => {
       [...renderedElement(<OfferSection {...config} {...context()} />).querySelectorAll(".kh-offer__list li")].map((li) => li.textContent);
     const PLAN = [
       "Lot 1 arrives before 21 February 2027. Pre-orders go out first, in the order they were placed.",
-      "In the box: Kheelu plush toy, USB-C cable and guide",
+      "In the box: Kheelu plush toy, charging cable and quick-start guide",
       "Delivery anywhere in India, included",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",

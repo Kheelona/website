@@ -354,11 +354,11 @@ export const KHEELONA_PLUS = {
   perk: "6 months of Kheelona+ included: stories, poems, jingles, languages and the parent app",
   build: "Every Khelu comes with 6 months of Kheelona+, our paid subscription, on top of the free parent app.",
 } as const;
-/** /terms' box sentence, the one before Kheelona+ (D111, the founder, 24 Dec 2026: a USB-C cable and a guide, not a charger and
+/** /terms' box sentence, the one before Kheelona+ (D111, the founder, 24 Dec 2026: a charging cable and a quick-start guide, not a charger and
  *  a quick-start card). */
 const TERMS_BOX = {
   mockup: "In the box: the Kheelu plush toy, a charger and a quick-start card.",
-  build: "In the box: the Kheelu plush toy, a USB-C cable and a guide.",
+  build: "In the box: the Kheelu plush toy, a charging cable and a quick-start guide.",
 } as const;
 /** The footer's promise on every page (navigation.ts; home.md "Footer"; deviations.md V36): the live footer's "No web
  *  browsing." (D058 item 1; Kheelu does use the internet, on home Wi-Fi). Outside <main>, so no text-pass rule, and the
@@ -1090,7 +1090,7 @@ export const CLAIM_FIXES = {
      app's terms of the live /terms (#18; map §1 T2-T7) in the rebuild's voice. */
   terms: {
     edits: [
-      /* D111 (the founder, 24 Dec 2026): the box line says a USB-C cable and a guide, in front of Kheelona+ in D058's words. */
+      /* D111 (the founder, 24 Dec 2026): the box line says a charging cable and a quick-start guide, in front of Kheelona+ in D058's words. */
       rewrite(
         "p",
         `${TERMS_BOX.mockup} ${KHEELONA_PLUS.mockup}`,
@@ -1288,10 +1288,10 @@ export const OFFER_ORIGIN_PERK = "Made in India";
 /** The approved card's last perk (both cards end with it). It left both cards with task Q2.9's one perk list. */
 const OFFER_LAST_PERK = "A GST invoice with every order";
 /** The box perk: the frozen cards (D046) print the charger and the quick-start card; since D111 (the founder, 24 Dec 2026) the
- *  build's one perk list says a USB-C cable and a guide. */
+ *  build's one perk list says a charging cable and a quick-start guide. */
 export const BOX_PERK = {
   mockup: "In the box: Kheelu plush toy, charger and quick-start card",
-  build: "In the box: Kheelu plush toy, USB-C cable and guide",
+  build: "In the box: Kheelu plush toy, charging cable and quick-start guide",
 } as const;
 /* Task Q2.9 (the selling update; the D2C plan v2 §2 fold 7, the CMO's m8; D065 items 3 and 6): one perk list on both offer
    cards, Home's order, read from the offer (offer.ts, through buildOffer, so the rule follows the content; offer.test.ts

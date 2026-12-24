@@ -75,7 +75,7 @@ const CLAIMS: readonly { readonly part: string; readonly was: string; readonly n
   {
     part: "preorder",
     was: `In the box: the Kheelu plush toy, a charger and a quick-start card. ${KHEELONA_PLUS.mockup}`,
-    now: [`In the box: the Kheelu plush toy, a USB-C cable and a guide. ${KHEELONA_PLUS.build}`],
+    now: [`In the box: the Kheelu plush toy, a charging cable and a quick-start guide. ${KHEELONA_PLUS.build}`],
   },
   {
     part: "ages",
