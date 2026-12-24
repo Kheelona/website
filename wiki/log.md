@@ -2132,3 +2132,12 @@ facts.json; Home title "Khelu by Kheelona: an AI learning toy for kids aged 3+",
 learning toy that supports brain development." and a new first sentence in the Home answer "What is Khelu?"; the box is
 Khelu, a USB-C cable and a guide; the two dashboard-only posts get smaller covers; sitemap and page dates follow the
 words. check-seo prints one finding (Home description 72 characters, accepted). Not pushed.
+
+## [2026-12-24 16:02] fix | D111 fifth round: Home description and "What is Khelu?" answer, box wording, two captions
+The founder approved new words: the Home meta description (and og/twitter, WebPage) is "Khelu is a screen-free rabbit that
+answers questions in your child's own language, then asks questions in return, so they learn to think, explain and speak up.
+Less screen time. More conversation. More confidence."; the whole Home "What is Khelu?" answer (and its FAQPage entry) is
+rewritten without Bluetooth mode; the box is "a charging cable and a quick-start guide" (product page chip, list and
+charging line, store, /terms, /refund, /setup, pricing.md, app mirrors); the captions "A charging cable to charge Khelu
+through its tummy" (Home) and "Charges with its charging cable" (product page). The Home title is not changed:
+build-pages.py caps titles at 60 characters. check-seo prints the Home description-length finding only.
