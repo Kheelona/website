@@ -2141,3 +2141,7 @@ rewritten without Bluetooth mode; the box is "a charging cable and a quick-start
 charging line, store, /terms, /refund, /setup, pricing.md, app mirrors); the captions "A charging cable to charge Khelu
 through its tummy" (Home) and "Charges with its charging cable" (product page). The Home title is not changed:
 build-pages.py caps titles at 60 characters. check-seo prints the Home description-length finding only.
+
+## [2026-12-24 16:40] decision | D111 sixth round: Home title "Khelu: an AI learning toy that supports brain development"
+The founder chose the shorter Home title (57 characters) after the 71-character one failed the build's 60-character title guard
+(`redesign/tools/build-pages.py` `check()`); title, Open Graph, Twitter, WebPage name and manifest follow. Guard unchanged.
