@@ -246,7 +246,17 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   "should-kids-use-ai": { fields: { updated: "2026-12-24" } },
   "talking-toys-and-late-talkers": { fields: { updated: "2026-12-24" } },
   "what-actually-builds-a-sharp-brain": { fields: { updated: "2026-12-24" } },
-  "what-to-look-for-in-a-safe-ai-toy": { fields: { updated: "2026-12-24" } },
+  "what-to-look-for-in-a-safe-ai-toy": {
+    fields: { updated: "2026-12-24" },
+    /* K-279 (founder, 24 Dec 2026): the under-fives answer, straight after the answer box. [^2] = the post's own source 2 (Common Sense Media press release). */
+    insert: [{
+      before: "What do child-safety groups say about AI toys?",
+      nodes: [
+        h2("Is an AI toy right for a child under five?"),
+        p(t("Common Sense Media advises against AI toys for children aged 5 and under, so weigh that first.[^2] Khelu is made for children aged 3+. If your child is 3, keep a grown-up nearby while they play. The microphone turns on only when someone presses the wake-up button, a light shows while it’s on, and you can read every conversation, word for word, in the parent app.")),
+      ],
+    }],
+  },
 
   /* K-278: the second dashboard-only post's cover, smaller (same picture; alt exactly as live; the live alt describes a child who is not in the picture, kept until the founder approves a fix). No date change: a picture is not words. */
   "screen-time-during-diwali-holidays": {
