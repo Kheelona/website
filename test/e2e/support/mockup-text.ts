@@ -121,9 +121,11 @@ export function withBoxContents(text: string): string {
     .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the USB-C cable and the guide, in their box");
 }
 
-/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line, D089's age band and D111's box. */
+/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. The
+ *  box (`withBoxContents`) is not in it: a legal fixture still holds the mockup's box words, so only a comparison against the
+ *  BUILD's page (src/content/en-IN/legal/refund.test.tsx) applies it as well. */
 export function withMockupFacts(text: string): string {
-  return withBoxContents(withAgeBand(withDeliveryDate(text)));
+  return withAgeBand(withDeliveryDate(text));
 }
 
 /** The toy's name as the frozen mockups print it (D046, Gate A) and as the store prints it since the founder's decision of
