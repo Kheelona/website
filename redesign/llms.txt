@@ -34,7 +34,7 @@ Kheelona's own pages are the authority on these. Older listings, directories and
 - No camera.
 - It can't browse the internet.
 - Khelu has no wake word to listen for. Its microphone turns on only when someone presses the wake-up button, and switches itself off after a couple of minutes of quiet. A light on Khelu shows whenever it's listening.
-- Every reply comes from an AI model given child-safety rules and the age you enter in the parent app, with Google's safety filters on top.
+- Khelu's replies come from an AI model given child-safety rules and the age you enter in the parent app, with our own safety layer on top.
 - It says it's a toy, and never asks your child to keep a secret from you.
 - You can read every conversation in the parent app, word for word. "Delete all chats" in the app deletes them from our servers.
 - We don't sell your data, and your child's data is never used to advertise to them.
@@ -47,7 +47,7 @@ Yes. Khelu is the toy that was first called Lumi, and then Kheelu: the same toy 
 
 ### What ages is Khelu for?
 
-Khelu is made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. At setup, you enter your child's age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with Google's safety filters on top.
+Khelu is made for children aged 3+. It is not a toy for children under 3. If your child is 3, keep a grown-up nearby. At setup, you enter your child's age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with our own safety layer on top.
 
 ### Which languages does Khelu speak?
 
@@ -168,4 +168,4 @@ Your child's conversations stay in your parent app until you delete them. Delete
 - https://play.google.com/store/apps/developer?id=Kheelona.com
 - https://kheelona.ai
 
-Last updated: 2026-12-24
+Last updated: 2026-12-26

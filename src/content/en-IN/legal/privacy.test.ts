@@ -99,8 +99,8 @@ describe("the privacy page: approved as final by the founder (D067, after D029)"
   /* Moved from 14 October 2026 when the founder approved the OpenAI wording on 13 November 2026 (D069), and to 8 December
      2026 for the sentence that names the email refusal code (D079, K-242: PROPOSED, pending the founder's word-for-word
      sign-off, and the date is his to confirm); the other three legal pages keep 14 October (D055 item 8), each in its own test. */
-  it("is last updated on 12 December 2026, the working date of the store redesign's sentences (K-272, D081, proposed; earlier 8 December, D079; D055 item 8, D067)", () => {
-    expect(privacyPage.approvedOn).toBe("2026-12-12");
+  it("is last updated on 26 December 2026, the day the founder approved the voice and safety wording and AWS (K-281, D113; earlier 12 December, K-272, D081; 8 December, D079; D055 item 8, D067)", () => {
+    expect(privacyPage.approvedOn).toBe("2026-12-26");
   });
 });
 
@@ -272,7 +272,7 @@ describe("the privacy page: Kheelona's own model (D035)", () => {
   it("says why, where, how to turn it off and what happens to what was used, in the founder's words (D055 item 12)", () => {
     const training = partText("training");
     expect(training).toContain("Why:\nto make Kheelu better at understanding and answering children aged 3+.");
-    expect(training).toContain("Where:\nIndia, on Google Cloud.");
+    expect(training).toContain("Where:\nIndia, on Amazon Web Services (AWS), with a backup on Google Cloud.");
     expect(training).toContain(
       "We take them out of our training data. A model already trained keeps what it learned, but they are never used again.",
     );
@@ -368,7 +368,7 @@ describe("the privacy page: the founder's page facts (D055)", () => {
     const recipients = part("who-else").blocks.find((b) => b.kind === "recipients");
     const rows = recipients?.kind === "recipients" ? recipients.rows : [];
     expect(rows.map((r) => [toPlainText(r.who), toPlainText(r.where)])).toEqual([
-      ["Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry", "India, and some of them outside India"],
+      ["Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry", "India, and some of them outside India"],
       ["Razorpay", "India"],
       ["Supabase", "Australia"],
       ["Resend", "United States"],

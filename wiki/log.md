@@ -2157,3 +2157,11 @@ The founder asked for it ("whole website", sixth round, 24 December 2026). The p
 Modes row, the Product JSON-LD "Modes" value (Home and the product page), six guides, the pillar's "Does Khelu need Wi-Fi?"
 FAQ (visible and FAQPage), /setup, llms.txt, the Microsoft Shopping feed and the app text mirrors drop the Bluetooth part;
 the pages' dates are 2026-12-24. History is untouched. Not pushed.
+
+## [2026-12-26 18:45] decision | D113: Khelu's own voice and safety layer, and AWS named on /privacy
+The founder confirmed on 26 December that Khelu runs on Kheelona's own voice system with its own safety layer, and approved the
+words in chat. "with Google's safety filters on top" becomes "with our own safety layer on top" on Home, Meet Khelu, /safety,
+/privacy, /terms, /setup, the pillar, llms.txt, pricing.md and three posts (exact-text rules in `facts.json`); the safety article adds
+one voice-layer sentence; /privacy names Amazon Web Services (AWS) and says where (India, on AWS, with a backup on Google Cloud).
+Nothing about a safety check anywhere. Page dates 2026-12-26. Guard `safety-layer` narrowed to those two phrases; the retired
+Google wording is refused on the built output. Not pushed.

@@ -72,9 +72,10 @@ const UPDATED = "14 October 2026";
  *  pending the founder's sign-off. */
 const UPDATED_TERMS = "12 December 2026";
 /** "Last updated" on /privacy: 13 November 2026, the day the founder approved the OpenAI wording (D069), moved to
- *  8 December 2026 for the email refusal code sentence (D079, K-242) and 12 December 2026 for the store redesign's
- *  sentences (D081, K-272); the words and the date are PROPOSED, pending the founder's sign-off. */
-const UPDATED_PRIVACY = "12 December 2026";
+ *  8 December 2026 for the email refusal code sentence (D079, K-242), 12 December 2026 for the store redesign's
+ *  sentences (D081, K-272) and 26 December 2026 for the voice and safety wording and AWS (K-281, D113); the words and the
+ *  date are the founder's (26 December approved in chat), the earlier ones PROPOSED, pending his sign-off. */
+const UPDATED_PRIVACY = "26 December 2026";
 /** The complaint-reference line under every legal page's grievance card comes off until a system issues one (D055
  *  item 7), its paragraph with it: the card is its D032 line alone. It is the template's one shared value (legal/shared.ts
  *  holds no note), not the page's document, so a legal fixture rendered through the template already lacks it (its
@@ -251,7 +252,7 @@ export const PAGE_FACTS = {
         "[PLACEHOLDER: the purpose in the founder’s words, for example “to make Kheelu better at understanding and answering children aged 3 to 7”]",
         "to make Kheelu better at understanding and answering children aged 3 to 7.",
       ),
-      fill("[PLACEHOLDER: where our model is trained (country or region)]", "India, on Google Cloud."),
+      fill("[PLACEHOLDER: where our model is trained (country or region)]", "India, on Amazon Web Services (AWS), with a backup on Google Cloud."),
       reword(
         "li",
         "It’s on by default. You can turn it off at any time: [PLACEHOLDER: how a parent turns training off, for example a setting in the parent app]. From then on, your child’s conversations are not used to train our model. [PLACEHOLDER: what happens to recordings and transcripts already used before you turned it off]",
@@ -340,7 +341,7 @@ export const PAGE_FACTS = {
       "[PLACEHOLDER: how you get a complaint reference to track your complaint; not set up yet]",
     ],
     build: [
-      "Last updated: 12 December 2026",
+      "Last updated: 26 December 2026",
       "You can turn it off with a switch in the parent app.",
       "Besides Kheelu’s reply and that training, we use them for nothing else.",
       "Your child’s first name: the parent app asks for it.",
@@ -350,7 +351,7 @@ export const PAGE_FACTS = {
       "Setting Kheelu up in the parent app is how a parent or guardian agrees to this policy.",
       "A separate consent step, with a check that you are the parent or guardian, comes before May 2027.",
       "Why: to make Kheelu better at understanding and answering children aged 3 to 7.",
-      "Where: India, on Google Cloud.",
+      "Where: India, on Amazon Web Services (AWS), with a backup on Google Cloud.",
       "You can turn it off at any time, with a switch in the parent app.",
       "We take them out of our training data.",
       "A model already trained keeps what it learned, but they are never used again.",

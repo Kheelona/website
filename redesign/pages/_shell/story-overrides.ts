@@ -254,19 +254,19 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   },
 
   /* K-278 (founder, 24 Dec 2026): the "3 to 7" rules in facts.json changed words in these six posts, so their date moves (no other field is overridden). */
-  "questions-parents-ask-about-ai-toys": { fields: { updated: "2026-12-24" } },
+  "questions-parents-ask-about-ai-toys": { fields: { updated: "2026-12-26" } },
   "screen-time-and-tantrums": { fields: { updated: "2026-12-24" } },
-  "should-kids-use-ai": { fields: { updated: "2026-12-24" } },
+  "should-kids-use-ai": { fields: { updated: "2026-12-26" } },
   "talking-toys-and-late-talkers": { fields: { updated: "2026-12-24" } },
   "what-actually-builds-a-sharp-brain": { fields: { updated: "2026-12-24" } },
   "what-to-look-for-in-a-safe-ai-toy": {
-    fields: { updated: "2026-12-24" },
-    /* K-279 (founder, 24 Dec 2026): the under-fives answer, straight after the answer box. [^2] = the post's own source 2 (Common Sense Media press release). */
+    fields: { updated: "2026-12-26" },
+    /* K-279 (founder, 24 Dec 2026): the under-fives answer, straight after the answer box. [^2] = the post's own source 2 (Common Sense Media press release). K-281 (founder, 26 Dec 2026, D113): the voice-layer sentence after "…while they play."; this post and the two below carry 2026-12-26 because facts.json now rewrites their safety wording. */
     insert: [{
       before: "What do child-safety groups say about AI toys?",
       nodes: [
         h2("Is an AI toy right for a child under five?"),
-        p(t("Common Sense Media advises against AI toys for children aged 5 and under, so weigh that first.[^2] Khelu is made for children aged 3+. If your child is 3, keep a grown-up nearby while they play. The microphone turns on only when someone presses the wake-up button, a light shows while it’s on, and you can read every conversation, word for word, in the parent app.")),
+        p(t("Common Sense Media advises against AI toys for children aged 5 and under, so weigh that first.[^2] Khelu is made for children aged 3+. If your child is 3, keep a grown-up nearby while they play. Khelu uses our own voice layer, crafted for children, with a safety layer that helps keep conversations on track. The microphone turns on only when someone presses the wake-up button, a light shows while it’s on, and you can read every conversation, word for word, in the parent app.")),
       ],
     }],
   },

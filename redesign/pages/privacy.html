@@ -11,7 +11,7 @@
       <p class="eyebrow">Privacy policy</p>
       <h1 class="display" data-split>Privacy, in <span class="mark mark--mint">plain words.</span></h1>
       <p class="lead reveal">What we collect on kheelona.com, in our store, through Khelu and in its parent app; why; who else handles it; and what you can do about it.</p>
-      <p class="updated reveal">Last updated: 12 December 2026</p>
+      <p class="updated reveal">Last updated: 26 December 2026</p>
     </div>
     <div class="ph__visual legal-visual reveal" data-tilt>
       <div class="kheelu" data-kheelu>
@@ -83,7 +83,7 @@
 <ul>
   <li><strong>Conversation transcripts:</strong> the words of each conversation, written out. We keep them so you can read them in the parent app and so Khelu can remember earlier conversations with your child.</li>
   <li><strong>Voice recordings:</strong> used to train Kheelona’s own model (<a href="#training">next section</a>). Besides Khelu’s reply and that training, we use them for nothing else. We keep them unless you turn off Save voice recordings in the parent app’s privacy settings; then we keep the text only.</li>
-  <li><strong>Your child’s age:</strong> you enter it in the parent app when you set Khelu up, and you can change it later. The AI model that writes Khelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.</li>
+  <li><strong>Your child’s age:</strong> you enter it in the parent app when you set Khelu up, and you can change it later. The AI model that writes Khelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.</li>
   <li><strong>A daily summary</strong> in the parent app, worked out from your child’s conversations.</li>
   <li><strong>Your child’s profile:</strong> their first name, pronouns and languages, which the parent app asks for so Khelu can talk with them properly, and a photo only if you add one.</li>
   <li><strong>Your parent-app account:</strong> your phone number, which you sign in with using a one-time code, and your name and how you’re related to your child, if you add them.</li>
@@ -98,7 +98,7 @@
   <li><strong>What it uses:</strong> your child’s voice recordings and the transcripts of their conversations with Khelu.</li>
   <li><strong>Who uses it:</strong> Kheelona, to train our own model. We don’t sell it.</li>
   <li><strong>Why:</strong> to make Khelu better at understanding and answering children aged 3+.</li>
-  <li><strong>Where:</strong> India, on Google Cloud.</li>
+  <li><strong>Where:</strong> India, on Amazon Web Services (AWS), with a backup on Google Cloud.</li>
   <li><strong>It’s on by default.</strong> You can turn it off at any time, with a switch in the parent app. From then on, your child’s conversations are not used to train our model. We take them out of our training data. A model already trained keeps what it learned, but they are never used again.</li>
   <li>Turning it off changes nothing else about how Khelu or the parent app works.</li>
 </ul>
@@ -173,7 +173,7 @@
   <tr><th scope="col">Who</th><th scope="col">What they do for us</th><th scope="col">Where</th></tr>
 </thead>
 <tbody>
-  <tr><th scope="row">Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry</th><td data-label="What they do for us">Run Khelu and the parent app for us, from Khelu’s replies to storing conversations, your child’s age and your parent-app account</td><td data-label="Where">India, and some of them outside India</td></tr>
+  <tr><th scope="row">Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry</th><td data-label="What they do for us">Run Khelu and the parent app for us, from Khelu’s replies to storing conversations, your child’s age and your parent-app account</td><td data-label="Where">India, and some of them outside India</td></tr>
   <tr><th scope="row">Razorpay</th><td data-label="What they do for us">Takes your payment</td><td data-label="Where">India</td></tr>
   <tr><th scope="row">Supabase</th><td data-label="What they do for us">Stores your order</td><td data-label="Where">Australia</td></tr>
   <tr><th scope="row">Resend</th><td data-label="What they do for us">Sends our order emails</td><td data-label="Where">United States</td></tr>

@@ -13,7 +13,7 @@
  "home": {
   "path": "/",
   "title": "Khelu: an AI learning toy that supports brain development",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "priority": 1.0
  },
  "crumbs": {
@@ -318,10 +318,10 @@
  },
  "updated": {
   "_about": "The day each hand-written page's words last changed (sitemap lastmod, WebPage dateModified). Bump a page's date when its copy changes; never the build date. Guides take theirs from the dashboard post.",
-  "/products/khelu": "2026-12-24",
-  "/safety": "2026-12-13",
-  "/setup": "2026-12-24",
-  "/ai-toys-for-kids-in-india": "2026-12-24",
+  "/products/khelu": "2026-12-26",
+  "/safety": "2026-12-26",
+  "/setup": "2026-12-26",
+  "/ai-toys-for-kids-in-india": "2026-12-26",
   "/talking-toys-that-talk-back": "2026-12-24",
   "/talking-soft-toys-and-bunnies": "2026-12-24",
   "/ai-robot-or-ai-plush": "2026-12-22",
@@ -332,8 +332,8 @@
   "/bedtime-story-toy-for-kids": "2026-12-24",
   "/team": "2026-12-13",
   "/contact": "2026-10-22",
-  "/privacy": "2026-12-12",
-  "/terms": "2026-12-24",
+  "/privacy": "2026-12-26",
+  "/terms": "2026-12-26",
   "/refund": "2026-12-24",
   "/shipping": "2026-12-22"
  }

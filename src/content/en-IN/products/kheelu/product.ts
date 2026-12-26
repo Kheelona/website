@@ -131,7 +131,7 @@ export const product = {
     /* The mechanism in the live team's words (D058 item 1): no age-graded layer. */
     {
       icon: "shield-check",
-      text: "Every reply comes from an AI model given child-safety rules and the age you enter in the parent app, with Google’s safety filters on top.",
+      text: "Kheelu’s replies come from an AI model given child-safety rules and the age you enter in the parent app, with our own safety layer on top.",
     },
     /* "Tested before launch by trying to make it say unsafe things." came off: the founder ruled it not true (D066 item 6,
        G29; task Q2.17). */
