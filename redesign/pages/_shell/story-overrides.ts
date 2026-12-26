@@ -182,19 +182,26 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
   },
 
   "does-a-three-year-old-need-an-ai-tutor": {
-    fields: { updated: "2026-12-24" },
+    fields: { updated: "2026-12-26" },
     insert: [
       {
         before: "What child-safety groups advise about AI toys at this age, and our answer, is in our guide to what to look for in a safe AI toy.",
         nodes: [p(t("Choosing between a robot and a soft toy? Read "), a("AI robot or AI plush for a child aged 3+?", "/ai-robot-or-ai-plush"))],
+      },
+      /* K-268: the thinking-skills article's day-one link (its draft's exact sentence). */
+      {
+        after: "Try this: after your child’s next “why”, answer in a sentence, then ask, “What do you think?” Count to five before you say more.",
+        nodes: [p(t("More everyday ideas, from sorting games to answering \"why?\", are in our guide to "), a("thinking skills development", "/stories/thinking-skills-development"), t("."))],
       },
     ],
   },
 
   /* K-207 (sprint-2 day-one links, 00-index.md "Day-one link plan"): one link paragraph each to the two new guide pages. */
   "learning-toys-for-a-three-year-old": {
-    fields: { updated: "2026-12-24" },
-    insert: [{ after: "A better question: what is my 3-year-old working on right now, and does this toy help or get in the way? Here is that list, skill by skill.", nodes: [p(t("Is your child 4 or 5? Read "), a("Learning toys for 4 and 5 year olds, skill by skill", "/learning-toys-for-4-and-5-year-olds"), t("."))] }],
+    fields: { updated: "2026-12-26" },
+    insert: [{ after: "A better question: what is my 3-year-old working on right now, and does this toy help or get in the way? Here is that list, skill by skill.", nodes: [p(t("Is your child 4 or 5? Read "), a("Learning toys for 4 and 5 year olds, skill by skill", "/learning-toys-for-4-and-5-year-olds"), t("."))] },
+      /* K-268: the educational-toys article's day-one link (its draft's exact sentence). */
+      { after: "The word “educational” on a box says little about the toy inside. A shape sorter is educational. So is a tablet full of phonics videos. They are not the same purchase.", nodes: [p(t("So what does make a toy educational? Read "), a("Educational toys: what makes a toy educational, and how to choose one", "/stories/educational-toys"), t("."))] }],
   },
   /* K-254 S8 (decision 2026-12-08-k254-fact-fixes): the dashboard's Website tab cannot save lead (K-214), so the approved lead is set here. */
   "screen-time-child-sleep": {
@@ -215,8 +222,10 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
 
   /* K-241 (sprint-3 day-one link, 00-index.md "Day-one link plan"): a link paragraph to the Hindi talking-toy guide. */
   "raising-a-bilingual-child-in-india": {
-    fields: { updated: "2026-12-08" },
-    insert: [{ after: "Try this: this week, ask a grandparent to tell your child one story in the home language, on a call or in person.", nodes: [p(t("Choosing a toy that talks? Read "), a("A talking toy that speaks Hindi: what to check before you buy", "/talking-toy-that-speaks-hindi"), t("."))] }],
+    fields: { updated: "2026-12-26" },
+    insert: [{ after: "Try this: this week, ask a grandparent to tell your child one story in the home language, on a call or in person.", nodes: [p(t("Choosing a toy that talks? Read "), a("A talking toy that speaks Hindi: what to check before you buy", "/talking-toy-that-speaks-hindi"), t("."))] },
+      /* K-268: the vocabulary article's day-one link (its draft's exact sentence). */
+      { after: "They may know fewer words in each language on its own. Count the ideas they have a word for in either language, counting “paani” and “water” once, and the total is about the same as for a child growing up with one language.[^3] Most of the studies it draws on were done in North America and Europe.[^3]", nodes: [p(t("For how words build up across languages from 3 to 5, read our guide to "), a("vocabulary development in children", "/stories/vocabulary-development"), t("."))] }],
   },
 
   /* K-211 (internal-linking pass, K211-spec.md §5; decision 2026-12-08-k211-links-scope): one link paragraph each. */
@@ -232,12 +241,16 @@ export const storyOverrides: Readonly<Record<string, StoryOverride>> = {
     insert: [{ after: "Harvard’s Center on the Developing Child says back-and-forth “serve and return” exchanges between a young child and a caring adult help build and strengthen neural connections in the child’s brain. They also support the early language and social skills that later, more complex thinking builds on.[^2]", nodes: [p(t("For everyday examples, from breakfast to bedtime, read "), a("what serve and return looks like at home", "/stories/how-children-learn-by-talking"), t("."))] }],
   },
   "how-children-learn-by-talking": {
-    fields: { updated: "2026-12-08" },
-    insert: [{ after: "The study shows a link, not cause and effect.[^3] In the study, a turn was an adult speaking and the child replying, or the other way round.[^3] A turn needs both of you.", nodes: [p(t("Why these years in particular? Read "), a("why the early years count for so much", "/stories/why-three-to-six-are-the-years-that-matter-most"), t("."))] }],
+    fields: { updated: "2026-12-26" },
+    insert: [{ after: "The study shows a link, not cause and effect.[^3] In the study, a turn was an adult speaking and the child replying, or the other way round.[^3] A turn needs both of you.", nodes: [p(t("Why these years in particular? Read "), a("why the early years count for so much", "/stories/why-three-to-six-are-the-years-that-matter-most"), t("."))] },
+      /* K-268: the vocabulary article's day-one link (its draft's exact sentence). */
+      { after: "You can do it anywhere: answer your child, then ask one back.", nodes: [p(t("To see how this back-and-forth turns into words, read our guide to "), a("vocabulary development in children", "/stories/vocabulary-development"), t("."))] }],
   },
   "how-children-collect-words": {
-    fields: { updated: "2026-12-08" },
-    insert: [{ after: "Our guide Late talker? What helps a child find their words has the signs to look for, and what helps at home.", nodes: [p(t("If your 3-year-old has words but few sentences, read "), a("what to do when a 3-year-old is not talking in sentences", "/stories/talking-late-or-talking-little"), t("."))] }],
+    fields: { updated: "2026-12-26" },
+    insert: [{ after: "Our guide Late talker? What helps a child find their words has the signs to look for, and what helps at home.", nodes: [p(t("If your 3-year-old has words but few sentences, read "), a("what to do when a 3-year-old is not talking in sentences", "/stories/talking-late-or-talking-little"), t("."))] },
+      /* K-268: the vocabulary article's day-one link (its draft's exact sentence). */
+      { after: "Here is what the research says about talk and words, and what you can do at home today.", nodes: [p(t("For how children learn words, and what's typical at 3, 4 and 5, read our guide to "), a("vocabulary development in children", "/stories/vocabulary-development"), t("."))] }],
   },
 
   /* K-278 (founder, 24 Dec 2026): the "3 to 7" rules in facts.json changed words in these six posts, so their date moves (no other field is overridden). */

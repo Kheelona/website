@@ -59,6 +59,9 @@ From home: `.faq` (use `<details name="faq">`), `.backed__row`/`.backed__card` (
 ## Stories: published from the dashboard
 `/stories` and every `/stories/<slug>` are generated, never hand-written: writers publish in admin.kheelona.com → Blog,
 and the redesign follows the live site's publishing rule (website/scripts/journal/sync-posts.mjs, journal-pipeline).
+Exception (K-268, decision 2026-12-24-articles-written-in-site-code): a `pages/stories/<slug>.html` WITHOUT the GENERATED
+marker is a story page written in the repo (tables, FAQ): edit its words in that file; the generator lists it on /stories
+from its page meta (`crumb`, `description`, `topic`, `published`, `updated`, `minutes`) and fails if a dashboard post takes its slug.
 
 ```bash
 bash tools/publish-stories.sh          # sync (the live rule) → generate → python3 tools/build-pages.py
