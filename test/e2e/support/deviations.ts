@@ -354,6 +354,12 @@ export const KHEELONA_PLUS = {
   perk: "6 months of Kheelona+ included: stories, poems, jingles, languages and the parent app",
   build: "Every Khelu comes with 6 months of Kheelona+, our paid subscription, on top of the free parent app.",
 } as const;
+/** /terms' box sentence, the one before Kheelona+ (D111, the founder, 24 Dec 2026: a charging cable and a quick-start guide, not a charger and
+ *  a quick-start card). */
+const TERMS_BOX = {
+  mockup: "In the box: the Kheelu plush toy, a charger and a quick-start card.",
+  build: "In the box: the Kheelu plush toy, a charging cable and a quick-start guide.",
+} as const;
 /** The footer's promise on every page (navigation.ts; home.md "Footer"; deviations.md V36): the live footer's "No web
  *  browsing." (D058 item 1; Kheelu does use the internet, on home Wi-Fi). Outside <main>, so no text-pass rule, and the
  *  chrome's footer pixels stay within tolerance at the three widths (chrome.spec.ts); the chrome's unit tests
@@ -1084,11 +1090,11 @@ export const CLAIM_FIXES = {
      app's terms of the live /terms (#18; map §1 T2-T7) in the rebuild's voice. */
   terms: {
     edits: [
-      swap(
+      /* D111 (the founder, 24 Dec 2026): the box line says a charging cable and a quick-start guide, in front of Kheelona+ in D058's words. */
+      rewrite(
         "p",
-        `In the box: the Kheelu plush toy, a charger and a quick-start card. ${KHEELONA_PLUS.mockup}`,
-        KHEELONA_PLUS.mockup,
-        KHEELONA_PLUS.build,
+        `${TERMS_BOX.mockup} ${KHEELONA_PLUS.mockup}`,
+        `${TERMS_BOX.build} ${KHEELONA_PLUS.build}`,
       ),
       rewrite(
         "p",
@@ -1125,6 +1131,7 @@ export const CLAIM_FIXES = {
       },
     ],
     mockup: [
+      TERMS_BOX.mockup,
       "Every Kheelu comes with 6 months of Kheelona+: stories, poems, jingles, languages and the parent app.",
       "Every reply passes an age-graded safety layer set to that age.",
       "In the app, you can read every conversation and delete any of them in one tap.",
@@ -1132,6 +1139,7 @@ export const CLAIM_FIXES = {
       "Even so, an answer can sometimes be wrong.",
     ],
     build: [
+      TERMS_BOX.build,
       KHEELONA_PLUS.build,
       "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
       "You’re responsible for how your child uses Kheelu.",
@@ -1279,6 +1287,12 @@ const OFFER_SHARE = ["Know a parent who needs this?", "Share Kheelu on WhatsApp"
 export const OFFER_ORIGIN_PERK = "Made in India";
 /** The approved card's last perk (both cards end with it). It left both cards with task Q2.9's one perk list. */
 const OFFER_LAST_PERK = "A GST invoice with every order";
+/** The box perk: the frozen cards (D046) print the charger and the quick-start card; since D111 (the founder, 24 Dec 2026) the
+ *  build's one perk list says a charging cable and a quick-start guide. */
+export const BOX_PERK = {
+  mockup: "In the box: Kheelu plush toy, charger and quick-start card",
+  build: "In the box: Kheelu plush toy, charging cable and quick-start guide",
+} as const;
 /* Task Q2.9 (the selling update; the D2C plan v2 §2 fold 7, the CMO's m8; D065 items 3 and 6): one perk list on both offer
    cards, Home's order, read from the offer (offer.ts, through buildOffer, so the rule follows the content; offer.test.ts
    pins its words to the plan): the delivery line with the dispatch order first, the box, delivery anywhere, Kheelona+ with
@@ -1288,9 +1302,9 @@ const OFFER_LAST_PERK = "A GST invoice with every order";
 export const ONE_PERK_LIST = {
   /** Each frozen card's perks, in order, as the claim fixes leave them. */
   mockup: {
-    home: ["Deliveries start mid-November", "In the box: Kheelu plush toy, charger and quick-start card", "Delivery anywhere in India, included", OFFER_LAST_PERK],
+    home: ["Deliveries start mid-November", BOX_PERK.mockup, "Delivery anywhere in India, included", OFFER_LAST_PERK],
     "meet-kheelu": [
-      "In the box: Kheelu plush toy, charger and quick-start card",
+      BOX_PERK.mockup,
       KHEELONA_PLUS.build,
       "Delivery anywhere in India, included",
       "Deliveries start mid-November",
@@ -1393,7 +1407,7 @@ export const PRICE_LINE_APPROVED =
  *  15 December 2026. The frozen mockups (D046) keep "mid-November"; every comparison reads their delivery line as the
  *  build's (`PRICE_LINE.delivery`, test/support/mockup-compare.ts `readDeliveryAsBuilt`, mockup-text.ts `withMockupFacts`). */
 export const DELIVERY_DATE_APPROVED =
-  "the founder's decision of 2026-11-10 that deliveries start 15 December 2026 (D068; deviations.md V69; action F1), and the founder's instruction of 2026-12-12 to name no date: \"Lot 1 deliveries will start soon\" (D082)";
+  "the founder's decision of 2026-11-10 that deliveries start 15 December 2026 (D068; deviations.md V69; action F1), and the founder's instruction of 2026-12-12 to name no date: \"Lot 1 deliveries will start soon\" (D082), retired by the founder's instruction of 2026-12-24 (one delivery date everywhere): \"Lot 1 arrives before 21 February 2027\" (D111)";
 export const PRICE_LINE = {
   /** Beside every button outside the checkout: D028's sentence, then the short price line. */
   sentence: {
@@ -1410,7 +1424,7 @@ export const PRICE_LINE = {
    *  too). The words moved with the founder's decision of 2026-11-10 (D068, deviations.md V69): the frozen mockups (D046)
    *  keep "mid-November", the build prints the content's `DELIVERY_TEXT` (src/content/en-IN/trust.test.ts holds the
    *  build side to it). */
-  delivery: { mockup: "Deliveries start mid-November", build: "Lot 1 deliveries will start soon" },
+  delivery: { mockup: "Deliveries start mid-November", build: "Lot 1 arrives before 21 February 2027" },
   /** The full rows' other items: the offer cards' third row (warranty, paying) and the item that leaves them. */
   rows: { warranty: "6-month warranty", payment: "UPI, card or net banking", deliveryIncluded: "Delivery included anywhere in India" },
   reason:
@@ -3526,7 +3540,7 @@ export const TEXT_DEVIATIONS: Readonly<Record<string, readonly TextDeviation[]>>
  *  finds on both sides, so nothing is excused there. The drawer and the buy bar sit outside main (the shell's tests hold
  *  them through the harness). Since D068 (V69) the delivery line changes too, in the trust line (no full stop) and as the
  *  first sentence of a paragraph or an answer (with one): the mockup's "Deliveries start mid-November" goes, the build's
- *  "Lot 1 deliveries will start soon" comes. */
+ *  "Lot 1 arrives before 21 February 2027" comes (D082's "Lot 1 deliveries will start soon" until D111). */
 export const PRICE_LINE_TEXT: TextDeviation = {
   mockup: oneOf([
     ...sentences(PRICE_LINE.sentence.mockup),

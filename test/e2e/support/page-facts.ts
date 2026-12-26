@@ -104,6 +104,24 @@ export const GOOGLE_PLAY = "https://play.google.com/store/apps/details?id=com.kh
 const MEET_KHEELU_REASON =
   "the parent app's phones filled (D055 item 26); the rows and lines still waiting on an F4 value hidden, the box contents kept (D054 item 19)";
 
+/** D112 (the founder, 24 Dec 2026): Bluetooth mode is off the website. The frozen mockups (D046, never edited) still print it; the
+ *  build says AI mode and Story mode alone. Read as a whole sentence, the mockup's words and the build's. */
+const BLUETOOTH_OFF = {
+  "meet-kheelu": {
+    mockup: "AI mode needs your home Wi‑Fi. Story mode and Bluetooth mode work without it.",
+    build: "AI mode needs your home Wi‑Fi. Story mode works without it.",
+    /* The one sentence each side changes (the text pass compares sentences). */
+    mockupSentence: "Story mode and Bluetooth mode work without it.",
+    buildSentence: "Story mode works without it.",
+  },
+  setup: {
+    mockup: "No Wi‑Fi for a while? Story mode’s stories, poems and jingles still play. AI mode needs your home Wi‑Fi, and Bluetooth mode needs only your paired phone.",
+    build: "No Wi‑Fi for a while? Story mode’s stories, poems and jingles still play. AI mode needs your home Wi‑Fi.",
+    mockupSentence: "AI mode needs your home Wi‑Fi, and Bluetooth mode needs only your paired phone.",
+    buildSentence: "AI mode needs your home Wi‑Fi.",
+  },
+} as const;
+
 export const PAGE_FACTS = {
   "meet-kheelu": {
     edits: [
@@ -121,8 +139,11 @@ export const PAGE_FACTS = {
       /* Fold 7, Declarations. */
       hide(F4("net quantity"), "dl > div"),
       hide(F4("month and year of manufacture"), "dl > div"),
+      /* Fold 4, Good to know: no Bluetooth mode (D112, the founder, 24 Dec 2026), so Story mode alone works without Wi‑Fi. */
+      reword("li span", BLUETOOTH_OFF["meet-kheelu"].mockup, BLUETOOTH_OFF["meet-kheelu"].build),
     ],
     mockup: [
+      BLUETOOTH_OFF["meet-kheelu"].mockupSentence,
       F4("battery life per charge and charging time"),
       "[PLACEHOLDER: which phones the parent app runs on]",
       "Size and weight",
@@ -140,7 +161,7 @@ export const PAGE_FACTS = {
       "Month and year of manufacture",
       F4("month and year of manufacture"),
     ],
-    build: ["On iPhone and Android."],
+    build: [BLUETOOTH_OFF["meet-kheelu"].buildSentence, "On iPhone and Android."],
     hidden: {
       both: [
         "#know-title ~ ul > li:nth-child(5)",
@@ -171,15 +192,19 @@ export const PAGE_FACTS = {
       ),
       /* Fold 5: where the wake-up button is (item 25). Step 2's light colour is deviation V8 (deviations.ts). */
       fill("[PLACEHOLDER: where the wake-up button sits on Kheelu]", "It’s the button on Kheelu’s back, the one you held during setup."),
+      /* Fold 6: no Bluetooth mode (D112, the founder, 24 Dec 2026), so only AI mode needs the home Wi‑Fi. */
+      reword("p.kh-body-l", BLUETOOTH_OFF.setup.mockup, BLUETOOTH_OFF.setup.build),
     ],
     mockup: [
       F4("the charger type, and how long a full charge takes"),
       "[PLACEHOLDER C6: where to get the parent app: App Store and Google Play links, and the listing name]",
       "[PLACEHOLDER: where the wake-up button sits on Kheelu]",
+      BLUETOOTH_OFF.setup.mockupSentence,
     ],
     build: [
       "It’s called the Kheelona app: get it on the App Store for iPhone, or on Google Play for Android.",
       "It’s the button on Kheelu’s back, the one you held during setup.",
+      BLUETOOTH_OFF.setup.buildSentence,
     ],
     hidden: {
       both: [
@@ -437,6 +462,8 @@ export const PAGE_FACTS = {
         "<strong>Returned, faulty or not as described:</strong> your refund reaches you within 7 working days of your Kheelu reaching us.",
       ),
       cut("li", "Then your bank: once we’ve started it, your bank takes 5-7 working days."),
+      /* Section 2: the box holds a charging cable and a quick-start guide (D111, the founder, 24 Dec 2026), not a charger and a quick-start card. */
+      reword("p", "Changed your mind? Return your Kheelu within 7 days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charger and the quick-start card, in their box.", "Changed your mind? Return your Kheelu within 7 days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charging cable and the quick-start guide, in their box."),
       /* Section 7 (item 7). */
       GRIEVANCE_NOTE,
     ],
@@ -445,6 +472,7 @@ export const PAGE_FACTS = {
       "[PLACEHOLDER: confirm a change-of-mind return is refunded in full]",
       "After a return, it’s processed within 7 working days of your Kheelu reaching us.",
       "[PLACEHOLDER: confirm a full refund if neither works]",
+      "Just send back everything that came in the box, undamaged: the plush toy, the charger and the quick-start card, in their box.",
       "Once your Kheelu reaches us and qualifies for return, your refund is processed within 7 working days.",
       "[PLACEHOLDER: confirm how much comes back, for example “a full refund of everything you paid”]",
       "[PLACEHOLDER: what happens if a returned Kheelu comes back damaged or with something missing, and what counts as damage on a plush toy a child has played with for a few days]",
@@ -461,6 +489,7 @@ export const PAGE_FACTS = {
       "Last updated: 14 October 2026",
       "You get a full refund of everything you paid.",
       "After a return, your refund reaches you within 7 working days of your Kheelu reaching us.",
+      "Just send back everything that came in the box, undamaged: the plush toy, the charging cable and the quick-start guide, in their box.",
       "Once your Kheelu reaches us and qualifies for return, your refund reaches you within 7 working days.",
       "It’s a full refund of everything you paid.",
       "If your Kheelu comes back with something missing, or damaged beyond normal play, we’ll talk to you before deciding the refund.",

@@ -22,7 +22,7 @@ Kheelona's own pages are the authority on these. Older listings, directories and
 - Screen: None
 - Camera: None
 - Microphone: On only after a press of the wake-up button; off after a couple of minutes of quiet; a light shows while it's on
-- Modes: AI mode (home Wi-Fi) · Story mode (no Wi-Fi needed) · Bluetooth mode (a paired phone)
+- Modes: AI mode (home Wi-Fi) · Story mode (no Wi-Fi needed)
 - Open internet: It can't browse it
 - Languages: Speaks English and 8+ Indian languages, including Hindi and Kannada.
 - Parent app: Every conversation, word for word, a few minutes after it ends; a daily summary; search; a look back over the week or the month. On iPhone and Android.
@@ -63,7 +63,7 @@ That's exactly what Khelu is designed against. Most AI gives answers. Khelu answ
 
 ### Does Khelu need Wi-Fi?
 
-Only for open conversation in AI mode, which uses your home Wi-Fi. Story mode's stories, poems and jingles need no Wi-Fi, and Bluetooth mode needs only a paired phone. So Khelu still plays on a train or at a grandparent's home with no Wi-Fi.
+Only for open conversation in AI mode, which uses your home Wi-Fi. Story mode's stories, poems and jingles need no Wi-Fi. So Khelu still plays on a train or at a grandparent's home with no Wi-Fi.
 
 ### What if my child doesn't like it, or it stops working?
 
@@ -132,7 +132,7 @@ Your child's conversations stay in your parent app until you delete them. Delete
 
 - [Toys for language development: talk or listen?](https://kheelona.com/stories/a-toy-that-talks-vs-a-toy-that-listens): Toys for language development: why a toy that repeats is a mirror, what research says about back-and-forth talk, and how screens and speakers compare.
 - [DPDP Act: what India’s data law asks of AI toys](https://kheelona.com/stories/ai-toys-and-indias-data-law): The DPDP Act and children’s data, in plain words: what India’s law asks of a company from May 2027, and the questions to ask any AI toy maker.
-- [Screen-free activities for kids at home](https://kheelona.com/stories/busy-hands-no-screens): Screen-free activities for kids at home: ten-second setups, real jobs and quiet play for 3 to 7 year olds, including on the days you have to work.
+- [Screen-free activities for kids at home](https://kheelona.com/stories/busy-hands-no-screens): Screen-free activities for kids at home: ten-second setups, real jobs and quiet play for children aged 3+, including on the days you have to work.
 - [Does a 3-year-old need an AI tutor?](https://kheelona.com/stories/does-a-three-year-old-need-an-ai-tutor): Does a 3-year-old need an AI tutor? No. What help at 3 looks like, what the WHO and IAP say about screens, and what to look for instead.
 - [How to choose educational toys for your child](https://kheelona.com/stories/educational-toys): What makes a toy educational, five questions to ask before you buy, and what paediatricians and India's NCF-FS say, for parents of children aged 3+.
 - [How to build a 3-year-old’s vocabulary](https://kheelona.com/stories/how-children-collect-words): How to build a 3-year-old’s vocabulary at home: everyday habits, what research says about talking together, and why every language you speak counts.
@@ -142,7 +142,7 @@ Your child's conversations stay in your parent app until you delete them. Delete
 - [Learning toys for a 3-year-old, skill by skill](https://kheelona.com/stories/learning-toys-for-a-three-year-old): Learning toys for a 3-year-old, skill by skill: language, turn-taking, pretend play, hands and numbers, plus what the WHO and IAP say about screens.
 - [Does an AI toy record your child? Hard questions](https://kheelona.com/stories/questions-parents-ask-about-ai-toys): Does an AI toy record your child? Khelu only listens when someone presses its wake-up button. The hard questions parents ask, answered straight.
 - [Raising a bilingual child in India](https://kheelona.com/stories/raising-a-bilingual-child-in-india): Raising a bilingual child in India: what the research says about two languages, why mixing words is normal, and what keeps a home language alive.
-- [Screen-free toys for a home full of talk](https://kheelona.com/stories/screen-free-does-not-mean-silent): Screen-free toys for 3 to 7 year olds: which ones get a child talking, a story box or a toy that talks back, and what a home full of talk looks like.
+- [Screen-free toys for a home full of talk](https://kheelona.com/stories/screen-free-does-not-mean-silent): Screen-free toys for children aged 3+: which ones get a child talking, a story box or a toy that talks back, and what a home full of talk looks like.
 - [Screen time tantrums: why they happen, what helps](https://kheelona.com/stories/screen-time-and-tantrums): Screen time tantrums: one study found a two-minute warning made children more upset. What helps instead, and how to make switching off boring.
 - [Should kids use AI? An honest answer](https://kheelona.com/stories/should-kids-use-ai): Should kids use AI? What child-safety groups advise, what young children need from the adults around them, and how to judge any toy with AI inside.
 - [3-year-old not talking in sentences? What to do](https://kheelona.com/stories/talking-late-or-talking-little): 3-year-old not talking in sentences? What varies between children, the signs worth a doctor’s look, and what helps at home.
@@ -168,4 +168,4 @@ Your child's conversations stay in your parent app until you delete them. Delete
 - https://play.google.com/store/apps/developer?id=Kheelona.com
 - https://kheelona.ai
 
-Last updated: 2026-10-22
+Last updated: 2026-12-24

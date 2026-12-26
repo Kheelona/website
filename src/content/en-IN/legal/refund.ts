@@ -137,7 +137,7 @@ export const refundPage = {
         { kind: "h3", text: "If the date moves, or we can’t deliver" },
         {
           kind: "p",
-          text: "{delivery}. If they are delayed, you hear it from us first, and you can cancel for a full refund, even if you were happy to wait before. If we can’t supply your Kheelu for any reason, you get back everything you’ve paid: the money, not a credit or a voucher.",
+          text: "{delivery}. If it is delayed, you hear it from us first, and you can cancel for a full refund, even if you were happy to wait before. If we can’t supply your Kheelu for any reason, you get back everything you’ve paid: the money, not a credit or a voucher.",
         },
       ],
     },
@@ -147,7 +147,7 @@ export const refundPage = {
       blocks: [
         {
           kind: "p",
-          text: `Changed your mind? Return your Kheelu within ${RETURN_DAYS} days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charger and the quick-start card, in their box.`,
+          text: `Changed your mind? Return your Kheelu within ${RETURN_DAYS} days of delivery, no questions asked. Opened is fine. Just send back everything that came in the box, undamaged: the plush toy, the charging cable and the quick-start guide, in their box.`,
         },
         { kind: "h3", text: "How a return works" },
         {

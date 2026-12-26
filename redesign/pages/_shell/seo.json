@@ -12,8 +12,8 @@
  },
  "home": {
   "path": "/",
-  "title": "Khelu by Kheelona: a screen-free plush toy that talks",
-  "updated": "2026-11-24",
+  "title": "Khelu: an AI learning toy that supports brain development",
+  "updated": "2026-12-24",
   "priority": 1.0
  },
  "crumbs": {
@@ -230,7 +230,7 @@
    {
     "@type": "PropertyValue",
     "name": "Modes",
-    "value": "AI mode (home Wi‑Fi) · Story mode (no Wi‑Fi needed) · Bluetooth mode (a paired phone)"
+    "value": "AI mode (home Wi‑Fi) · Story mode (no Wi‑Fi needed)"
    },
    {
     "@type": "PropertyValue",
@@ -318,23 +318,23 @@
  },
  "updated": {
   "_about": "The day each hand-written page's words last changed (sitemap lastmod, WebPage dateModified). Bump a page's date when its copy changes; never the build date. Guides take theirs from the dashboard post.",
-  "/products/khelu": "2026-12-08",
-  "/safety": "2026-10-22",
-  "/setup": "2026-10-22",
-  "/ai-toys-for-kids-in-india": "2026-12-08",
-  "/talking-toys-that-talk-back": "2026-11-27",
-  "/talking-soft-toys-and-bunnies": "2026-11-27",
-  "/ai-robot-or-ai-plush": "2026-11-27",
-  "/learning-toys-for-4-and-5-year-olds": "2026-12-24",
-  "/short-bedtime-stories-for-kids": "2026-12-04",
-  "/talking-toy-that-speaks-hindi": "2026-12-08",
-  "/screen-free-gifts-for-4-and-5-year-olds": "2026-12-08",
-  "/bedtime-story-toy-for-kids": "2026-12-08",
-  "/team": "2026-10-22",
+  "/products/khelu": "2026-12-24",
+  "/safety": "2026-12-13",
+  "/setup": "2026-12-24",
+  "/ai-toys-for-kids-in-india": "2026-12-24",
+  "/talking-toys-that-talk-back": "2026-12-24",
+  "/talking-soft-toys-and-bunnies": "2026-12-24",
+  "/ai-robot-or-ai-plush": "2026-12-22",
+  "/learning-toys-for-4-and-5-year-olds": "2026-12-26",
+  "/short-bedtime-stories-for-kids": "2026-12-24",
+  "/talking-toy-that-speaks-hindi": "2026-12-24",
+  "/screen-free-gifts-for-4-and-5-year-olds": "2026-12-24",
+  "/bedtime-story-toy-for-kids": "2026-12-24",
+  "/team": "2026-12-13",
   "/contact": "2026-10-22",
   "/privacy": "2026-12-12",
-  "/terms": "2026-12-12",
-  "/refund": "2026-10-22",
-  "/shipping": "2026-10-22"
+  "/terms": "2026-12-24",
+  "/refund": "2026-12-24",
+  "/shipping": "2026-12-22"
  }
 }

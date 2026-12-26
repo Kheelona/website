@@ -34,7 +34,7 @@ export const storeRedesign = {
     /** Live (kheelona.com home and product); the third is the PR #81 demo's "Free delivery anywhere in India" (D084). */
     perks: [
       "{delivery}. Pre-orders go out first.",
-      "In the box: Khelu, a charger and a quick-start card",
+      "In the box: Khelu, a charging cable and a quick-start guide",
       "Free delivery anywhere in India",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",

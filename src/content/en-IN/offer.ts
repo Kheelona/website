@@ -43,7 +43,7 @@ export const PLUS_NOTE = "Kheelona+ is our paid subscription, on top of the free
  */
 const PERKS: readonly IconText[] = [
   { icon: "truck", text: "{delivery}. Pre-orders go out first, in the order they were placed." },
-  { icon: "package", text: "In the box: Kheelu plush toy, charger and quick-start card" },
+  { icon: "package", text: "In the box: Kheelu plush toy, charging cable and quick-start guide" },
   { icon: "map-pin", text: "Delivery anywhere in India, included" },
   { icon: "star", text: "6 months of Kheelona+ included. Nothing renews without you." },
   { icon: "house", text: "Made in India" },

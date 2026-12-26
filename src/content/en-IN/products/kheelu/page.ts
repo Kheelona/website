@@ -278,7 +278,7 @@ export const kheeluPage = {
           /* The charging line's F4 slot (battery life and charging time) is hidden until the founder sends its value; the
              line keeps its confirmed half (D054 item 19; task 6.7). */
           items: withoutHiddenRows([
-            { icon: "wifi-high", text: "AI mode needs your home Wi‑Fi. Story mode and Bluetooth mode work without it." },
+            { icon: "wifi-high", text: "AI mode needs your home Wi‑Fi. Story mode works without it." },
             /* "instead of guessing" (D065 item 8, G29's confirmed half; the D2C plan v2 §3 fold 7). */
             { icon: "wifi-slash", text: "It can’t browse the internet. When it doesn’t know something, it says so instead of guessing." },
             { icon: "microphone", text: "Each conversation starts with a press of the wake-up button. It switches itself off after a couple of minutes of quiet." },

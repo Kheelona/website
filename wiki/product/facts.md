@@ -90,14 +90,14 @@ by [audience](../brand/audience.md).
 
 ## Modes and connectivity
 
-Three modes (Story mode was "Kheelu mode" until 2026-09-05). Connectivity is stated **per mode**,
+Two modes on the website since 2026-12-24 ([D112](../decisions/D112-remove-bluetooth-mode.md) removed Bluetooth mode); Story mode was "Kheelu mode" until 2026-09-05. Connectivity is stated **per mode**,
 never as a blanket "works offline" (§8.24-1, `CLAUDE.md` V6 summary).
 
 | Mode | What it does | Needs | Source | Status | Site |
 |---|---|---|---|---|---|
 | AI mode | Open conversation | Home WiFi. Live copy says "Kheelona's servers"; since 2026-10-10 the conversation is known to be processed by Kheelona's outside speech and AI providers, on servers in India ([D019](../decisions/D019-voice-providers.md), [D020](../decisions/D020-provider-terms-and-no-sale.md)) | `src/lib/product-facts.ts:72,75-78`; `src/components/organisms/KheeluModes.tsx:35`; D019; D020 | Both (the provider fact: neither yet) | EXTERNAL. Never write "Kheelona's servers" where it could read as "only our own servers" (BANNED, [D019](../decisions/D019-voice-providers.md)); where the voice goes is the providers line below |
 | Story mode | **Stories, poems and jingles** (founder, 2026-10-10, [D027](../decisions/D027-story-mode-wording.md)). Live copy says "stories and lessons a child can interrupt, question and be quizzed on"; **there is no interrupt-and-ask feature** (D027) | Works offline (D027's draft says "No WiFi needed", restating it) | same; `src/app/(site)/products/kheelu/page.tsx:237`; D027 | Live: the old description; the D027 description: neither yet | The mode name, "stories, poems and jingles" and "works offline" / "No WiFi needed": EXTERNAL ([D027](../decisions/D027-story-mode-wording.md)). "Lessons": BANNED (D027; the stop-word is on [messaging](../brand/messaging.md#words-to-stop-using)). "Interrupt, question and be quizzed on": BANNED (D027, which narrows [D017](../decisions/D017-live-behaviour-claims-confirmed.md)) |
-| Bluetooth mode | Kheelu becomes the speaker for a paired phone | A paired phone only | same | Both | EXTERNAL |
+| Bluetooth mode | Removed from the whole website, 2026-12-24 ([D112](../decisions/D112-remove-bluetooth-mode.md)). Do not name it on any page, feed or text | n/a | same | Retired | Do not write it |
 
 **Inconsistency to fix:** `/playos` says the on-toy brain makes "answers come fast and work offline"
 (`src/app/(site)/playos/page.tsx:109`), which contradicts the per-mode rule. Listed as retired
@@ -186,7 +186,7 @@ This page owns the Kheelona+ terms; other pages link here.
 
 | Fact | Value | Source | Status | Site |
 |---|---|---|---|---|
-| Deliveries start, new orders | **No date published: "Lot 1 deliveries will start soon"**, with the same ₹499 advance (founder, 2026-12-12, [D082](../decisions/D082-delivery-lot-1-soon.md); it was 15 December 2026, [D068](../decisions/D068-delivery-date-15-december-2026.md), and mid-November before that, [D023](../decisions/D023-new-order-delivery.md)) | D082; D068; D023 | Neither yet | EXTERNAL (D023): ONE content value that every surface renders, never hand-typed, so it can move as launch approaches. Say "deliveries start", never an arrival date or a transit time ([D022](../decisions/D022-warranty-replacement-refund.md) guardrail) |
+| Deliveries start, new orders | **"Lot 1 arrives before 21 February 2027"**, with the same ₹499 advance (founder, 2026-12-24, [D111](../decisions/D111-store-delivery-date-3-plus-posts-home-title-dates.md): one date everywhere, the date kheelona.com already printed since [D107](../decisions/D107-footer-delivery-date-meet-khelu-day-gallery.md); before that "Lot 1 deliveries will start soon", founder 2026-12-12, [D082](../decisions/D082-delivery-lot-1-soon.md); it was 15 December 2026, [D068](../decisions/D068-delivery-date-15-december-2026.md), and mid-November before that, [D023](../decisions/D023-new-order-delivery.md)) | D082; D068; D023 | Neither yet | EXTERNAL (D023): ONE content value that every surface renders, never hand-typed, so it can move as launch approaches. Say "arrives before" with the one date, never a transit time ([D022](../decisions/D022-warranty-replacement-refund.md) guardrail, date lifted by D111) |
 | Shipping starts (live) | **20 October 2026** (`SHIP_DATE_TEXT`, `SHIP_DATE_ISO = 2026-10-20`). This is the dispatch start, not an arrival date | `src/config/site.ts:136-139`; `docs/checkpoints/migration-to-new-dsx.md:48`; live `/products/kheelu` price table | Both (live) | Production keeps it until Gate B, in checkout and the receipt email too ([D011](../decisions/D011-production-held-until-gate-b.md); [D023](../decisions/D023-new-order-delivery.md): accepted risk, do not re-raise). BANNED on the new site for new orders (D023). Whether existing token orders still dispatch from 20 October is not stated, so not published (F12) |
 | History | 1 September → 1 October (2026-08-22) → 20 October (2026-08-23) → mid-November for new orders (2026-10-10, D023) → 15 December 2026 (2026-11-10, D068) → no date, "Lot 1 deliveries will start soon" (2026-12-12, D082) | `docs/checkpoints/closed-rounds.md:312`; D023 | n/a | INTERNAL (the old dates are BANNED wording) |
 | Order of dispatch | "Pre-orders are served first, in the order they were placed" | live `/`, `/shipping` | Both | EXTERNAL |
@@ -206,13 +206,13 @@ open (F4). Live copy is not fixed before 20 October: Q3 was answered "hold every
 
 ## In the box
 
-Kheelu, "a charger", "a quick-start card" (`src/app/(site)/products/kheelu/page.tsx`, "What is in
-the box", live). Charger and cable type: unpublished (live `/setup`: "exact wake word and charger
-details will be published … before Kheelu ships"; `mid:MARKETING-TODO.md:94`;
-[open questions](../open-questions.md) F4). There is no wake word
-([D018](../decisions/D018-wake-up-button.md)), so only the charger half of that promise still stands.
+**Khelu plush toy, a charging cable and a quick-start guide** (founder, 2026-12-24, wording of the fifth round;
+[D111](../decisions/D111-store-delivery-date-3-plus-posts-home-title-dates.md); the product page, store, /terms, /refund,
+/setup and pricing.md say so; no power adapter is listed). Before that: Kheelu, "a charger", "a quick-start card"
+(`src/app/(site)/products/kheelu/page.tsx`, "What is in the box", live; [D041](../decisions/D041-gate-a-round-1.md)).
+There is no wake word ([D018](../decisions/D018-wake-up-button.md)).
 
-**Site:** EXTERNAL IF CONFIRMED (F4): box contents are on the sign-off list.
+**Site:** EXTERNAL (founder-confirmed, D111).
 
 ## Support channel
 

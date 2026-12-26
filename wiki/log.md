@@ -2124,3 +2124,36 @@ The founder gave the official channel: https://www.youtube.com/@kheelona.robotic
 now past; the old @kheelona handle is still someone else's). Added as the third footer button (LinkedIn, Instagram,
 YouTube, Facebook) on every page, and to the official profiles: seo.json sameAs (so every page's Organization JSON-LD),
 llms.txt and the source pages' inline JSON-LD. check-seo passes; site-pages 31/31.
+
+## [2026-12-24 14:45] decision | D111: store delivery date, 3+ in the posts, Home title and description, box contents, page dates
+The founder, with "do only minimal changes": the store, /thanks and the receipt email say "Lot 1 arrives before 21 February
+2027" (D082's no-date line retired there); "3 to 7" becomes "3+" in every post through eight exact-text rules in
+facts.json; Home title "Khelu by Kheelona: an AI learning toy for kids aged 3+", description "Khelu by Kheelona is an AI
+learning toy that supports brain development." and a new first sentence in the Home answer "What is Khelu?"; the box is
+Khelu, a USB-C cable and a guide; the two dashboard-only posts get smaller covers; sitemap and page dates follow the
+words. check-seo prints one finding (Home description 72 characters, accepted). Not pushed.
+
+## [2026-12-24 14:59] build | K-279: the under-fives section in "What to look for in a safe AI toy"
+The founder approved it in chat on 24 December 2026 ("do this"; D111 update). One story-overrides `insert` (an H2, "Is an AI
+toy right for a child under five?", and one paragraph citing the post's source 2) before "What do child-safety groups say
+about AI toys?", in the same entry as K-278's date; the post's two built files change and nothing else (no card, hub,
+sitemap or llms.txt change). check-seo prints the one accepted finding. Not pushed.
+
+## [2026-12-24 16:02] fix | D111 fifth round: Home description and "What is Khelu?" answer, box wording, two captions
+The founder approved new words: the Home meta description (and og/twitter, WebPage) is "Khelu is a screen-free rabbit that
+answers questions in your child's own language, then asks questions in return, so they learn to think, explain and speak up.
+Less screen time. More conversation. More confidence."; the whole Home "What is Khelu?" answer (and its FAQPage entry) is
+rewritten without Bluetooth mode; the box is "a charging cable and a quick-start guide" (product page chip, list and
+charging line, store, /terms, /refund, /setup, pricing.md, app mirrors); the captions "A charging cable to charge Khelu
+through its tummy" (Home) and "Charges with its charging cable" (product page). The Home title is not changed:
+build-pages.py caps titles at 60 characters. check-seo prints the Home description-length finding only.
+
+## [2026-12-24 16:40] decision | D111 sixth round: Home title "Khelu: an AI learning toy that supports brain development"
+The founder chose the shorter Home title (57 characters) after the 71-character one failed the build's 60-character title guard
+(`redesign/tools/build-pages.py` `check()`); title, Open Graph, Twitter, WebPage name and manifest follow. Guard unchanged.
+
+## [2026-12-24 16:15] decision | D112: Bluetooth mode is removed from the whole website
+The founder asked for it ("whole website", sixth round, 24 December 2026). The product page's Bluetooth card and its
+Modes row, the Product JSON-LD "Modes" value (Home and the product page), six guides, the pillar's "Does Khelu need Wi-Fi?"
+FAQ (visible and FAQPage), /setup, llms.txt, the Microsoft Shopping feed and the app text mirrors drop the Bluetooth part;
+the pages' dates are 2026-12-24. History is untouched. Not pushed.

@@ -90,11 +90,12 @@ export const MOCKUP_DELIVERY = "Deliveries start mid-November";
  *  `DELIVERY_TEXT`. For the checks that must stay green on approved copy (the banned-phrases rule 3, the content-integrity
  *  calibration); the raw mockup text still carries the old line, and the guard stays red on it. */
 export function withDeliveryDate(text: string): string {
-  /* Since D082 the build's line starts with the name "Lot 1", which keeps its capital in a sentence too, and names no date,
-     so /refund's next sentence says "If they are delayed," where the mockup says "If that date moves,". */
+  /* Since D082 the build's line starts with the name "Lot 1", which keeps its capital in a sentence too; since D111 it names
+     the one date (21 February 2027) and the lot, not several deliveries, so /refund's next sentence says "If it is
+     delayed," where the mockup says "If that date moves,". */
   return text
     .replace(/\b[Dd]eliveries start mid-November\b/g, DELIVERY_TEXT)
-    .replace(/(\bLot 1 deliveries will start soon\.\s+)If that date moves,/g, "$1If they are delayed,");
+    .replace(/(\bLot 1 arrives before 21 February 2027\.\s+)If that date moves,/g, "$1If it is delayed,");
 }
 
 /** D089 (the founder, 13 Dec 2026): Khelu's age band reads "3+" where the frozen mockups (D046, never edited) print "3 to 7".
@@ -111,7 +112,18 @@ export function withAgeBand(text: string): string {
     .replace(/\baged three to seven\b/g, "aged three and up");
 }
 
-/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. */
+/** D111 (the founder, 24 Dec 2026): the box holds Khelu, a charging cable and a quick-start guide, where the frozen mockups (D046) print "charger
+ *  and quick-start card". Applied to a mockup's text like `withAgeBand`, so an approved comparison reads the build's words. */
+export function withBoxContents(text: string): string {
+  return text
+    .replace(/\bplush toy, charger and quick-start card\b/g, "plush toy, charging cable and quick-start guide")
+    .replace(/\bplush toy, a charger and a quick-start card\b/g, "plush toy, a charging cable and a quick-start guide")
+    .replace(/\bthe plush toy, the charger and the quick-start card, in their box\b/g, "the plush toy, the charging cable and the quick-start guide, in their box");
+}
+
+/** Every approved fact change a frozen mockup's text needs before a comparison: D082's delivery line and D089's age band. The
+ *  box (`withBoxContents`) is not in it: a legal fixture still holds the mockup's box words, so only a comparison against the
+ *  BUILD's page (src/content/en-IN/legal/refund.test.tsx) applies it as well. */
 export function withMockupFacts(text: string): string {
   return withAgeBand(withDeliveryDate(text));
 }

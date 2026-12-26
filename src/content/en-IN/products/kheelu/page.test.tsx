@@ -316,7 +316,7 @@ describe("the product page as rendered (token mode)", () => {
      consistency review's CON-3); the close carries the trust line. */
   it("leads every trust line beside a button with the risk-reversal line, the delivery line second", () => {
     const row = (el: Element) => [...el.querySelectorAll("li")].map((li) => text(li));
-    const LINE = ["Full refund until dispatch · 7-day returns", "Lot 1 deliveries will start soon"];
+    const LINE = ["Full refund until dispatch · 7-day returns", "Lot 1 arrives before 21 February 2027"];
     // The linked trust lines (`ks-trust`; the safety facts line is not linked), the offer card's third row aside.
     const rows = [...RENDERED.main.querySelectorAll(".ks-trust:not(.ks-offer-third)")].map(row);
     expect(rows.length).toBeGreaterThanOrEqual(3);
@@ -729,7 +729,7 @@ describe("the product page's selling update (task Q2.10; the D2C plan v2 §3)", 
       expect(button.contains(price) || button.closest(".kh-section__actions")!.contains(price)).toBe(false);
       expect(button.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(text(price)).toBe("₹499 today, refundable. ₹4,999 in total.");
-      expect([...hero().querySelectorAll(".ks-trust li")].map(text)).toEqual(["Full refund until dispatch · 7-day returns", "Lot 1 deliveries will start soon"]);
+      expect([...hero().querySelectorAll(".ks-trust li")].map(text)).toEqual(["Full refund until dispatch · 7-day returns", "Lot 1 arrives before 21 February 2027"]);
       expect(hero().querySelector(".ks-help")).toBeNull();
     });
   });
@@ -775,7 +775,7 @@ describe("the product page's selling update (task Q2.10; the D2C plan v2 §3)", 
       const price = column.querySelector(".ks-price")!;
       expect(price.tagName).toBe("P");
       expect(button.closest(".kh-section__actions")!.contains(price)).toBe(false);
-      expect([...column.querySelectorAll(".ks-trust li")].map(text)).toEqual(["Full refund until dispatch · 7-day returns", "Lot 1 deliveries will start soon"]);
+      expect([...column.querySelectorAll(".ks-trust li")].map(text)).toEqual(["Full refund until dispatch · 7-day returns", "Lot 1 arrives before 21 February 2027"]);
       expect(column.querySelector(".ks-help")).toBeNull();
       expect(entry.cta).toMatchObject({ cta: "product-ask" });
     });
@@ -803,7 +803,7 @@ describe("the product page's selling update (task Q2.10; the D2C plan v2 §3)", 
     const know = [...fold("modes-title").querySelectorAll("#know-title ~ ul > li")];
     const lines = know.map(text);
     expect(lines.slice(0, 6)).toEqual([
-      "AI mode needs your home Wi‑Fi. Story mode and Bluetooth mode work without it.",
+      "AI mode needs your home Wi‑Fi. Story mode works without it.",
       PRODUCT_KNOW.browse.build,
       PRODUCT_KNOW.wake,
       G28_LINES.know,
