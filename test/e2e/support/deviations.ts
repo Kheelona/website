@@ -377,7 +377,7 @@ const DELETE_ACCOUNT =
  *  team's words (D058 item 1). "At setup" keeps each answer within 60 words (home.md, meet-kheelu.md fold 8). */
 const AGE_SETUP = {
   from: "When you set it up, you enter your child’s age in the parent app, and every reply passes an age-graded safety layer set to that age. You can change it later.",
-  to: "At setup, you enter your child’s age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with Google’s safety filters on top.",
+  to: "At setup, you enter your child’s age in the parent app. You can change it later. The AI model gets child-safety rules for that age, with our own safety layer on top.",
 } as const;
 /** The listening and providers bodies of the safety block Home and the product page share (D018, D020); the providers
  *  body is also the safe-AI-toy guide's "Your child’s voice." fact, word for word (ARTICLE_CLAIM_FIXES). */
@@ -387,7 +387,7 @@ const PROVIDERS =
   "To understand and answer your child, Kheelu uses trusted speech and AI providers, on servers in India. They process your child’s voice only to produce Kheelu’s reply. They don’t keep it, and they never use it to train their AI. Our contracts with them say so.";
 /** /privacy section 7's one row for the processors D058 item 6 names, as the live /privacy names them. */
 const PROCESSORS = {
-  who: "Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
+  who: "Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
   what: "Run Kheelu and the parent app for us, from Kheelu’s replies to storing conversations, your child’s age and your parent-app account",
   where: "India, and some of them outside India",
 } as const;
@@ -406,7 +406,7 @@ export const CLAIM_FIXES = {
       rewrite(
         ".kh-trust__body",
         "You set your child’s age in the app, and the age-graded safety layer follows it.",
-        "You set your child’s age in the app. The AI model that answers your child gets child-safety rules for that age, with Google’s safety filters on top.",
+        "You set your child’s age in the app. The AI model that answers your child gets child-safety rules for that age, with our own safety layer on top.",
       ),
       rewrite(".kh-trust__body", RETENTION.mockup, RETENTION.build),
       /* Fold 6: a couple of minutes; no place on the providers line; what removing and deleting do; the privacy screen's
@@ -443,13 +443,13 @@ export const CLAIM_FIXES = {
       "Each conversation appears a few minutes after it ends.",
       "Search them, read a daily summary, or look back over the week or the month.",
       "You set your child’s age in the app.",
-      "The AI model that answers your child gets child-safety rules for that age, with Google’s safety filters on top.",
+      "The AI model that answers your child gets child-safety rules for that age, with our own safety layer on top.",
       "It stays on while your child talks and switches itself off after a couple of minutes of quiet.",
       "To understand and answer your child, Kheelu uses trusted speech and AI providers.",
       "Removing a chat there hides it on that phone.",
       "Deleting your account deletes your child’s profile, conversations and recordings from our servers.",
       "At setup, you enter your child’s age in the parent app.",
-      "The AI model gets child-safety rules for that age, with Google’s safety filters on top.",
+      "The AI model gets child-safety rules for that age, with our own safety layer on top.",
       KHEELONA_PLUS.build,
     ],
     /* Fold 5's three bullets, fold 6's three bodies and the Kheelona+ line under the offer card (one more line at 360)
@@ -501,7 +501,7 @@ export const CLAIM_FIXES = {
       rewrite(
         "li > span",
         "Every reply passes an age-graded safety layer, set to the age you enter in the parent app.",
-        "Every reply comes from an AI model given child-safety rules and the age you enter in the parent app, with Google’s safety filters on top.",
+        "Kheelu’s replies come from an AI model given child-safety rules and the age you enter in the parent app, with our own safety layer on top.",
       ),
       /* Fold 8: FAQ 3's age answer (after task 7.1b's age-3 sentence) and FAQ 7 without "or delete". */
       swap(
@@ -555,8 +555,8 @@ export const CLAIM_FIXES = {
       "Deleting your account deletes your child’s profile, conversations and recordings from our servers.",
       "On only after a press of the wake-up button; off after a couple of minutes of quiet; a light shows while it’s on",
       "Every conversation, word for word, a few minutes after it ends; a daily summary; search; a look back over the week or the month.",
-      "Every reply comes from an AI model given child-safety rules and the age you enter in the parent app, with Google’s safety filters on top.",
-      "The AI model gets child-safety rules for that age, with Google’s safety filters on top.",
+      "Kheelu’s replies come from an AI model given child-safety rules and the age you enter in the parent app, with our own safety layer on top.",
+      "The AI model gets child-safety rules for that age, with our own safety layer on top.",
       "You can read any conversation in the parent app.",
     ],
     /* The perk, the Good-to-know line, fold 5's words column (its chips come off), fold 6's three changed items and the
@@ -631,7 +631,7 @@ export const CLAIM_FIXES = {
       rewrite(
         "li",
         "Replies: its answers come from a curated, closed content library, and every reply passes an age-graded safety layer. When it doesn’t know something, it says so. Before launch, we test it by trying to make it say things it shouldn’t. You can read every conversation.",
-        "<strong>Replies:</strong> its answers are generated by an AI model that is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. It can’t browse or search the web. When it doesn’t know something, it says so. Before launch, we test it by trying to make it say things it shouldn’t. You can read every conversation.",
+        "<strong>Replies:</strong> its answers are generated by an AI model that is given child-safety rules and your child’s age, with our own safety layer on top. It can’t browse or search the web. When it doesn’t know something, it says so. Before launch, we test it by trying to make it say things it shouldn’t. You can read every conversation.",
       ),
     ],
     mockup: [
@@ -661,7 +661,7 @@ export const CLAIM_FIXES = {
       "Turn off Save voice recordings, and only the written record of each conversation is kept.",
       "Removing a chat in the app hides it on that phone.",
       "Deleting your account deletes your child’s profile, conversations and recordings from our servers.",
-      "Replies: its answers are generated by an AI model that is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "Replies: its answers are generated by an AI model that is given child-safety rules and your child’s age, with our own safety layer on top.",
     ],
     /* Fold 2's three bodies and fold 4's list (two items off, one on) change height; fold 5's card gains a paragraph;
        the "Replies" line sits in a closed item. */
@@ -683,7 +683,7 @@ export const CLAIM_FIXES = {
       rewrite(
         "p.kh-body-l",
         "You enter your child’s age in the parent app. Every reply Kheelu gives passes a safety layer set to that age.",
-        "You enter your child’s age in the parent app. On every conversation, the AI model that answers your child is given that age and child-safety rules, with Google’s safety filters on top.",
+        "You enter your child’s age in the parent app. The AI model that answers your child is given that age and child-safety rules, with our own safety layer on top.",
       ),
       rewrite(
         "p.kh-body-l",
@@ -709,7 +709,7 @@ export const CLAIM_FIXES = {
       "You can delete any conversation in one tap.",
     ],
     build: [
-      "On every conversation, the AI model that answers your child is given that age and child-safety rules, with Google’s safety filters on top.",
+      "The AI model that answers your child is given that age and child-safety rules, with our own safety layer on top.",
       "While you’re in the app, you can also choose your family’s languages.",
       "After a couple of minutes of quiet, it switches itself off, so the next chat starts with another press.",
       "Removing a chat in the app hides it on that phone.",
@@ -778,7 +778,7 @@ export const CLAIM_FIXES = {
       rewrite(
         ".kh-trust__body",
         "It can’t browse the internet. Its answers come from a curated, closed content library, and when it doesn’t know something, it says so.",
-        "It can’t browse the internet. Its answers are generated by an AI model. The model is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. When it doesn’t know something, it says so.",
+        "It can’t browse the internet. Its answers are generated by an AI model. The model is given child-safety rules and your child’s age, with our own safety layer on top. When it doesn’t know something, it says so.",
       ),
       rewrite(
         ".kh-trust__body",
@@ -804,7 +804,7 @@ export const CLAIM_FIXES = {
       "Ask whether you can read every word, and how you delete it.",
       "A light shows whenever it’s listening, and it switches itself off after a couple of minutes of quiet.",
       "Its answers are generated by an AI model.",
-      "The model is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "The model is given child-safety rules and your child’s age, with our own safety layer on top.",
       "When it doesn’t know something, it says so.",
       "Removing a chat in the app hides it on that phone.",
       "Deleting your account deletes the conversations and recordings from our servers.",
@@ -893,7 +893,7 @@ export const CLAIM_FIXES = {
       rewrite(
         "li",
         "Your child’s age: you enter it in the parent app when you set Kheelu up, and you can change it later. Every reply passes an age-graded safety layer set to that age.",
-        "<strong>Your child’s age:</strong> you enter it in the parent app when you set Kheelu up, and you can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+        "<strong>Your child’s age:</strong> you enter it in the parent app when you set Kheelu up, and you can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
       ),
       rewrite(
         "li",
@@ -1027,7 +1027,7 @@ export const CLAIM_FIXES = {
       "Every company that runs Kheelu and the parent app for us is named below, under Everyone who handles your data.",
       "Some of them process data outside India.",
       "We keep them unless you turn off Save voice recordings in the parent app’s privacy settings; then we keep the text only.",
-      "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
       "A daily summary in the parent app, worked out from your child’s conversations.",
       "Your child’s profile: their first name, pronouns and languages, which the parent app asks for so Kheelu can talk with them properly, and a photo only if you add one.",
       "Your parent-app account: your phone number, which you sign in with using a one-time code, and your name and how you’re related to your child, if you add them.",
@@ -1037,8 +1037,8 @@ export const CLAIM_FIXES = {
       "That is only because Android and iPhone require it before an app can read the name of your Wi‑Fi network, and that name stays on your phone.",
       "Your account doesn’t keep the Wi‑Fi password.",
       "The app has no advertising or analytics tools.",
-      "Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
-      "Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
+      "Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
+      "Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
       "What: Run Kheelu and the parent app for us, from Kheelu’s replies to storing conversations, your child’s age and your parent-app account",
       "Where: India, and some of them outside India",
       "Run Kheelu and the parent app for us, from Kheelu’s replies to storing conversations, your child’s age and your parent-app account",
@@ -1099,7 +1099,7 @@ export const CLAIM_FIXES = {
       rewrite(
         "p",
         "When you set Kheelu up, you enter your child’s age in the parent app. Every reply passes an age-graded safety layer set to that age. You can change it later.",
-        "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+        "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
       ),
       rewrite(
         "p",
@@ -1123,7 +1123,7 @@ export const CLAIM_FIXES = {
         at: "p",
         was: "Kheelu uses AI to understand and answer your child. Its stories and answers come from a curated, closed content library, and every reply passes an age-graded safety layer. We test it before launch by trying to make it say unsafe things, and when it isn’t sure, it says it doesn’t know rather than guess. Even so, an answer can sometimes be wrong. Kheelu doesn’t replace you: stay close, and read its conversations in the parent app.",
         now: [
-          "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. It cannot browse or search the web.",
+          "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age, with our own safety layer on top. It cannot browse or search the web.",
           "We test it before launch by trying to make it say unsafe things, and when it isn’t sure, it says it doesn’t know rather than guess. Even so, an answer can sometimes be wrong, so treat its replies as conversation, not advice. Kheelu doesn’t replace you: stay close, and read its conversations in the parent app.",
         ]
           .map((text) => `<p>${text}</p>`)
@@ -1141,7 +1141,7 @@ export const CLAIM_FIXES = {
     build: [
       TERMS_BOX.build,
       KHEELONA_PLUS.build,
-      "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
       "You’re responsible for how your child uses Kheelu.",
       "In the app, you can read every conversation word for word, a few minutes after it ends, with a daily summary, search, and a look back over the week or the month.",
       "The parent app is free.",
@@ -1153,7 +1153,7 @@ export const CLAIM_FIXES = {
       "If you do, we can close your account.",
       "You can stop using the app and delete your account at any time, in its privacy settings.",
       "That deletes the account, your child’s profile, and their conversations and voice recordings.",
-      "The AI model that writes its replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "The AI model that writes its replies is given child-safety rules and your child’s age, with our own safety layer on top.",
       "It cannot browse or search the web.",
       "Even so, an answer can sometimes be wrong, so treat its replies as conversation, not advice.",
     ],
@@ -1812,7 +1812,7 @@ export const GUIDE_ANSWERS = {
   },
   internet: {
     claimFixed:
-      "It can’t browse the internet. Its answers are generated by an AI model. The model is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. When it doesn’t know something, it says so.",
+      "It can’t browse the internet. Its answers are generated by an AI model. The model is given child-safety rules and your child’s age, with our own safety layer on top. When it doesn’t know something, it says so.",
     from: "it says so.",
     to: "it says so instead of guessing.",
   },
@@ -2889,7 +2889,7 @@ export const G28_LINES = {
 } as const;
 /** /safety's "Replies" answer as task 8b.1's claim fixes left it (CLAIM_FIXES.safety), its lead in bold. */
 const REPLIES =
-  "its answers are generated by an AI model that is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. It can’t browse or search the web. When it doesn’t know something, it says so. Before launch, we test it by trying to make it say things it shouldn’t. You can read every conversation.";
+  "its answers are generated by an AI model that is given child-safety rules and your child’s age, with our own safety layer on top. It can’t browse or search the web. When it doesn’t know something, it says so. Before launch, we test it by trying to make it say things it shouldn’t. You can read every conversation.";
 /** /terms section 12's second paragraph as task 8b.1's claim fixes left it (CLAIM_FIXES.terms). */
 const TERMS_TOY =
   "We test it before launch by trying to make it say unsafe things, and when it isn’t sure, it says it doesn’t know rather than guess. Even so, an answer can sometimes be wrong, so treat its replies as conversation, not advice. Kheelu doesn’t replace you: stay close, and read its conversations in the parent app.";

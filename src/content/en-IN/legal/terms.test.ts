@@ -81,7 +81,7 @@ const CLAIMS: readonly { readonly part: string; readonly was: string; readonly n
     part: "ages",
     was: "When you set Kheelu up, you enter your child’s age in the parent app. Every reply passes an age-graded safety layer set to that age. You can change it later.",
     now: [
-      "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+      "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
     ],
   },
   {
@@ -106,7 +106,7 @@ const CLAIMS: readonly { readonly part: string; readonly was: string; readonly n
     part: "toy",
     was: "Kheelu uses AI to understand and answer your child. Its stories and answers come from a curated, closed content library, and every reply passes an age-graded safety layer. We test it before launch by trying to make it say unsafe things, and when it isn’t sure, it says it doesn’t know rather than guess. Even so, an answer can sometimes be wrong. Kheelu doesn’t replace you: stay close, and read its conversations in the parent app.",
     now: [
-      "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. It cannot browse or search the web.",
+      "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age, with our own safety layer on top. It cannot browse or search the web.",
       "We test it before launch by trying to make it say unsafe things, and when it isn’t sure, it says it doesn’t know rather than guess. Even so, an answer can sometimes be wrong, so treat its replies as conversation, not advice. Kheelu doesn’t replace you: stay close, and read its conversations in the parent app.",
     ],
   },

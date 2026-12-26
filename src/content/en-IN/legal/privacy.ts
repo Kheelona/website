@@ -61,8 +61,9 @@ export const privacyPage = {
    * store asks only the WhatsApp number, the rest after; the Meta and OpenAI server reports say the email and first name
    * are included only if given by then; and, from the founder's round 3 of 12 December, paying (not a tick box) is how the
    * terms and the refund policy are accepted, and the WhatsApp number is used only for messages about the order): PROPOSED
-   * words, and the date a working value, pending the founder's sign-off. */
-  approvedOn: "2026-12-12",
+   * words, and the date a working value, pending the founder's sign-off; and to 26 December 2026 for the voice and safety wording
+   * and AWS (K-281, D113): the founder approved the words in chat that day. */
+  approvedOn: "2026-12-26",
   hero: {
     eyebrow: "Privacy policy",
     title: "Privacy, in {hand:plain words.}",
@@ -177,7 +178,7 @@ export const privacyPage = {
             },
             {
               lead: "Your child’s age:",
-              text: "you enter it in the parent app when you set Kheelu up, and you can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+              text: "you enter it in the parent app when you set Kheelu up, and you can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
             },
             /* The weekly report and the new-word count come off until they ship (D058 item 8). */
             { lead: "A daily summary", text: "in the parent app, worked out from your child’s conversations." },
@@ -226,7 +227,7 @@ export const privacyPage = {
             { lead: "What it uses:", text: "your child’s voice recordings and the transcripts of their conversations with Kheelu." },
             { lead: "Who uses it:", text: "Kheelona, to train our own model. We don’t sell it." },
             { lead: "Why:", text: "to make Kheelu better at understanding and answering children aged 3+." },
-            { lead: "Where:", text: "India, on Google Cloud." },
+            { lead: "Where:", text: "India, on Amazon Web Services (AWS), with a backup on Google Cloud." },
             {
               lead: "It’s on by default.",
               text: "You can turn it off at any time, with a switch in the parent app. From then on, your child’s conversations are not used to train our model. We take them out of our training data. A model already trained keeps what it learned, but they are never used again.",
@@ -415,7 +416,7 @@ export const privacyPage = {
           keys: { what: "What:", where: "Where:" },
           rows: [
             {
-              who: "Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
+              who: "Amazon Web Services (AWS), Google Cloud, Google’s Gemini, Sarvam AI, Twilio, Aiven, Redis, New Relic and Sentry",
               what: "Run Kheelu and the parent app for us, from Kheelu’s replies to storing conversations, your child’s age and your parent-app account",
               where: "India, and some of them outside India",
             },

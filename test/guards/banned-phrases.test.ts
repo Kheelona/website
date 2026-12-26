@@ -203,6 +203,12 @@ describe("the D058 entries: the idea, not one phrasing (tasks 8b.1b, 8b.1d)", ()
     ["servers-in-india", "Data is stored on Indian soil."],
     ["closed-library", "Replies come from a closed set of answers."],
     ["safety-layer", "Each answer Kheelu gives passes our checks for your child’s age."],
+    /* D113 (the founder, 26 Dec 2026) lifts exactly two phrases; every other "safety layer" stays refused. */
+    ["safety-layer", "Kheelu has a safety layer."],
+    ["safety-layer", "Every conversation goes through our own safety layer."],
+    ["safety-layer", "Replies come with our own safety layer that checks each one."],
+    ["safety-layer", "Replies come with a safety layer on top."],
+    ["safety-layer", "Replies come with our own safety layer on top, and an age-graded safety layer too."],
     ["quiet-hours", "Set quiet hours in the parent app."],
     ["topic-controls", "Choose which topics Kheelu talks about."],
     ["topic-controls", "In the parent app, you decide what topics are allowed."],
@@ -257,6 +263,8 @@ describe("the D058 entries: the idea, not one phrasing (tasks 8b.1b, 8b.1d)", ()
     "They don’t keep it, and they never use it to train their AI.",
     "Removing a chat in the app hides it on that phone. Deleting your account deletes your child’s profile, conversations and recordings from our servers.",
     "The AI model that answers your child gets child-safety rules for that age, with Google’s safety filters on top.",
+    "The AI model that answers your child gets child-safety rules for that age, with our own safety layer on top.",
+    "Khelu uses our own voice layer, crafted for children, with a safety layer that helps keep conversations on track.",
     "Each conversation appears a few minutes after it ends. Search them, read a daily summary, or look back over the week or the month.",
     "India, and some of them outside India",
   ];
