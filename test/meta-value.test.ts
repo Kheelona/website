@@ -31,7 +31,13 @@ beforeEach(() => {
   };
   window.fbq = (...a: unknown[]) => fbq.push(a);
   (window as unknown as { oaiq: (...a: unknown[]) => void }).oaiq = (...a: unknown[]) => oaiq.push(a);
-  registerPostHog({ capture: (e, p) => ph.push([e, p]), startSessionRecording: () => {}, stopSessionRecording: () => {} });
+  registerPostHog({
+    capture: (e, p) => {
+      ph.push([e, p]);
+    },
+    startSessionRecording: () => {},
+    stopSessionRecording: () => {},
+  });
 });
 
 function row(tier: string, amountPaise: number): PreorderRow {
