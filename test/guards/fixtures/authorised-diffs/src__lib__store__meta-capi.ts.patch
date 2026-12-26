@@ -9,23 +9,50 @@ Purchase uses, so the two events carry the same value under the same event id (`
 merges them. One import and one value line; the event name, event id, user data, other custom data, the token handling
 and the never-throw rule are unchanged. The comment beside the value says what it now is.
 
+D115 (the founder, 2026-12-26; wiki/decisions/D115-meta-phone-country-code.md): the server's Conversions API
+Purchase hashes an Indian mobile number with its country code. Orders store ten local digits (`normalisePhone`) and
+Meta's format needs the code, so `hashedPhone` puts 91 in front when the store's own `normalisePhone`
+(src/features/preorder/lib/validate.ts) reads the value as an Indian mobile; anything else is hashed from its digits as
+before, and a value with no digits still sends no `ph`. One import, one function and its comment; the event name, event
+id, the other user data fields, custom data, the token handling and the never-throw rule are unchanged. OpenAI Ads'
+server event is not changed.
+
 D116 (the founder, 2026-12-26; wiki/decisions/D116-meta-send-outcome-on-purchase-confirmed.md): a comment
 only. The note beside the unconfirmed case said `notifyPaid` discards the return value; it now copies it onto PostHog's
 `purchase_confirmed` as `meta_capi`. No code line changes: the request, payload, token handling, time limit and
-never-throw rule are as D114 left them.
+never-throw rule are as D114 and D115 left them.
 
 diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
 --- a/src/lib/store/meta-capi.ts
 +++ b/src/lib/store/meta-capi.ts
-@@ -5,6 +5,7 @@ import type { PreorderRow } from "./db";
+@@ -5,6 +5,8 @@ import type { PreorderRow } from "./db";
  import { clientKey } from "./rate-limit";
  import { purchaseEventId } from "@/lib/fbq";
  import { META_PIXEL_ID, STORE_URL } from "@/config/site";
 +import { metaValuePaise } from "@/lib/ads/meta-value";
++import { normalisePhone } from "@/features/preorder/lib/validate";
  
  /** The Meta Conversions API: Purchase, sent from our server (§8.30-l).
   *
-@@ -192,10 +193,11 @@ export function purchasePayload(
+@@ -51,11 +53,14 @@ function hashed(value: string | null | undefined): string | undefined {
+ }
+ 
+ /** Phone as digits only, including country code and WITHOUT a leading plus,
+- *  which is the shape Meta documents. Our rows are stored normalised as
+- *  `+9198…`, so this is mostly stripping that plus. */
++ *  which is the shape Meta documents. Our rows are stored as ten local digits
++ *  (`normalisePhone`), so an Indian mobile gets its 91 put in front (D115). The
++ *  store's own rule decides what is one, never the first two digits: a local
++ *  number can itself start with 91. Anything else is hashed from its digits. */
+ function hashedPhone(phone: string | null | undefined): string | undefined {
+   if (!phone) return undefined;
+-  const digits = phone.replace(/\D/g, "");
++  const local = normalisePhone(phone);
++  const digits = local ? `91${local}` : phone.replace(/\D/g, "");
+   return digits ? createHash("sha256").update(digits).digest("hex") : undefined;
+ }
+ 
+@@ -192,10 +197,11 @@ export function purchasePayload(
          user_data,
          custom_data: {
            currency: "INR",
@@ -41,7 +68,7 @@ diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
            order_id: order.order_ref,
            content_category: order.tier,
          },
-@@ -276,8 +278,9 @@ export async function reportPurchaseToMeta(
+@@ -276,8 +282,9 @@ export async function reportPurchaseToMeta(
         the ambiguity §8.30-q exists to remove. Only the number proves Meta took
         the event, so a 2xx without one is reported as UNCONFIRMED and returned
         as a failure. Nothing downstream branches on the return value

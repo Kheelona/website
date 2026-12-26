@@ -6,6 +6,7 @@ import { clientKey } from "./rate-limit";
 import { purchaseEventId } from "@/lib/fbq";
 import { META_PIXEL_ID, STORE_URL } from "@/config/site";
 import { metaValuePaise } from "@/lib/ads/meta-value";
+import { normalisePhone } from "@/features/preorder/lib/validate";
 
 /** The Meta Conversions API: Purchase, sent from our server (§8.30-l).
  *
@@ -52,11 +53,14 @@ function hashed(value: string | null | undefined): string | undefined {
 }
 
 /** Phone as digits only, including country code and WITHOUT a leading plus,
- *  which is the shape Meta documents. Our rows are stored normalised as
- *  `+9198…`, so this is mostly stripping that plus. */
+ *  which is the shape Meta documents. Our rows are stored as ten local digits
+ *  (`normalisePhone`), so an Indian mobile gets its 91 put in front (D115). The
+ *  store's own rule decides what is one, never the first two digits: a local
+ *  number can itself start with 91. Anything else is hashed from its digits. */
 function hashedPhone(phone: string | null | undefined): string | undefined {
   if (!phone) return undefined;
-  const digits = phone.replace(/\D/g, "");
+  const local = normalisePhone(phone);
+  const digits = local ? `91${local}` : phone.replace(/\D/g, "");
   return digits ? createHash("sha256").update(digits).digest("hex") : undefined;
 }
 

@@ -2174,6 +2174,13 @@ reservation), browser and server alike under the same event id. GA4, PostHog, Op
 keep the amount collected. Frozen files by reviewed patches (analytics.ts, meta-capi.ts and their two tests). Reading rule:
 never compare Meta's value before and after the ship date.
 
+## [2026-12-26 23:51] decision | D115: Meta's server feed codes the phone with the country code
+The founder approved it (26 December 2026). Orders store ten local digits, and Meta's format needs the country code, so the
+Conversions API Purchase now puts `91` in front of an Indian mobile before hashing it, by the store's own `normalisePhone`;
+any other value is coded from its own digits. Meta's server event only: the OpenAI Ads server event is unchanged and not yet
+approved. Nothing a visitor sees changes. `meta-capi.ts` by its reviewed patch; tests in
+`test/meta-phone-country-code.test.ts`.
+
 ## [2026-12-26 23:53] decision | D116: purchase_confirmed says whether Meta's server feed took the sale
 The founder approved it (26 December 2026). The server's PostHog sale event gains `meta_capi` (`sent`,
 `skipped` or `failed`, which means not confirmed). `notifyPaid` starts Meta then PostHog as one report and hands it to
