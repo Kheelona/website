@@ -135,7 +135,7 @@ export const setupPage = {
           /* The deletion sentences came off, so the fold keeps one idea (G27; the D2C plan v2 §5 fold 6, §13 item 4 (a);
              task Q2.12). */
           "Later, open the parent app to read every word of it.",
-          "No Wi‑Fi for a while? Story mode’s stories, poems and jingles still play. AI mode needs your home Wi‑Fi, and Bluetooth mode needs only your paired phone.",
+          "No Wi‑Fi for a while? Story mode’s stories, poems and jingles still play. AI mode needs your home Wi‑Fi.",
         ],
         media: {
           kind: "photo",

@@ -91,8 +91,8 @@ describe("the feed body (a to d)", () => {
     }
   });
 
-  it("the fixture itself is what the spec says, less the retired date (D082) and the old band's \"to 7\"s (D089), with \"8+ Indian languages\" (D106): 1,198 bytes, two LF-ended lines", () => {
-    expect(FIXTURE.length).toBe(1198);
+  it("the fixture itself is what the spec says, less the retired date (D082) and the old band's \"to 7\"s (D089), with \"8+ Indian languages\" (D106) and Bluetooth speaker mode (D112): 1,177 bytes, two LF-ended lines", () => {
+    expect(FIXTURE.length).toBe(1177);
     expect(FIXTURE_TEXT.split("\n").length).toBe(3);
   });
 });

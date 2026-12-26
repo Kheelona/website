@@ -90,14 +90,14 @@ by [audience](../brand/audience.md).
 
 ## Modes and connectivity
 
-Three modes (Story mode was "Kheelu mode" until 2026-09-05). Connectivity is stated **per mode**,
+Two modes on the website since 2026-12-24 ([D112](../decisions/D112-remove-bluetooth-mode.md) removed Bluetooth mode); Story mode was "Kheelu mode" until 2026-09-05. Connectivity is stated **per mode**,
 never as a blanket "works offline" (§8.24-1, `CLAUDE.md` V6 summary).
 
 | Mode | What it does | Needs | Source | Status | Site |
 |---|---|---|---|---|---|
 | AI mode | Open conversation | Home WiFi. Live copy says "Kheelona's servers"; since 2026-10-10 the conversation is known to be processed by Kheelona's outside speech and AI providers, on servers in India ([D019](../decisions/D019-voice-providers.md), [D020](../decisions/D020-provider-terms-and-no-sale.md)) | `src/lib/product-facts.ts:72,75-78`; `src/components/organisms/KheeluModes.tsx:35`; D019; D020 | Both (the provider fact: neither yet) | EXTERNAL. Never write "Kheelona's servers" where it could read as "only our own servers" (BANNED, [D019](../decisions/D019-voice-providers.md)); where the voice goes is the providers line below |
 | Story mode | **Stories, poems and jingles** (founder, 2026-10-10, [D027](../decisions/D027-story-mode-wording.md)). Live copy says "stories and lessons a child can interrupt, question and be quizzed on"; **there is no interrupt-and-ask feature** (D027) | Works offline (D027's draft says "No WiFi needed", restating it) | same; `src/app/(site)/products/kheelu/page.tsx:237`; D027 | Live: the old description; the D027 description: neither yet | The mode name, "stories, poems and jingles" and "works offline" / "No WiFi needed": EXTERNAL ([D027](../decisions/D027-story-mode-wording.md)). "Lessons": BANNED (D027; the stop-word is on [messaging](../brand/messaging.md#words-to-stop-using)). "Interrupt, question and be quizzed on": BANNED (D027, which narrows [D017](../decisions/D017-live-behaviour-claims-confirmed.md)) |
-| Bluetooth mode | Kheelu becomes the speaker for a paired phone | A paired phone only | same | Both | EXTERNAL |
+| Bluetooth mode | Removed from the whole website, 2026-12-24 ([D112](../decisions/D112-remove-bluetooth-mode.md)). Do not name it on any page, feed or text | n/a | same | Retired | Do not write it |
 
 **Inconsistency to fix:** `/playos` says the on-toy brain makes "answers come fast and work offline"
 (`src/app/(site)/playos/page.tsx:109`), which contradicts the per-mode rule. Listed as retired

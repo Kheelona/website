@@ -22,7 +22,7 @@ Kheelona's own pages are the authority on these. Older listings, directories and
 - Screen: None
 - Camera: None
 - Microphone: On only after a press of the wake-up button; off after a couple of minutes of quiet; a light shows while it's on
-- Modes: AI mode (home Wi-Fi) · Story mode (no Wi-Fi needed) · Bluetooth mode (a paired phone)
+- Modes: AI mode (home Wi-Fi) · Story mode (no Wi-Fi needed)
 - Open internet: It can't browse it
 - Languages: Speaks English and 8+ Indian languages, including Hindi and Kannada.
 - Parent app: Every conversation, word for word, a few minutes after it ends; a daily summary; search; a look back over the week or the month. On iPhone and Android.
@@ -63,7 +63,7 @@ That's exactly what Khelu is designed against. Most AI gives answers. Khelu answ
 
 ### Does Khelu need Wi-Fi?
 
-Only for open conversation in AI mode, which uses your home Wi-Fi. Story mode's stories, poems and jingles need no Wi-Fi, and Bluetooth mode needs only a paired phone. So Khelu still plays on a train or at a grandparent's home with no Wi-Fi.
+Only for open conversation in AI mode, which uses your home Wi-Fi. Story mode's stories, poems and jingles need no Wi-Fi. So Khelu still plays on a train or at a grandparent's home with no Wi-Fi.
 
 ### What if my child doesn't like it, or it stops working?
 

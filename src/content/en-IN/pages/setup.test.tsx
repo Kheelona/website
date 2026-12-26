@@ -157,6 +157,8 @@ describe("Setup: the folds of the approved page", () => {
         '[aria-labelledby="before-title"] li',
         '[aria-labelledby="button-title"] p:first-of-type',
         '[aria-labelledby="age-title"] p:nth-of-type(3)',
+        // No Bluetooth mode (D112): fold 6's Wi-Fi line.
+        '[aria-labelledby="talk-title"] .kh-body-l:nth-child(3)',
         // D058's claim fixes (task 8b.1, V29).
         ...CLAIM_FIXES.setup.hidden.both,
         // The close's contact line: WhatsApp or email, the call off (D063 item 2; task Q2.3).

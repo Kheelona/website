@@ -422,7 +422,7 @@ describe("Home's questions (task Q2.9; the D2C plan v2 §2 fold 10)", () => {
     "what-is-kheelu": {
       question: "What is Kheelu?",
       answer:
-        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has three modes: AI mode for open conversation on home Wi‑Fi, Story mode for stories, poems and jingles with no Wi‑Fi needed, and Bluetooth mode, which makes it a speaker for your phone.",
+        "Kheelu by Kheelona is a screen-free plush rabbit that talks with children aged 3+. It answers your child, then asks a question back. It has AI mode for open conversation on home Wi‑Fi, and Story mode for stories, poems and jingles with no Wi‑Fi needed.",
     },
     "screen-time-in-disguise": {
       question: "Isn’t this just screen time in disguise?",
@@ -474,8 +474,8 @@ describe("Home's questions (task Q2.9; the D2C plan v2 §2 fold 10)", () => {
       }
     }
     // The plan counts 58 and 40; this file's counter (the answer-length guard's) read the plan's "3 to 7" as three words, so 59,
-    // and reads D089's "3+" (13 Dec 2026) as one, so 57.
-    expect(words(plain(faqs["what-is-kheelu"].answer, token))).toBe(57);
+    // and reads D089's "3+" (13 Dec 2026) as one, so 57; D112 (24 Dec 2026) took Bluetooth mode out of the answer, so 45.
+    expect(words(plain(faqs["what-is-kheelu"].answer, token))).toBe(45);
     expect(words(plain(faqs["screen-time-in-disguise"].answer, token))).toBe(40);
   });
 
