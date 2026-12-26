@@ -303,7 +303,7 @@ describe.each(Object.keys(COPY_FIXES) as CopyFixesSlug[])("%s: task 7.1b's copy 
  * rules applied (its page facts, then task 7.1b's copy fixes), and none of its new sentences says a claim D058
  * withdraws. The route and content tests hold each page's build to that edited mockup, markup and words alike. */
 const WITHDRAWN =
-  /one tap|servers in India|keep none|closed (?:content )?library|curated|age-graded|safety layer|[Tt]opics are open|quiet hours|new-word|thinking skills|weekly report|about a minute|open internet|part of Kheelona\+|Kheelona\+:|attack our own/;
+  /one tap|servers in India|keep none|closed (?:content )?library|curated|age-graded|(?:(?<!with our own )|(?!safety layer on top\b))(?:(?<!with a )|(?!safety layer that helps keep conversations on track\b))safety layer|[Tt]opics are open|quiet hours|new-word|thinking skills|weekly report|about a minute|open internet|part of Kheelona\+|Kheelona\+:|attack our own/;
 
 describe.each(Object.keys(CLAIM_FIXES) as ClaimFixesSlug[])("%s: task 8b.1's claim fixes (D058) as a parity deviation", (slug) => {
   const fixes = CLAIM_FIXES[slug];

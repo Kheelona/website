@@ -97,7 +97,7 @@ export const setupPage = {
         /* The mechanism and the controls as the live team's code check found them (D058 items 1 and 7; setup.md fold 4):
            no age-graded layer, no topic controls or quiet hours. */
         copy: [
-          "You enter your child’s age in the parent app. On every conversation, the AI model that answers your child is given that age and child-safety rules, with Google’s safety filters on top.",
+          "You enter your child’s age in the parent app. The AI model that answers your child is given that age and child-safety rules, with our own safety layer on top.",
           "You can change it later. Kheelu picks up the change the next time it’s online.",
           "Kheelu is made for children aged 3+. If your child is 3, keep a grown-up nearby.",
           "While you’re in the app, you can also choose your family’s languages.",

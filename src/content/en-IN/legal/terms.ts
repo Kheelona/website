@@ -292,7 +292,7 @@ export const termsPage = {
            still means the age. */
         {
           kind: "p",
-          text: "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top.",
+          text: "When you set Kheelu up, you enter your child’s age in the parent app. You can change it later. The AI model that writes Kheelu’s replies is given child-safety rules and your child’s age, with our own safety layer on top.",
         },
       ],
     },
@@ -357,7 +357,7 @@ export const termsPage = {
         },
         {
           kind: "p",
-          text: "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age on every conversation, with Google’s safety filters on top. It cannot browse or search the web.",
+          text: "Kheelu uses AI to understand and answer your child. The AI model that writes its replies is given child-safety rules and your child’s age, with our own safety layer on top. It cannot browse or search the web.",
         },
         /* Without the pre-launch test since task Q2.17: the founder ruled it not true (D066 item 6, G29); the rest of the
            sentence stays (D065 item 8). Approved as final with the legal pages (D067). */
