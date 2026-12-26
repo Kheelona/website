@@ -5,6 +5,7 @@ import type { PreorderRow } from "./db";
 import { clientKey } from "./rate-limit";
 import { purchaseEventId } from "@/lib/fbq";
 import { META_PIXEL_ID, STORE_URL } from "@/config/site";
+import { metaValuePaise } from "@/lib/ads/meta-value";
 
 /** The Meta Conversions API: Purchase, sent from our server (§8.30-l).
  *
@@ -192,10 +193,11 @@ export function purchasePayload(
         user_data,
         custom_data: {
           currency: "INR",
-          /* The amount actually collected, matching the browser event exactly
-             (§8.30-f). If these two disagreed, Meta would have two different
-             values for one conversion. */
-          value: order.amount_paise / 100,
+          /* The toy's full price for the order (D114, founder, 2026-12-26), from
+             the amount collected by the same helper the browser event uses, so
+             the two match exactly (§8.30-f). If they disagreed, Meta would have
+             two different values for one conversion. */
+          value: metaValuePaise(order.amount_paise) / 100,
           order_id: order.order_ref,
           content_category: order.tier,
         },

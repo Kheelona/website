@@ -15,8 +15,13 @@ product page sending the tag's 4999 while its only change was its import line, g
 (products/[slug]/page.tsx mounts the tracker with the offer's headline). valuePaise is required, so
 a mount without it does not compile; its LAUNCH_AMOUNT_PAISE import goes too.
 
+D114 (the founder, 2026-12-26; wiki/decisions/D114-meta-value-full-price.md): one comment only, the note that Purchase
+reports something different (the amount collected) now says that Meta's InitiateCheckout and Purchase report the toy's
+full price for the order and GA4's and PostHog's purchase the amount collected. No code change.
+
 --- a/src/app/(site)/products/kheelu/_components/ViewContentTracker.tsx (archive/pre-reset-2026-10-10)
 +++ b/src/components/tracking/ViewContentTracker.tsx
+
 @@ -2,7 +2,6 @@
  
  import { useEffect, useRef } from "react";
@@ -25,7 +30,16 @@ a mount without it does not compile; its LAUNCH_AMOUNT_PAISE import goes too.
  
  /** Reports a Meta `ViewContent` for Kheelu, once per page view (§8.30-j).
   *
-@@ -36,8 +35,15 @@ import { LAUNCH_AMOUNT_PAISE } from "@/config/site";
+@@ -30,14 +29,22 @@ import { LAUNCH_AMOUNT_PAISE } from "@/config/site";
+  *  Sourced from `LAUNCH_AMOUNT_PAISE` rather than typed as 4999, so it cannot
+  *  drift away from the price the page itself renders.
+  *
+- *  Note that Purchase reports something different on purpose — the amount
+- *  actually collected — so the two events are not comparable as a ratio.
++ *  Since D114 (2026-12-26) Meta's InitiateCheckout and Purchase also report the
++ *  toy's full price for the order; GA4's and PostHog's purchase report the
++ *  amount actually collected, so those are not comparable with this as a ratio.
+  *
   *  It waits for `fbq` rather than calling `fbTrack` directly, because the pixel
   *  is gated behind a hostname check in an effect and then loads
   *  `afterInteractive` — so at mount it is usually not there yet, and a direct
@@ -43,7 +57,7 @@ a mount without it does not compile; its LAUNCH_AMOUNT_PAISE import goes too.
    const fired = useRef(false);
  
    useEffect(() => {
-@@ -52,10 +58,14 @@ export function ViewContentTracker() {
+@@ -52,10 +59,14 @@ export function ViewContentTracker() {
          content_name: "Kheelu",
          content_ids: ["lumi"],
          content_type: "product",

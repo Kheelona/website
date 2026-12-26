@@ -42,9 +42,9 @@ describe("purchasePayload", () => {
     expect(p.data[0].event_name).toBe("Purchase");
   });
 
-  it("reports the amount collected, in rupees, matching the browser event", () => {
+  it("reports the toy's full price (D114), in rupees, matching the browser event", () => {
     const p = purchasePayload(order(), "TOKEN");
-    expect(p.data[0].custom_data).toMatchObject({ currency: "INR", value: 499 });
+    expect(p.data[0].custom_data).toMatchObject({ currency: "INR", value: 4999 });
   });
 
   /* Raw PII must never leave. Meta wants SHA-256 of a trimmed, lowercased

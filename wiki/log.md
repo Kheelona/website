@@ -2165,3 +2165,11 @@ words in chat. "with Google's safety filters on top" becomes "with our own safet
 one voice-layer sentence; /privacy names Amazon Web Services (AWS) and says where (India, on AWS, with a backup on Google Cloud).
 Nothing about a safety check anywhere. Page dates 2026-12-26. Guard `safety-layer` narrowed to those two phrases; the retired
 Google wording is refused on the built output. Not pushed.
+
+## [2026-12-26 19:41] decision | D114: Meta's checkout and purchase value is the toy's full price
+The founder approved it one by one ("fix it.", 26 December 2026): Meta and Instagram ads were finding people for a ₹500 toy.
+For Meta only, the Pixel's InitiateCheckout and Purchase and the Conversions API Purchase send the toy's full price for the
+order (`src/lib/ads/meta-value.ts`: ₹4,999 for a ₹499 reservation, ₹7,999 for a full-price order, ₹4,999 for an event
+reservation), browser and server alike under the same event id. GA4, PostHog, OpenAI Ads, Razorpay, emails and receipts
+keep the amount collected. Frozen files by reviewed patches (analytics.ts, meta-capi.ts and their two tests). Reading rule:
+never compare Meta's value before and after the ship date.

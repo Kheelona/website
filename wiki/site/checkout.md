@@ -229,7 +229,8 @@ our code.
   PostHog `purchase_confirmed`. The parent pays on Razorpay's hosted page, not our store, so no
   browser `purchase` fires either.
 - **No analytics event records balance revenue.** Every purchase event carries the amount collected at
-  checkout (₹499 on a token order), and the code says the balance "is never reported here"
+  checkout (₹499 on a token order), except Meta's, which carries the toy's full price for the order since
+  [D114](../decisions/D114-meta-value-full-price.md), and the code says the balance "is never reported here"
   (`analytics.ts:31-37`; `meta-capi.ts:194-198`; `posthog-server.ts:64-67`). Per-event fields:
   [tracking inventory](tracking-inventory.md).
 - The only record our system keeps is the `webhook_events` summary row: event type, Razorpay order

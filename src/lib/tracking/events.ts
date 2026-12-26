@@ -208,7 +208,7 @@ const EVENT_LIST = [
     fixed: { currency: "INR" },
     status: "existing",
     firedBy: funnel("beginCheckout"),
-    when: "beside begin_checkout; content_category is the tier",
+    when: "beside begin_checkout; value is the toy's full price for the order, in rupees (D114); content_category is the tier",
   },
   {
     name: "purchase",
@@ -227,7 +227,7 @@ const EVENT_LIST = [
     eventId: "purchase_<order ref>",
     status: "existing",
     firedBy: funnel("purchase"),
-    when: "beside purchase; Meta merges it with the CAPI Purchase by eventID",
+    when: "beside purchase; value is the toy's full price for the order (D114); Meta merges it with the CAPI Purchase by eventID",
   },
   {
     name: "preorder_address_saved",

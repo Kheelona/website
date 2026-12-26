@@ -18,7 +18,8 @@ import { isStillLegacy } from "./legacy-paths";
  *
  * 1. The proven funnel (architecture §8.1 "Frozen, byte-identical") equals the tag byte for byte. One exception
  *    class, D069 (F6, 2026-11-13, OpenAI Ads measurement): `analytics.ts` and `fulfil.ts` alone may differ from the tag
- *    by exactly one reviewed patch each, stored in test/guards/fixtures/authorised-diffs/ (the same patch
+ *    by exactly one reviewed patch each (D114, 2026-12-26, Meta's value = the toy's full price: `meta-capi.ts` too, and
+ *    analytics.ts's patch also names D114), stored in test/guards/fixtures/authorised-diffs/ (the same patch
  *    checkout-freeze applies), whose review header names D069; the diff between the tag's file and today's must EQUAL
  *    the stored patch, hunk for hunk, the same strict rule the moved gates below are held to. A funnel file with no
  *    patch is still byte-identical, and a patch for any other funnel file is a failure.
@@ -65,6 +66,9 @@ const FUNNEL = [
 const FUNNEL_PATCHED: Readonly<Record<string, string>> = {
   "src/features/preorder/lib/analytics.ts": "D069",
   "src/lib/store/fulfil.ts": "D069",
+  /* D114 (the founder, 2026-12-26): Meta's Conversions API Purchase sends the toy's full price for the order, the same
+     value the browser Purchase sends (analytics.ts's patch names D114 too). */
+  "src/lib/store/meta-capi.ts": "D114",
 };
 const FUNNEL_PATCH_DIR = "test/guards/fixtures/authorised-diffs";
 
@@ -443,7 +447,7 @@ describe("tracking-freeze instruments", () => {
 
 /* ── 1. The funnel ────────────────────────────────────────────────────────────────────────── */
 
-describe(`tracking-freeze: the proven funnel equals ${FREEZE_TAG} byte for byte (D069: two reviewed patches)`, () => {
+describe(`tracking-freeze: the proven funnel equals ${FREEZE_TAG} byte for byte (D069, D114: three reviewed patches)`, () => {
   const patchPathOf = (path: string) => `${FUNNEL_PATCH_DIR}/${fixtureName(path)}.patch`;
   const storedPatch = (path: string) => (existsSync(join(ROOT, patchPathOf(path))) ? readRepoFile(patchPathOf(path)) : "");
 

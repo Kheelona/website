@@ -197,8 +197,9 @@ describe("tracking-parity: every preorderAnalytics call emits exactly the regist
           { id: "khelu-reservation", name: "Khelu reservation", quantity: 1, amount: PAISE, currency: "INR" },
         ]);
       }
-      // Every amount leaves in rupees (paise / 100), never paise (parity row 7).
-      if ("value" in e.params) expect(e.params.value).toBe(PAISE / 100);
+      // Every amount leaves in rupees (paise / 100), never paise (parity row 7). Meta's is the toy's full price for the
+      // order (D114, 2026-12-26): the launch price for this reservation; every other tool's is the amount collected.
+      if ("value" in e.params) expect(e.params.value).toBe((e.destination === "meta-pixel" ? LAUNCH_AMOUNT_PAISE : PAISE) / 100);
       if ("tier" in e.params) expect(e.params.tier).toBe(TIER);
       if ("content_category" in e.params) expect(e.params.content_category).toBe(TIER);
       if ("transaction_id" in e.params) expect(e.params.transaction_id).toBe(ORDER_REF);
