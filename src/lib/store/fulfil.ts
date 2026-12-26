@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { db, type PreorderRow } from "./db";
 import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "./signing";
 import { sendEmail } from "@/lib/email/send";
@@ -374,6 +375,27 @@ export async function sendLateAck(env: StoreEnv, order: PreorderRow): Promise<vo
   }
 }
 
+/** The paid order's two analytics reports: Meta first, then PostHog carrying Meta's answer as `meta_capi` (D116), which
+ *  it cannot carry before the answer exists. PostHog therefore waits for Meta (up to its 5 s limit), so nobody waits for
+ *  the pair: `notifyPaid` hands it to `after`. Never rejects: a Meta throw counts as `failed` and PostHog is still told.
+ *
+ *  PostHog is told from the SERVER (§8.40, 2026-09-20). The browser sends `purchase` from Razorpay's onPaid callback,
+ *  which a parent who pays and closes the tab never reaches, so Meta was once the only tool that could not miss a sale
+ *  and PostHog's revenue was short by a rate nobody measured. */
+async function reportPurchase(env: StoreEnv, order: PreorderRow): Promise<void> {
+  let metaCapi: Awaited<ReturnType<typeof reportPurchaseToMeta>> = "failed";
+  try {
+    metaCapi = await reportPurchaseToMeta(env, order);
+  } catch (error) {
+    console.error(`[fulfil] could not report ${order.order_ref} to Meta`, error);
+  }
+  try {
+    await reportPurchaseToPostHog(order, metaCapi);
+  } catch (error) {
+    console.error(`[fulfil] could not report ${order.order_ref} to PostHog`, error);
+  }
+}
+
 /** Everything that happens once, off the critical path, when an order becomes
  *  paid: both emails, and the server-side Purchase to Meta.
  *
@@ -405,24 +427,26 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
     });
     const alert = internalAlertEmail(order);
 
+    /* Meta and PostHog start now and are not waited for (D116). A parent on /pay/return, a resumed payment and Razorpay's
+       webhook all wait for this function; `after` keeps the server running until both reports have gone. */
+    const reports = reportPurchase(env, order);
+    let waitHere: Promise<void> | undefined;
+    try {
+      after(() => reports);
+    } catch {
+      /* `after` throws outside a request (a unit test, a script): wait here, so nothing is dropped silently. */
+      waitHere = reports;
+    }
+
     await Promise.allSettled([
       /* Phone first (D077): no email yet means no confirmation yet; it goes when the email arrives (sendLateAck). */
       order.email ? sendEmail(env, { ...ack, to: order.email }) : Promise.resolve(),
       sendEmail(env, { ...alert, to: env.alertEmail }),
-      reportPurchaseToMeta(env, order),
-      /* PostHog, from the SERVER (§8.40, 2026-09-20). The browser sends
-         `purchase` from Razorpay's onPaid callback, which a parent who pays and
-         closes the tab never reaches — so before this line Meta was the only
-         tool that could not miss a sale, and PostHog's revenue was short by a
-         rate nobody measured. It belongs HERE, beside its Meta sibling, for the
-         reason given above this function: the webhook is the one place that
-         knows a payment is real, and a second call site would mean earning the
-         never-throw rule twice and forgetting it once. */
-      reportPurchaseToPostHog(order),
       /* OpenAI Ads Conversions API (F6, D069): `order_created`, from the same exactly-once, never-throw place as the
-         two reports above. No request without OPENAI_ADS_CAPI_KEY, off production, or for an order that carries no
+         Meta and PostHog reports. No request without OPENAI_ADS_CAPI_KEY, off production, or for an order that carries no
          OpenAI click or browser reference (src/lib/ads/openai-capi.ts). */
       reportOrderToOpenAi(order),
+      waitHere,
     ]);
   } catch (error) {
     /* By here the money has moved and the row says so. Swallowing is correct:

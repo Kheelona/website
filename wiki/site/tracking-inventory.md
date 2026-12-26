@@ -373,7 +373,7 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   `$process_person_profile: false`; `timestamp` = `paid_at`.
 - **Sends direct to `https://us.i.posthog.com`**, not through `/ingest`, with `flushAt: 1` and an
   awaited `flush()` (`posthog-server.ts:97-114`; §8.40-d).
-- **Fires from:** `notifyPaid()` beside the Meta CAPI call (`fulfil.ts:350`), so it has the same
+- **Fires from:** `notifyPaid()`, once the Meta CAPI call has answered (D116, below), so it has the same
   exactly-once guarantee.
 - **Added after the tag, [D074](../decisions/D074-refund-event.md) (K-124, 26 November 2026): `purchase_refunded`.** The same
   server, project and key as `purchase_confirmed`, direct to PostHog and flushed before the webhook answers; nothing in the
@@ -397,6 +397,13 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   referrer, landing path, click ids and UTMs. The Payload bullet above is otherwise unchanged. `purchase_refunded` never
   carries it (a refund days later would stretch the sale's session). No new cookie, no client change, and nothing new to
   Meta, GA4 or OpenAI.
+- **Meta send outcome on the sale, [D116](../decisions/D116-meta-send-outcome-on-purchase-confirmed.md) (26 December 2026):
+  `purchase_confirmed` also carries `meta_capi`.** It is exactly what `reportPurchaseToMeta` returned for the order: `sent`
+  (Meta answered with `events_received`), `skipped` (no token) or `failed`, which means not confirmed (refused,
+  unreachable, unconfirmed, or no answer within the 5 s limit), not proof that Meta lacks the sale. `notifyPaid` sends the
+  PostHog event after Meta has answered, and hands the pair to `after` (`next/server`), so the parent and Razorpay's
+  webhook wait for neither. No status code, no response text from Meta and no personal data. `purchase_refunded` never
+  carries it, and nothing new goes to Meta, GA4 or OpenAI.
 - **Backup run event, [D076](../decisions/D076-store-db-nightly-sheet-copy.md) (K-189, 26 November 2026): `db_backup_completed`.**
   A third PostHog server event, sent to the same project and key as `purchase_confirmed`, but by the Supabase Edge Function
   `db-backup` (`supabase/functions/db-backup/posthog.ts`), not by the store: once per run of the nightly copy of `preorders`,

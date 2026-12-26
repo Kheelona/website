@@ -120,6 +120,17 @@ const SESSION_ID_ADDITION = {
   status: "new",
 } as const satisfies AddedParam;
 
+/** `meta_capi` on `purchase_confirmed` only (D116): what Meta's Conversions API answered for the same sale, so a sale Meta
+ *  did not confirm can be counted. Our own server's send outcome, never a status code or Meta's text. */
+const META_CAPI_ADDITION = {
+  name: "meta_capi",
+  value: "reportPurchaseToMeta",
+  when:
+    "sent, failed (not confirmed) or skipped (no token), exactly what reportPurchaseToMeta returned for the order, which " +
+    "notifyPaid reads before it reports to PostHog; absent when no outcome is given (D116)",
+  status: "new",
+} as const satisfies AddedParam;
+
 /** The nightly backup's per-table counts, flat on the event (D076, K-189): inventory §7 lists them as `<table>_<suffix>`. */
 const BACKUP_TABLES = ["preorders", "event_tiers", "webhook_events"] as const;
 const BACKUP_TABLE_SUFFIXES = ["db_rows", "sheet_rows", "not_in_db_rows", "truncated_cells", "failed_reason"] as const;
@@ -292,11 +303,11 @@ const EVENT_LIST = [
       "$process_person_profile",
     ],
     fixed: { currency: "INR", source: "webhook", $process_person_profile: false },
-    added: [SERVER_ENV_STAMP, SESSION_ID_ADDITION],
+    added: [SERVER_ENV_STAMP, SESSION_ID_ADDITION, META_CAPI_ADDITION],
     status: "existing",
     firedBy: "reportPurchaseToPostHog (src/lib/store/posthog-server.ts), from notifyPaid",
     when:
-      "once per paid order, beside the CAPI Purchase; distinct id is the order's ph_distinct_id, " +
+      "once per paid order, after the CAPI Purchase has answered (D116); distinct id is the order's ph_distinct_id, " +
       "else the order reference; timestamp is paid_at",
   },
 

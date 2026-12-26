@@ -9,6 +9,11 @@ Purchase uses, so the two events carry the same value under the same event id (`
 merges them. One import and one value line; the event name, event id, user data, other custom data, the token handling
 and the never-throw rule are unchanged. The comment beside the value says what it now is.
 
+D116 (the founder, 2026-12-26; wiki/decisions/D116-meta-send-outcome-on-purchase-confirmed.md): a comment
+only. The note beside the unconfirmed case said `notifyPaid` discards the return value; it now copies it onto PostHog's
+`purchase_confirmed` as `meta_capi`. No code line changes: the request, payload, token handling, time limit and
+never-throw rule are as D114 left them.
+
 diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
 --- a/src/lib/store/meta-capi.ts
 +++ b/src/lib/store/meta-capi.ts
@@ -36,3 +41,15 @@ diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
            order_id: order.order_ref,
            content_category: order.tier,
          },
+@@ -276,8 +278,9 @@ export async function reportPurchaseToMeta(
+        the ambiguity §8.30-q exists to remove. Only the number proves Meta took
+        the event, so a 2xx without one is reported as UNCONFIRMED and returned
+        as a failure. Nothing downstream branches on the return value
+-       (notifyPaid discards it), so the cost of the stricter reading is a log
+-       line that tells the truth. */
++       (notifyPaid only copies it onto PostHog's purchase_confirmed as
++       `meta_capi`, D116), so the cost of the stricter reading is a log line and
++       a property that tell the truth. */
+     if (typeof body.events_received !== "number") {
+       console.error(
+         `[meta-capi] UNCONFIRMED ${eid}: HTTP ${response.status} but no events_received in the response`,

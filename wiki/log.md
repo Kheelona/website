@@ -2173,3 +2173,9 @@ order (`src/lib/ads/meta-value.ts`: ₹4,999 for a ₹499 reservation, ₹7,999 
 reservation), browser and server alike under the same event id. GA4, PostHog, OpenAI Ads, Razorpay, emails and receipts
 keep the amount collected. Frozen files by reviewed patches (analytics.ts, meta-capi.ts and their two tests). Reading rule:
 never compare Meta's value before and after the ship date.
+
+## [2026-12-26 23:53] decision | D116: purchase_confirmed says whether Meta's server feed took the sale
+The founder approved it (26 December 2026). The server's PostHog sale event gains `meta_capi` (`sent`,
+`skipped` or `failed`, which means not confirmed). `notifyPaid` starts Meta then PostHog as one report and hands it to
+`after`, so the parent and Razorpay's webhook wait for neither; the emails and the OpenAI Ads report are as before. Nothing
+a visitor sees, `/privacy` and `purchase_refunded` are unchanged. Frozen files by reviewed patches. Not pushed.
