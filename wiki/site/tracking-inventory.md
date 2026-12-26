@@ -249,7 +249,9 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   `meta-capi.ts:158-209`):
   - `event_id: purchase_<order ref>` (same function as the browser, `fbq.ts:41-43`)
   - `event_time`: `paid_at` in seconds; `action_source: "website"`; `event_source_url: "https://store.kheelona.com"`
-  - `user_data`: SHA-256 of `em` (email), `ph` (digits only), `fn` (first token of the name); plus
+  - `user_data`: SHA-256 of `em` (email), `ph` (digits only; since [D115](../decisions/D115-meta-phone-country-code.md)
+    an Indian mobile, stored as ten local digits, gets `91` in front, and any other value is coded from its own digits),
+    `fn` (first token of the name); plus
     `fbp`, `fbc`, `client_ip_address`, `client_user_agent` as captured at order time
   - `custom_data`: `currency: "INR"`, `value` (rupees collected), `order_id`, `content_category: <tier>`
 - **Where it fires:** `notifyPaid()` (`src/lib/store/fulfil.ts:324-358`, call at `:341`), reached
