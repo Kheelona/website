@@ -67,7 +67,7 @@
    "type": "page",
    "indexable": true,
    "title": "Learning toys for 4 and 5 year olds, skill by skill",
-   "lastmod": "2026-12-13",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/learning-toys-for-4-and-5-year-olds.jpg"
   },
   {
@@ -148,7 +148,7 @@
    "type": "page",
    "indexable": true,
    "title": "Parenting guides for ages 3+ · Kheelona",
-   "lastmod": "2026-12-24",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/kheelu.jpg"
   },
   {
@@ -229,8 +229,17 @@
    "type": "article",
    "indexable": true,
    "title": "Does a 3-year-old need an AI tutor? · Kheelona",
-   "lastmod": "2026-12-24",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/myra-04-drawing-at-home.jpg"
+  },
+  {
+   "path": "/stories/educational-toys",
+   "file": "stories/educational-toys/index.html",
+   "type": "article",
+   "indexable": true,
+   "title": "How to choose educational toys for your child · Kheelona",
+   "lastmod": "2026-12-26",
+   "ogImage": "/og/kheelu.jpg"
   },
   {
    "path": "/stories/how-children-collect-words",
@@ -238,7 +247,7 @@
    "type": "article",
    "indexable": true,
    "title": "How to build a 3-year-old’s vocabulary · Kheelona",
-   "lastmod": "2026-12-08",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/myra-04-drawing-at-home.jpg"
   },
   {
@@ -247,7 +256,7 @@
    "type": "article",
    "indexable": true,
    "title": "Serve and return: how children learn by talking · Kheelona",
-   "lastmod": "2026-12-08",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/kabir-04-planet-book.jpg"
   },
   {
@@ -274,7 +283,7 @@
    "type": "article",
    "indexable": true,
    "title": "Learning toys for a 3-year-old, skill by skill · Kheelona",
-   "lastmod": "2026-12-24",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/myra-04-drawing-at-home.jpg"
   },
   {
@@ -292,7 +301,7 @@
    "type": "article",
    "indexable": true,
    "title": "Raising a bilingual child in India · Kheelona",
-   "lastmod": "2026-12-08",
+   "lastmod": "2026-12-26",
    "ogImage": "/og/tara-04-reading-nook.jpg"
   },
   {
@@ -348,6 +357,24 @@
    "title": "How to reduce screen time for kids: a 7-day plan · Kheelona",
    "lastmod": "2026-12-24",
    "ogImage": "/og/the-gentle-way-off-the-phone.jpg"
+  },
+  {
+   "path": "/stories/thinking-skills-development",
+   "file": "stories/thinking-skills-development/index.html",
+   "type": "article",
+   "indexable": true,
+   "title": "How to develop critical thinking skills in kids · Kheelona",
+   "lastmod": "2026-12-26",
+   "ogImage": "/og/kheelu.jpg"
+  },
+  {
+   "path": "/stories/vocabulary-development",
+   "file": "stories/vocabulary-development/index.html",
+   "type": "article",
+   "indexable": true,
+   "title": "Vocabulary development: how children learn words · Kheelona",
+   "lastmod": "2026-12-26",
+   "ogImage": "/og/kheelu.jpg"
   },
   {
    "path": "/stories/what-actually-builds-a-sharp-brain",
