@@ -1,0 +1,24 @@
+Reviewed diff of src/lib/store/meta-capi.test.ts against archive/pre-reset-2026-10-10 (checkout-freeze, ADR-013: a frozen test).
+Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/lib/store/meta-capi.test.ts (keep this header above it).
+
+D114 (the founder, 2026-12-26, one by one; wiki/decisions/D114-meta-value-full-price.md): Meta's InitiateCheckout and
+Purchase value is the toy's full price for the order, so the one assertion of Meta's Purchase value for a ₹499 launch
+order expects 4999 instead of 499, with its title and comment saying why. A REWORKED test (checkout-freeze), not literal-only,
+because the expected number changes; every other assertion, including GA4's and PostHog's 499, is unchanged.
+
+diff --git a/src/lib/store/meta-capi.test.ts b/src/lib/store/meta-capi.test.ts
+index fefd9b1f..564d6159 100644
+--- a/src/lib/store/meta-capi.test.ts
++++ b/src/lib/store/meta-capi.test.ts
+@@ -42,9 +42,9 @@ describe("purchasePayload", () => {
+     expect(p.data[0].event_name).toBe("Purchase");
+   });
+ 
+-  it("reports the amount collected, in rupees, matching the browser event", () => {
++  it("reports the toy's full price (D114), in rupees, matching the browser event", () => {
+     const p = purchasePayload(order(), "TOKEN");
+-    expect(p.data[0].custom_data).toMatchObject({ currency: "INR", value: 499 });
++    expect(p.data[0].custom_data).toMatchObject({ currency: "INR", value: 4999 });
+   });
+ 
+   /* Raw PII must never leave. Meta wants SHA-256 of a trimmed, lowercased

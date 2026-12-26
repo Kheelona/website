@@ -92,7 +92,7 @@ describe("OpenAI Ads funnel events", () => {
     expect(oaiqCalls).toEqual([]);
   });
 
-  it("leaves GA4, Meta and PostHog exactly as they were: same names, parameters and order", () => {
+  it("leaves GA4, Meta and PostHog exactly as they were: same names, parameters and order (Meta's value: D114)", () => {
     preorderAnalytics.beginCheckout(49_900, "launch");
     preorderAnalytics.purchase("KH-TEST-F6F6", 49_900, "launch");
     expect(gtagCalls).toEqual([
@@ -100,11 +100,12 @@ describe("OpenAI Ads funnel events", () => {
       ["purchase", { transaction_id: "KH-TEST-F6F6", currency: "INR", value: 499, tier: "launch" }],
     ]);
     expect(fbqCalls).toEqual([
-      ["track", "InitiateCheckout", { currency: "INR", value: 499, content_category: "launch" }, undefined],
+      /* D114 (2026-12-26): Meta alone gets the toy's full price for the order, ₹4,999 for this ₹499 reservation. */
+      ["track", "InitiateCheckout", { currency: "INR", value: 4999, content_category: "launch" }, undefined],
       [
         "track",
         "Purchase",
-        { currency: "INR", value: 499, content_category: "launch", order_id: "KH-TEST-F6F6" },
+        { currency: "INR", value: 4999, content_category: "launch", order_id: "KH-TEST-F6F6" },
         { eventID: "purchase_KH-TEST-F6F6" },
       ],
     ]);

@@ -28,17 +28,20 @@
  *  Meta's names are fixed by Meta (InitiateCheckout, Purchase) and its value is
  *  in rupees, not paise.
  *
- *  VALUE IS WHAT WAS ACTUALLY COLLECTED (founder, 2026-09-01), not the ₹4,999
- *  headline: ₹499 for a token order, ₹7,999 for a full one, ₹99 at an event.
- *  A token order's ₹4,500 balance lands weeks later by payment link and is
- *  never reported here, so ROAS reads low on token orders rather than counting
- *  revenue that a refund could take back. Refunds are not reported either;
- *  correcting for them needs the Conversions API, which is why fbTrack already
- *  carries an eventId slot. */
+ *  FOR GA4, POSTHOG AND OPENAI, VALUE IS WHAT WAS ACTUALLY COLLECTED (founder,
+ *  2026-09-01), not the ₹4,999 headline: ₹499 for a token order, ₹7,999 for a
+ *  full one, ₹99 at an event. A token order's ₹4,500 balance lands weeks later
+ *  by payment link and is never reported here. FOR META ONLY, VALUE IS THE TOY'S
+ *  FULL PRICE FOR THE ORDER (D114, founder, 2026-12-26): ₹4,999 for a ₹499
+ *  reservation, ₹7,999 for a full one (src/lib/ads/meta-value.ts), because Meta
+ *  reads value as what the product costs and was finding people for a ₹500 toy;
+ *  so Meta's ROAS counts revenue a refund could take back. Refunds are not
+ *  reported to any tool here. */
 import { fbTrack, purchaseEventId } from "@/lib/fbq";
 import { phCapture } from "@/lib/posthog";
 import { openAiOrderData } from "@/lib/ads/openai-events";
 import { oaiqMeasure } from "@/lib/ads/openai-pixel";
+import { metaValuePaise } from "@/lib/ads/meta-value";
 
 type Params = Record<string, string | number | undefined>;
 
@@ -76,7 +79,8 @@ export const preorderAnalytics = {
   /** Razorpay's sheet actually opened. */
   beginCheckout: (valuePaise: number, tier: string) => {
     track("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
-    fbTrack("InitiateCheckout", { currency: "INR", value: valuePaise / 100, content_category: tier });
+    /* Meta gets the toy's full price for the order (D114); the other tools keep the amount collected. */
+    fbTrack("InitiateCheckout", { currency: "INR", value: metaValuePaise(valuePaise) / 100, content_category: tier });
     phCapture("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
     /* OpenAI Ads (F6, D069): after the three tools above, which are unchanged. A no-op where the pixel is not on the
        page (src/lib/ads/openai-pixel.ts). Amount in paise, as the server quoted it. */
@@ -89,8 +93,10 @@ export const preorderAnalytics = {
    *  link never reaches this code, which is why no de-duplication is needed.
    *
    *  `valuePaise` is the amount the SERVER quoted in the create-order response.
-   *  The client never chooses it (§8.25-c-i), so the figure reported to Meta is
-   *  the figure Razorpay was asked to charge. */
+   *  The client never chooses it (§8.25-c-i), so the figure reported to GA4,
+   *  PostHog and OpenAI is the figure Razorpay was asked to charge, and Meta's is
+   *  the toy's full price derived from it (D114), the same number the server's
+   *  Conversions API event computes from the order row. */
   purchase: (orderRef: string, valuePaise: number, tier: string) => {
     track("purchase", {
       transaction_id: orderRef,
@@ -102,7 +108,7 @@ export const preorderAnalytics = {
       "Purchase",
       {
         currency: "INR",
-        value: valuePaise / 100,
+        value: metaValuePaise(valuePaise) / 100,
         content_category: tier,
         order_id: orderRef,
       },

@@ -2157,3 +2157,11 @@ The founder asked for it ("whole website", sixth round, 24 December 2026). The p
 Modes row, the Product JSON-LD "Modes" value (Home and the product page), six guides, the pillar's "Does Khelu need Wi-Fi?"
 FAQ (visible and FAQPage), /setup, llms.txt, the Microsoft Shopping feed and the app text mirrors drop the Bluetooth part;
 the pages' dates are 2026-12-24. History is untouched. Not pushed.
+
+## [2026-12-26 19:41] decision | D114: Meta's checkout and purchase value is the toy's full price
+The founder approved it one by one ("fix it.", 26 December 2026): Meta and Instagram ads were finding people for a ₹500 toy.
+For Meta only, the Pixel's InitiateCheckout and Purchase and the Conversions API Purchase send the toy's full price for the
+order (`src/lib/ads/meta-value.ts`: ₹4,999 for a ₹499 reservation, ₹7,999 for a full-price order, ₹4,999 for an event
+reservation), browser and server alike under the same event id. GA4, PostHog, OpenAI Ads, Razorpay, emails and receipts
+keep the amount collected. Frozen files by reviewed patches (analytics.ts, meta-capi.ts and their two tests). Reading rule:
+never compare Meta's value before and after the ship date.

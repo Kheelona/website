@@ -29,8 +29,9 @@ import { fbTrack, whenFbqReady } from "@/lib/fbq";
  *  Sourced from `LAUNCH_AMOUNT_PAISE` rather than typed as 4999, so it cannot
  *  drift away from the price the page itself renders.
  *
- *  Note that Purchase reports something different on purpose — the amount
- *  actually collected — so the two events are not comparable as a ratio.
+ *  Since D114 (2026-12-26) Meta's InitiateCheckout and Purchase also report the
+ *  toy's full price for the order; GA4's and PostHog's purchase report the
+ *  amount actually collected, so those are not comparable with this as a ratio.
  *
  *  It waits for `fbq` rather than calling `fbTrack` directly, because the pixel
  *  is gated behind a hostname check in an effect and then loads

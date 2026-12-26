@@ -85,6 +85,10 @@ const REWORKED: Readonly<Record<string, string>> = {
   /* D081, round 3 of 12 December 2026: /thanks shows the store's product card beside the order card from 900 px, and the card's split row
      prints "₹499" too, so the frozen page test's one-element lookup of the paid amount is scoped to the order card. */
   "src/app/store/thanks/page.test.tsx": "D081",
+  /* D114 (the founder, 2026-12-26): Meta's checkout and purchase value is the toy's full price for the order, so the one
+     assertion of Meta's Purchase value in each of these two tests expects 4999 for a ₹499 launch order. */
+  "src/features/preorder/lib/analytics.test.ts": "D114",
+  "src/lib/store/meta-capi.test.ts": "D114",
 };
 /** Why a frozen test's reviewed patch is refused, or null: literal-only, unless REWORKED lists the path and the patch's
  *  header cites its decision. */

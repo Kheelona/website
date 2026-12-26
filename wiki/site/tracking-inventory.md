@@ -1,7 +1,7 @@
 ---
 title: Tracking, ads and verification inventory
 type: inventory
-updated: 2026-10-10
+updated: 2026-12-26
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - git tag archive/pre-reset-2026-10-10 (= 77552ff, production main)
@@ -176,7 +176,8 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
 
 - **Value rule:** the amount actually collected, from the server's create-order response, in rupees
   (₹499 token, ₹7,999 full, ₹99 event tier). Never the ₹4,999 headline (§8.30-f). Prices themselves:
-  [pricing](../product/pricing.md).
+  [pricing](../product/pricing.md). Meta alone differs since [D114](../decisions/D114-meta-value-full-price.md)
+  (section 4).
 - **No server-side GA4.** There is no Measurement Protocol call; a payer who closes the tab before
   `onPaid` runs is never reported to GA4 (§8.40-b, `docs/website-steps.md` line 3007).
 - **Cross-host:** both hosts share the registrable domain `kheelona.com`. gtag's default cookie
@@ -217,6 +218,10 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   what checkout collects; it must switch to `FULL_AMOUNT_PAISE` in the sell-out sweep
   (`ViewContentTracker.tsx:14-28`; §8.30-j, line 1412). `content_ids` still says `"lumi"` (the
   pre-rename id); keep it as is for parity.
+- `InitiateCheckout` and `Purchase` value (and the Conversions API `Purchase` `custom_data.value`) is the toy's full price
+  for the order since [D114](../decisions/D114-meta-value-full-price.md) (2026-12-26): `metaValuePaise(collected) / 100`
+  (`src/lib/ads/meta-value.ts`), ₹4,999 for a ₹499 reservation, ₹7,999 for a full-price order. GA4, PostHog and OpenAI
+  keep the amount collected. Never compare Meta's value across that date.
 - **Not fired, deliberately:** `InitiateCheckout` on CTA clicks, `Lead` on /contact, `Purchase` on
   /thanks (§8.30-j, §8.30-p).
 - **Meta-side settings that ride on the pixel ID** (dashboard, not code; the new site inherits them
@@ -814,7 +819,8 @@ properties (method of §8.30-i, line 1403). "Production" means after the Gate B 
 2. **Host lists:** GA4, Pixel and PostHog run on exactly apex, www and store; never a preview or
    localhost. Ahrefs stays ungated in the SSR `<head>`.
 3. **Event names and parameters**, exactly as in the tables above, including Meta's `content_ids:
-   ["lumi"]`, values in rupees (paise / 100), value = amount collected (ViewContent = headline price).
+   ["lumi"]`, values in rupees (paise / 100), value = amount collected (ViewContent = headline price; Meta's
+   InitiateCheckout and Purchase = the toy's full price for the order, D114).
 4. **Dedup:** `purchaseEventId()` = `purchase_<order ref>` on both browser and server, and the
    `KH-XXXX-XXXX` order reference it is built from.
 5. **Server sends only from `notifyPaid()` behind `markPaid`**; no public CAPI or analytics endpoint;

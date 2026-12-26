@@ -105,15 +105,16 @@ describe("the money events still reach Meta, with its own names", () => {
     expect(purchase?.[3]).toEqual({ eventID: "purchase_KH-A2B3-C4D5" });
   });
 
-  it("reports the amount actually collected, in rupees, to every tool", () => {
-    /* ₹499 for a token order, not the ₹4,999 headline (founder, 2026-09-01),
-       and rupees rather than paise. A tool fed paise would report a hundredfold
-       ROAS and nobody would notice for a month. */
+  it("reports the amount collected to GA4 and PostHog, and the toy's full price to Meta (D114), in rupees", () => {
+    /* ₹499 for a token order to GA4 and PostHog, not the ₹4,999 headline
+       (founder, 2026-09-01); Meta alone gets the toy's ₹4,999 price (D114,
+       founder, 2026-12-26). Rupees rather than paise: a tool fed paise would
+       report a hundredfold ROAS and nobody would notice for a month. */
     preorderAnalytics.purchase("KH-A2B3-C4D5", 49_900, "launch");
     expect(gtagCalls.find((c) => c[0] === "purchase")?.[1]).toMatchObject({ value: 499 });
     expect(phCalls.find((c) => c[0] === "purchase")?.[1]).toMatchObject({ value: 499 });
     const meta = fbqCalls.find((c) => c[1] === "Purchase")?.[2] as Record<string, unknown>;
-    expect(meta).toMatchObject({ value: 499, currency: "INR" });
+    expect(meta).toMatchObject({ value: 4999, currency: "INR" });
   });
 });
 
