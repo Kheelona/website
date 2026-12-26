@@ -291,7 +291,7 @@ describe("notifyPaid", () => {
   it("reports the sale to PostHog from the server, exactly once", async () => {
     await notifyPaid(env, paidOrder as never);
     expect(reportPurchaseToPostHog).toHaveBeenCalledTimes(1);
-    expect(reportPurchaseToPostHog).toHaveBeenCalledWith(paidOrder);
+    expect(reportPurchaseToPostHog).toHaveBeenCalledWith(paidOrder, "sent");
   });
 
   /* The never-throw contract, extended to the new caller. PostHog being down

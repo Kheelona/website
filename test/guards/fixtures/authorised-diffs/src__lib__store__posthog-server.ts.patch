@@ -21,18 +21,39 @@ the payload changes; `purchase_refunded` does NOT carry it (a refund days later 
 session id is the same class of random, pseudonymous id as the `ph_distinct_id` already used; no name, phone, email, address
 or child detail, and nothing goes to Meta, GA4 or OpenAI.
 
+D116 (the founder, 2026-12-26; wiki/decisions/D116-meta-send-outcome-on-purchase-confirmed.md):
+`purchaseConfirmedEvent` and `reportPurchaseToPostHog` take Meta's outcome as an optional second argument and add it as
+`meta_capi` ("sent", "skipped" or "failed"), ONLY when given (an absent key, never an empty one). Its type is
+`reportPurchaseToMeta`'s return, imported as a type. It is our own server's send outcome: no status code, no text from
+Meta, no personal data. `purchase_refunded` does not carry it, and nothing else in either payload changes.
+
 diff --git a/src/lib/store/posthog-server.ts b/src/lib/store/posthog-server.ts
-index 11d42f0..39e79a6 100644
+index 11d42f0..f9fc326 100644
 --- a/src/lib/store/posthog-server.ts
 +++ b/src/lib/store/posthog-server.ts
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,8 @@
  import { PostHog } from "posthog-node";
  import { POSTHOG_API_HOST, POSTHOG_KEY } from "@/config/site";
 +import { SITE_ENV } from "@/config/env";
  import type { PreorderRow } from "./db";
++import type { reportPurchaseToMeta } from "./meta-capi";
  
  /** The paid order, reported to PostHog BY THE SERVER (§8.40, 2026-09-20).
-@@ -77,6 +78,12 @@ export function purchaseConfirmedEvent(order: PreorderRow): Event {
+  *
+@@ -49,8 +51,11 @@ type Event = {
+   timestamp: Date | undefined;
+ };
+ 
++/** What Meta's Conversions API answered for the sale: exactly what `reportPurchaseToMeta` returns (D116). */
++type MetaCapi = Awaited<ReturnType<typeof reportPurchaseToMeta>>;
++
+ /** Pure, so the payload is testable without a network or a client. */
+-export function purchaseConfirmedEvent(order: PreorderRow): Event {
++export function purchaseConfirmedEvent(order: PreorderRow, metaCapi?: MetaCapi): Event {
+   return {
+     /* Stitching (founder, 2026-09-20). The stored id is the browser's own
+        anonymous device id, so this event lands in the same funnel as the form
+@@ -77,6 +82,16 @@ export function purchaseConfirmedEvent(order: PreorderRow): Event {
           perfectly without a person profile; creating one would weld a billable
           identity to a parent, which the 2026-09-19 round declined on purpose. */
        $process_person_profile: false,
@@ -41,11 +62,15 @@ index 11d42f0..39e79a6 100644
 +         and a visitor with PostHog blocked, have none): an absent key, never an empty one. NOT on `purchase_refunded`,
 +         where a refund days later would stretch the sale's session. */
 +      ...(order.ph_session_id ? { $session_id: order.ph_session_id } : {}),
++      /* Whether Meta's server feed took this sale (D116): `sent`, `skipped` (no token) or `failed`, which means not
++         confirmed (refused, unreachable or no answer in time), not proof that Meta lacks it. Our own server's outcome:
++         no status code and no text from Meta. Absent when no outcome is given, never empty. */
++      ...(metaCapi ? { meta_capi: metaCapi } : {}),
 +      ...(SITE_ENV !== "production" ? { env: SITE_ENV } : {}),
      },
      /* When the money actually arrived, not when the webhook happened to be
         processed. A retried webhook must not move the sale in time. */
-@@ -84,13 +91,70 @@ export function purchaseConfirmedEvent(order: PreorderRow): Event {
+@@ -84,13 +99,70 @@ export function purchaseConfirmedEvent(order: PreorderRow): Event {
    };
  }
  
@@ -73,7 +98,7 @@ index 11d42f0..39e79a6 100644
 +/** The columns of an order the refund event reads (the webhook's `markRefunded`
 + *  selects exactly these, plus the ones it already used). */
 +export type RefundedOrder = Pick<PreorderRow, "order_ref" | "tier" | "utm" | "ph_distinct_id">;
- 
++
 +/** What the gateway says came back: the amount of THIS refund, and whether it is
 + *  less than the order's own amount. */
 +export type RefundDetail = { refundedPaise: number; partial: boolean };
@@ -106,7 +131,7 @@ index 11d42f0..39e79a6 100644
 +    timestamp: undefined,
 +  };
 +}
-+
+ 
 +/** One event to PostHog, flushed before it returns. The paid and the refunded
 + *  report both go through here, so neither can forget the flush or the contract:
 + *  never throws, returns "sent" | "skipped" | "failed", logs all three. */
@@ -121,7 +146,7 @@ index 11d42f0..39e79a6 100644
      return "skipped";
    }
  
-@@ -104,7 +168,8 @@ export async function reportPurchaseToPostHog(
+@@ -104,7 +176,8 @@ export async function reportPurchaseToPostHog(
    });
  
    try {
@@ -131,7 +156,7 @@ index 11d42f0..39e79a6 100644
      /* 🔴 THE FLUSH IS THE WHOLE THING. posthog-node QUEUES; a serverless
         function returns long before any timer fires, and the event dies with it.
         The SDK's own comment on flush() says it is "concurrent so a serverless
-@@ -112,7 +177,7 @@ export async function reportPurchaseToPostHog(
+@@ -112,7 +185,7 @@ export async function reportPurchaseToPostHog(
         reintroduce, one layer down, the exact silent loss this file exists to
         fix. */
      await client.flush();
@@ -140,17 +165,18 @@ index 11d42f0..39e79a6 100644
      return "sent";
    } catch (error) {
      /* The payment path never fails because an analytics call did. */
-@@ -120,3 +185,32 @@ export async function reportPurchaseToPostHog(
+@@ -120,3 +193,33 @@ export async function reportPurchaseToPostHog(
      return "failed";
    }
  }
 +
 +export async function reportPurchaseToPostHog(
 +  order: PreorderRow,
++  metaCapi?: MetaCapi,
 +): Promise<"sent" | "skipped" | "failed"> {
 +  return sendToPostHog(
 +    order.order_ref,
-+    () => purchaseConfirmedEvent(order),
++    () => purchaseConfirmedEvent(order, metaCapi),
 +    "no project key, so only the browser event was sent",
 +  );
 +}

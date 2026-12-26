@@ -1,0 +1,21 @@
+Reviewed diff of src/lib/store/fulfil.test.ts against archive/pre-reset-2026-10-10 (checkout-freeze, ADR-013 class 1; a REWORKED frozen test).
+Regenerate with: git diff archive/pre-reset-2026-10-10 -- src/lib/store/fulfil.test.ts (keep this header above it), or with the
+neutral-environment recipe in test/guards/tracking-freeze.test.ts (the hunks are the same).
+
+D116 (the founder, 2026-12-26; wiki/decisions/D116-meta-send-outcome-on-purchase-confirmed.md): `notifyPaid`
+now tells PostHog what Meta answered, so the one assertion of that call expects `(paidOrder, "sent")`. No other line,
+assertion or test title changes.
+
+diff --git a/src/lib/store/fulfil.test.ts b/src/lib/store/fulfil.test.ts
+index 34f98fb9..35952483 100644
+--- a/src/lib/store/fulfil.test.ts
++++ b/src/lib/store/fulfil.test.ts
+@@ -291,7 +291,7 @@ describe("notifyPaid", () => {
+   it("reports the sale to PostHog from the server, exactly once", async () => {
+     await notifyPaid(env, paidOrder as never);
+     expect(reportPurchaseToPostHog).toHaveBeenCalledTimes(1);
+-    expect(reportPurchaseToPostHog).toHaveBeenCalledWith(paidOrder);
++    expect(reportPurchaseToPostHog).toHaveBeenCalledWith(paidOrder, "sent");
+   });
+ 
+   /* The never-throw contract, extended to the new caller. PostHog being down

@@ -2,6 +2,7 @@ import { PostHog } from "posthog-node";
 import { POSTHOG_API_HOST, POSTHOG_KEY } from "@/config/site";
 import { SITE_ENV } from "@/config/env";
 import type { PreorderRow } from "./db";
+import type { reportPurchaseToMeta } from "./meta-capi";
 
 /** The paid order, reported to PostHog BY THE SERVER (§8.40, 2026-09-20).
  *
@@ -50,8 +51,11 @@ type Event = {
   timestamp: Date | undefined;
 };
 
+/** What Meta's Conversions API answered for the sale: exactly what `reportPurchaseToMeta` returns (D116). */
+type MetaCapi = Awaited<ReturnType<typeof reportPurchaseToMeta>>;
+
 /** Pure, so the payload is testable without a network or a client. */
-export function purchaseConfirmedEvent(order: PreorderRow): Event {
+export function purchaseConfirmedEvent(order: PreorderRow, metaCapi?: MetaCapi): Event {
   return {
     /* Stitching (founder, 2026-09-20). The stored id is the browser's own
        anonymous device id, so this event lands in the same funnel as the form
@@ -83,6 +87,10 @@ export function purchaseConfirmedEvent(order: PreorderRow): Event {
          and a visitor with PostHog blocked, have none): an absent key, never an empty one. NOT on `purchase_refunded`,
          where a refund days later would stretch the sale's session. */
       ...(order.ph_session_id ? { $session_id: order.ph_session_id } : {}),
+      /* Whether Meta's server feed took this sale (D116): `sent`, `skipped` (no token) or `failed`, which means not
+         confirmed (refused, unreachable or no answer in time), not proof that Meta lacks it. Our own server's outcome:
+         no status code and no text from Meta. Absent when no outcome is given, never empty. */
+      ...(metaCapi ? { meta_capi: metaCapi } : {}),
       ...(SITE_ENV !== "production" ? { env: SITE_ENV } : {}),
     },
     /* When the money actually arrived, not when the webhook happened to be
@@ -188,10 +196,11 @@ async function sendToPostHog(
 
 export async function reportPurchaseToPostHog(
   order: PreorderRow,
+  metaCapi?: MetaCapi,
 ): Promise<"sent" | "skipped" | "failed"> {
   return sendToPostHog(
     order.order_ref,
-    () => purchaseConfirmedEvent(order),
+    () => purchaseConfirmedEvent(order, metaCapi),
     "no project key, so only the browser event was sent",
   );
 }

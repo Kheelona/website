@@ -24,11 +24,24 @@ is sent.
 
 D077 (phone first; founder in chat 2026-12-02, guards approved in chat the same day; wiki/decisions/D077-phone-first-checkout.md): `markPaid` takes the payment's raw `email` and writes it only to an order whose email is `''` (`withPaymentEmail`, never throws). On an already-paid order with no email it fills it once and returns `late`. `notifyPaid` skips the acknowledgement when there is no email yet (the alert and the Meta, PostHog and OpenAI reports still go, once), and `sendLateAck` sends the acknowledgement alone. The atomic paid-once UPDATE, the amount guard, not-payable, orphan recovery, refunds and failures are unchanged.
 
+D116 (the founder, 2026-12-26; wiki/decisions/D116-meta-send-outcome-on-purchase-confirmed.md):
+`purchase_confirmed` says whether Meta's server feed took the sale. One import (`after` from next/server) and a private
+`reportPurchase`: Meta first, then PostHog with Meta's answer; a Meta throw counts as `failed` and PostHog is still
+told; it never rejects. It takes the place of the two reports in `notifyPaid`'s `Promise.allSettled`, starts at the same
+moment, and is handed to `after`, so `notifyPaid` no longer waits for Meta or PostHog. Only where `after` throws
+(outside a request) is it awaited with the rest. The emails and the OpenAI report are awaited as before; `markPaid`, the
+refund, failure and not-payable paths, `sendLateAck` and the never-throw rule are unchanged.
+
 diff --git a/src/lib/store/fulfil.ts b/src/lib/store/fulfil.ts
-index 2e30ad6c..7deb22d0 100644
+index 2e30ad6c..664deff3 100644
 --- a/src/lib/store/fulfil.ts
 +++ b/src/lib/store/fulfil.ts
-@@ -5,7 +5,9 @@ import { preorderAckEmail, internalAlertEmail } from "@/lib/email/templates";
+@@ -1,3 +1,4 @@
++import { after } from "next/server";
+ import { db, type PreorderRow } from "./db";
+ import { signAddressToken, ADDRESS_TOKEN_TTL_MS } from "./signing";
+ import { sendEmail } from "@/lib/email/send";
+@@ -5,7 +6,9 @@ import { preorderAckEmail, internalAlertEmail } from "@/lib/email/templates";
  import { STORE_URL } from "@/config/site";
  import type { StoreEnv } from "./env";
  import { reportPurchaseToMeta } from "./meta-capi";
@@ -39,7 +52,7 @@ index 2e30ad6c..7deb22d0 100644
  
  /** Marking a pre-order paid, once (§8.25-p).
   *
-@@ -46,7 +48,9 @@ const PAYABLE_STATUSES = ["created", "failed"] as const;
+@@ -46,7 +49,9 @@ const PAYABLE_STATUSES = ["created", "failed"] as const;
  
  export type MarkPaidResult =
    | { outcome: "paid"; order: PreorderRow }
@@ -50,7 +63,7 @@ index 2e30ad6c..7deb22d0 100644
    /** The gateway captured less than the order asked for. Not marked paid, and
     *  loud in the log, because there is no honest automatic answer (F-06). */
    | { outcome: "short-paid" }
-@@ -64,6 +68,9 @@ export async function markPaid(
+@@ -64,6 +69,9 @@ export async function markPaid(
      /** What the gateway says it captured, when the event carries it. Null from
       *  the browser callback, which is told nothing about amounts. */
      paidPaise?: number | null;
@@ -60,7 +73,7 @@ index 2e30ad6c..7deb22d0 100644
    },
  ): Promise<MarkPaidResult> {
    /* F-06. An order cannot be paid by less than its own amount. Today nothing
-@@ -90,7 +97,7 @@ export async function markPaid(
+@@ -90,7 +98,7 @@ export async function markPaid(
    const { data, error } = await update.select("*").maybeSingle();
  
    if (error) throw error;
@@ -69,7 +82,7 @@ index 2e30ad6c..7deb22d0 100644
  
    /* No row updated means one of three very different things, and the difference
       matters: already paid (fine, the other path won), short paid (never, but if
-@@ -112,7 +119,24 @@ export async function markPaid(
+@@ -112,7 +120,24 @@ export async function markPaid(
         PAYABLE_STATUSES, so every healthy order would log an error and return
         the alarm outcome — and the one case worth alarming about would be
         invisible inside a stream of false ones. */
@@ -95,7 +108,7 @@ index 2e30ad6c..7deb22d0 100644
  
      if (!(PAYABLE_STATUSES as readonly string[]).includes(row.status)) {
        console.error(
-@@ -188,13 +212,28 @@ export async function markPaid(
+@@ -188,13 +213,28 @@ export async function markPaid(
        console.warn(
          `[fulfil] recovered ${input.orderRef} by its reference: the gateway order id was never attached to the row`,
        );
@@ -125,7 +138,7 @@ index 2e30ad6c..7deb22d0 100644
  /** Tell a human that real money arrived for an order somebody already took out
   *  of the queue (§8.30-s).
   *
-@@ -257,7 +296,7 @@ export async function markRefunded(
+@@ -257,7 +297,7 @@ export async function markRefunded(
    const client = db(env);
    const { data: order } = await client
      .from("preorders")
@@ -134,7 +147,7 @@ index 2e30ad6c..7deb22d0 100644
      .eq("rzp_payment_id", input.paymentId)
      .maybeSingle();
  
-@@ -270,6 +309,7 @@ export async function markRefunded(
+@@ -270,6 +310,7 @@ export async function markRefunded(
      console.warn(
        `[refund] PARTIAL refund on ${order.order_ref}: ${input.refundedPaise} of ${order.amount_paise} paise. Left as ${order.status} for a human to decide.`,
      );
@@ -142,7 +155,7 @@ index 2e30ad6c..7deb22d0 100644
      return "partial";
    }
  
-@@ -279,9 +319,27 @@ export async function markRefunded(
+@@ -279,9 +320,27 @@ export async function markRefunded(
      .eq("order_ref", order.order_ref);
  
    console.warn(`[refund] ${order.order_ref} refunded in full and removed from the dispatch queue`);
@@ -170,7 +183,7 @@ index 2e30ad6c..7deb22d0 100644
  /** A payment attempt failed. Worth recording: it separates "tried to pay us and
   *  the card was declined" from "filled the form and never came back", and those
   *  are two different follow-up conversations. Only ever moves a row that is still
-@@ -304,6 +362,18 @@ export function addressUrlFor(env: StoreEnv, order: PreorderRow): string {
+@@ -304,6 +363,39 @@ export function addressUrlFor(env: StoreEnv, order: PreorderRow): string {
    return `${STORE_URL}/thanks?ref=${order.order_ref}&t=${token}`;
  }
  
@@ -186,27 +199,65 @@ index 2e30ad6c..7deb22d0 100644
 +  }
 +}
 +
++/** The paid order's two analytics reports: Meta first, then PostHog carrying Meta's answer as `meta_capi` (D116), which
++ *  it cannot carry before the answer exists. PostHog therefore waits for Meta (up to its 5 s limit), so nobody waits for
++ *  the pair: `notifyPaid` hands it to `after`. Never rejects: a Meta throw counts as `failed` and PostHog is still told.
++ *
++ *  PostHog is told from the SERVER (§8.40, 2026-09-20). The browser sends `purchase` from Razorpay's onPaid callback,
++ *  which a parent who pays and closes the tab never reaches, so Meta was once the only tool that could not miss a sale
++ *  and PostHog's revenue was short by a rate nobody measured. */
++async function reportPurchase(env: StoreEnv, order: PreorderRow): Promise<void> {
++  let metaCapi: Awaited<ReturnType<typeof reportPurchaseToMeta>> = "failed";
++  try {
++    metaCapi = await reportPurchaseToMeta(env, order);
++  } catch (error) {
++    console.error(`[fulfil] could not report ${order.order_ref} to Meta`, error);
++  }
++  try {
++    await reportPurchaseToPostHog(order, metaCapi);
++  } catch (error) {
++    console.error(`[fulfil] could not report ${order.order_ref} to PostHog`, error);
++  }
++}
++
  /** Everything that happens once, off the critical path, when an order becomes
   *  paid: both emails, and the server-side Purchase to Meta.
   *
-@@ -336,7 +406,8 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
+@@ -335,19 +427,26 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
+     });
      const alert = internalAlertEmail(order);
  
++    /* Meta and PostHog start now and are not waited for (D116). A parent on /pay/return, a resumed payment and Razorpay's
++       webhook all wait for this function; `after` keeps the server running until both reports have gone. */
++    const reports = reportPurchase(env, order);
++    let waitHere: Promise<void> | undefined;
++    try {
++      after(() => reports);
++    } catch {
++      /* `after` throws outside a request (a unit test, a script): wait here, so nothing is dropped silently. */
++      waitHere = reports;
++    }
++
      await Promise.allSettled([
 -      sendEmail(env, { ...ack, to: order.email }),
 +      /* Phone first (D077): no email yet means no confirmation yet; it goes when the email arrives (sendLateAck). */
 +      order.email ? sendEmail(env, { ...ack, to: order.email }) : Promise.resolve(),
        sendEmail(env, { ...alert, to: env.alertEmail }),
-       reportPurchaseToMeta(env, order),
-       /* PostHog, from the SERVER (§8.40, 2026-09-20). The browser sends
-@@ -348,6 +419,10 @@ export async function notifyPaid(env: StoreEnv, order: PreorderRow): Promise<voi
-          knows a payment is real, and a second call site would mean earning the
-          never-throw rule twice and forgetting it once. */
-       reportPurchaseToPostHog(order),
+-      reportPurchaseToMeta(env, order),
+-      /* PostHog, from the SERVER (§8.40, 2026-09-20). The browser sends
+-         `purchase` from Razorpay's onPaid callback, which a parent who pays and
+-         closes the tab never reaches — so before this line Meta was the only
+-         tool that could not miss a sale, and PostHog's revenue was short by a
+-         rate nobody measured. It belongs HERE, beside its Meta sibling, for the
+-         reason given above this function: the webhook is the one place that
+-         knows a payment is real, and a second call site would mean earning the
+-         never-throw rule twice and forgetting it once. */
+-      reportPurchaseToPostHog(order),
 +      /* OpenAI Ads Conversions API (F6, D069): `order_created`, from the same exactly-once, never-throw place as the
-+         two reports above. No request without OPENAI_ADS_CAPI_KEY, off production, or for an order that carries no
++         Meta and PostHog reports. No request without OPENAI_ADS_CAPI_KEY, off production, or for an order that carries no
 +         OpenAI click or browser reference (src/lib/ads/openai-capi.ts). */
 +      reportOrderToOpenAi(order),
++      waitHere,
      ]);
    } catch (error) {
      /* By here the money has moved and the row says so. Swallowing is correct:

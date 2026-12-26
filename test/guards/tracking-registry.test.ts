@@ -610,10 +610,12 @@ describe("events.ts: server events", () => {
       "Status",
     ]).find(([event]) => code(event)[0] === "purchase_confirmed");
     expect(row?.[2]).toContain("`env: SITE_ENV`");
-    /* The registered additions, exactly: `env` (N4) and D075's optional `$session_id`, which section 3e holds to inventory §7. */
+    /* The registered additions, exactly: `env` (N4), D075's optional `$session_id`, which section 3e holds to inventory §7,
+       and D116's `meta_capi`, which section 3g does. */
     expect(confirmed().added?.map((a) => [a.name, a.value, a.status])).toEqual([
       ["env", "SITE_ENV", "new"],
       ["$session_id", "ph_session_id", "new"],
+      ["meta_capi", "reportPurchaseToMeta", "new"],
     ]);
   });
 });
@@ -875,6 +877,52 @@ describe("events.ts: $session_id on purchase_confirmed, added by D075, equals in
     expect(confirmed().destinations).toEqual(["posthog-server"]);
     expect(purchaseConfirmedEvent(withSession()).properties.$process_person_profile).toBe(false);
     expect(Object.keys(purchaseConfirmedEvent(withSession()).properties).filter((k) => /payment|email|phone|parent|child|address/i.test(k))).toEqual([]);
+  });
+});
+
+/* ── 3g. Meta's answer on the sale (D116): an addition to purchase_confirmed, held to inventory §7 ─────────── */
+
+const META_CAPI_BULLET = bullet(REFUND_SECTION, "Meta send outcome on the sale");
+const META_CAPI_OUTCOMES = ["sent", "failed", "skipped"] as const;
+
+describe("events.ts: meta_capi on purchase_confirmed, added by D116, equals inventory §7", () => {
+  const confirmed = () => only(eventsTo("posthog-server"), "purchase_confirmed");
+  const refunded = () => only(eventsTo("posthog-server"), "purchase_refunded");
+
+  it("registers meta_capi as an addition to purchase_confirmed, with the decision on file", () => {
+    expect(code(META_CAPI_BULLET)).toContain("meta_capi");
+    expect(confirmed().status, "purchase_confirmed stays the tag's event: the outcome is an addition to it").toBe("existing");
+    expect(confirmed().added?.find((a) => a.name === "meta_capi")).toMatchObject({ value: "reportPurchaseToMeta", status: "new" });
+    expect(confirmed().params, "an addition is not a parameter of the tag's payload").not.toContain("meta_capi");
+    expect(decisionFiles().some((f) => f.startsWith("D116-")), "D116 has a file in wiki/decisions").toBe(true);
+  });
+
+  it("the builder sends exactly that key beyond the registered parameters, and only when given an outcome", () => {
+    const added = (confirmed().added ?? []).map((a) => a.name);
+    const keys = (outcome?: (typeof META_CAPI_OUTCOMES)[number]) =>
+      sorted(Object.keys(purchaseConfirmedEvent(order(), outcome).properties).filter((k) => !added.includes(k) || k === "meta_capi"));
+    expect(keys()).toEqual(sorted(confirmed().params));
+    for (const outcome of META_CAPI_OUTCOMES) {
+      expect(keys(outcome)).toEqual(sorted([...confirmed().params, "meta_capi"]));
+      expect(purchaseConfirmedEvent(order(), outcome).properties.meta_capi).toBe(outcome);
+    }
+  });
+
+  it("inventory §7 names the three values, what failed means, and what is not sent", () => {
+    const text = plain(META_CAPI_BULLET);
+    expect(text).toContain("purchase_confirmed also carries meta_capi");
+    for (const outcome of META_CAPI_OUTCOMES) expect(code(META_CAPI_BULLET)).toContain(outcome);
+    expect(text).toContain("not confirmed");
+    expect(text).toContain("after");
+    expect(text).toContain("No status code, no response text from Meta and no personal data");
+    expect(text).toContain("purchase_refunded never carries it");
+  });
+
+  it("purchase_refunded does not carry it, and it goes to PostHog server only", () => {
+    expect(refunded().params).not.toContain("meta_capi");
+    expect((refunded().added ?? []).map((a) => a.name)).toEqual(["env"]);
+    expect(Object.keys(purchaseRefundedEvent(order(), refundDetail).properties)).not.toContain("meta_capi");
+    expect(confirmed().destinations).toEqual(["posthog-server"]);
   });
 });
 

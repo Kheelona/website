@@ -282,8 +282,9 @@ export async function reportPurchaseToMeta(
        the ambiguity §8.30-q exists to remove. Only the number proves Meta took
        the event, so a 2xx without one is reported as UNCONFIRMED and returned
        as a failure. Nothing downstream branches on the return value
-       (notifyPaid discards it), so the cost of the stricter reading is a log
-       line that tells the truth. */
+       (notifyPaid only copies it onto PostHog's purchase_confirmed as
+       `meta_capi`, D116), so the cost of the stricter reading is a log line and
+       a property that tell the truth. */
     if (typeof body.events_received !== "number") {
       console.error(
         `[meta-capi] UNCONFIRMED ${eid}: HTTP ${response.status} but no events_received in the response`,

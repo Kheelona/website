@@ -89,6 +89,9 @@ const REWORKED: Readonly<Record<string, string>> = {
      assertion of Meta's Purchase value in each of these two tests expects 4999 for a ₹499 launch order. */
   "src/features/preorder/lib/analytics.test.ts": "D114",
   "src/lib/store/meta-capi.test.ts": "D114",
+  /* D116 (the founder, 2026-12-26): notifyPaid tells PostHog what Meta answered, so the one assertion of the PostHog call
+     expects `(paidOrder, "sent")`. */
+  "src/lib/store/fulfil.test.ts": "D116",
 };
 /** Why a frozen test's reviewed patch is refused, or null: literal-only, unless REWORKED lists the path and the patch's
  *  header cites its decision. */
