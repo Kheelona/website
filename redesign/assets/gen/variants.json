@@ -399,6 +399,56 @@
   "sha": "7b2e5c1982d66f0a",
   "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
  },
+ "assets/img/stories/covers/screen-time-child-sleep-240w.webp": {
+  "from": "assets/img/stories/covers/screen-time-child-sleep.webp",
+  "sha": "395ab2d24ce9a52b",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 240 0"
+ },
+ "assets/img/stories/covers/screen-time-child-sleep-320w.webp": {
+  "from": "assets/img/stories/covers/screen-time-child-sleep.webp",
+  "sha": "395ab2d24ce9a52b",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 320 0"
+ },
+ "assets/img/stories/covers/screen-time-child-sleep-400w.webp": {
+  "from": "assets/img/stories/covers/screen-time-child-sleep.webp",
+  "sha": "395ab2d24ce9a52b",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 400 0"
+ },
+ "assets/img/stories/covers/screen-time-child-sleep-480w.webp": {
+  "from": "assets/img/stories/covers/screen-time-child-sleep.webp",
+  "sha": "395ab2d24ce9a52b",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 480 0"
+ },
+ "assets/img/stories/covers/screen-time-child-sleep-880w.webp": {
+  "from": "assets/img/stories/covers/screen-time-child-sleep.webp",
+  "sha": "395ab2d24ce9a52b",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
+ },
+ "assets/img/stories/covers/screen-time-during-diwali-holidays-240w.webp": {
+  "from": "assets/img/stories/covers/screen-time-during-diwali-holidays.webp",
+  "sha": "c48d64e02f8d94a2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 240 0"
+ },
+ "assets/img/stories/covers/screen-time-during-diwali-holidays-320w.webp": {
+  "from": "assets/img/stories/covers/screen-time-during-diwali-holidays.webp",
+  "sha": "c48d64e02f8d94a2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 320 0"
+ },
+ "assets/img/stories/covers/screen-time-during-diwali-holidays-400w.webp": {
+  "from": "assets/img/stories/covers/screen-time-during-diwali-holidays.webp",
+  "sha": "c48d64e02f8d94a2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 400 0"
+ },
+ "assets/img/stories/covers/screen-time-during-diwali-holidays-480w.webp": {
+  "from": "assets/img/stories/covers/screen-time-during-diwali-holidays.webp",
+  "sha": "c48d64e02f8d94a2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 480 0"
+ },
+ "assets/img/stories/covers/screen-time-during-diwali-holidays-880w.webp": {
+  "from": "assets/img/stories/covers/screen-time-during-diwali-holidays.webp",
+  "sha": "c48d64e02f8d94a2",
+  "args": "cwebp -q 80 -alpha_q 90 -resize 880 0"
+ },
  "assets/img/stories/covers/the-gentle-way-off-the-phone-240w.webp": {
   "from": "assets/img/stories/covers/the-gentle-way-off-the-phone.webp",
   "sha": "a81794d23cc4a5b6",
