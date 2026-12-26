@@ -37,6 +37,7 @@ beforeEach(() => {
     },
     startSessionRecording: () => {},
     stopSessionRecording: () => {},
+    get_distinct_id: () => "d",
   });
 });
 
