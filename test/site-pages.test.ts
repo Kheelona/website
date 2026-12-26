@@ -252,7 +252,7 @@ describe("the live offer", () => {
       expect(html, path).not.toContain("2026-11-15");
       expect(html, path).not.toMatch(/\b15 December\b|\bDecember 15\b|2026-12-15/);
     }
-    expect(TOKEN.delivery).toBe("Lot 1 deliveries will start soon");
+    expect(TOKEN.delivery).toBe("Lot 1 arrives before 21 February 2027");
   });
 
   it("neither Product block (Home and the product page) carries a schema date (D082)", () => {
@@ -351,7 +351,7 @@ describe("the machine files (redesign/sitemap.xml, robots.txt, llms.txt, pricing
         expect(full.includes(word), `${name} still says "${word}" in full mode`).toBe(false);
       }
       expect(full, name).toContain(FULL.prices.full);
-      expect(full, name).toContain("Lot 1 deliveries will start soon");
+      expect(full, name).toContain("Lot 1 arrives before 21 February 2027");
     }
   });
 
@@ -363,6 +363,16 @@ describe("the machine files (redesign/sitemap.xml, robots.txt, llms.txt, pricing
     expect(file("llms.txt").split("\n")).toContain(
       "- **Lot 1 arrives before 21 February 2027.** Any other delivery date you may have seen is out of date. Pre-orders are served first, in the order they were placed.",
     );
+  });
+
+  /* D089 (the founder, 13 Dec 2026), D111 (24 Dec): Khelu's age band is "3+" everywhere. The blog posts come from the dashboard,
+     which still holds some "3 to 7" wording, so the exact-text rules at the end of facts.json rewrite it at build time; this holds
+     the built output (every page, llms.txt, pricing.md) to it. Cited study titles ("Aged 3–7 Years", an en dash) and llms.txt's one
+     line that names the retired band to say it is out of date do not match. */
+  it('no built page or machine file gives "3 to 7" as an age band', () => {
+    const BAND = /\bages 3 to 7\b|\baged 3 to 7\b|\b3 to 7 year olds?\b|\bfrom 3 to 7\b/i;
+    for (const { path, html } of PAGES) expect(html, path).not.toMatch(BAND);
+    for (const name of ["llms.txt", "pricing.md"]) expect(file(name), name).not.toMatch(BAND);
   });
 });
 

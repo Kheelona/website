@@ -13,6 +13,7 @@ import type { ArtBoardRef, ImageRef, Offer } from "@/content/types";
 import { buildOffer } from "@/lib/offer/offer";
 import type { SellingContext } from "../CtaBlock/cta-block.types";
 import {
+  BOX_PERK,
   CLAIM_FIXES,
   editsBeforeClaimFixes,
   KHEELONA_PLUS,
@@ -223,7 +224,7 @@ describe("OfferSection: variants", () => {
       ]);
       expect([...column.querySelectorAll(".ks-trust li")].map((li) => li.textContent)).toEqual([
         "Full refund until dispatch · 7-day returns",
-        "Lot 1 deliveries will start soon",
+        "Lot 1 arrives before 21 February 2027",
         "6-month warranty",
         "UPI, card or net banking",
       ]);
@@ -239,7 +240,7 @@ describe("OfferSection: variants", () => {
       const rows = [...column.querySelectorAll(":scope > ul.kh-trustline")];
       expect(rows.map((row) => row.getAttribute("class"))).toEqual(["kh-trustline ks-trust", "kh-trustline ks-trust ks-offer-third"]);
       expect(rows.map((row) => [...row.querySelectorAll("li")].map((li) => li.textContent))).toEqual([
-        ["Full refund until dispatch · 7-day returns", "Lot 1 deliveries will start soon"],
+        ["Full refund until dispatch · 7-day returns", "Lot 1 arrives before 21 February 2027"],
         ["6-month warranty", "UPI, card or net banking"],
       ]);
       expect(rows[1].querySelectorAll("a").length).toBe(2);
@@ -264,8 +265,8 @@ describe("OfferSection: variants", () => {
     const perks = (config: OfferSectionConfig) =>
       [...renderedElement(<OfferSection {...config} {...context()} />).querySelectorAll(".kh-offer__list li")].map((li) => li.textContent);
     const PLAN = [
-      "Lot 1 deliveries will start soon. Pre-orders go out first, in the order they were placed.",
-      "In the box: Kheelu plush toy, charger and quick-start card",
+      "Lot 1 arrives before 21 February 2027. Pre-orders go out first, in the order they were placed.",
+      "In the box: Kheelu plush toy, charging cable and quick-start guide",
       "Delivery anywhere in India, included",
       "6 months of Kheelona+ included. Nothing renews without you.",
       "Made in India",
@@ -352,7 +353,7 @@ describe("OfferSection: home (Home's offer, moved up; task Q2.9)", () => {
     expect([...column.children].map((c) => c.className)).toEqual(["kh-offer", "kh-trustline ks-trust", "kh-trustline ks-trust ks-offer-third", "kh-section__actions ks-offer-share"]);
     expect([...column.querySelectorAll(".ks-trust li")].map((li) => li.textContent)).toEqual([
       "Full refund until dispatch · 7-day returns",
-      "Lot 1 deliveries will start soon",
+      "Lot 1 arrives before 21 February 2027",
       "6-month warranty",
       "UPI, card or net banking",
     ]);
@@ -520,19 +521,21 @@ describe.each(["home", "meet-kheelu"] as const)("%s: the offer additions of task
     expect(additions.build).toEqual([
       "₹4,999 for the first 500 units.",
       "₹7,999 once they are gone.",
-      "Lot 1 deliveries will start soon.",
+      "Lot 1 arrives before 21 February 2027.",
       "Pre-orders go out first, in the order they were placed.",
+      BOX_PERK.build,
       "6 months of Kheelona+ included.",
       "Nothing renews without you.",
       "Made in India",
       "Know a parent who needs this?",
       "Share Kheelu on WhatsApp",
     ]);
-    /* The frozen cards (D046) keep the old delivery perk, which the one perk list replaces with D068's line (V69). */
+    /* The frozen cards (D046) keep the old delivery perk, which the one perk list replaces with D068's line (V69), and the old box
+       perk, which it replaces with D111's. */
     expect(additions.mockup).toEqual(
       slug === "home"
-        ? [PRICE_LINE.delivery.mockup, "A GST invoice with every order"]
-        : [KHEELONA_PLUS.build, PRICE_LINE.delivery.mockup, "A GST invoice with every order"],
+        ? [PRICE_LINE.delivery.mockup, BOX_PERK.mockup, "A GST invoice with every order"]
+        : [BOX_PERK.mockup, KHEELONA_PLUS.build, PRICE_LINE.delivery.mockup, "A GST invoice with every order"],
     );
   });
 

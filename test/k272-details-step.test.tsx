@@ -469,7 +469,7 @@ describe("/thanks by what the order knows", () => {
       ["Paid today", "₹499refundable until dispatch"],
       ["Before delivery", "₹4,500by a payment link on WhatsApp and by email"],
       ["Delivering to", "12 Test Road, Near the park, Bengaluru, Karnataka 560076"],
-      ["When", "Lot 1 deliveries will start soon"], // the store's live delivery line for this order's date
+      ["When", "Lot 1 arrives before 21 February 2027"], // the store's live delivery line for this order's date
     ]);
     expect(Array.from(container.querySelectorAll(".ks-rd-done__row > *")).map((el) => el.textContent)).toEqual(["Change details", "Back to kheelona.com →"]);
     expect(container.querySelector(".ks-rd-done__row a")!.getAttribute("href")).toBe("https://kheelona.com");
