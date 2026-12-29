@@ -10,10 +10,12 @@
  * file equal to the inventory, to architecture §8.2 and to the frozen server payload builders.
  */
 import { POSTHOG_REPLAY_DENY_PATHS } from "@/config/site";
+import { metaProduct } from "@/lib/ads/meta-product";
 import type { DestinationKey } from "./destinations";
 
 /** "existing": sent at the freeze tag. "new": a decision added it and the dispatcher (track.ts) sends it. "added": a
- *  founder decision added it after the tag and its own code sends it, not the dispatcher (OpenAI, D069). */
+ *  founder decision added it after the tag and its own code sends it, not the dispatcher (OpenAI, D069; Meta's AddToCart,
+ *  D118). */
 export type EventStatus = "existing" | "new" | "added";
 export type ParamValue = string | number | boolean | readonly string[];
 /** A row of the Gate A open items (wiki/site/gate-a-open-items.md), by its number (B9, B11). */
@@ -185,6 +187,20 @@ const EVENT_LIST = [
       "once per load of /products/khelu, and of / (addedPlacements, B9: same payload); " +
       "value is the offer headline in rupees (4999 in token mode)",
   },
+  {
+    name: "AddToCart",
+    destinations: ["meta-pixel"],
+    params: ["content_name", "content_ids", "content_type", "value", "currency"],
+    fixed: { content_name: "Kheelu", ...metaProduct(), currency: "INR" },
+    status: "added",
+    decision: "D118",
+    firedBy: "AddToCartTracker (waits for fbq with whenFbqReady; its key in this tab's sessionStorage is taken as it sends)",
+    when:
+      "once per tab visit, when the store front page with the pre-order form is opened (/ on store.kheelona.com, the page " +
+      "that mounts it: never /thanks, /pay/*, /e/<event> or the not-configured page); it means the pre-order page was " +
+      "opened, not a cart and not a sale; value is the offer headline in rupees (4999 in token mode, 7999 in full mode); " +
+      "a browser that refuses storage sends nothing (D118)",
+  },
 
   /* ── The pre-order funnel (frozen; GA4 and PostHog share names and parameters) ── */
   {
@@ -215,11 +231,13 @@ const EVENT_LIST = [
   {
     name: "InitiateCheckout",
     destinations: ["meta-pixel"],
-    params: ["currency", "value", "content_category"],
-    fixed: { currency: "INR" },
+    params: ["currency", "value", "content_category", "content_ids", "content_type"],
+    fixed: { currency: "INR", ...metaProduct() },
     status: "existing",
     firedBy: funnel("beginCheckout"),
-    when: "beside begin_checkout; value is the toy's full price for the order, in rupees (D114); content_category is the tier",
+    when:
+      "beside begin_checkout; value is the toy's full price for the order, in rupees (D114); content_category is the tier; " +
+      "content_ids and content_type name the product, after the tag's keys (D118)",
   },
   {
     name: "purchase",
@@ -233,12 +251,14 @@ const EVENT_LIST = [
   {
     name: "Purchase",
     destinations: ["meta-pixel"],
-    params: ["currency", "value", "content_category", "order_id"],
-    fixed: { currency: "INR" },
+    params: ["currency", "value", "content_category", "order_id", "content_ids", "content_type"],
+    fixed: { currency: "INR", ...metaProduct() },
     eventId: "purchase_<order ref>",
     status: "existing",
     firedBy: funnel("purchase"),
-    when: "beside purchase; value is the toy's full price for the order (D114); Meta merges it with the CAPI Purchase by eventID",
+    when:
+      "beside purchase; value is the toy's full price for the order (D114); content_ids and content_type name the product, " +
+      "after the tag's keys (D118); Meta merges it with the CAPI Purchase by eventID",
   },
   {
     name: "preorder_address_saved",
@@ -277,11 +297,15 @@ const EVENT_LIST = [
       "custom_data.value",
       "custom_data.order_id",
       "custom_data.content_category",
+      "custom_data.content_ids",
+      "custom_data.content_type",
     ],
     fixed: {
       action_source: "website",
       event_source_url: "https://store.kheelona.com",
       "custom_data.currency": "INR",
+      "custom_data.content_ids": metaProduct().content_ids,
+      "custom_data.content_type": metaProduct().content_type,
     },
     eventId: "purchase_<order ref>",
     status: "existing",

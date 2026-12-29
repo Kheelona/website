@@ -3,6 +3,7 @@ import { FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE, TOKEN_AMOUNT_PAISE } from "@/co
 import { preorderAnalytics } from "@/features/preorder/lib/analytics";
 import { openAiCapiPayload } from "@/lib/ads/openai-capi";
 import { metaValuePaise } from "@/lib/ads/meta-value";
+import { metaProduct } from "@/lib/ads/meta-product";
 import { purchaseEventId } from "@/lib/fbq";
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 import type { PreorderRow } from "@/lib/store/db";
@@ -83,7 +84,7 @@ describe("one ₹499 launch reservation: Meta 4999, every other tool 499", () =>
 
   it("checkout: Meta InitiateCheckout 4999; GA4 and PostHog begin_checkout 499; OpenAI checkout_started 49900 paise", () => {
     preorderAnalytics.beginCheckout(TOKEN_AMOUNT_PAISE, "launch");
-    expect(metaEvent("InitiateCheckout")[2]).toEqual({ currency: "INR", value: 4999, content_category: "launch" });
+    expect(metaEvent("InitiateCheckout")[2]).toEqual({ currency: "INR", value: 4999, content_category: "launch", ...metaProduct() });
     expect(metaEvent("InitiateCheckout")[3]).toBeUndefined();
     expect(paramsOf(gtag, "begin_checkout")).toEqual({ currency: "INR", value: 499, tier: "launch" });
     expect(paramsOf(ph, "begin_checkout")).toEqual({ currency: "INR", value: 499, tier: "launch" });
@@ -93,7 +94,7 @@ describe("one ₹499 launch reservation: Meta 4999, every other tool 499", () =>
   it("purchase: Meta Purchase 4999 with eventID purchase_<ref>; GA4 and PostHog purchase 499; OpenAI order_created 49900", () => {
     preorderAnalytics.purchase(ref, TOKEN_AMOUNT_PAISE, "launch");
     const [, , params, options] = metaEvent("Purchase");
-    expect(params).toEqual({ currency: "INR", value: 4999, content_category: "launch", order_id: ref });
+    expect(params).toEqual({ currency: "INR", value: 4999, content_category: "launch", order_id: ref, ...metaProduct() });
     expect(options).toEqual({ eventID: purchaseEventId(ref) });
     expect(paramsOf(gtag, "purchase")).toEqual({ transaction_id: ref, currency: "INR", value: 499, tier: "launch" });
     expect(paramsOf(ph, "purchase")).toEqual({ transaction_id: ref, currency: "INR", value: 499, tier: "launch" });

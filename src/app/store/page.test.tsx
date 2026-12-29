@@ -1,11 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { REDESIGN_FONT_FILES } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
+import { AddToCartTracker } from "@/components/tracking/AddToCartTracker";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { STORE_ORIGIN } from "@/config/env";
+import { FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE } from "@/config/site";
 import { seller } from "@/content/en-IN/seller";
 import { inAppNote } from "@/content/en-IN/store/in-app-note";
 import { storePage } from "@/content/en-IN/store/store-page";
@@ -308,6 +310,96 @@ describe("store page: full mode", () => {
     );
     expect(main.querySelector(".ks-rd-fullline")!.textContent).toBe("₹7,999 (incl. GST), paid in full when you order.");
     expect(main.querySelector(".ks-agree")).toBeNull();
+  });
+});
+
+/** Every element of `type` in the tree the page itself returns (children of elements, not what a component renders). */
+function elementsOfType(node: unknown, type: unknown): ReactElement[] {
+  if (Array.isArray(node)) return node.flatMap((child) => elementsOfType(child, type));
+  if (!isValidElement(node)) return [];
+  const { children } = node.props as { children?: unknown };
+  return [...(node.type === type ? [node] : []), ...elementsOfType(children, type)];
+}
+
+/** Every element in the page's own tree whose className is exactly `className`. */
+function elementsOfClass(node: unknown, className: string): ReactElement[] {
+  if (Array.isArray(node)) return node.flatMap((child) => elementsOfClass(child, className));
+  if (!isValidElement(node)) return [];
+  const props = node.props as { className?: string; children?: unknown };
+  return [...(props.className === className ? [node] : []), ...elementsOfClass(props.children, className)];
+}
+
+/** The same tree with every element of `type` removed from its parent's children (not replaced by null: a removed child
+ *  also stops counting as a sibling, which is what could shift an id). */
+function withoutElementsOfType(node: unknown, type: unknown): unknown {
+  if (Array.isArray(node)) {
+    return node.filter((child) => !(isValidElement(child) && child.type === type)).map((child) => withoutElementsOfType(child, type));
+  }
+  if (!isValidElement(node)) return node;
+  const { children } = node.props as { children?: unknown };
+  if (children === undefined) return node;
+  const next = withoutElementsOfType(children, type);
+  return Array.isArray(next) ? cloneElement(node, undefined, ...next) : cloneElement(node, undefined, next as ReactNode);
+}
+
+/* D118 (the founder, 2026-12-29): Meta's AddToCart means "the pre-order page was opened". The tracker is mounted here, in the
+   configured page only, with the offer's headline; it adds no markup and sits where it cannot move a sibling. */
+describe("store page: Meta AddToCart (D118)", () => {
+  const tree = async () => {
+    const { default: StorePage } = await import("./page");
+    return (await StorePage()) as ReactElement;
+  };
+
+  it("mounts the tracker once, with the token offer's headline (4999) in token mode", async () => {
+    const mounts = elementsOfType(await tree(), AddToCartTracker);
+    expect(mounts).toHaveLength(1);
+    expect(mounts[0].props).toEqual({ valuePaise: buildOffer("token").headlinePaise });
+    expect(mounts[0].props).toEqual({ valuePaise: LAUNCH_AMOUNT_PAISE });
+  });
+
+  it("passes the full-price headline (7999) in full mode", async () => {
+    mode.value = "full";
+    const mounts = elementsOfType(await tree(), AddToCartTracker);
+    expect(mounts).toHaveLength(1);
+    expect(mounts[0].props).toEqual({ valuePaise: buildOffer("full").headlinePaise });
+    expect(mounts[0].props).toEqual({ valuePaise: FULL_AMOUNT_PAISE });
+  });
+
+  it("sits in the card's layout grid after the product and the checkout, and not inside the checkout form", async () => {
+    const root = await tree();
+    const [grid] = elementsOfClass(root, "ks-rd-wrap ks-rd-grid");
+    expect(grid, "the layout grid that holds the product card and the checkout").toBeDefined();
+    const children = (grid.props as { children: unknown[] }).children;
+    expect((children.at(-1) as ReactElement).type).toBe(AddToCartTracker);
+    expect(children.filter((child) => isValidElement(child) && child.type === AddToCartTracker)).toHaveLength(1);
+    // Nothing the checkout holds mounts it: the same form is on /e/<event>, which must not say "add to cart".
+    const [checkout] = elementsOfClass(root, "ks-rd-co");
+    expect(elementsOfType(checkout, AddToCartTracker)).toEqual([]);
+  });
+
+  /* Not one byte of HTML changes, ids included. React's useId numbers a component from its place in the tree and the number
+     of siblings above it: an eighth child of the page's outermost div (it has seven) needs one more bit than seven do, and
+     would have renamed every field id in the form. A third child of the two-item grid needs the same bits as two, so the
+     server HTML is the same with the tracker taken out. */
+  it("adds no markup, and renames nothing: the page's HTML is byte for byte the same with the tracker taken out", async () => {
+    const root = await tree();
+    const without = withoutElementsOfType(root, AddToCartTracker) as ReactElement;
+    expect(elementsOfType(without, AddToCartTracker)).toEqual([]);
+    const html = renderToStaticMarkup(root);
+    expect(html).toContain('id="checkout"');
+    expect(html).toBe(renderToStaticMarkup(without));
+    expect(renderToStaticMarkup(<AddToCartTracker valuePaise={LAUNCH_AMOUNT_PAISE} />)).toBe("");
+  });
+
+  it("is not in the not-configured state", async () => {
+    env.value = null;
+    expect(elementsOfType(await tree(), AddToCartTracker)).toEqual([]);
+  });
+
+  it("is mounted from the page's source with the offer's headline, and the checkout form never imports it", () => {
+    expect(SOURCE).toContain('from "@/components/tracking/AddToCartTracker"');
+    expect(SOURCE).toContain("<AddToCartTracker valuePaise={offer.headlinePaise} />");
+    expect(readFileSync("src/features/preorder/components/PreorderForm.tsx", "utf8")).not.toContain("AddToCartTracker");
   });
 });
 

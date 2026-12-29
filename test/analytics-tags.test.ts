@@ -287,6 +287,8 @@ describe("analytics tags and their privacy disclosure stay in step", () => {
     ]);
     expect(Object.keys(event.custom_data as object).sort()).toEqual([
       "content_category",
+      "content_ids",
+      "content_type",
       "currency",
       "order_id",
       "value",

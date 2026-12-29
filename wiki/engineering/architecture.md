@@ -1,7 +1,7 @@
 ---
 title: "Architecture of the new kheelona.com (Phase 4 plan, revised after QA round 1)"
 type: engineering
-updated: 2026-11-25
+updated: 2026-12-29
 sources:
   - ../raw/brief/kickoff-brief.md (§4, §6 Architect, §7 Phase 4-5, §9)
   - phase-4-kickoff.md, lessons.md
@@ -440,6 +440,8 @@ Decision: [ADR-006](adr/ADR-006-tracking-module-and-registry.md). IDs and parame
 | `src/components/tracking/GoogleAnalyticsGate.tsx`, `MetaPixel.tsx` | Gates | Moved from `components/molecules/` (2.6), bodies unchanged |
 | `src/components/tracking/PostHogGate.tsx` | Gate | Moved; on beta hosts adds only `before_send` stamping `env: "beta"` (no `register`, N3) and the internal flag; production init options equal the tag's (fixture test) |
 | `src/components/tracking/ViewContentTracker.tsx` | Meta `ViewContent` on mount | Moved; `valuePaise` from the page (offer); mounted on `/` and `/products/khelu` |
+| `src/components/tracking/AddToCartTracker.tsx` | Meta `AddToCart` once per tab visit (a key in the tab's `sessionStorage`, taken as it sends) | New (D118); `valuePaise` from the page (offer); mounted by the store's front page only |
+| `src/lib/ads/meta-product.ts` | The product ID and content type every Meta event about Kheelu carries (`metaProduct()`) | New (D118) |
 | `src/lib/store/posthog-server.ts`, `src/lib/store/env.ts` | Server events | D048 diffs only (§15.3) |
 
 ### 8.2 Destinations and event registry
@@ -452,7 +454,7 @@ registry test fails if a row is missing, N2):
 | 1 | Vercel Web Analytics | Vercel project | browser | none (reports only from a Vercel deployment) | automatic pageviews only |
 | 2 | Ahrefs Web Analytics | `N7vd/jLtIIlHqzFqu57UBg` | browser | none on production (on purpose); absent on beta (§15.3) | automatic pageviews only |
 | 3 | Google Analytics 4 | `G-7LMKSFEXZ9` | browser | `GA4_HOSTS` | `page_view` and the funnel below |
-| 4 | Meta Pixel | `1051265191046395` | browser | `META_PIXEL_HOSTS` | `PageView`, `ViewContent`, `InitiateCheckout`, `Purchase` |
+| 4 | Meta Pixel | `1051265191046395` | browser | `META_PIXEL_HOSTS` | `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase` |
 | 5 | Meta Conversions API | same pixel, Graph `v21.0` | server | token present (absent on beta) | `Purchase` |
 | 6 | PostHog browser | project `617632` | browser | `POSTHOG_HOSTS` | SDK events and the funnel below |
 | 7 | PostHog server | same project | server | none | `purchase_confirmed`, `purchase_refunded`, `db_backup_completed` |
@@ -474,7 +476,9 @@ Rows 18 to 20 and the three OpenAI event rows below were added after the freeze 
 2026-11-13). The only other registry entries with status "Added" are D070's three early store signals (2026-11-24, B7c
 and B5), held to inventory §17 rather than to this table, D074's server refund event `purchase_refunded`
 (2026-11-26, K-124), and D076's `db_backup_completed` (2026-11-26, K-189), sent by the Supabase Edge Function that copies
-the store tables into a Google Sheet: the last two rows below, both held to inventory §7.
+the store tables into a Google Sheet: the last two rows below, both held to inventory §7. D118's `AddToCart` (2026-12-29,
+K-315) is the one added event of destination 4, held to its row of inventory §4: sent by `AddToCartTracker`, never by the
+dispatcher.
 
 **Events:**
 
@@ -484,13 +488,14 @@ the store tables into a Google Sheet: the last two rows below, both held to inve
 | `page_view` | GA4 (config) | automatic | `GoogleAnalyticsGate` | Existing |
 | `PageView` | Meta | none; one per load, one per client route change | `MetaPixel` | Existing |
 | `ViewContent` | Meta | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode), `currency: "INR"` | `ViewContentTracker` on `/products/khelu`; **also `/` (B9, new placement, same payload)** | Existing (+ Home) |
+| `AddToCart` | Meta | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode, 7999 in full mode), `currency: "INR"`; no eventID | `AddToCartTracker`, mounted by the store's front page only (never `/thanks`, `/pay/*`, `/e/<event>`); once per tab visit; means "the pre-order page was opened" | **Added (D118)** |
 | `preorder_form_started` | GA4, PostHog | `tier` | `analytics.ts` | Existing, frozen |
 | `preorder_start` | GA4, PostHog | `tier` | `analytics.ts` | Existing, frozen |
-| `begin_checkout` / `InitiateCheckout` | GA4, PostHog / Meta | `currency`, `value` (rupees), `tier` / `content_category` | `analytics.ts` | Existing, frozen |
-| `purchase` / `Purchase` | GA4, PostHog / Meta (eventID `purchase_<ref>`) | `transaction_id`, `currency`, `value`, `tier` / `order_id`, `content_category` | `analytics.ts` | Existing, frozen |
+| `begin_checkout` / `InitiateCheckout` | GA4, PostHog / Meta | `currency`, `value` (rupees), `tier` / `content_category`, then `content_ids`, `content_type` (D118) | `analytics.ts` | Existing, frozen |
+| `purchase` / `Purchase` | GA4, PostHog / Meta (eventID `purchase_<ref>`) | `transaction_id`, `currency`, `value`, `tier` / `order_id`, `content_category`, then `content_ids`, `content_type` (D118) | `analytics.ts` | Existing, frozen |
 | `preorder_address_saved` | GA4, PostHog | `transaction_id` | `analytics.ts` | Existing, frozen |
 | `preorder_dismissed` | GA4, PostHog | `tier` | `analytics.ts` | Existing, frozen |
-| `Purchase` (CAPI) | Meta server | as inventory §5 | `meta-capi.ts` via `notifyPaid` | Existing, frozen; off on beta |
+| `Purchase` (CAPI) | Meta server | as inventory §5 (`custom_data` ends with `content_ids`, `content_type`: D118) | `meta-capi.ts` via `notifyPaid` | Existing, frozen; off on beta |
 | `purchase_confirmed` | PostHog server | as inventory §7 (+ `env: SITE_ENV` on every non-production build, and `$session_id` when the order stored one: D075) | `posthog-server.ts` via `notifyPaid` | Existing |
 | `$pageview`, `$pageleave`, `$autocapture`, `$exception`, `$web_vitals`, replay | PostHog | SDK; `cta` promoted from `data-ph-capture-attribute-cta` | `PostHogGate` | Existing |
 | `preorder_payment_window_opened` | GA4, PostHog | `tier` | right after `checkout.open()` in `checkout.ts` (line 97 at the tag) | **New (B11), task 6.2** |
@@ -503,7 +508,8 @@ the store tables into a Google Sheet: the last two rows below, both held to inve
 | `purchase_refunded` | PostHog server | as inventory §7, refund payload (+ `env: SITE_ENV` on every non-production build) | `posthog-server.ts` via `markRefunded`, frozen files under reviewed patches | **Added (D074)** |
 | `db_backup_completed` | PostHog server | as inventory §7, backup payload (+ `env: "beta"` only on the test store's Supabase project) | `supabase/functions/db-backup/backup.ts`, the Edge Function; no store file | **Added (D076)** |
 
-No event fires Meta for the three new names: Meta receives only its fixed conversion events.
+No event fires Meta for the three new names: Meta receives only its fixed conversion events. (`AddToCart` is not one of the
+three: it is an added event, D118, sent by its own component, and `track.ts` refuses its name.)
 
 ### 8.3 CTA values (`data-ph-capture-attribute-cta`), reconciled from the mockups
 

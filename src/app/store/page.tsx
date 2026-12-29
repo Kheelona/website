@@ -11,6 +11,7 @@ import { StoreFilms } from "@/components/sections/store/StoreFilms/StoreFilms";
 import { StorePaymentsLine } from "@/components/sections/store/StorePaymentsLine/StorePaymentsLine";
 import { StoreProduct } from "@/components/sections/store/StoreProduct/StoreProduct";
 import { RedesignFontPreloads } from "@/components/sections/store/StoreRedesign/RedesignFontPreloads";
+import { AddToCartTracker } from "@/components/tracking/AddToCartTracker";
 import { InAppBrowserNote } from "@/components/ui/InAppBrowserNote/InAppBrowserNote";
 import { formatInr } from "@/config/site";
 import { HOSTS, STORE_ORIGIN } from "@/config/env";
@@ -143,6 +144,11 @@ export default async function StorePage() {
               />
             </div>
           </section>
+          {/* D118: tells Meta "Add to cart" (= the pre-order page was opened) once per tab visit. It draws nothing, so it moves
+              no sibling. It is a third child of this two-item grid, not an eighth of the page's div: that extra child would
+              change how React numbers every id below it (useId), and this one does not. Mounted here only, never in
+              PreorderForm (the event pages share the form). */}
+          <AddToCartTracker valuePaise={offer.headlinePaise} />
         </div>
       </div>
       {/* Real families on film (§8.37, D040), below the checkout and above every money answer in the demo's order; nothing

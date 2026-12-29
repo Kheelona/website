@@ -1,7 +1,7 @@
 ---
 title: Tracking, ads and verification inventory
 type: inventory
-updated: 2026-12-26
+updated: 2026-12-29
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - git tag archive/pre-reset-2026-10-10 (= 77552ff, production main)
@@ -109,6 +109,10 @@ row 7's project from the Razorpay refund webhook; the end of §7 is its section.
 `db_backup_completed`, reaches row 7's project from the Supabase Edge Function that copies the store tables into a Google
 Sheet each night; the end of §7 is its section.
 
+[D118](../decisions/D118-meta-add-to-cart-and-product-id.md) (K-315) adds no destination either: one Meta Pixel browser event,
+`AddToCart` (row 4), sent when the store's front page is opened, and the product keys `content_ids` and `content_type` on row 4's
+`InitiateCheckout` and `Purchase` and row 5's `Purchase`; §4 and §5 are its sections.
+
 K-187 (#56, merged 26 Nov 2026) adds no destination and changes nothing in production: on top of the host gates above, the
 server now writes the tags only in production builds (`src/config/analytics-env.ts`). A beta build (the test store) keeps
 PostHog only, tagged `env=beta`; a development or preview build writes no Ahrefs, GA4, Meta Pixel, OpenAI pixel or
@@ -211,8 +215,9 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
 | `PageView` | none | none | `MetaPixel.tsx:88` | every full page load |
 | `PageView` | none | none | `MetaPixel.tsx:43` | each client-side route change (first run skipped, `:38-42`) |
 | `ViewContent` | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | none | `ViewContentTracker.tsx:50-57` | once per load of `/products/kheelu` only (`products/kheelu/page.tsx:149`) |
-| `InitiateCheckout` | `currency: "INR"`, `value` (rupees), `content_category: <tier>` | none | `analytics.ts:77` | beside GA4 `begin_checkout` |
-| `Purchase` | `currency: "INR"`, `value` (rupees), `content_category: <tier>`, `order_id: <order ref>` | `purchase_<order ref>` | `analytics.ts:96-112` | Razorpay `onPaid` |
+| `AddToCart` | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees), `currency: "INR"` | none | `AddToCartTracker.tsx` (added by D118, 2026-12-29; not in the tag) | once per tab visit, when the store's front page is opened |
+| `InitiateCheckout` | `currency: "INR"`, `value` (rupees), `content_category: <tier>`, `content_ids: ["lumi"]`, `content_type: "product"` | none | `analytics.ts:77` | beside GA4 `begin_checkout` |
+| `Purchase` | `currency: "INR"`, `value` (rupees), `content_category: <tier>`, `order_id: <order ref>`, `content_ids: ["lumi"]`, `content_type: "product"` | `purchase_<order ref>` | `analytics.ts:96-112` | Razorpay `onPaid` |
 
 - `ViewContent` value is `LAUNCH_AMOUNT_PAISE / 100` (₹4,999), the headline price, deliberately not
   what checkout collects; it must switch to `FULL_AMOUNT_PAISE` in the sell-out sweep
@@ -222,6 +227,16 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   for the order since [D114](../decisions/D114-meta-value-full-price.md) (2026-12-26): `metaValuePaise(collected) / 100`
   (`src/lib/ads/meta-value.ts`), ₹4,999 for a ₹499 reservation, ₹7,999 for a full-price order. GA4, PostHog and OpenAI
   keep the amount collected. Never compare Meta's value across that date.
+- **AddToCart (D118, 2026-12-29):** sent by `AddToCartTracker` from the store's front page only (`src/app/store/page.tsx`),
+  once per tab visit: it takes one key in that tab's `sessionStorage`, `kh_meta_atc`, as it sends, so a reload, a trip to Razorpay and back
+  or a visit to `/thanks` and back sends nothing more, and a browser that refuses storage sends nothing. It means the
+  pre-order page was opened, not a cart and not a sale: the store has no cart, so read Meta's "Add to cart" as "opened the
+  pre-order page". `value` is the offer's headline in rupees (4999 in token mode, 7999 in full mode). Never on `/thanks`,
+  `/pay/*`, `/e/<event>`, the not-configured page or a marketing page; no eventID; to Meta's browser Pixel only.
+- **The product keys (D118):** `content_ids: ["lumi"]` and `content_type: "product"` come from one source
+  (`src/lib/ads/meta-product.ts`, a function that returns a new object and array each call) and sit after the existing keys of `InitiateCheckout`, `Purchase` and the Conversions API
+  `Purchase`'s `custom_data` (§5); nothing already sent moved. `ViewContent` keeps its own two copies of them
+  (`ViewContentTracker.tsx`, `tracking-shell.ts`), tied to its ID by `test/meta-product-id.test.ts`.
 - **Not fired, deliberately:** `InitiateCheckout` on CTA clicks, `Lead` on /contact, `Purchase` on
   /thanks (§8.30-j, §8.30-p).
 - **Meta-side settings that ride on the pixel ID** (dashboard, not code; the new site inherits them
@@ -253,7 +268,10 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
     an Indian mobile, stored as ten local digits, gets `91` in front, and any other value is coded from its own digits),
     `fn` (first token of the name); plus
     `fbp`, `fbc`, `client_ip_address`, `client_user_agent` as captured at order time
-  - `custom_data`: `currency: "INR"`, `value` (rupees collected), `order_id`, `content_category: <tier>`
+  - `custom_data`: `currency: "INR"`, `value` (rupees; the toy's full price for the order since D114), `order_id`,
+    `content_category: <tier>`, `content_ids: ["lumi"]`, `content_type: "product"` (the last two since
+    [D118](../decisions/D118-meta-add-to-cart-and-product-id.md), after the others). `/privacy`'s list of what this event
+    sends does not name the product yet: open with the founder (D118).
 - **Where it fires:** `notifyPaid()` (`src/lib/store/fulfil.ts:324-358`, call at `:341`), reached
   only after `markPaid` returns `"paid"`, from either the webhook (`webhook/route.ts:133-134`) or the
   browser confirm route (`confirm/route.ts:45-46`). One atomic UPDATE wins, so it fires exactly once.
@@ -797,13 +815,14 @@ properties (method of §8.30-i, line 1403). "Production" means after the Gate B 
 | 4 | GA4 | config / `page_view` | `G-7LMKSFEXZ9` | `GoogleAnalyticsGate.tsx:46` | Gate-open probe: `dataLayer` has `config G-7LMKSFEXZ9`; production: `collect?…tid=G-7LMKSFEXZ9&en=page_view`, GA4 Realtime |
 | 5 | GA4 + PostHog | `preorder_form_started` | `tier` | `analytics.ts:65-66` | Probe on store: type one character, one event each, payloads identical |
 | 6 | GA4 + PostHog | `preorder_start` | `tier` | `analytics.ts:71-72` | Probe: valid submit (sandbox) |
-| 7 | GA4 + Pixel + PostHog | `begin_checkout` / `InitiateCheckout` | GA4/PH: `currency`, `value` (rupees), `tier`; Meta: `currency`, `value`, `content_category` | `analytics.ts:76-78` | `npm run qa:payment` (Razorpay sandbox) with gate-open probe; value = 499 not 49900 |
-| 8 | GA4 + Pixel + PostHog | `purchase` / `Purchase` | GA4/PH: `transaction_id`, `currency`, `value`, `tier`; Meta: `currency`, `value`, `content_category`, `order_id`, **eventID `purchase_<ref>`** | `analytics.ts:90-118` | Sandbox payment with probe: fbq queue shows `eventID` = `purchase_<ref>`; first real order after deploy: Events Manager Purchase with connection "Multiple" |
+| 7 | GA4 + Pixel + PostHog | `begin_checkout` / `InitiateCheckout` | GA4/PH: `currency`, `value` (rupees), `tier`; Meta: `currency`, `value`, `content_category`, then `content_ids: ["lumi"]`, `content_type: "product"` (D118) | `analytics.ts:76-78` | `npm run qa:payment` (Razorpay sandbox) with gate-open probe; value = 499 not 49900 |
+| 8 | GA4 + Pixel + PostHog | `purchase` / `Purchase` | GA4/PH: `transaction_id`, `currency`, `value`, `tier`; Meta: `currency`, `value`, `content_category`, `order_id`, then `content_ids: ["lumi"]`, `content_type: "product"` (D118), **eventID `purchase_<ref>`** | `analytics.ts:90-118` | Sandbox payment with probe: fbq queue shows `eventID` = `purchase_<ref>`; first real order after deploy: Events Manager Purchase with connection "Multiple" |
 | 9 | GA4 + PostHog | `preorder_address_saved` | `transaction_id` | `analytics.ts:127-128` | Sandbox: save address on /thanks |
 | 10 | GA4 + PostHog | `preorder_dismissed` | `tier` | `analytics.ts:132-133` | Sandbox: close the sheet |
 | 11 | Meta Pixel | init + `PageView` on load, one more per client route change, no double on landing | pixel `1051265191046395` | `MetaPixel.tsx:43`, `:87-88` | Production, real UA: `fbq.getState().pixels[0].eventCount` = 1 on an ordinary page; `HTMLImageElement.prototype.src` hook shows `facebook.com/tr …ev=PageView`; `pushState` adds exactly one |
 | 12 | Meta Pixel | `ViewContent` on `/products/khelu` (and Home only if the founder confirms, [G10](../open-questions.md)) | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | `ViewContentTracker.tsx:50-57` | Production: `eventCount` = 2 on the product page; image-beacon hook shows `ev=ViewContent` with these params |
-| 13 | Meta CAPI | server `Purchase` | `event_id purchase_<ref>`, `action_source website`, `event_source_url https://store.kheelona.com`, hashed `em`/`ph`/`fn`, `fbp`, `fbc`, IP, UA, `custom_data` 4 fields | `meta-capi.ts:158-209` via `fulfil.ts:341` | `meta-capi.test.ts` payload test; never with a test code in production; first real order: Vercel log `[meta-capi] SENT purchase_<ref> events_received=1` |
+| 12a | Meta Pixel | `AddToCart` (added by D118): once per tab visit on the store's front page only, meaning "the pre-order page was opened" | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees: 4999 token mode, 7999 full mode), `currency: "INR"`; no eventID; none on `/thanks`, `/pay/*`, `/e/<event>` | `AddToCartTracker.tsx`, mounted by `src/app/store/page.tsx` | `src/components/tracking/AddToCartTracker.test.tsx`, `test/meta-product-id.test.ts`, `test/guards/tracking-parity.test.ts`; probe on a local production build with every collector aborted: one `AddToCart` on the store's `/`, none after a reload in the same tab, none on `/thanks` |
+| 13 | Meta CAPI | server `Purchase` | `event_id purchase_<ref>`, `action_source website`, `event_source_url https://store.kheelona.com`, hashed `em`/`ph`/`fn`, `fbp`, `fbc`, IP, UA, `custom_data` 6 fields (the 4 of the tag, then `content_ids`, `content_type`: D118) | `meta-capi.ts:158-209` via `fulfil.ts:341` | `meta-capi.test.ts` payload test; never with a test code in production; first real order: Vercel log `[meta-capi] SENT purchase_<ref> events_received=1` |
 | 14 | PostHog | `$pageview` (history change), `$pageleave`, `$autocapture` | campaign props incl. `utm_id`, `placement` | `PostHogGate.tsx:53-148` | Production: requests go to `/ingest/e/` (none to `*.posthog.com` from the page); events in PostHog live view from both hosts |
 | 15 | PostHog | `$autocapture.cta` | the 8 existing values (section 6) on equivalent CTAs, mapped per [G10](../open-questions.md); new values allowed | `Button.tsx:86` | DOM check that every money CTA carries `data-ph-capture-attribute-cta`; HogQL count by `cta` after deploy |
 | 16 | PostHog | `$exception`, `$web_vitals`, `$rageclick`, `$dead_click` | dashboard-enabled | init + project settings | HogQL: each appears from the new build within a day of traffic |
@@ -828,7 +847,8 @@ properties (method of §8.30-i, line 1403). "Production" means after the Gate B 
 2. **Host lists:** GA4, Pixel and PostHog run on exactly apex, www and store; never a preview or
    localhost. Ahrefs stays ungated in the SSR `<head>`.
 3. **Event names and parameters**, exactly as in the tables above, including Meta's `content_ids:
-   ["lumi"]`, values in rupees (paise / 100), value = amount collected (ViewContent = headline price; Meta's
+   ["lumi"]` (on ViewContent, and since D118 on AddToCart, InitiateCheckout, Purchase and the Conversions API Purchase), values in
+   rupees (paise / 100), value = amount collected (ViewContent and AddToCart = headline price; Meta's
    InitiateCheckout and Purchase = the toy's full price for the order, D114).
 4. **Dedup:** `purchaseEventId()` = `purchase_<order ref>` on both browser and server, and the
    `KH-XXXX-XXXX` order reference it is built from.

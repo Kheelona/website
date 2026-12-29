@@ -1,7 +1,7 @@
 ---
 title: "Components catalogue (seeded in Phase 4, revised after QA round 1; builders update their rows)"
 type: catalogue
-updated: 2026-10-15
+updated: 2026-12-29
 sources:
   - architecture.md (§5, §11), structure.md (§5), adr/ADR-002, adr/ADR-003, adr/ADR-007
   - ../design-system/component-map.md (DS components, props in design-system/project/components/index.d.ts)
@@ -142,6 +142,7 @@ Generic folds configured from content; variants in `name.types.ts`. Story requir
 | `MetaPixel` | Meta Pixel on `META_PIXEL_HOSTS`, PageView on route change | moved; body unchanged | 2.6 | built |
 | `PostHogGate` | PostHog on `POSTHOG_HOSTS` (now incl. beta hosts) | moved; beta stamp `env: "beta"` through `before_send` only (no `register`); `?internal=1` flag; production init options equal the tag's | 2.6 | built |
 | `ViewContentTracker` | Meta `ViewContent` once per load | moved from the old product route; `valuePaise` prop from the offer, read at first render (the effect keeps the tag's `[]`, so a later change sends nothing new); required since 5.2, which deleted the legacy product page and its `LAUNCH_AMOUNT_PAISE` default (reviewed patch amended in `test/guards/fixtures/tracking-diffs/`); mounted on H and P (`src/app/(site)/products/[slug]/page.tsx` passes the offer's headline) | 2.6, 5.2 | built |
+| `AddToCartTracker` | Meta `AddToCart` once per tab visit, when the store's front page opens; draws nothing | new (D118, K-315); `valuePaise` prop from the offer, read at first render (`[]` effect, as `ViewContentTracker`); waits for `fbq`, then takes one key in the tab's `sessionStorage` (`kh_meta_atc`) as it sends, so a reload, Razorpay and back or `/thanks` and back send nothing more, and a browser that refuses storage sends nothing; payload from `ViewContent`'s keys with `metaProduct()` (`src/lib/ads/meta-product.ts`); mounted once, by `src/app/store/page.tsx` (third child of the layout grid, so no field id changes), never in `PreorderForm`; held by `tracking-parity` | D118 | built |
 
 ## 5. Layouts and templates (`src/layouts/`)
 

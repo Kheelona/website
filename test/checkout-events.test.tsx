@@ -6,6 +6,7 @@ import { privacyPage } from "@/content/en-IN/legal/privacy";
 import type { LegalPart } from "@/content/types";
 import { PreorderForm } from "@/features/preorder/components/PreorderForm";
 import { startCheckout, type StartCheckoutInput } from "@/features/preorder/lib/checkout";
+import { metaProduct } from "@/lib/ads/meta-product";
 import { toPlainText } from "@/lib/content/plain-text";
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 import { tagText } from "./e2e/support/repo";
@@ -403,7 +404,8 @@ describe("tracking parity across a whole pre-order journey (B11; brief §9.4)", 
       ["posthog-browser", "preorder_start", { tier: "launch" }, null],
       ["ga4", "begin_checkout", { currency: "INR", value: 499, tier: "launch" }, null],
       // D114 (2026-12-26): Meta alone gets the toy's full price for the order, ₹4,999 for this ₹499 reservation.
-      ["meta-pixel", "InitiateCheckout", { currency: "INR", value: 4999, content_category: "launch" }, null],
+      // D118 (2026-12-29): and the product ID and type, after the existing keys.
+      ["meta-pixel", "InitiateCheckout", { currency: "INR", value: 4999, content_category: "launch", ...metaProduct() }, null],
       ["posthog-browser", "begin_checkout", { currency: "INR", value: 499, tier: "launch" }, null],
       ["ga4", "preorder_dismissed", { tier: "launch" }, null],
       ["posthog-browser", "preorder_dismissed", { tier: "launch" }, null],

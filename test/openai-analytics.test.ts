@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { preorderAnalytics } from "@/features/preorder/lib/analytics";
+import { metaProduct } from "@/lib/ads/meta-product";
 import { registerPostHog, resetPostHogForTests } from "@/lib/posthog";
 
 /** The funnel's OpenAI Ads events (F6, D069), asserted by behaviour: call each moment and record what every tool
@@ -101,11 +102,11 @@ describe("OpenAI Ads funnel events", () => {
     ]);
     expect(fbqCalls).toEqual([
       /* D114 (2026-12-26): Meta alone gets the toy's full price for the order, ₹4,999 for this ₹499 reservation. */
-      ["track", "InitiateCheckout", { currency: "INR", value: 4999, content_category: "launch" }, undefined],
+      ["track", "InitiateCheckout", { currency: "INR", value: 4999, content_category: "launch", ...metaProduct() }, undefined],
       [
         "track",
         "Purchase",
-        { currency: "INR", value: 4999, content_category: "launch", order_id: "KH-TEST-F6F6" },
+        { currency: "INR", value: 4999, content_category: "launch", order_id: "KH-TEST-F6F6", ...metaProduct() },
         { eventID: "purchase_KH-TEST-F6F6" },
       ],
     ]);

@@ -26,7 +26,9 @@
  *  names are reused verbatim so all three can be read side by side.
  *
  *  Meta's names are fixed by Meta (InitiateCheckout, Purchase) and its value is
- *  in rupees, not paise.
+ *  in rupees, not paise. Since D118 (founder, 2026-12-29) both also carry the
+ *  product ID and type (`content_ids`, `content_type`, src/lib/ads/meta-product.ts)
+ *  after the keys they always had, so a catalogue can match them.
  *
  *  FOR GA4, POSTHOG AND OPENAI, VALUE IS WHAT WAS ACTUALLY COLLECTED (founder,
  *  2026-09-01), not the ₹4,999 headline: ₹499 for a token order, ₹7,999 for a
@@ -42,6 +44,7 @@ import { phCapture } from "@/lib/posthog";
 import { openAiOrderData } from "@/lib/ads/openai-events";
 import { oaiqMeasure } from "@/lib/ads/openai-pixel";
 import { metaValuePaise } from "@/lib/ads/meta-value";
+import { metaProduct } from "@/lib/ads/meta-product";
 
 type Params = Record<string, string | number | undefined>;
 
@@ -79,8 +82,14 @@ export const preorderAnalytics = {
   /** Razorpay's sheet actually opened. */
   beginCheckout: (valuePaise: number, tier: string) => {
     track("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
-    /* Meta gets the toy's full price for the order (D114); the other tools keep the amount collected. */
-    fbTrack("InitiateCheckout", { currency: "INR", value: metaValuePaise(valuePaise) / 100, content_category: tier });
+    /* Meta gets the toy's full price for the order (D114); the other tools keep the amount collected. Meta alone also gets
+       the product it is about, after the keys it already had (D118). */
+    fbTrack("InitiateCheckout", {
+      currency: "INR",
+      value: metaValuePaise(valuePaise) / 100,
+      content_category: tier,
+      ...metaProduct(),
+    });
     phCapture("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
     /* OpenAI Ads (F6, D069): after the three tools above, which are unchanged. A no-op where the pixel is not on the
        page (src/lib/ads/openai-pixel.ts). Amount in paise, as the server quoted it. */
@@ -111,6 +120,7 @@ export const preorderAnalytics = {
         value: metaValuePaise(valuePaise) / 100,
         content_category: tier,
         order_id: orderRef,
+        ...metaProduct(),
       },
       /* The de-duplication key, sent from 2026-09-02 ahead of the Conversions
          API that will need it. Meta collapses a browser event and a server
