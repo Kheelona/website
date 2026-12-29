@@ -55,8 +55,8 @@ import { PAYMENT_WINDOW_HIDDEN } from "@/lib/tracking/payment-window";
  * - The approved mockups: where each cta value sits.
  *
  * Rows and events a founder decision added AFTER the tag (OpenAI Ads measurement, D069: destinations 18 to 20, status
- * "added", and inventory §16; the early PostHog signals sent by beacon, D070: inventory §17) are held to the same
- * two-way proof, separately from the tag's own, which are untouched.
+ * "added", and inventory §16; the early PostHog signals sent by beacon, D070: inventory §17; Meta's AddToCart, D118: one
+ * row of inventory §4) are held to the same two-way proof, separately from the tag's own, which are untouched.
  *
  * So it fails when a name, an ID or a parameter is edited, or a row goes missing, on either
  * side. When the inventory changes for a real reason (a founder decision), change the
@@ -259,6 +259,10 @@ describe("destinations.ts: the inventory's At a glance table, row for row (N2)",
 
 const GA4_TABLE = table(section(INVENTORY, "## 3. "), ["Event", "Parameters", "Fired at", "Triggered by"]);
 const META_TABLE = table(section(INVENTORY, "## 4. "), ["Event", "Parameters", "eventID", "Fired at", "When"]);
+/** The one row of inventory §4 a founder decision added after the tag (D118: AddToCart). Every other row of §4 is the
+ *  tag's own and stays "existing"; this one is "added" and is held to its own section (3h) below. */
+const META_ADDED_AFTER_TAG: readonly string[] = ["AddToCart"];
+const metaRowIsAdded = (event: string) => META_ADDED_AFTER_TAG.includes(code(event)[0]);
 const SNAPSHOT = table(section(INVENTORY, "## Live snapshot"), [
   "Event",
   "Count",
@@ -393,7 +397,7 @@ describe("events.ts: existing events equal the inventory", () => {
       const e = only(eventsTo("meta-pixel"), code(event)[0]);
       expect(e.params, `${e.name} parameters`).toEqual(paramsOf(ps).map((p) => p.name));
       expect(e.eventId, `${e.name} eventID`).toBe(plain(eventId) === "none" ? undefined : code(eventId)[0]);
-      expect(e.status).toBe("existing");
+      expect(e.status, `${e.name} status`).toBe(metaRowIsAdded(event) ? "added" : "existing");
       expectFixedAsInventory(e, paramsOf(ps));
     }
   });
@@ -413,7 +417,7 @@ describe("events.ts: existing events equal the inventory", () => {
       "ahrefs-web-analytics:pageview",
       "ga4:page_view",
       ...GA4_TABLE.flatMap(([e]) => [`ga4:${code(e)[0]}`, `posthog-browser:${code(e)[0]}`]),
-      ...META_TABLE.map(([e]) => `meta-pixel:${code(e)[0]}`),
+      ...META_TABLE.filter(([e]) => !metaRowIsAdded(e)).map(([e]) => `meta-pixel:${code(e)[0]}`),
       `meta-capi:${code(CAPI_EVENT)[0]}`,
       `posthog-server:${code(POSTHOG_SERVER_EVENT)[0]}`,
       ...SNAPSHOT_SDK_NAMES.map((n) => `posthog-browser:${n}`),
@@ -659,8 +663,8 @@ describe("events.ts: OpenAI Ads measurement, added by D069, equals inventory §1
       expect(e.decision, `${e.name} decision`).toBe("D069");
       expect(decisionFiles().some((f) => f.startsWith(`${e.decision}-`)), `${e.decision} has no file in wiki/decisions`).toBe(true);
     }
-    /* Every added event belongs to one of the decisions that added events; each needs its own section here (D074: 3d, D076: 3f). */
-    expect(sorted([...new Set(EVENTS.filter((e) => e.status === "added").map((e) => e.decision ?? "none"))])).toEqual(["D069", "D070", "D074", "D076"]);
+    /* Every added event belongs to one of the decisions that added events; each needs its own section here (D074: 3d, D076: 3f, D118: 3h). */
+    expect(sorted([...new Set(EVENTS.filter((e) => e.status === "added").map((e) => e.decision ?? "none"))])).toEqual(["D069", "D070", "D074", "D076", "D118"]);
   });
 
   it("browser events: the parameters in §16's order, its literals as fixed values, its dedup key", () => {
@@ -1009,6 +1013,79 @@ describe("events.ts: the nightly backup's run event, added by D076, equals inven
     expect(plain(row![1])).toBe("PostHog server");
     const destination7 = ARCH_DESTINATIONS.find(([n]) => n === "7");
     expect(code(destination7![5])).toEqual(["purchase_confirmed", "purchase_refunded", "db_backup_completed"]);
+  });
+});
+
+/* ── 3h. Meta's AddToCart (D118): added after the tag, held to its row of inventory §4 ─────────── */
+
+const ADD_TO_CART_ROW = META_TABLE.find(([event]) => code(event)[0] === "AddToCart");
+const ADD_TO_CART_NOTE = bullet(section(INVENTORY, "## 4. "), "AddToCart");
+const ARCH_EVENT_ROWS = table(section(ARCHITECTURE, "### 8.2 "), ["Event", "Destinations", "Parameters (unchanged)", "Fired by", "Status"]);
+
+describe("events.ts: Meta's AddToCart, added by D118, equals inventory §4", () => {
+  const addToCart = () => only(eventsTo("meta-pixel"), "AddToCart");
+
+  it("registers one added event, Meta's browser Pixel only, with the decision on file, and no dedup key", () => {
+    expect(META_ADDED_AFTER_TAG, "the one row of §4 the guard treats as added").toEqual(["AddToCart"]);
+    expect(META_TABLE.filter(([event]) => code(event)[0] === "AddToCart"), "one AddToCart row in inventory §4").toHaveLength(1);
+    expect(EVENTS.filter((e) => e.name === "AddToCart")).toHaveLength(1);
+    expect(addToCart()).toMatchObject({ destinations: ["meta-pixel"], status: "added", decision: "D118" });
+    expect(addToCart().eventId, "AddToCart carries no eventID, as ViewContent and InitiateCheckout do not").toBeUndefined();
+    expect(plain(ADD_TO_CART_ROW![2])).toBe("none");
+    expect(decisionFiles().some((f) => f.startsWith("D118-")), "D118 has a file in wiki/decisions").toBe(true);
+  });
+
+  it("its parameters are §4's row, in its order, ViewContent's keys, and its fixed values are the row's literals", () => {
+    const named = paramsOf(ADD_TO_CART_ROW![1]);
+    expect([...addToCart().params]).toEqual(named.map((p) => p.name));
+    expect([...addToCart().params]).toEqual([...only(eventsTo("meta-pixel"), "ViewContent").params]);
+    expect(addToCart().fixed ?? {}).toEqual(literalsOf(named));
+    // value is the offer's headline in rupees, read from the page: §4 writes no literal for it, so it is never a fixed value.
+    expect(literalsOf(named)).not.toHaveProperty("value");
+    expect(addToCart().fixed ?? {}).not.toHaveProperty("value");
+    expect(`AddToCart.value` in NOT_FIXED).toBe(false);
+  });
+
+  it("is sent by AddToCartTracker, once per tab visit, and §4 says it means the pre-order page was opened", () => {
+    expect(addToCart().firedBy).toContain("AddToCartTracker");
+    expect(addToCart().when).toContain("once per tab visit");
+    expect(plain(ADD_TO_CART_ROW![3])).toContain("AddToCartTracker.tsx");
+    const text = plain(ADD_TO_CART_NOTE);
+    expect(text).toContain("the pre-order page was opened");
+    expect(text).toContain("not a cart and not a sale");
+    expect(text).toContain("once per tab visit");
+    expect(text).toContain("kh_meta_atc");
+    expect(text).toContain("sessionStorage");
+    expect(text).toContain("D118");
+  });
+
+  it("goes to Meta's browser Pixel only: never GA4, PostHog, OpenAI or the Conversions API", () => {
+    expect(addToCart().destinations).toEqual(["meta-pixel"]);
+    expect(eventsTo("meta-capi").map((e) => e.name)).toEqual(["Purchase"]);
+  });
+
+  it("architecture §8.2 lists it as Added (D118) for Meta and names it in destination 4's list", () => {
+    const row = ARCH_EVENT_ROWS.find(([event]) => code(event)[0] === "AddToCart");
+    expect(row, "architecture §8.2 has an AddToCart row").toBeDefined();
+    expect(plain(row![1])).toBe("Meta");
+    expect(plain(row![4])).toContain("Added (D118)");
+    const destination4 = ARCH_DESTINATIONS.find(([n]) => n === "4");
+    expect(code(destination4![5])).toEqual(["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Purchase"]);
+  });
+
+  it("the three Meta browser events that carry the product ID say so in §4, and so does CAPI's custom_data in §5", () => {
+    for (const name of ["ViewContent", "AddToCart", "InitiateCheckout", "Purchase"]) {
+      const [, ps] = META_TABLE.find(([event]) => code(event)[0] === name)!;
+      expect(paramsOf(ps).map((p) => p.name), `${name} carries content_ids and content_type`).toEqual(expect.arrayContaining(["content_ids", "content_type"]));
+    }
+    expect(code(CAPI_EVENT)).toEqual(expect.arrayContaining(['content_ids: ["lumi"]', 'content_type: "product"']));
+    // Appended after the existing keys: nothing the tag sent moved.
+    for (const name of ["InitiateCheckout", "Purchase"]) {
+      const names = paramsOf(META_TABLE.find(([event]) => code(event)[0] === name)![1]).map((p) => p.name);
+      expect(names.slice(-2), `${name}: the two product keys come last`).toEqual(["content_ids", "content_type"]);
+    }
+    const capi = only(eventsTo("meta-capi"), "Purchase").params.filter((p) => p.startsWith("custom_data."));
+    expect(capi).toEqual(["custom_data.currency", "custom_data.value", "custom_data.order_id", "custom_data.content_category", "custom_data.content_ids", "custom_data.content_type"]);
   });
 });
 

@@ -2186,3 +2186,20 @@ The founder approved it (26 December 2026). The server's PostHog sale event gain
 `skipped` or `failed`, which means not confirmed). `notifyPaid` starts Meta then PostHog as one report and hands it to
 `after`, so the parent and Razorpay's webhook wait for neither; the emails and the OpenAI Ads report are as before. Nothing
 a visitor sees, `/privacy` and `purchase_refunded` are unchanged. Frozen files by reviewed patches. Not pushed.
+
+## [2026-12-29 13:42] decision | D118: Meta gets an AddToCart when the pre-order page opens, and every Meta event carries the product ID
+The founder approved the build (29 December 2026). A new Meta Pixel event, `AddToCart`, is sent from the store's front page
+once per tab visit (one key, `kh_meta_atc`, in the tab's `sessionStorage`, taken as it sends; a browser that refuses storage
+sends nothing). It means "the pre-order page was opened", not a cart and not a sale. The product ID and content type
+(`src/lib/ads/meta-product.ts`, `metaProduct()`) are added after the existing keys of the Pixel's `InitiateCheckout` and
+`Purchase` and of the Conversions API `Purchase`; nothing already sent moves, and GA4, PostHog, OpenAI Ads and `ViewContent`
+are as they were. Frozen files by reviewed patches (analytics.ts, meta-capi.ts). The tracker is the third child of the
+store's layout grid, because an eighth child of the page's div would have renamed every field id in the form. Open: the
+`/privacy` server list does not name the product yet; the wording is the founder's to approve. Not pushed.
+
+## [2026-12-29 14:40] decision | D118: the two Meta sentences on /privacy, approved by the founder
+The founder approved both on 29 December 2026 ("yes to both"). Meta Pixel block: "It tells Meta which pages you looked at, when you
+start paying, and whether you pre-ordered and for how much." Meta Conversions API block: "the identifiers in Meta's cookie on
+your device, the product, the amount and the order number." "Last updated", the WebPage `dateModified`, the sitemap and the
+manifest say 29 December 2026. This closes the open point of the entry above. Also corrected: `src/lib/ads/meta-product.ts` said a
+Meta catalogue already uses the ID; it only says what an item would need. No tracking code changes.

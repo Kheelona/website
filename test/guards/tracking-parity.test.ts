@@ -4,6 +4,7 @@ import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from "vitest";
 import { shouldLoadGa4 } from "@/components/tracking/GoogleAnalyticsGate";
 import { shouldLoadMetaPixel } from "@/components/tracking/MetaPixel";
+import { AddToCartTracker } from "@/components/tracking/AddToCartTracker";
 import { ViewContentTracker } from "@/components/tracking/ViewContentTracker";
 import { BETA_HOSTS } from "@/config/env";
 import { FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE, shouldLoadPostHog } from "@/config/site";
@@ -33,11 +34,14 @@ import { isStillLegacy } from "./legacy-paths";
  *   `checkout_started` and `order_created` match the registry (amount in paise, the raw order reference as event id),
  *   and the loader queues exactly the registry's `page_viewed` and an `init` with no `user`;
  * - ViewContentTracker emits exactly the registry's ViewContent payload, its value from the page;
+ * - AddToCartTracker (D118, status "added") emits exactly the registry's AddToCart payload, once, in both modes, and the
+ *   only place in src/ that mounts it is the store's front page (a scan), so it is never on /thanks, /pay, /e/<event>
+ *   or the not-configured page;
  * - track() sends each new event only to the registry's destinations, never to Meta, with exactly
  *   the registry's parameters, and its parameter types are the registry's (compile-time checks);
  * - GA4 and the Meta Pixel stay shut on both beta hosts, PostHog opens there (D048);
  * - every ViewContentTracker mount outside the legacy code passes valuePaise (B9, ADR-005); since task 5.2 the prop has
- *   no default, so a mount without it does not compile either.
+ *   no default, so a mount without it does not compile either; the same for the one AddToCartTracker mount.
  */
 
 type Emission = { destination: DestinationKey; name: string; params: Record<string, unknown>; eventId?: string };
@@ -51,6 +55,7 @@ const win = window as unknown as {
 
 beforeEach(() => {
   emitted = [];
+  window.sessionStorage.clear(); // AddToCartTracker's once-per-tab-visit key
   win.gtag = (...a: unknown[]) => {
     if (a[0] === "event") emitted.push({ destination: "ga4", name: a[1] as string, params: (a[2] ?? {}) as Record<string, unknown> });
   };
@@ -93,6 +98,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.sessionStorage.clear();
   delete win.gtag;
   delete win.fbq;
   delete win.oaiq;
@@ -282,6 +288,46 @@ describe("tracking-parity: ViewContentTracker emits the registry's ViewContent",
   });
 });
 
+/* ── AddToCartTracker (D118) ──────────────────────────────────────────────────────────────── */
+
+describe("tracking-parity: AddToCartTracker emits the registry's AddToCart (D118)", () => {
+  const row = EVENTS.find((r) => r.name === "AddToCart")!;
+
+  it("is an added event of Meta's browser Pixel, not a dispatcher event", () => {
+    expect(row.status).toBe("added");
+    expect(row.decision).toBe("D118");
+    expect(row.destinations).toEqual(["meta-pixel"]);
+  });
+
+  it.each([
+    ["token mode headline", LAUNCH_AMOUNT_PAISE],
+    ["full mode headline", FULL_AMOUNT_PAISE],
+  ])("%s: exactly the registry's names, order and fixed values; value from valuePaise; no eventID", (_label, paise) => {
+    render(React.createElement(AddToCartTracker, { valuePaise: paise }));
+    expect(emitted.map((e) => pair(e.destination, e.name))).toEqual(expectedPairs([row]));
+    expectParamsOf(emitted[0], row);
+    expect(emitted[0].params.value).toBe(paise / 100);
+    expect(emitted[0].eventId).toBeUndefined();
+  });
+
+  it("sends once per tab visit: a re-render, a remount and a second mount add nothing", () => {
+    const first = render(React.createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    first.rerender(React.createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    first.unmount();
+    render(React.createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    expect(emitted.map((e) => pair(e.destination, e.name))).toEqual(expectedPairs([row]));
+  });
+
+  it("sends to no other tool: nothing reaches GA4, PostHog or OpenAI", () => {
+    render(React.createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    expect(emitted.filter((e) => e.destination !== "meta-pixel")).toEqual([]);
+  });
+
+  it("takes no default value: every mount passes the offer's headline", () => {
+    expectTypeOf<Parameters<typeof AddToCartTracker>[0]>().toEqualTypeOf<{ valuePaise: number }>();
+  });
+});
+
 /* ── track(): the new events ──────────────────────────────────────────────────────────────── */
 
 const NEW_SAMPLES: { [N in NewEventName]: NewEventParams[N] } = {
@@ -378,5 +424,49 @@ describe("tracking-parity: ViewContentTracker mounts pass valuePaise (B9, ADR-00
     }
     console.log(`[tracking-parity] legacy mounts without valuePaise (none since 5.2): ${legacy.join(", ") || "none"}`);
     expect(problems, `ViewContentTracker without valuePaise: ${problems.join(", ")}`).toEqual([]);
+  });
+});
+
+/* ── The one AddToCartTracker mount: the store's front page ───────────────────────────────── */
+
+/** Lines of `<AddToCartTracker …>` elements in a file, and the ones among them without a valuePaise attribute. */
+function addToCartMounts(path: string, text: string): { lines: number[]; withoutValue: number[] } {
+  const sf = parseSource(path, text);
+  const lines: number[] = [];
+  const withoutValue: number[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText(sf) === "AddToCartTracker") {
+      const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+      lines.push(line);
+      const has = node.attributes.properties.some(
+        (p) => ts.isJsxSpreadAttribute(p) || (ts.isJsxAttribute(p) && p.name.getText(sf) === "valuePaise"),
+      );
+      if (!has) withoutValue.push(line);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return { lines, withoutValue };
+}
+
+describe("tracking-parity: AddToCartTracker is mounted by the store's front page and nowhere else (D118)", () => {
+  it("records: finds every mount, and the ones without the prop", () => {
+    const planted = "const a = <AddToCartTracker />;\nconst b = <AddToCartTracker valuePaise={offer.headlinePaise} />;\nconst c = <Other />;";
+    expect(addToCartMounts("x.tsx", planted)).toEqual({ lines: [1, 2], withoutValue: [1] });
+  });
+
+  it("the only mount in src/ is src/app/store/page.tsx, once, with the offer's headline", () => {
+    const files = listFiles(["src"]).filter((p) => /\.tsx?$/.test(p) && !isTestOrStory(p));
+    const mounts = files.flatMap((path) => addToCartMounts(path, readRepoFile(path)).lines.map((line) => `${path}:${line}`));
+    expect(mounts.map((m) => m.split(":")[0])).toEqual(["src/app/store/page.tsx"]);
+    expect(addToCartMounts("src/app/store/page.tsx", readRepoFile("src/app/store/page.tsx")).withoutValue).toEqual([]);
+  });
+
+  it("no other component even names it: not the checkout form (which /e/<event> shares), not /thanks, /pay or the layouts", () => {
+    const named = listFiles(["src"])
+      .filter((p) => p.endsWith(".tsx") && !isTestOrStory(p))
+      .filter((p) => readRepoFile(p).includes("AddToCartTracker"))
+      .sort();
+    expect(named).toEqual(["src/app/store/page.tsx", "src/components/tracking/AddToCartTracker.tsx"]);
   });
 });

@@ -62,8 +62,9 @@ export const privacyPage = {
    * are included only if given by then; and, from the founder's round 3 of 12 December, paying (not a tick box) is how the
    * terms and the refund policy are accepted, and the WhatsApp number is used only for messages about the order): PROPOSED
    * words, and the date a working value, pending the founder's sign-off; and to 26 December 2026 for the voice and safety wording
-   * and AWS (K-281, D113): the founder approved the words in chat that day. */
-  approvedOn: "2026-12-26",
+   * and AWS (K-281, D113): the founder approved the words in chat that day; and to 29 December 2026 for two Meta sentences
+   * (K-315, D118: the Pixel says when a parent starts paying, and our server's list names the product), approved in chat that day. */
+  approvedOn: "2026-12-29",
   hero: {
     eyebrow: "Privacy policy",
     title: "Privacy, in {hand:plain words.}",
@@ -306,7 +307,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "From Meta, the company behind Facebook, Instagram and WhatsApp. It sets a cookie and does follow you to other sites. It tells Meta which pages you looked at, and whether you pre-ordered and for how much. It’s how we know whether an advertisement brought someone here, and how you may later see a Kheelona advertisement on Facebook or Instagram. Meta’s script also reads what it recognises on our forms and sends it as one-way codes, never in readable form.",
+                  text: "From Meta, the company behind Facebook, Instagram and WhatsApp. It sets a cookie and does follow you to other sites. It tells Meta which pages you looked at, when you start paying, and whether you pre-ordered and for how much. It’s how we know whether an advertisement brought someone here, and how you may later see a Kheelona advertisement on Facebook or Instagram. Meta’s script also reads what it recognises on our forms and sends it as one-way codes, never in readable form.",
                 },
               ],
             },
@@ -315,7 +316,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "When a pre-order is paid, our own server reports it to Meta: one-way codes of your phone number, and of your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta’s cookie on your device, the amount and the order number. A one-way code lets Meta check whether you match an account it already knows; it is not your details themselves.",
+                  text: "When a pre-order is paid, our own server reports it to Meta: one-way codes of your phone number, and of your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta’s cookie on your device, the product, the amount and the order number. A one-way code lets Meta check whether you match an account it already knows; it is not your details themselves.",
                 },
               ],
             },

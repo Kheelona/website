@@ -18,12 +18,23 @@ Conversions API event uses, so browser and server send the same value under the 
 keep the amount collected; no event name, parameter, event id, consent or host gate changes. The header comment that said
 "value is what was actually collected" now says it per tool.
 
+D118 (the founder, 2026-12-29; wiki/decisions/D118-meta-add-to-cart-and-product-id.md): for the Meta Pixel ONLY,
+InitiateCheckout and Purchase also say which product they are about: `...metaProduct()` (content_ids and content_type,
+src/lib/ads/meta-product.ts, a new object and array on every call) is spread after the keys each already sent, so a
+catalogue can match them. One import, one spread in each call and the header comment's note; the order of the existing
+keys, their values, the event names, the event id and every GA4, PostHog and OpenAI call are unchanged.
+
 diff --git a/src/features/preorder/lib/analytics.ts b/src/features/preorder/lib/analytics.ts
 --- a/src/features/preorder/lib/analytics.ts
 +++ b/src/features/preorder/lib/analytics.ts
-@@ -28,15 +28,20 @@
+@@ -26,17 +26,25 @@
+  *  names are reused verbatim so all three can be read side by side.
+  *
   *  Meta's names are fixed by Meta (InitiateCheckout, Purchase) and its value is
-  *  in rupees, not paise.
+- *  in rupees, not paise.
++ *  in rupees, not paise. Since D118 (founder, 2026-12-29) both also carry the
++ *  product ID and type (`content_ids`, `content_type`, src/lib/ads/meta-product.ts)
++ *  after the keys they always had, so a catalogue can match them.
   *
 - *  VALUE IS WHAT WAS ACTUALLY COLLECTED (founder, 2026-09-01), not the ₹4,999
 - *  headline: ₹499 for a token order, ₹7,999 for a full one, ₹99 at an event.
@@ -46,16 +57,23 @@ diff --git a/src/features/preorder/lib/analytics.ts b/src/features/preorder/lib/
 +import { openAiOrderData } from "@/lib/ads/openai-events";
 +import { oaiqMeasure } from "@/lib/ads/openai-pixel";
 +import { metaValuePaise } from "@/lib/ads/meta-value";
++import { metaProduct } from "@/lib/ads/meta-product";
  
  type Params = Record<string, string | number | undefined>;
  
-@@ -74,8 +79,12 @@ export const preorderAnalytics = {
+@@ -74,8 +82,18 @@ export const preorderAnalytics = {
    /** Razorpay's sheet actually opened. */
    beginCheckout: (valuePaise: number, tier: string) => {
      track("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
 -    fbTrack("InitiateCheckout", { currency: "INR", value: valuePaise / 100, content_category: tier });
-+    /* Meta gets the toy's full price for the order (D114); the other tools keep the amount collected. */
-+    fbTrack("InitiateCheckout", { currency: "INR", value: metaValuePaise(valuePaise) / 100, content_category: tier });
++    /* Meta gets the toy's full price for the order (D114); the other tools keep the amount collected. Meta alone also gets
++       the product it is about, after the keys it already had (D118). */
++    fbTrack("InitiateCheckout", {
++      currency: "INR",
++      value: metaValuePaise(valuePaise) / 100,
++      content_category: tier,
++      ...metaProduct(),
++    });
      phCapture("begin_checkout", { currency: "INR", value: valuePaise / 100, tier });
 +    /* OpenAI Ads (F6, D069): after the three tools above, which are unchanged. A no-op where the pixel is not on the
 +       page (src/lib/ads/openai-pixel.ts). Amount in paise, as the server quoted it. */
@@ -63,7 +81,7 @@ diff --git a/src/features/preorder/lib/analytics.ts b/src/features/preorder/lib/
    },
    /** Paid, and verified.
     *
-@@ -84,8 +93,10 @@ export const preorderAnalytics = {
+@@ -84,8 +102,10 @@ export const preorderAnalytics = {
     *  link never reaches this code, which is why no de-duplication is needed.
     *
     *  `valuePaise` is the amount the SERVER quoted in the create-order response.
@@ -76,7 +94,7 @@ diff --git a/src/features/preorder/lib/analytics.ts b/src/features/preorder/lib/
    purchase: (orderRef: string, valuePaise: number, tier: string) => {
      track("purchase", {
        transaction_id: orderRef,
-@@ -97,7 +108,7 @@ export const preorderAnalytics = {
+@@ -97,9 +117,10 @@ export const preorderAnalytics = {
        "Purchase",
        {
          currency: "INR",
@@ -84,8 +102,11 @@ diff --git a/src/features/preorder/lib/analytics.ts b/src/features/preorder/lib/
 +        value: metaValuePaise(valuePaise) / 100,
          content_category: tier,
          order_id: orderRef,
++        ...metaProduct(),
        },
-@@ -116,6 +127,9 @@ export const preorderAnalytics = {
+       /* The de-duplication key, sent from 2026-09-02 ahead of the Conversions
+          API that will need it. Meta collapses a browser event and a server
+@@ -116,6 +137,9 @@ export const preorderAnalytics = {
        value: valuePaise / 100,
        tier,
      });

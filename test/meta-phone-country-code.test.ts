@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { metaProduct } from "@/lib/ads/meta-product";
 import type { PreorderRow } from "@/lib/store/db";
 import { purchasePayload } from "@/lib/store/meta-capi";
 
@@ -94,7 +95,7 @@ describe("nothing else in the payload moves", () => {
             client_ip_address: "203.0.113.9",
             client_user_agent: "Mozilla/5.0",
           },
-          custom_data: { currency: "INR", value: 4999, order_id: "KH-META-D115", content_category: "launch" },
+          custom_data: { currency: "INR", value: 4999, order_id: "KH-META-D115", content_category: "launch", ...metaProduct() },
         },
       ],
       access_token: "TOKEN",

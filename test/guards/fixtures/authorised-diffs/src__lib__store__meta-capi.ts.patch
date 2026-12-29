@@ -22,19 +22,26 @@ only. The note beside the unconfirmed case said `notifyPaid` discards the return
 `purchase_confirmed` as `meta_capi`. No code line changes: the request, payload, token handling, time limit and
 never-throw rule are as D114 and D115 left them.
 
+D118 (the founder, 2026-12-29; wiki/decisions/D118-meta-add-to-cart-and-product-id.md): the server's Conversions API
+Purchase says which product the sale is about, as the browser's Purchase does: `...metaProduct()` (content_ids and
+content_type, src/lib/ads/meta-product.ts, a new object and array on every call) is spread at the end of `custom_data`,
+after the keys it already had. One import, one spread and a comment; the event name, event id, user data, the other
+custom data, the token handling and the never-throw rule are unchanged.
+
 diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
 --- a/src/lib/store/meta-capi.ts
 +++ b/src/lib/store/meta-capi.ts
-@@ -5,6 +5,8 @@ import type { PreorderRow } from "./db";
+@@ -5,6 +5,9 @@ import type { PreorderRow } from "./db";
  import { clientKey } from "./rate-limit";
  import { purchaseEventId } from "@/lib/fbq";
  import { META_PIXEL_ID, STORE_URL } from "@/config/site";
 +import { metaValuePaise } from "@/lib/ads/meta-value";
++import { metaProduct } from "@/lib/ads/meta-product";
 +import { normalisePhone } from "@/features/preorder/lib/validate";
  
  /** The Meta Conversions API: Purchase, sent from our server (§8.30-l).
   *
-@@ -51,11 +53,14 @@ function hashed(value: string | null | undefined): string | undefined {
+@@ -51,11 +54,14 @@ function hashed(value: string | null | undefined): string | undefined {
  }
  
  /** Phone as digits only, including country code and WITHOUT a leading plus,
@@ -52,7 +59,7 @@ diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
    return digits ? createHash("sha256").update(digits).digest("hex") : undefined;
  }
  
-@@ -192,10 +197,11 @@ export function purchasePayload(
+@@ -192,12 +198,15 @@ export function purchasePayload(
          user_data,
          custom_data: {
            currency: "INR",
@@ -67,8 +74,12 @@ diff --git a/src/lib/store/meta-capi.ts b/src/lib/store/meta-capi.ts
 +          value: metaValuePaise(order.amount_paise) / 100,
            order_id: order.order_ref,
            content_category: order.tier,
++          /* The product the sale is about, as the browser's Purchase says it (D118, founder, 2026-12-29). */
++          ...metaProduct(),
          },
-@@ -276,8 +282,9 @@ export async function reportPurchaseToMeta(
+       },
+     ],
+@@ -276,8 +285,9 @@ export async function reportPurchaseToMeta(
         the ambiguity §8.30-q exists to remove. Only the number proves Meta took
         the event, so a 2xx without one is reported as UNCONFIRMED and returned
         as a failure. Nothing downstream branches on the return value

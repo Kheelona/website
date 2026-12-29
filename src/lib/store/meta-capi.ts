@@ -6,6 +6,7 @@ import { clientKey } from "./rate-limit";
 import { purchaseEventId } from "@/lib/fbq";
 import { META_PIXEL_ID, STORE_URL } from "@/config/site";
 import { metaValuePaise } from "@/lib/ads/meta-value";
+import { metaProduct } from "@/lib/ads/meta-product";
 import { normalisePhone } from "@/features/preorder/lib/validate";
 
 /** The Meta Conversions API: Purchase, sent from our server (§8.30-l).
@@ -204,6 +205,8 @@ export function purchasePayload(
           value: metaValuePaise(order.amount_paise) / 100,
           order_id: order.order_ref,
           content_category: order.tier,
+          /* The product the sale is about, as the browser's Purchase says it (D118, founder, 2026-12-29). */
+          ...metaProduct(),
         },
       },
     ],
