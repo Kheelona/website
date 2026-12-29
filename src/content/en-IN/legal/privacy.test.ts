@@ -99,8 +99,8 @@ describe("the privacy page: approved as final by the founder (D067, after D029)"
   /* Moved from 14 October 2026 when the founder approved the OpenAI wording on 13 November 2026 (D069), and to 8 December
      2026 for the sentence that names the email refusal code (D079, K-242: PROPOSED, pending the founder's word-for-word
      sign-off, and the date is his to confirm); the other three legal pages keep 14 October (D055 item 8), each in its own test. */
-  it("is last updated on 26 December 2026, the day the founder approved the voice and safety wording and AWS (K-281, D113; earlier 12 December, K-272, D081; 8 December, D079; D055 item 8, D067)", () => {
-    expect(privacyPage.approvedOn).toBe("2026-12-26");
+  it("is last updated on 29 December 2026, the day the founder approved the two Meta sentences (K-315, D118; earlier 26 December, K-281, D113; 12 December, K-272, D081; 8 December, D079; D055 item 8, D067)", () => {
+    expect(privacyPage.approvedOn).toBe("2026-12-29");
   });
 });
 
@@ -152,6 +152,17 @@ describe("the privacy page: every measuring tool named in a block of its own, ne
   it("has one tools list, in “How we measure visits and advertising”", () => {
     expect(toolsBlocks).toHaveLength(1);
     expect(part("measuring").blocks.filter((b) => b.kind === "tools")).toEqual(toolsBlocks);
+  });
+
+  /* D118 (the founder's exact words, 2026-12-29): the Pixel also says when a parent starts paying, and our server's list
+     names the product. The served page (redesign/privacy/index.html) is held to the same words by test/analytics-tags.test.ts. */
+  it("says in the Meta blocks that Meta learns when a parent starts paying, and that our server sends the product (D118)", () => {
+    expect(JSON.stringify(tool("Meta Pixel").blocks)).toContain(
+      "It tells Meta which pages you looked at, when you start paying, and whether you pre-ordered and for how much.",
+    );
+    expect(JSON.stringify(tool("Meta Conversions API").blocks)).toContain(
+      "the identifiers in Meta’s cookie on your device, the product, the amount and the order number.",
+    );
   });
 
   it("names each tool once, in the copy page's order, each with words of its own", () => {

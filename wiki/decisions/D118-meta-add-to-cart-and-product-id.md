@@ -2,12 +2,12 @@
 title: "D118: Meta gets an AddToCart when the pre-order page opens, and every Meta event carries the product ID"
 type: decision
 updated: 2026-12-29
-sources: ["the founder's approval in a Claude Code session, 2026-12-29 (\"Yes, do add to cart\", to the proposal to send Meta an add-to-cart signal and to put the product ID on the other Meta events)"]
+sources: ["the founder's approval in a Claude Code session, 2026-12-29 (\"Yes, do add to cart\", to the proposal to send Meta an add-to-cart signal and to put the product ID on the other Meta events)", "the founder's approval of the two /privacy sentences in the same session, 2026-12-29 (\"yes to both\")"]
 ---
 
 # D118: Meta gets an AddToCart when the pre-order page opens, and every Meta event carries the product ID
 
-**Status: approved by the founder, 2026-12-29, for the build.** Built on `growth/2026-W52/K315-meta-add-to-cart`.
+**Status: approved by the founder, 2026-12-29: the build, then the two `/privacy` sentences.** Built on `growth/2026-W52/K315-meta-add-to-cart`.
 
 ## Context
 
@@ -67,20 +67,24 @@ sibling's CSS is affected.
 Nothing a parent sees. GA4, PostHog (browser and server), OpenAI Ads (pixel and server), `ViewContent` (both copies),
 Razorpay, emails, receipts, every other event name, parameter, event id and value, the host gates, the consent behaviour
 and the Pixel and ID. `AddToCart` goes to the Meta browser Pixel only, never to GA4, PostHog, OpenAI or the Conversions API.
-`/privacy` is not changed in this commit (next section).
+On `/privacy`, only the two sentences below and the date.
 
-## Open: the privacy wording for the server list (the founder)
+## `/privacy`: two sentences, approved by the founder on 2026-12-29
 
-Checked against `src/content/en-IN/legal/privacy.ts`, not edited:
+A changed payload changes `/privacy` in the same pull request (inventory "What the new site must not change" 13). The words are
+the founder's, approved in chat the same day; "Last updated" is that day, 29 December 2026.
 
-- The new `AddToCart` event and the product ID on the browser events need no new words: the Meta Pixel entry already says
-  it tells Meta which pages were looked at and whether a parent pre-ordered and for how much, and the ID is the same fixed
-  value for every visitor.
-- **The Conversions API entry lists what our server sends ("the amount and the order number"), and the product is now on that
-  list.** It is not personal and there is one product, so nobody is misled today, but the repo's rule is that a changed
-  payload changes `/privacy` in the same commit (inventory "What the new site must not change" 13). The proposed wording is
-  one phrase, "the product, the amount and the order number", plus the page's "Last updated" date. The wording and the date
-  are the founder's to approve, so this commit ships without them and the gap is open until then.
+| Block | Before | Now |
+|---|---|---|
+| Meta Conversions API | "…the identifiers in Meta's cookie on your device, the amount and the order number." | "…the identifiers in Meta's cookie on your device, **the product,** the amount and the order number." |
+| Meta Pixel | "It tells Meta which pages you looked at, and whether you pre-ordered and for how much." | "It tells Meta which pages you looked at, **when you start paying,** and whether you pre-ordered and for how much." |
+
+- The first names what our server's Purchase now carries. It is the same fixed ID for every order, not personal.
+- The second closes an older gap: `InitiateCheckout` was sent before this decision and the block never named it.
+- The new `AddToCart` event and the product ID on the browser events need no words of their own: the block already says Meta
+  learns which pages were looked at, and the ID is the same fixed value for every visitor.
+
+Held by `test/analytics-tags.test.ts` (the served page) and `src/content/en-IN/legal/privacy.test.ts` (the module).
 
 ## How to read it
 
@@ -97,5 +101,5 @@ and `tracking-shell.ts` are byte-identical.
 
 ## Rollback
 
-Revert the merge commit. `AddToCart` and the two keys stop; the tab's `kh_meta_atc` key is harmless and goes with the tab.
+Revert the merge commit. `AddToCart` and the two keys stop, and `/privacy` goes back with them; the tab's `kh_meta_atc` key is harmless and goes with the tab.
 Nothing is stored on our side.

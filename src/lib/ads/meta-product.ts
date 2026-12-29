@@ -4,7 +4,8 @@
  * Meta matches an event to a catalogue item by `content_ids`, so every Meta event that is about Kheelu carries the same
  * ID and the `product` content type: ViewContent, AddToCart, InitiateCheckout, Purchase, and the Conversions API's
  * Purchase (in `custom_data`). The ID is the one Meta has had since the tag, `lumi`, the product's pre-rename id; it is
- * kept as it is, because it is what the existing ViewContent events and the catalogue already say (tracking inventory §4).
+ * kept as it is, because it is what the existing ViewContent events already say (tracking inventory §4). A catalogue item
+ * has to carry this same ID, or no event will match it; nothing in this repo creates one.
  *
  * Pure, no Node and no DOM import, so the browser events (AddToCartTracker, src/features/preorder/lib/analytics.ts) and the
  * server event (src/lib/store/meta-capi.ts) read the same one. Callers spread `metaProduct()` after the keys they already

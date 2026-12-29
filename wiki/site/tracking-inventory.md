@@ -271,7 +271,7 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
   - `custom_data`: `currency: "INR"`, `value` (rupees; the toy's full price for the order since D114), `order_id`,
     `content_category: <tier>`, `content_ids: ["lumi"]`, `content_type: "product"` (the last two since
     [D118](../decisions/D118-meta-add-to-cart-and-product-id.md), after the others). `/privacy`'s list of what this event
-    sends does not name the product yet: open with the founder (D118).
+    sends names the product (D118, words approved by the founder 2026-12-29).
 - **Where it fires:** `notifyPaid()` (`src/lib/store/fulfil.ts:324-358`, call at `:341`), reached
   only after `markPaid` returns `"paid"`, from either the webhook (`webhook/route.ts:133-134`) or the
   browser confirm route (`confirm/route.ts:45-46`). One atomic UPDATE wins, so it fires exactly once.

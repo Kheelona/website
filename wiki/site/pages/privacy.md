@@ -1,7 +1,7 @@
 ---
 title: "Privacy (/privacy): page copy, Gate A draft"
 type: page-copy
-updated: 2026-12-12
+updated: 2026-12-29
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md (items 7, 8 and 12-24: the page facts that fill or rule off every placeholder, task 6.7)
@@ -98,7 +98,7 @@ Quiet, small type, above the H1. Not an `Alert` with an icon: a plain `kh-body-s
 > What we collect on kheelona.com, in our store, through Kheelu and in its parent app; why; who else
 > handles it; and what you can do about it.
 >
-> Last updated: 12 December 2026
+> Last updated: 29 December 2026
 
 ## Fold 2 · The short version
 
@@ -409,7 +409,7 @@ keeps all of them on the new site.
 >
 > ### Meta Pixel
 > From Meta, the company behind Facebook, Instagram and WhatsApp. It sets a cookie and does follow you to other
-> sites. It tells Meta which pages you looked at, and whether you pre-ordered and for how much. It's how we know
+> sites. It tells Meta which pages you looked at, when you start paying, and whether you pre-ordered and for how much. It's how we know
 > whether an advertisement brought someone here, and how you may later see a Kheelona advertisement on Facebook
 > or Instagram. Meta's script also reads what it recognises on our forms and sends it as one-way codes, never
 > in readable form.
@@ -417,7 +417,7 @@ keeps all of them on the new site.
 > ### Meta Conversions API
 > When a pre-order is paid, our own server reports it to Meta: one-way codes of your phone number, and of
 > your email and first name if you have given them by then, together with your network address, your browser, the identifiers in Meta's cookie on your
-> device, the amount and the order number. A one-way code lets Meta check whether you match an account it
+> device, the product, the amount and the order number. A one-way code lets Meta check whether you match an account it
 > already knows; it is not your details themselves.
 >
 > ### OpenAI Ads Measurement Pixel
@@ -1301,3 +1301,17 @@ policy."; under the number, "For messages about your order, including the link t
 records the time of the press as `terms_accepted_at`, and `wa_consent` is true because the number was given in that field. The
 mockup (and its fixture) still say "tick the box": the Playwright text comparison excuses the two sentences by name
 (`PAGE_FACTS.privacy`).
+
+## Changes after approval (K-315, D118, 2026-12-29): approved by the founder
+
+Two sentences of Section 5 change, in the words the founder approved on 29 December 2026
+([D118](../../decisions/D118-meta-add-to-cart-and-product-id.md)), and nothing else on the page:
+
+- **Meta Pixel:** "It tells Meta which pages you looked at, **when you start paying,** and whether you pre-ordered and for how
+  much." The Pixel has sent `InitiateCheckout` since before this page was written; the sentence now says so, as the OpenAI
+  pixel's block already did.
+- **Meta Conversions API:** "the identifiers in Meta's cookie on your device, **the product,** the amount and the order number."
+  Our server's Purchase now carries the product ID.
+
+"Last updated" moves from 26 December (D113) to **29 December 2026**, the day of that approval. The new `AddToCart` event needs
+no words of its own: it says that the pre-order page was opened, which "which pages you looked at" covers.

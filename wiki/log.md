@@ -2196,3 +2196,10 @@ sends nothing). It means "the pre-order page was opened", not a cart and not a s
 are as they were. Frozen files by reviewed patches (analytics.ts, meta-capi.ts). The tracker is the third child of the
 store's layout grid, because an eighth child of the page's div would have renamed every field id in the form. Open: the
 `/privacy` server list does not name the product yet; the wording is the founder's to approve. Not pushed.
+
+## [2026-12-29 14:40] decision | D118: the two Meta sentences on /privacy, approved by the founder
+The founder approved both on 29 December 2026 ("yes to both"). Meta Pixel block: "It tells Meta which pages you looked at, when you
+start paying, and whether you pre-ordered and for how much." Meta Conversions API block: "the identifiers in Meta's cookie on
+your device, the product, the amount and the order number." "Last updated", the WebPage `dateModified`, the sitemap and the
+manifest say 29 December 2026. This closes the open point of the entry above. Also corrected: `src/lib/ads/meta-product.ts` said a
+Meta catalogue already uses the ID; it only says what an item would need. No tracking code changes.
