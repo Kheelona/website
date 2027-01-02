@@ -1,13 +1,17 @@
 ---
 title: "D118: Meta gets an AddToCart when the pre-order page opens, and every Meta event carries the product ID"
 type: decision
-updated: 2026-12-29
+updated: 2027-01-02
 sources: ["the founder's approval in a Claude Code session, 2026-12-29 (\"Yes, do add to cart\", to the proposal to send Meta an add-to-cart signal and to put the product ID on the other Meta events)", "the founder's approval of the two /privacy sentences in the same session, 2026-12-29 (\"yes to both\")"]
 ---
 
 # D118: Meta gets an AddToCart when the pre-order page opens, and every Meta event carries the product ID
 
 **Status: approved by the founder, 2026-12-29: the build, then the two `/privacy` sentences.** Built on `growth/2026-W52/K315-meta-add-to-cart`.
+
+> **Point 1 superseded by [D119](D119-meta-signals-mean-what-they-say.md) (2027-01-02):** `AddToCart` now means a pre-order was
+> started (a Pre-order link on kheelona.com, or the first thing typed in the form), not that the page was opened, and it names
+> the toy "Khelu". The guard, the mount and the product ID below stand.
 
 ## Context
 

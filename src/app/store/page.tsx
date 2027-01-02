@@ -144,7 +144,7 @@ export default async function StorePage() {
               />
             </div>
           </section>
-          {/* D118: tells Meta "Add to cart" (= the pre-order page was opened) once per tab visit. It draws nothing, so it moves
+          {/* D118, D119: tells Meta "Add to cart" (= a pre-order was started) once per tab visit. It draws nothing, so it moves
               no sibling. It is a third child of this two-item grid, not an eighth of the page's div: that extra child would
               change how React numbers every id below it (useId), and this one does not. Mounted here only, never in
               PreorderForm (the event pages share the form). */}

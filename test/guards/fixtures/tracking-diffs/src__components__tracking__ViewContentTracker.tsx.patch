@@ -19,6 +19,10 @@ D114 (the founder, 2026-12-26; wiki/decisions/D114-meta-value-full-price.md): on
 reports something different (the amount collected) now says that Meta's InitiateCheckout and Purchase report the toy's
 full price for the order and GA4's and PostHog's purchase the amount collected. No code change.
 
+D119 (the founder, 2027-01-02; wiki/decisions/D119-meta-signals-mean-what-they-say.md): `content_name` says "Khelu", the
+toy's name on the site, instead of "Kheelu", so Meta's reports name it as the site does. `content_ids` ("lumi") and every
+other key and value stay.
+
 --- a/src/app/(site)/products/kheelu/_components/ViewContentTracker.tsx (archive/pre-reset-2026-10-10)
 +++ b/src/components/tracking/ViewContentTracker.tsx
 
@@ -57,8 +61,12 @@ full price for the order and GA4's and PostHog's purchase the amount collected. 
    const fired = useRef(false);
  
    useEffect(() => {
-@@ -52,10 +59,14 @@ export function ViewContentTracker() {
-         content_name: "Kheelu",
+@@ -49,13 +56,17 @@ export function ViewContentTracker() {
+ 
+     return whenFbqReady(() =>
+       fbTrack("ViewContent", {
+-        content_name: "Kheelu",
++        content_name: "Khelu",
          content_ids: ["lumi"],
          content_type: "product",
 -        value: LAUNCH_AMOUNT_PAISE / 100,

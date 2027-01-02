@@ -128,10 +128,29 @@ describe("ViewContent's two copies carry the same ID and type", () => {
   });
 
   it("AddToCart, from the tracker, carries them too: the same product in all three", () => {
+    Object.defineProperty(document, "referrer", { configurable: true, get: () => "https://kheelona.com/" }); // a Pre-order link (D119)
     render(createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    delete (document as unknown as { referrer?: string }).referrer;
     const params = metaCall("AddToCart")[2];
     expect(params.content_ids).toEqual(metaProduct().content_ids);
     expect(params.content_type).toBe(metaProduct().content_type);
+  });
+});
+
+/* D119 (the founder, 2027-01-02): Meta's reports name the toy as the site does, "Khelu", in every event that names it. */
+describe("every Meta event that names the toy says Khelu", () => {
+  it("ViewContent's two copies and AddToCart", () => {
+    render(createElement(ViewContentTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    trackViewContent(LAUNCH_AMOUNT_PAISE);
+    Object.defineProperty(document, "referrer", { configurable: true, get: () => "https://kheelona.com/" });
+    render(createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    delete (document as unknown as { referrer?: string }).referrer;
+    const named = fbq.filter((call) => "content_name" in ((call[2] ?? {}) as object));
+    expect(named.map((call) => [call[1], (call[2] as Record<string, unknown>).content_name])).toEqual([
+      ["ViewContent", "Khelu"],
+      ["ViewContent", "Khelu"],
+      ["AddToCart", "Khelu"],
+    ]);
   });
 });
 

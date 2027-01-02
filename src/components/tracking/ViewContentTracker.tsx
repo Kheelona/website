@@ -56,7 +56,7 @@ export function ViewContentTracker({ valuePaise }: { valuePaise: number }) {
 
     return whenFbqReady(() =>
       fbTrack("ViewContent", {
-        content_name: "Kheelu",
+        content_name: "Khelu",
         content_ids: ["lumi"],
         content_type: "product",
         value: valuePaise / 100,

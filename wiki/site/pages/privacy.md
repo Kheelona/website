@@ -1,7 +1,7 @@
 ---
 title: "Privacy (/privacy): page copy, Gate A draft"
 type: page-copy
-updated: 2026-12-29
+updated: 2027-01-02
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - ../../decisions/D055-page-facts-legal-setup-product-2026-10-14.md (items 7, 8 and 12-24: the page facts that fill or rule off every placeholder, task 6.7)
@@ -1315,3 +1315,11 @@ Two sentences of Section 5 change, in the words the founder approved on 29 Decem
 
 "Last updated" moves from 26 December (D113) to **29 December 2026**, the day of that approval. The new `AddToCart` event needs
 no words of its own: it says that the pre-order page was opened, which "which pages you looked at" covers.
+
+## Change after approval (D119, 2027-01-02): approved by the founder
+
+One sentence of Section 5's **Meta Pixel** block, in the words the founder approved on 2 January 2027
+([D119](../../decisions/D119-meta-signals-mean-what-they-say.md)), and nothing else on the page: "It tells Meta which pages you
+looked at, **when you start a pre-order,** when you start paying, and whether you pre-ordered and for how much." `AddToCart` now
+says that a pre-order was started, which "which pages you looked at" no longer covers. "Last updated" moves to
+**2 January 2027**.

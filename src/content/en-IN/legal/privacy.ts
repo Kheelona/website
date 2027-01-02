@@ -63,8 +63,9 @@ export const privacyPage = {
    * terms and the refund policy are accepted, and the WhatsApp number is used only for messages about the order): PROPOSED
    * words, and the date a working value, pending the founder's sign-off; and to 26 December 2026 for the voice and safety wording
    * and AWS (K-281, D113): the founder approved the words in chat that day; and to 29 December 2026 for two Meta sentences
-   * (K-315, D118: the Pixel says when a parent starts paying, and our server's list names the product), approved in chat that day. */
-  approvedOn: "2026-12-29",
+   * (K-315, D118: the Pixel says when a parent starts paying, and our server's list names the product), approved in chat that day;
+   * and to 2 January 2027 for one more in the Pixel's block (D119: when a parent starts a pre-order), approved in chat that day. */
+  approvedOn: "2027-01-02",
   hero: {
     eyebrow: "Privacy policy",
     title: "Privacy, in {hand:plain words.}",
@@ -307,7 +308,7 @@ export const privacyPage = {
               blocks: [
                 {
                   kind: "p",
-                  text: "From Meta, the company behind Facebook, Instagram and WhatsApp. It sets a cookie and does follow you to other sites. It tells Meta which pages you looked at, when you start paying, and whether you pre-ordered and for how much. It’s how we know whether an advertisement brought someone here, and how you may later see a Kheelona advertisement on Facebook or Instagram. Meta’s script also reads what it recognises on our forms and sends it as one-way codes, never in readable form.",
+                  text: "From Meta, the company behind Facebook, Instagram and WhatsApp. It sets a cookie and does follow you to other sites. It tells Meta which pages you looked at, when you start a pre-order, when you start paying, and whether you pre-ordered and for how much. It’s how we know whether an advertisement brought someone here, and how you may later see a Kheelona advertisement on Facebook or Instagram. Meta’s script also reads what it recognises on our forms and sends it as one-way codes, never in readable form.",
                 },
               ],
             },

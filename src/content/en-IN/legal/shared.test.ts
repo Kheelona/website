@@ -20,8 +20,8 @@ const PAGES = ["privacy", "terms", "refund", "shipping"] as const;
  *  the day he approved the OpenAI wording (D069), moved to 8 December 2026 for the email refusal code sentence (D079,
  *  K-242), to 12 December 2026 for the store redesign's sentences (D081, K-272; both proposed, pending the founder's sign-off) and to
  *  26 December 2026 for the voice and safety wording and AWS (K-281, D113; approved in chat that day), then to 29 December
- *  2026 for the two Meta sentences (K-315, D118; approved in chat that day). */
-const UPDATED_ON = { privacy: "29 December 2026", terms: "12 December 2026", refund: "14 October 2026", shipping: "14 October 2026" } as const;
+ *  2026 for the two Meta sentences (K-315, D118) and to 2 January 2027 for the Meta Pixel sentence (D119; both approved in chat). */
+const UPDATED_ON = { privacy: "2 January 2027", terms: "12 December 2026", refund: "14 October 2026", shipping: "14 October 2026" } as const;
 const text = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
 
 describe("the legal template's shared words", () => {

@@ -134,17 +134,19 @@ describe("CTA values (tracking inventory §6; src/lib/tracking/cta.ts)", () => {
 });
 
 describe("tracking", () => {
-  it("puts Ahrefs in the head (not on beta) and the shell last in the body, with ViewContent on Home and the product page", () => {
+  it("puts Ahrefs in the head (not on beta) and the shell last in the body, with ViewContent on the product page only (D119)", () => {
     for (const { path, html } of PAGES) {
       const out = renderSitePage(html, ctx({ path }));
       const head = out.slice(0, out.indexOf("</head>"));
       expect(head, path).toContain(`data-key="${AHREFS_ANALYTICS_KEY}"`);
       expect(out.match(/data-kh-tracking/g), path).toHaveLength(1);
       expect(out.indexOf("data-kh-tracking")).toBeGreaterThan(out.indexOf("</main>"));
-      expect(out.includes("data-view-content-paise"), path).toBe(path === "/" || path === "/products/khelu");
+      expect(out.includes("data-view-content-paise"), path).toBe(path === "/products/khelu");
       expect(renderSitePage(html, ctx({ path, env: "beta" })), path).not.toContain("analytics.ahrefs.com");
     }
-    expect(renderSitePage(page("/"), ctx({ path: "/", offer: FULL }))).toContain(`data-view-content-paise="${FULL_AMOUNT_PAISE}"`);
+    expect(renderSitePage(page("/products/khelu"), ctx({ path: "/products/khelu", offer: FULL }))).toContain(
+      `data-view-content-paise="${FULL_AMOUNT_PAISE}"`,
+    );
   });
 
   /* K-187 (2026-11-26; src/config/analytics-env.ts): which builds write the tags is decided here, on the server. Ahrefs on a
@@ -189,7 +191,7 @@ describe("tracking", () => {
   });
 
   it("uses the markers when the page has them", () => {
-    const out = renderSitePage("<head><!--tracking-head--></head><body><!--tracking-body--><p>x</p></body>", ctx({ path: "/" }));
+    const out = renderSitePage("<head><!--tracking-head--></head><body><!--tracking-body--><p>x</p></body>", ctx({ path: "/products/khelu" }));
     expect(out).toMatch(/^<head><script src="https:\/\/analytics\.ahrefs\.com/);
     expect(out).toMatch(/<body><script type="module"[^>]*data-kh-tracking data-view-content-paise="499900"><\/script><p>x/);
   });

@@ -25,7 +25,7 @@ describe("ViewContentTracker", () => {
       "track",
       "ViewContent",
       {
-        content_name: "Kheelu",
+        content_name: "Khelu",
         content_ids: ["lumi"],
         content_type: "product",
         value: 4999,
@@ -87,7 +87,7 @@ describe("ViewContentTracker", () => {
       "track",
       "ViewContent",
       {
-        content_name: "Kheelu",
+        content_name: "Khelu",
         content_ids: ["lumi"],
         content_type: "product",
         value: FULL_AMOUNT_PAISE / 100,

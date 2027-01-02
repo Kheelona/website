@@ -22,9 +22,9 @@ import { fakeClient, fakeEnv, type RecordedCall } from "./helpers/fake-supabase"
  * (alt, aria-label, title, placeholder, value, meta content), the page metadata, the email's subject, HTML and plain
  * text, and the options handed to Razorpay. A "Kheelu" anywhere in them fails this file.
  *
- * What stays "Kheelu" on purpose, and is pinned below so a later edit cannot move it silently: the ViewContent payload
- * (`content_name "Kheelu"`, `content_ids ["lumi"]`: tracking parity), file names and the DS asset folder, URLs and
- * CSS class names (none of them is a string a buyer reads). */
+ * Since D119 (the founder, 2027-01-02) the name Meta gets says "Khelu" too (`content_name`), pinned below with the product id
+ * that stays (`content_ids ["lumi"]`: tracking parity). What stays "Kheelu" on purpose: file names and the DS asset folder,
+ * URLs and CSS class names (none of them is a string a buyer reads). */
 
 const OLD = /Kheelu(?!\/)/; // "Kheelu/kheelu-front.webp" is the DS folder, a path, never read by a buyer
 
@@ -310,11 +310,14 @@ describe("the Razorpay payment sheet", () => {
 });
 
 describe("what did not change (tracking parity, assets, URLs)", () => {
-  it("the ViewContent payload still names Kheelu and the product 'lumi' (tracking parity; events.ts and the registry guard)", () => {
+  it("the product id Meta gets is still 'lumi'; the name beside it says Khelu since D119 (events.ts and the registry guard)", () => {
     const events = readFileSync("src/lib/tracking/events.ts", "utf8");
-    expect(events).toContain('fixed: { content_name: "Kheelu", content_ids: ["lumi"], content_type: "product", currency: "INR" }');
-    const tracker = readFileSync("src/components/tracking/ViewContentTracker.tsx", "utf8");
-    expect(tracker).toContain('content_name: "Kheelu"');
+    expect(events).toContain('fixed: { content_name: "Khelu", content_ids: ["lumi"], content_type: "product", currency: "INR" }');
+    for (const file of ["src/components/tracking/ViewContentTracker.tsx", "src/components/tracking/AddToCartTracker.tsx", "src/lib/site-pages/tracking-shell.ts"]) {
+      const sender = readFileSync(file, "utf8");
+      expect(sender, file).toContain('content_name: "Khelu"');
+      expect(sender, file).not.toContain('content_name: "Kheelu"');
+    }
   });
 
   it("the store's picture is the site's own photo, kheelu-1200.webp (D084; a file name, never read)", () => {

@@ -290,8 +290,22 @@ describe("tracking-parity: ViewContentTracker emits the registry's ViewContent",
 
 /* ── AddToCartTracker (D118) ──────────────────────────────────────────────────────────────── */
 
-describe("tracking-parity: AddToCartTracker emits the registry's AddToCart (D118)", () => {
+describe("tracking-parity: AddToCartTracker emits the registry's AddToCart (D118, D119)", () => {
   const row = EVENTS.find((r) => r.name === "AddToCart")!;
+
+  /* D119: a pre-order is started by arriving from our own site, or by filling in the form (AddToCartTracker.test.tsx). */
+  beforeEach(() => {
+    Object.defineProperty(document, "referrer", { configurable: true, get: () => "https://kheelona.com/" });
+  });
+  afterEach(() => {
+    delete (document as unknown as { referrer?: string }).referrer;
+  });
+
+  it("sends nothing when the page is opened straight from an advertisement (D119)", () => {
+    Object.defineProperty(document, "referrer", { configurable: true, get: () => "https://l.facebook.com/" });
+    render(React.createElement(AddToCartTracker, { valuePaise: LAUNCH_AMOUNT_PAISE }));
+    expect(emitted).toEqual([]);
+  });
 
   it("is an added event of Meta's browser Pixel, not a dispatcher event", () => {
     expect(row.status).toBe("added");

@@ -66,7 +66,7 @@ the site states nothing about it.
 | B5 | The late-talker article | Keep it, rewrite it for 3+, no pitch or pre-order close | strategy.md:168-169 |
 | B6 | "Toddlers" on /team and /safety | Replace with "young children" / "3 to 7 year olds" | age-band-review.md:89-92 |
 | B8 | Price after sell-out | Read-only price block that follows the live mode; the count is never shown | pricing.md:224-229 |
-| B9 | Meta ViewContent on Home | Yes, same payload (founder's own request, 2026-10-02) | tracking-inventory.md:501-537 |
+| B9 | Meta ViewContent on Home | Yes, same payload (founder's own request, 2026-10-02). **Superseded 2027-01-02:** the product page only ([D119](../decisions/D119-meta-signals-mean-what-they-say.md)) | tracking-inventory.md:501-537 |
 | B10 | Two Lighthouse exceptions | Pre-approved: Best Practices ~74 (pixel cookie), store SEO ~66 (noindex) | open-questions G10 |
 | B11 | New checkout events | Three new events (payment window opened, failed with reason, form rejected by field); no database change | strategy.md:149-154 |
 | B12 | Store hints | UPI in-app-browser hint once QA's sandbox confirms; a fixed +91 | strategy.md:92, 223-224 |
