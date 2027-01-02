@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,17 +7,27 @@ import { AddToCartTracker } from "./AddToCartTracker";
 import { metaProduct } from "@/lib/ads/meta-product";
 import { FULL_AMOUNT_PAISE, LAUNCH_AMOUNT_PAISE } from "@/config/site";
 
-/* D118 (the founder, 2026-12-29): Meta's AddToCart means "the pre-order page was opened", once per tab visit. The visit is
-   claimed in this tab's sessionStorage ("kh_meta_atc") at the moment of sending, so a page left before the Pixel is ready has
-   not used it up, and a browser that refuses storage sends nothing. */
+/* D119 (the founder, 2027-01-02): Meta's AddToCart means "a pre-order was started": the parent came by a Pre-order link on
+   kheelona.com, or began to fill in the form. Opening the page straight from an advertisement is not a start (D118 counted it).
+   Still once per tab visit (D118): the visit is claimed in this tab's sessionStorage ("kh_meta_atc") at the moment of sending,
+   so a page left before the Pixel is ready has not used it up, and a browser that refuses storage sends nothing. */
 
 const KEY = "kh_meta_atc";
+const OUR_SITE = "https://kheelona.com/";
 
+/** The page this one was opened from, as the browser reports it ("" when it says nothing). */
+const arriveFrom = (referrer: string) => {
+  Object.defineProperty(document, "referrer", { configurable: true, get: () => referrer });
+};
+
+/* Most tests here are about the send itself, so they arrive by a Pre-order link; "what counts" below sets its own. */
 beforeEach(() => {
   window.sessionStorage.clear();
+  arriveFrom(OUR_SITE);
 });
 
 afterEach(() => {
+  delete (document as unknown as { referrer?: string }).referrer; // back to the prototype's own getter
   delete window.fbq;
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -32,7 +42,7 @@ describe("AddToCartTracker", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("reports AddToCart for Kheelu when the pixel is present: ViewContent's payload, key for key, in rupees, no eventID", () => {
+  it("reports AddToCart for Khelu when the pixel is present: ViewContent's payload, key for key, in rupees, no eventID", () => {
     const fbq = vi.fn();
     window.fbq = fbq;
     render(<AddToCartTracker valuePaise={LAUNCH_AMOUNT_PAISE} />);
@@ -42,7 +52,7 @@ describe("AddToCartTracker", () => {
       "track",
       "AddToCart",
       {
-        content_name: "Kheelu",
+        content_name: "Khelu",
         content_ids: metaProduct().content_ids,
         content_type: metaProduct().content_type,
         value: 4999,
@@ -80,7 +90,7 @@ describe("AddToCartTracker", () => {
     render(<AddToCartTracker valuePaise={FULL_AMOUNT_PAISE} />);
     expect(fbq).toHaveBeenCalledTimes(1);
     expect(fbq.mock.calls[0][2]).toEqual({
-      content_name: "Kheelu",
+      content_name: "Khelu",
       content_ids: metaProduct().content_ids,
       content_type: metaProduct().content_type,
       value: 7999,
@@ -251,6 +261,149 @@ describe("AddToCartTracker", () => {
       window.fbq = fbq;
       expect(() => vi.advanceTimersByTime(1_000)).not.toThrow();
       expect(fbq).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("what counts as starting a pre-order (D119)", () => {
+    /** The store page's shape: the checkout form, a control outside any form, and the tracker. */
+    const page = (
+      <div>
+        <form>
+          <input aria-label="phone" />
+          <input aria-label="name" />
+        </form>
+        <input aria-label="outside" />
+        <AddToCartTracker valuePaise={LAUNCH_AMOUNT_PAISE} />
+      </div>
+    );
+    const pixel = () => {
+      const fbq = vi.fn();
+      window.fbq = fbq;
+      return fbq;
+    };
+    const type = (view: ReturnType<typeof render>, label: string, value = "9") =>
+      fireEvent.input(view.getByLabelText(label), { target: { value } });
+
+    it.each([
+      ["the home page", "https://kheelona.com/"],
+      ["the product page (only the origin crosses hosts, but a full address reads the same)", "https://kheelona.com/products/khelu"],
+      ["the www host", "https://www.kheelona.com/"],
+    ])("arriving from our own site counts at once: %s", (_label, referrer) => {
+      arriveFrom(referrer);
+      const fbq = pixel();
+      render(page);
+      expect(sent(fbq)).toHaveLength(1);
+    });
+
+    it.each([
+      ["Facebook", "https://l.facebook.com/"],
+      ["Instagram", "https://l.instagram.com/"],
+      ["an app that says nothing", ""],
+      ["a search", "https://www.google.com/"],
+      ["the store itself", "https://store.kheelona.com/thanks"],
+      ["a host that only looks like ours", "https://kheelona.com.example.net/"],
+      ["a host that only ends like ours", "https://notkheelona.com/"],
+      ["something that is not an address", "about:client"],
+    ])("opening the page is not a start when the parent came from %s: nothing is sent and the visit is not claimed", (_label, referrer) => {
+      vi.useFakeTimers();
+      arriveFrom(referrer);
+      const fbq = pixel();
+      expect(() => render(page)).not.toThrow();
+      vi.advanceTimersByTime(30_000);
+      expect(fbq).not.toHaveBeenCalled();
+      expect(window.sessionStorage.getItem(KEY)).toBeNull();
+    });
+
+    it("the first thing typed in the form is a start, once, with the same payload", () => {
+      arriveFrom("https://l.facebook.com/");
+      const fbq = pixel();
+      const view = render(page);
+      type(view, "phone");
+      type(view, "phone", "98");
+      type(view, "name", "A");
+      expect(sent(fbq)).toHaveLength(1);
+      expect(sent(fbq)[0]).toEqual([
+        "track",
+        "AddToCart",
+        { content_name: "Khelu", ...metaProduct(), value: 4999, currency: "INR" },
+        undefined,
+      ]);
+      expect(window.sessionStorage.getItem(KEY)).toBe("1");
+    });
+
+    it("never tells Meta what was typed", () => {
+      arriveFrom("");
+      const fbq = pixel();
+      type(render(page), "phone", "9876543210");
+      expect(sent(fbq)).toHaveLength(1);
+      expect(JSON.stringify(fbq.mock.calls)).not.toContain("9876543210");
+    });
+
+    it("typing outside a form, and tapping or focusing a field without typing, are not a start", () => {
+      arriveFrom("");
+      const fbq = pixel();
+      const view = render(page);
+      type(view, "outside");
+      fireEvent.click(view.getByLabelText("phone"));
+      fireEvent.focus(view.getByLabelText("phone"));
+      expect(fbq).not.toHaveBeenCalled();
+      type(view, "phone"); // and the form still counts afterwards
+      expect(sent(fbq)).toHaveLength(1);
+    });
+
+    it("typing after arriving from our own site adds nothing: one start per visit", () => {
+      const fbq = pixel();
+      type(render(page), "phone");
+      expect(sent(fbq)).toHaveLength(1);
+    });
+
+    it("an ad visit that later comes back by a Pre-order link in the same tab counts then", () => {
+      arriveFrom("https://l.facebook.com/");
+      const fbq = pixel();
+      render(page).unmount();
+      expect(fbq).not.toHaveBeenCalled();
+      arriveFrom(OUR_SITE);
+      render(page);
+      expect(sent(fbq)).toHaveLength(1);
+    });
+
+    it("typing before the pixel is ready is kept, and sent once when it arrives", () => {
+      vi.useFakeTimers();
+      arriveFrom("");
+      const view = render(page);
+      type(view, "phone");
+      type(view, "phone", "98");
+      expect(window.sessionStorage.getItem(KEY)).toBeNull();
+      const fbq = pixel();
+      vi.advanceTimersByTime(1_000);
+      expect(sent(fbq)).toHaveLength(1);
+    });
+
+    it("a page that is gone listens no more, and a send still waiting for the pixel goes with it", () => {
+      vi.useFakeTimers();
+      arriveFrom("");
+      const view = render(page);
+      type(view, "phone");
+      view.unmount();
+      const fbq = pixel();
+      vi.advanceTimersByTime(5_000);
+      const other = render(
+        <form>
+          <input aria-label="phone" />
+        </form>,
+      );
+      type(other, "phone");
+      expect(fbq).not.toHaveBeenCalled();
+    });
+
+    it("Strict Mode's second effect run still gives one send for the first thing typed", () => {
+      arriveFrom("");
+      const fbq = pixel();
+      const view = render(<StrictMode>{page}</StrictMode>);
+      expect(fbq).not.toHaveBeenCalled();
+      type(view, "phone");
+      type(view, "phone", "98");
+      expect(sent(fbq)).toHaveLength(1);
     });
   });
 

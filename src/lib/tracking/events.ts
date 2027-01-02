@@ -179,27 +179,27 @@ const EVENT_LIST = [
     name: "ViewContent",
     destinations: ["meta-pixel"],
     params: ["content_name", "content_ids", "content_type", "value", "currency"],
-    fixed: { content_name: "Kheelu", content_ids: ["lumi"], content_type: "product", currency: "INR" },
-    addedPlacements: [{ route: "/", decision: "B9", status: "new" }],
+    fixed: { content_name: "Khelu", content_ids: ["lumi"], content_type: "product", currency: "INR" },
     status: "existing",
     firedBy: "ViewContentTracker (waits for fbq with whenFbqReady)",
     when:
-      "once per load of /products/khelu, and of / (addedPlacements, B9: same payload); " +
-      "value is the offer headline in rupees (4999 in token mode)",
+      "once per load of /products/khelu and of no other page (Home, B9's placement, went with D119, which also made the " +
+      "name Khelu); value is the offer headline in rupees (4999 in token mode)",
   },
   {
     name: "AddToCart",
     destinations: ["meta-pixel"],
     params: ["content_name", "content_ids", "content_type", "value", "currency"],
-    fixed: { content_name: "Kheelu", ...metaProduct(), currency: "INR" },
+    fixed: { content_name: "Khelu", ...metaProduct(), currency: "INR" },
     status: "added",
     decision: "D118",
     firedBy: "AddToCartTracker (waits for fbq with whenFbqReady; its key in this tab's sessionStorage is taken as it sends)",
     when:
-      "once per tab visit, when the store front page with the pre-order form is opened (/ on store.kheelona.com, the page " +
-      "that mounts it: never /thanks, /pay/*, /e/<event> or the not-configured page); it means the pre-order page was " +
-      "opened, not a cart and not a sale; value is the offer headline in rupees (4999 in token mode, 7999 in full mode); " +
-      "a browser that refuses storage sends nothing (D118)",
+      "once per tab visit, when a pre-order is started on the store front page (/ on store.kheelona.com, the page that " +
+      "mounts it: never /thanks, /pay/*, /e/<event> or the not-configured page): as it opens for a parent who came from " +
+      "kheelona.com, where every link to it is a Pre-order link, else at the first thing typed in its form; it means a " +
+      "pre-order was started, not that the page was opened (D119), not a cart and not a sale; value is the offer headline " +
+      "in rupees (4999 in token mode, 7999 in full mode); a browser that refuses storage sends nothing (D118)",
   },
 
   /* ── The pre-order funnel (frozen; GA4 and PostHog share names and parameters) ── */

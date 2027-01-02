@@ -2203,3 +2203,12 @@ start paying, and whether you pre-ordered and for how much." Meta Conversions AP
 your device, the product, the amount and the order number." "Last updated", the WebPage `dateModified`, the sitemap and the
 manifest say 29 December 2026. This closes the open point of the entry above. Also corrected: `src/lib/ads/meta-product.ts` said a
 Meta catalogue already uses the ID; it only says what an item would need. No tracking code changes.
+
+## [2027-01-02 13:26] decision | D119: Meta's AddToCart means a pre-order was started; ViewContent on the product page only; the name is Khelu
+The founder approved the build and the `/privacy` sentence (2 January 2027). `AddToCart` is no longer sent when the store's front
+page opens: an advertisement linked straight to that page, so its clicks became "Add to cart" by themselves. It is sent once per
+tab visit when the parent came from kheelona.com (`document.referrer`; every link there to the store is a Pre-order link) or types
+the first thing in the form, heard by one `input` listener on the document, so `PreorderForm` and `analytics.ts` are untouched.
+Home stops sending `ViewContent` (B9 superseded). `content_name` says "Khelu"; the ID stays `lumi`. `ViewContentTracker.tsx` by its
+reviewed patch. `/privacy`, the sitemap and the manifest say 2 January 2027. Meta's "Add to cart" and "View content" fall on the day
+this goes live: never compare them across it. Pushed the same day on the founder's word, as a pull request; the founder merges.

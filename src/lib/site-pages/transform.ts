@@ -21,7 +21,7 @@ import { applyOffer } from "./offer-swap";
  *    carries a value.
  * 4. The live offer (offer-swap.ts): the schema price, and full mode's words once the first 500 are gone.
  * 5. Tracking: Ahrefs in <head> (`<!--tracking-head-->`), as the root layout writes it; the tracking shell last in <body>
- *    (`<!--tracking-body-->`), with the ViewContent value on Home and the product page. Which builds write them is
+ *    (`<!--tracking-body-->`), with the ViewContent value on the product page. Which builds write them is
  *    decided here, on the server, from the build's environment (K-187, src/config/analytics-env.ts): Ahrefs on a
  *    production build only, the shell on production and beta (the shell is PostHog's loader and carries GA4, Meta,
  *    OpenAI and Vercel Web Analytics behind their own host gates). A development or preview build gets neither, so
@@ -45,8 +45,9 @@ export interface SitePageContext {
 /** The production store origin as the redesign writes it. */
 export const REDESIGN_STORE_ORIGIN = "https://store.kheelona.com";
 
-/** The pages that send a Meta ViewContent (tracking inventory parity row 12; B9: Home too). */
-export const VIEW_CONTENT_PATHS: readonly string[] = ["/", "/products/khelu"];
+/** The pages that send a Meta ViewContent (tracking inventory parity row 12). The product page alone since D119 (the
+ *  founder, 2027-01-02), so that it means "looked at the toy"; Home sent it too from B9 until then. */
+export const VIEW_CONTENT_PATHS: readonly string[] = ["/products/khelu"];
 
 /** Puts `insert` at the marker, or else before `fallback` (the last occurrence), or else appends it. */
 function place(html: string, marker: string, insert: string, fallback: string): string {

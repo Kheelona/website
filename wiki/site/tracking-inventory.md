@@ -1,7 +1,7 @@
 ---
 title: Tracking, ads and verification inventory
 type: inventory
-updated: 2026-12-29
+updated: 2027-01-02
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - git tag archive/pre-reset-2026-10-10 (= 77552ff, production main)
@@ -110,7 +110,7 @@ row 7's project from the Razorpay refund webhook; the end of §7 is its section.
 Sheet each night; the end of §7 is its section.
 
 [D118](../decisions/D118-meta-add-to-cart-and-product-id.md) (K-315) adds no destination either: one Meta Pixel browser event,
-`AddToCart` (row 4), sent when the store's front page is opened, and the product keys `content_ids` and `content_type` on row 4's
+`AddToCart` (row 4), sent from the store's front page (since [D119](../decisions/D119-meta-signals-mean-what-they-say.md) when a pre-order is started there, not when it is opened), and the product keys `content_ids` and `content_type` on row 4's
 `InitiateCheckout` and `Purchase` and row 5's `Purchase`; §4 and §5 are its sections.
 
 K-187 (#56, merged 26 Nov 2026) adds no destination and changes nothing in production: on top of the host gates above, the
@@ -214,24 +214,26 @@ PostHog tag, and `/ingest/**` answers 404 there, even when it is opened under a 
 |---|---|---|---|---|
 | `PageView` | none | none | `MetaPixel.tsx:88` | every full page load |
 | `PageView` | none | none | `MetaPixel.tsx:43` | each client-side route change (first run skipped, `:38-42`) |
-| `ViewContent` | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | none | `ViewContentTracker.tsx:50-57` | once per load of `/products/kheelu` only (`products/kheelu/page.tsx:149`) |
-| `AddToCart` | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees), `currency: "INR"` | none | `AddToCartTracker.tsx` (added by D118, 2026-12-29; not in the tag) | once per tab visit, when the store's front page is opened |
+| `ViewContent` | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | none | `ViewContentTracker.tsx:50-57` | once per load of `/products/kheelu` only (`products/kheelu/page.tsx:149`) |
+| `AddToCart` | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees), `currency: "INR"` | none | `AddToCartTracker.tsx` (added by D118, 2026-12-29; not in the tag) | once per tab visit, when a pre-order is started on the store's front page (D119) |
 | `InitiateCheckout` | `currency: "INR"`, `value` (rupees), `content_category: <tier>`, `content_ids: ["lumi"]`, `content_type: "product"` | none | `analytics.ts:77` | beside GA4 `begin_checkout` |
 | `Purchase` | `currency: "INR"`, `value` (rupees), `content_category: <tier>`, `order_id: <order ref>`, `content_ids: ["lumi"]`, `content_type: "product"` | `purchase_<order ref>` | `analytics.ts:96-112` | Razorpay `onPaid` |
 
 - `ViewContent` value is `LAUNCH_AMOUNT_PAISE / 100` (₹4,999), the headline price, deliberately not
   what checkout collects; it must switch to `FULL_AMOUNT_PAISE` in the sell-out sweep
   (`ViewContentTracker.tsx:14-28`; §8.30-j, line 1412). `content_ids` still says `"lumi"` (the
-  pre-rename id); keep it as is for parity.
+  pre-rename id); keep it as is for parity. `content_name` said `"Kheelu"` until [D119](../decisions/D119-meta-signals-mean-what-they-say.md) (2027-01-02),
+  which also made the product page the only one that sends the event.
 - `InitiateCheckout` and `Purchase` value (and the Conversions API `Purchase` `custom_data.value`) is the toy's full price
   for the order since [D114](../decisions/D114-meta-value-full-price.md) (2026-12-26): `metaValuePaise(collected) / 100`
   (`src/lib/ads/meta-value.ts`), ₹4,999 for a ₹499 reservation, ₹7,999 for a full-price order. GA4, PostHog and OpenAI
   keep the amount collected. Never compare Meta's value across that date.
 - **AddToCart (D118, 2026-12-29):** sent by `AddToCartTracker` from the store's front page only (`src/app/store/page.tsx`),
   once per tab visit: it takes one key in that tab's `sessionStorage`, `kh_meta_atc`, as it sends, so a reload, a trip to Razorpay and back
-  or a visit to `/thanks` and back sends nothing more, and a browser that refuses storage sends nothing. It means the
-  pre-order page was opened, not a cart and not a sale: the store has no cart, so read Meta's "Add to cart" as "opened the
-  pre-order page". `value` is the offer's headline in rupees (4999 in token mode, 7999 in full mode). Never on `/thanks`,
+  or a visit to `/thanks` and back sends nothing more, and a browser that refuses storage sends nothing. Since [D119](../decisions/D119-meta-signals-mean-what-they-say.md) (2027-01-02)
+  it means a pre-order was started, not a cart and not a sale: the parent came from kheelona.com, where every link to the store is a
+  Pre-order link (`document.referrer`; sent as the page opens), or typed the first thing in the form. Until then it meant the page
+  was opened, so never compare it across that date. The store has no cart: read Meta's "Add to cart" as "started a pre-order". `value` is the offer's headline in rupees (4999 in token mode, 7999 in full mode). Never on `/thanks`,
   `/pay/*`, `/e/<event>`, the not-configured page or a marketing page; no eventID; to Meta's browser Pixel only.
 - **The product keys (D118):** `content_ids: ["lumi"]` and `content_type: "product"` come from one source
   (`src/lib/ads/meta-product.ts`, a function that returns a new object and array each call) and sit after the existing keys of `InitiateCheckout`, `Purchase` and the Conversions API
@@ -784,7 +786,8 @@ verification traffic ([open questions](../open-questions.md) C7).
 
 From `archive/mid-version-2026-10-10` (`50827d1`). None of this is in production.
 
-- **`ViewContent` also on Home** (founder request recorded on the branch 2026-10-02), same payload;
+- **`ViewContent` also on Home** (founder request recorded on the branch 2026-10-02), same payload (live with the new site as B9,
+  until [D119](../decisions/D119-meta-signals-mean-what-they-say.md) took it off Home, 2027-01-02);
   component moved to `mid:src/components/molecules/ViewContentTracker.tsx`, mounted at
   `mid:src/app/(site)/page.tsx:79` and `mid:src/app/(site)/products/kheelu/page.tsx:127`. Whether the
   new site does this is [open questions](../open-questions.md) G10.
@@ -820,8 +823,8 @@ properties (method of §8.30-i, line 1403). "Production" means after the Gate B 
 | 9 | GA4 + PostHog | `preorder_address_saved` | `transaction_id` | `analytics.ts:127-128` | Sandbox: save address on /thanks |
 | 10 | GA4 + PostHog | `preorder_dismissed` | `tier` | `analytics.ts:132-133` | Sandbox: close the sheet |
 | 11 | Meta Pixel | init + `PageView` on load, one more per client route change, no double on landing | pixel `1051265191046395` | `MetaPixel.tsx:43`, `:87-88` | Production, real UA: `fbq.getState().pixels[0].eventCount` = 1 on an ordinary page; `HTMLImageElement.prototype.src` hook shows `facebook.com/tr …ev=PageView`; `pushState` adds exactly one |
-| 12 | Meta Pixel | `ViewContent` on `/products/khelu` (and Home only if the founder confirms, [G10](../open-questions.md)) | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | `ViewContentTracker.tsx:50-57` | Production: `eventCount` = 2 on the product page; image-beacon hook shows `ev=ViewContent` with these params |
-| 12a | Meta Pixel | `AddToCart` (added by D118): once per tab visit on the store's front page only, meaning "the pre-order page was opened" | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees: 4999 token mode, 7999 full mode), `currency: "INR"`; no eventID; none on `/thanks`, `/pay/*`, `/e/<event>` | `AddToCartTracker.tsx`, mounted by `src/app/store/page.tsx` | `src/components/tracking/AddToCartTracker.test.tsx`, `test/meta-product-id.test.ts`, `test/guards/tracking-parity.test.ts`; probe on a local production build with every collector aborted: one `AddToCart` on the store's `/`, none after a reload in the same tab, none on `/thanks` |
+| 12 | Meta Pixel | `ViewContent` on `/products/khelu` only (Home sent it too until D119) | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value: 4999`, `currency: "INR"` | `ViewContentTracker.tsx:50-57` | Production: `eventCount` = 2 on the product page; image-beacon hook shows `ev=ViewContent` with these params |
+| 12a | Meta Pixel | `AddToCart` (added by D118): once per tab visit on the store's front page only, meaning "a pre-order was started" (D119): arriving from kheelona.com, or the first thing typed in the form | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (rupees: 4999 token mode, 7999 full mode), `currency: "INR"`; no eventID; none on `/thanks`, `/pay/*`, `/e/<event>` | `AddToCartTracker.tsx`, mounted by `src/app/store/page.tsx` | `src/components/tracking/AddToCartTracker.test.tsx`, `test/meta-product-id.test.ts`, `test/guards/tracking-parity.test.ts`; probe on a local production build with every collector aborted: none on the store's `/` opened straight, one at the first key typed in the form, one at once when the referrer is kheelona.com, none after a reload in the same tab, none on `/thanks` |
 | 13 | Meta CAPI | server `Purchase` | `event_id purchase_<ref>`, `action_source website`, `event_source_url https://store.kheelona.com`, hashed `em`/`ph`/`fn`, `fbp`, `fbc`, IP, UA, `custom_data` 6 fields (the 4 of the tag, then `content_ids`, `content_type`: D118) | `meta-capi.ts:158-209` via `fulfil.ts:341` | `meta-capi.test.ts` payload test; never with a test code in production; first real order: Vercel log `[meta-capi] SENT purchase_<ref> events_received=1` |
 | 14 | PostHog | `$pageview` (history change), `$pageleave`, `$autocapture` | campaign props incl. `utm_id`, `placement` | `PostHogGate.tsx:53-148` | Production: requests go to `/ingest/e/` (none to `*.posthog.com` from the page); events in PostHog live view from both hosts |
 | 15 | PostHog | `$autocapture.cta` | the 8 existing values (section 6) on equivalent CTAs, mapped per [G10](../open-questions.md); new values allowed | `Button.tsx:86` | DOM check that every money CTA carries `data-ph-capture-attribute-cta`; HogQL count by `cta` after deploy |

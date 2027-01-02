@@ -1,7 +1,7 @@
 ---
 title: "Architecture of the new kheelona.com (Phase 4 plan, revised after QA round 1)"
 type: engineering
-updated: 2026-12-29
+updated: 2027-01-02
 sources:
   - ../raw/brief/kickoff-brief.md (§4, §6 Architect, §7 Phase 4-5, §9)
   - phase-4-kickoff.md, lessons.md
@@ -439,8 +439,8 @@ Decision: [ADR-006](adr/ADR-006-tracking-module-and-registry.md). IDs and parame
 | `src/features/preorder/lib/analytics.ts`, `src/lib/fbq.ts`, `src/lib/posthog.ts`, `src/lib/campaign.ts`, `src/lib/click-id.ts`, `src/proxy.ts`, `src/lib/store/{meta-capi,fulfil}.ts` | The proven funnel, cookies, server events | Frozen, byte-identical |
 | `src/components/tracking/GoogleAnalyticsGate.tsx`, `MetaPixel.tsx` | Gates | Moved from `components/molecules/` (2.6), bodies unchanged |
 | `src/components/tracking/PostHogGate.tsx` | Gate | Moved; on beta hosts adds only `before_send` stamping `env: "beta"` (no `register`, N3) and the internal flag; production init options equal the tag's (fixture test) |
-| `src/components/tracking/ViewContentTracker.tsx` | Meta `ViewContent` on mount | Moved; `valuePaise` from the page (offer); mounted on `/` and `/products/khelu` |
-| `src/components/tracking/AddToCartTracker.tsx` | Meta `AddToCart` once per tab visit (a key in the tab's `sessionStorage`, taken as it sends) | New (D118); `valuePaise` from the page (offer); mounted by the store's front page only |
+| `src/components/tracking/ViewContentTracker.tsx` | Meta `ViewContent` on mount | Moved; `valuePaise` from the page (offer); sent by `/products/khelu` only since D119 |
+| `src/components/tracking/AddToCartTracker.tsx` | Meta `AddToCart` once per tab visit (a key in the tab's `sessionStorage`, taken as it sends), when a pre-order is started (D119) | New (D118); `valuePaise` from the page (offer); mounted by the store's front page only |
 | `src/lib/ads/meta-product.ts` | The product ID and content type every Meta event about Kheelu carries (`metaProduct()`) | New (D118) |
 | `src/lib/store/posthog-server.ts`, `src/lib/store/env.ts` | Server events | D048 diffs only (§15.3) |
 
@@ -487,8 +487,8 @@ dispatcher.
 | pageview | Vercel WA, Ahrefs | automatic | their scripts in the root layout | Existing |
 | `page_view` | GA4 (config) | automatic | `GoogleAnalyticsGate` | Existing |
 | `PageView` | Meta | none; one per load, one per client route change | `MetaPixel` | Existing |
-| `ViewContent` | Meta | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode), `currency: "INR"` | `ViewContentTracker` on `/products/khelu`; **also `/` (B9, new placement, same payload)** | Existing (+ Home) |
-| `AddToCart` | Meta | `content_name: "Kheelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode, 7999 in full mode), `currency: "INR"`; no eventID | `AddToCartTracker`, mounted by the store's front page only (never `/thanks`, `/pay/*`, `/e/<event>`); once per tab visit; means "the pre-order page was opened" | **Added (D118)** |
+| `ViewContent` | Meta | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode), `currency: "INR"` | `ViewContentTracker` on `/products/khelu` only (Home, B9's placement, went with D119) | Existing |
+| `AddToCart` | Meta | `content_name: "Khelu"`, `content_ids: ["lumi"]`, `content_type: "product"`, `value` (offer headline, 4999 in token mode, 7999 in full mode), `currency: "INR"`; no eventID | `AddToCartTracker`, mounted by the store's front page only (never `/thanks`, `/pay/*`, `/e/<event>`); once per tab visit; means "a pre-order was started" (D119) | **Added (D118)** |
 | `preorder_form_started` | GA4, PostHog | `tier` | `analytics.ts` | Existing, frozen |
 | `preorder_start` | GA4, PostHog | `tier` | `analytics.ts` | Existing, frozen |
 | `begin_checkout` / `InitiateCheckout` | GA4, PostHog / Meta | `currency`, `value` (rupees), `tier` / `content_category`, then `content_ids`, `content_type` (D118) | `analytics.ts` | Existing, frozen |

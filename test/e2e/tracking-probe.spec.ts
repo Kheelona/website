@@ -162,7 +162,7 @@ test.describe("tracking probe (LP): parity rows", () => {
   test.skip(!ENABLED || TARGET === "beta", "QA instrument: set KH_TRACKING_PROBE=1 (needs the tags' script downloads)");
 
   for (const [path, viewContent] of [
-    ["/", true],
+    ["/", false], // D119: ViewContent is the product page's alone
     ["/products/khelu", true],
     ["/safety", false],
   ] as const) {

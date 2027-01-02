@@ -73,10 +73,10 @@ const UPDATED = "14 October 2026";
 const UPDATED_TERMS = "12 December 2026";
 /** "Last updated" on /privacy: 13 November 2026, the day the founder approved the OpenAI wording (D069), moved to
  *  8 December 2026 for the email refusal code sentence (D079, K-242), 12 December 2026 for the store redesign's
- *  sentences (D081, K-272), 26 December 2026 for the voice and safety wording and AWS (K-281, D113) and 29 December 2026 for
- *  the two Meta sentences (K-315, D118); the words and the date are the founder's (26 and 29 December approved in chat), the
- *  earlier ones PROPOSED, pending his sign-off. */
-const UPDATED_PRIVACY = "29 December 2026";
+ *  sentences (D081, K-272), 26 December 2026 for the voice and safety wording and AWS (K-281, D113), 29 December 2026 for
+ *  the two Meta sentences (K-315, D118) and 2 January 2027 for the Meta Pixel sentence (D119); the words and the date are the
+ *  founder's (26 and 29 December and 2 January approved in chat), the earlier ones PROPOSED, pending his sign-off. */
+const UPDATED_PRIVACY = "2 January 2027";
 /** The complaint-reference line under every legal page's grievance card comes off until a system issues one (D055
  *  item 7), its paragraph with it: the card is its D032 line alone. It is the template's one shared value (legal/shared.ts
  *  holds no note), not the page's document, so a legal fixture rendered through the template already lacks it (its
@@ -342,7 +342,7 @@ export const PAGE_FACTS = {
       "[PLACEHOLDER: how you get a complaint reference to track your complaint; not set up yet]",
     ],
     build: [
-      "Last updated: 29 December 2026",
+      "Last updated: 2 January 2027",
       "You can turn it off with a switch in the parent app.",
       "Besides Kheelu’s reply and that training, we use them for nothing else.",
       "Your child’s first name: the parent app asks for it.",

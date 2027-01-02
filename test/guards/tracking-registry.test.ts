@@ -1046,12 +1046,15 @@ describe("events.ts: Meta's AddToCart, added by D118, equals inventory §4", () 
     expect(`AddToCart.value` in NOT_FIXED).toBe(false);
   });
 
-  it("is sent by AddToCartTracker, once per tab visit, and §4 says it means the pre-order page was opened", () => {
+  it("is sent by AddToCartTracker, once per tab visit, and §4 says it means a pre-order was started (D119)", () => {
     expect(addToCart().firedBy).toContain("AddToCartTracker");
     expect(addToCart().when).toContain("once per tab visit");
     expect(plain(ADD_TO_CART_ROW![3])).toContain("AddToCartTracker.tsx");
     const text = plain(ADD_TO_CART_NOTE);
-    expect(text).toContain("the pre-order page was opened");
+    expect(text).toContain("a pre-order was started");
+    expect(text).toContain("D119");
+    expect(addToCart().when).toContain("a pre-order was started");
+    expect(decisionFiles().some((f) => f.startsWith("D119-")), "D119 has a file in wiki/decisions").toBe(true);
     expect(text).toContain("not a cart and not a sale");
     expect(text).toContain("once per tab visit");
     expect(text).toContain("kh_meta_atc");
@@ -1187,7 +1190,11 @@ describe("events.ts: architecture §8.2 and the new events", () => {
   });
 
   it("records each placement a decision added as data, as architecture's Fired by states it (B9)", () => {
-    expect(pairs().some((p) => p.addedPlacements.length > 0)).toBe(true);
+    /* None stands since D119 took ViewContent off Home (B9's placement), so the reader is proved on a planted row. */
+    expect(archPairs(["`a`", "Meta", "", "`X` on `/p`; **also `/` (B9, new placement, same payload)**", "Existing"])[0].addedPlacements).toEqual([
+      { route: "/", decision: "B9" },
+    ]);
+    expect(only(eventsTo("meta-pixel"), "ViewContent").addedPlacements, "ViewContent is the product page's alone (D119)").toBeUndefined();
     for (const e of EVENTS) {
       const planned = [...new Set(planFor(e).flatMap((p) => p.addedPlacements.map((a) => `${a.route} ${a.decision}`)))];
       const registered = (e.addedPlacements ?? []).map((a) => `${a.route} ${a.decision}`);

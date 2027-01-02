@@ -130,7 +130,7 @@ describe("GA4, Meta and ViewContent", () => {
     expect(fbq).toHaveBeenCalledWith(
       "track",
       "ViewContent",
-      { content_name: "Kheelu", content_ids: ["lumi"], content_type: "product", value: 4999, currency: "INR" },
+      { content_name: "Khelu", content_ids: ["lumi"], content_type: "product", value: 4999, currency: "INR" },
       undefined,
     );
   });

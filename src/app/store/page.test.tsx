@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -342,9 +342,10 @@ function withoutElementsOfType(node: unknown, type: unknown): unknown {
   return Array.isArray(next) ? cloneElement(node, undefined, ...next) : cloneElement(node, undefined, next as ReactNode);
 }
 
-/* D118 (the founder, 2026-12-29): Meta's AddToCart means "the pre-order page was opened". The tracker is mounted here, in the
-   configured page only, with the offer's headline; it adds no markup and sits where it cannot move a sibling. */
-describe("store page: Meta AddToCart (D118)", () => {
+/* D118 (the founder, 2026-12-29) put Meta's AddToCart here, in the configured page only, with the offer's headline; it adds no
+   markup and sits where it cannot move a sibling. D119 (2027-01-02): it means "a pre-order was started" (a Pre-order link on
+   kheelona.com, or the first thing typed in the form), no longer "the page was opened". */
+describe("store page: Meta AddToCart (D118, D119)", () => {
   const tree = async () => {
     const { default: StorePage } = await import("./page");
     return (await StorePage()) as ReactElement;
@@ -394,6 +395,25 @@ describe("store page: Meta AddToCart (D118)", () => {
   it("is not in the not-configured state", async () => {
     env.value = null;
     expect(elementsOfType(await tree(), AddToCartTracker)).toEqual([]);
+  });
+
+  /* The page as it is, with its real form: what the tracker listens for is what the form really does. */
+  it("the real page: an advertisement's visit sends nothing until the WhatsApp number is being typed, then one AddToCart", async () => {
+    const fbq = vi.fn();
+    window.fbq = fbq;
+    window.sessionStorage.clear();
+    try {
+      const { container } = render(await tree());
+      expect(fbq).not.toHaveBeenCalled();
+      const phone = container.querySelector<HTMLInputElement>('#checkout input[name="phone"]')!;
+      fireEvent.input(phone, { target: { value: "9" } });
+      fireEvent.input(phone, { target: { value: "98" } });
+      expect(fbq.mock.calls.map((call) => call.slice(0, 2))).toEqual([["track", "AddToCart"]]);
+    } finally {
+      cleanup();
+      delete window.fbq;
+      window.sessionStorage.clear();
+    }
   });
 
   it("is mounted from the page's source with the offer's headline, and the checkout form never imports it", () => {

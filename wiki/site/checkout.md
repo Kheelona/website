@@ -1,7 +1,7 @@
 ---
 title: Checkout journey (store.kheelona.com)
 type: inventory
-updated: 2026-12-29
+updated: 2027-01-02
 cites_at: archive/pre-reset-2026-10-10
 sources:
   - src/app/store/page.tsx
@@ -73,14 +73,15 @@ may send live on [pricing](../product/pricing.md); refund, shipping and seller p
 
 The brief's funnel is landing → product page → add to cart → checkout started → purchase
 (brief §9.1). Kheelona has **no cart step**. Since [D118](../decisions/D118-meta-add-to-cart-and-product-id.md) (2026-12-29),
-Meta's `AddToCart` is the one event that stands in for it: it means **the pre-order page was opened**, once per tab visit,
-and is neither a cart nor a sale. No other tool has an "add to cart" event.
+Meta's `AddToCart` is the one event that stands in for it: since [D119](../decisions/D119-meta-signals-mean-what-they-say.md)
+(2027-01-02) it means **a pre-order was started** (a Pre-order link on kheelona.com, or the first thing typed in the form), once per
+tab visit, and is neither a cart nor a sale. No other tool has an "add to cart" event.
 
 | Brief stage | What it is here | Host and path | Events fired today (names only) |
 |---|---|---|---|
 | Landing | Any marketing page | `kheelona.com/*` | Page views; the proxy stores UTMs and `fbclid` in first-party cookies (`src/proxy.ts:38-45, 111-185`) |
 | Product page | `/products/kheelu` | `kheelona.com` | Meta `ViewContent` (`src/app/(site)/products/kheelu/_components/ViewContentTracker.tsx:51-55`) |
-| Add to cart | **No cart.** Meta's `AddToCart` = the pre-order page was opened (D118). Nearest signals elsewhere: CTA tap, store page view, first keystroke in the form | `store.kheelona.com/` | Meta `AddToCart` from `AddToCartTracker`, once per tab visit (the key `kh_meta_atc` in the tab's `sessionStorage`); PostHog autocapture with `cta` attribute (`src/components/atoms/Button.tsx:86`); `preorder_form_started` (`src/features/preorder/lib/analytics.ts:64-67`) |
+| Add to cart | **No cart.** Meta's `AddToCart` = a pre-order was started (D119). Nearest signals elsewhere: CTA tap, store page view, first keystroke in the form | `store.kheelona.com/` | Meta `AddToCart` from `AddToCartTracker`, once per tab visit (the key `kh_meta_atc` in the tab's `sessionStorage`); PostHog autocapture with `cta` attribute (`src/components/atoms/Button.tsx:86`); `preorder_form_started` (`src/features/preorder/lib/analytics.ts:64-67`) |
 | Checkout started | Validated submit, server order, Razorpay sheet | `store.kheelona.com/` + Razorpay modal | `preorder_start`, then `begin_checkout` + Meta `InitiateCheckout` (`analytics.ts:70-79`) |
 | Purchase | Razorpay success | `store.kheelona.com/thanks` | Browser: `purchase` (GA4, PostHog), Meta `Purchase` with `eventID`. Server: Meta CAPI `Purchase`, PostHog `purchase_confirmed` (`fulfil.ts:338-351`) |
 | (after purchase) | Address saved | `store.kheelona.com/thanks` | `preorder_address_saved` (`analytics.ts:126-129`) |

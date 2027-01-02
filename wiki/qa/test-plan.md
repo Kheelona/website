@@ -375,7 +375,7 @@ either fails, the method is not trusted (the TLS proxy above is now always on, n
 | 9 | `preorder_address_saved` | | §6 | |
 | 10 | `preorder_dismissed` | close the sandbox sheet | §6 run D | |
 | 11 | Meta `PageView` | `eventCount` 1 on an ordinary page; `pushState` adds exactly one; no double on landing | **zero** facebook requests | real UA: `eventCount` 1; image hook shows `ev=PageView` |
-| 12 | Meta `ViewContent` | `/products/kheelu` and `/` (B9): `content_name Kheelu`, `content_ids ["lumi"]`, `content_type product`, `value 4999` (token), `currency INR`; `eventCount` 2 | zero | `eventCount` 2 on both pages |
+| 12 | Meta `ViewContent` | `/products/khelu` only (D119): `content_name Khelu`, `content_ids ["lumi"]`, `content_type product`, `value 4999` (token), `currency INR`; `eventCount` 2 | zero | `eventCount` 2 on the product page, 1 on Home |
 | 13 | CAPI `Purchase` | unit test payload; never a test code in production | **off**: `capi: missing`, no Meta request from the server (founder log check: `SKIPPED`) | first real order: log `SENT … events_received=1` |
 | 14 | PostHog `$pageview`, `$pageleave`, `$autocapture` with campaign keys incl. `utm_id`, `placement` | bodies show them; requests only to `/ingest/` (none to `*.posthog.com` from the page) | events with `env=beta` from both hosts (HogQL) | live view from both hosts |
 | 15 | `$autocapture.cta` | every chilli button carries a registered value; the set per page equals §7; `home-arc` and `compare` appear nowhere | HogQL counts by `cta` with `env=beta` after QA's sweep | HogQL by `cta` after launch |

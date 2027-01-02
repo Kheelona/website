@@ -227,9 +227,10 @@ describe("analytics tags and their privacy disclosure stay in step", () => {
        would pass on theirs. */
     expect(tool("Meta Pixel")).toMatch(/does follow you to other sites/);
     expect(tool("Meta Pixel")).toMatch(/how you may later see a Kheelona advertisement on Facebook or Instagram/);
-    /* D118 (the founder, 2026-12-29): the Pixel's InitiateCheckout is named too, not only page views and the purchase. */
+    /* D118 (the founder, 2026-12-29): the Pixel's InitiateCheckout is named too, not only page views and the purchase. D119
+       (the founder, 2027-01-02): and its AddToCart, which now means a pre-order was started. */
     expect(tool("Meta Pixel")).toContain(
-      "It tells Meta which pages you looked at, when you start paying, and whether you pre-ordered and for how much.",
+      "It tells Meta which pages you looked at, when you start a pre-order, when you start paying, and whether you pre-ordered and for how much.",
     );
     /* Re-pinned 2026-10-12 (5.11) from "advertise on Facebook and Instagram". */
     /* The toy's visible name is Khelu on the redesign (redesign/pages/README.md); either spelling keeps the promise. */
@@ -631,12 +632,13 @@ describe("OpenAI Ads measurement stays on the narrow path it was approved for (D
 
   /* "Last updated" is the founder's date (D055 item 8, D067). It moved to the day he approved this wording (13 November
      2026, D069) and to 8 December 2026 for the email refusal code sentence (D079, K-242: proposed, pending his sign-off),
-     then to 26 December 2026 (D113) and to 29 December 2026 for the two Meta sentences he approved that day (D118);
+     then to 26 December 2026 (D113) and to 29 December 2026 for the two Meta sentences he approved that day (D118),
+     and to 2 January 2027 for the Meta Pixel's "when you start a pre-order" (D119);
      the other three legal pages keep their own dates. */
   const updated = (page: string) =>
     /<p class="updated reveal">([^<]*)<\/p>/.exec(readFileSync(join(ROOT, `redesign/${page}/index.html`), "utf8"))?.[1];
-  it("is last updated on 29 December 2026 (K-315, D118: the two Meta sentences), and /terms on 26 December 2026 (K-281, D113)", () => {
-    expect(updated("privacy"), "privacy").toBe("Last updated: 29 December 2026");
+  it("is last updated on 2 January 2027 (D119: the Meta Pixel sentence), and /terms on 26 December 2026 (K-281, D113)", () => {
+    expect(updated("privacy"), "privacy").toBe("Last updated: 2 January 2027");
     expect(updated("terms"), "terms").toBe("Last updated: 26 December 2026");
   });
   it("leaves the other two legal pages on 14 October 2026", () => {
